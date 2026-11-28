@@ -91,7 +91,7 @@ step survives compression. It also denies three deterministic violations:
 
 Guard rails that keep the gate from trapping you:
 
-- Safe state paths stay writable: `.opencode/workflows/active.json`, `.opencode/plans/`, explicit markdown plan files, `intent-gate.log`, and `.tmp`. Wide `.opencode/` exemptions are eliminated.
+- Safe state paths stay writable: `.opencode/workflows/active.json`, `.opencode/plans/`, explicit markdown plan files, and `.tmp`. Wide `.opencode/` exemptions are eliminated.
 - Read-only tools are never blocked; only write, edit, patch, and multiedit are. Direct shell execution (`bash`, `shell`) is a documented runtime boundary limitation.
 - A test run only counts as failing when the exit code is non-zero. Text is a fallback, and `0 failed` is never treated as a failure.
 - `updatedAt` falls back to the file's modification time, so an abandoned workflow still expires after 12 hours.

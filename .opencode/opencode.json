@@ -2,20 +2,7 @@
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "build",
   "instructions": [
-    "AGENTS.md",
-    "CONTRIBUTING.md",
-    "instructions/INSTRUCTIONS.md",
-    "skills/tdd-workflow/SKILL.md",
-    "skills/security-review/SKILL.md",
-    "skills/coding-standards/SKILL.md",
-    "skills/frontend-patterns/SKILL.md",
-    "skills/frontend-slides/SKILL.md",
-    "skills/backend-patterns/SKILL.md",
-    "skills/e2e-testing/SKILL.md",
-    "skills/verification-loop/SKILL.md",
-    "skills/api-design/SKILL.md",
-    "skills/strategic-compact/SKILL.md",
-    "skills/eval-harness/SKILL.md"
+    "AGENTS.md"
   ],
   "plugin": [],
   "skills": {
@@ -324,19 +311,6 @@
         "write": true,
         "edit": true,
         "bash": true
-      }
-    },
-    "intent-gate": {
-      "description": "First-stage intent classifier. Analyzes one user message and returns a structured verdict (intent restate, type, clarity, owner-decision forks, adopted assumptions). Runs before the build agent executes substantive work so the user's prompt is confirmed before work starts.",
-      "mode": "subagent",
-      "prompt": "{file:prompts/agents/intent-gate.txt}",
-      "tools": {
-        "read": true,
-        "grep": true,
-        "glob": true,
-        "bash": false,
-        "write": false,
-        "edit": false
       }
     },
     "multimodal-looker": {

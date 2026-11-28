@@ -187,7 +187,7 @@ function classifyAgent(id) {
   if ([
     'build', 'planner', 'architect', 'plan-reviewer', 'code-reviewer', 'tdd-guide',
     'security-reviewer', 'build-error-resolver', 'doc-updater', 'refactor-cleaner',
-    'code-simplifier', 'explore', 'intent-gate'
+    'code-simplifier', 'explore'
   ].includes(id)) {
     return { tier: 1, subTier: '1', tierLabel: 'T1:Core', category: 'Core Specialist' };
   }

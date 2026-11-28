@@ -187,8 +187,8 @@ Batas tool di `.opencode/opencode.json` bersifat **allow/deny per tool**, bukan 
 command — tidak ada allowlist perintah. Karena itu:
 
 - **Di-enforce mekanis**: semua reviewer kecuali `code-simplifier` ber-
-  `write: false, edit: false`; `intent-gate`, `explore`, dan `multimodal-looker`
-  read-only (`bash: false` untuk intent-gate & multimodal-looker).
+  `write: false, edit: false`; `explore` dan `multimodal-looker` read-only
+  (`bash: false` untuk multimodal-looker).
 - **Hanya janji prompt (residual escape hatch)**: `security-hunter` dan
   `security-verifier` memegang `bash: true` karena keduanya perlu **memanggil
   `lima-sandbox-runner.sh`** untuk eksekusi PoC terisolasi. Prompt melarang
@@ -199,22 +199,27 @@ command — tidak ada allowlist perintah. Karena itu:
 
 ---
 
-## 3b. Protokol Gate: intent-gate → build
+## 3b. Resolusi Intent Inline (gate dua tahap: dihentikan)
 
-Setiap request substantif (fitur, bugfix, refactor, planning, ops) melewati gate
-dua tahap sebelum kode ditulis:
+Protokol gate dua tahap (klasifikasi intent → `build`) sudah **tidak dipakai**. Tidak ada
+lagi subagent klasifikasi, tidak ada dispatch eksklusif, dan tidak ada log intent
+per-request.
 
-1. **`intent-gate`** (subagent read-only, tanpa `bash`/`write`/`edit`)
-   mengklasifikasi pesan menjadi INTENT / TYPE / CLARITY / FORKS / ASSUMPTIONS.
-   Dispatch bersifat **eksklusif**: tidak ada subagent lain berjalan paralel
-   dengannya, agar eksplorasi tidak terbuang bila gate menemukan fork yang
-   butuh keputusan pemilik.
-2. **`build`** (main agent) mengeksekusi hanya setelah fork resolve; fork yang
-   dilewati resolve ke default yang tercatat.
+`build` sekarang menyelesaikan intent sendiri dalam satu lintasan sebelum bekerja:
+**outcome** yang diminta, **scope** yang diotorisasi, **fakta** yang bersumber dari
+file atau perintah (bukan asumsi), dan pemisahan antara keputusan yang boleh diambil
+agent dan yang hanya boleh diambil pemilik. Pertanyaan sederhana, pembacaan faktual
+satu kali, dan lanjutan tidak memerlukan eksplorasi, delegasi, atau work item.
 
-Log keputusan gate ditulis ke `.antigravity/intent-gate.log` dan
-`.opencode/intent-gate.log` agar sesi baru dapat melanjutkan dari intent yang
-diketahui.
+Keputusan pemilik hanya diminta untuk hal yang benar-benar milik pemilik: aksi
+ireversibel atau destruktif, perilaku produk, arah arsitektur, batas otorisasi, atau
+perluasan scope. Selain itu agent mengambil default yang reversible dan
+menyebutkannya dalam satu baris.
+
+Keputusan yang bertahan lama dicatat lewat mekanisme proyek yang sudah ada — UWW
+work item, PRD, plan, ADR, dan `.ecc-opl/reports/` — bukan lewat log intent
+per-request. Log intent historis dari protokol lama disimpan apa adanya sebagai
+arsip dan tidak dihapus.
 
 ---
 
