@@ -8,6 +8,17 @@ const { readInstallState } = require('../install-state');
 const { assertWithinTrustedRoot } = require('../path-safety');
 const { hasEditedCodexUserConfig } = require('./codex-user-config');
 
+/**
+ * A merge operation rewrites only the ECC-managed registration surfaces of the
+ * destination and keeps every other key from the bytes on disk, so it cannot
+ * destroy owner content. It bypasses the user-owned-file guard only when the
+ * plan marks the destination as an explicit merge target: an unrecorded config
+ * is otherwise preserved and warned about, never adopted (issue #3546).
+ */
+function isNonDestructiveMerge(operation) {
+  return Boolean(operation) && operation.allowUnrecordedMerge === true;
+}
+
 function pathExists(filePath) {
   try {
     fs.lstatSync(filePath);
@@ -124,6 +135,7 @@ function prepareUserOwnedFileGuard(plan, migration, recordedState) {
     if (
       operation
       && operation.kind === 'copy-file'
+      && !isNonDestructiveMerge(operation)
       && operation.destinationPath
       && pathExists(operation.destinationPath)
       && (!managedDestinations.has(comparablePath(operation.destinationPath)) || editedConfig || drifted)
@@ -197,6 +209,7 @@ function assertNoNewUserOwnedFile(migration, operation, plan) {
     throw new Error(`Refusing to overwrite a user-modified managed file: ${operation.destinationPath}. Rerun the installer to preserve it.`);
   }
   if (operation.kind !== 'copy-file'
+    || isNonDestructiveMerge(operation)
     || migration.managedDestinations.has(comparablePath(operation.destinationPath))
     || !pathExists(operation.destinationPath)) {
     return;

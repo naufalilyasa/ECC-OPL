@@ -103,6 +103,8 @@ function buildCopyFileOperation({
   destinationPath,
   strategy,
   contentTransform,
+  ownership = 'managed',
+  allowUnrecordedMerge = false,
 }) {
   // Textual Markdown projections apply only to .md files. Their directories may
   // also contain binary assets and executable helpers, which must keep their
@@ -125,8 +127,9 @@ function buildCopyFileOperation({
     sourceRelativePath,
     destinationPath,
     strategy,
-    ownership: 'managed',
+    ownership,
     scaffoldOnly: false,
+    ...(allowUnrecordedMerge ? { allowUnrecordedMerge: true } : {}),
     ...(applicableTransform ? { contentTransform: applicableTransform } : {}),
   };
 }
@@ -207,6 +210,8 @@ function materializeScaffoldOperation(sourceRoot, operation) {
         destinationPath: operation.destinationPath,
         strategy: operation.strategy,
         contentTransform: operation.contentTransform,
+        ownership: operation.ownership,
+        allowUnrecordedMerge: operation.allowUnrecordedMerge,
       })
     ];
   }
@@ -224,6 +229,7 @@ function materializeScaffoldOperation(sourceRoot, operation) {
       destinationPath: path.join(operation.destinationPath, relativeFile),
       strategy: operation.strategy,
       contentTransform: operation.contentTransform,
+      ownership: operation.ownership,
     });
   });
 }

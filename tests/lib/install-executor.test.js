@@ -1184,7 +1184,7 @@ function runTests() {
       const enabledConfig = enabledPlan.operations.find(operation => (
         operation.sourceRelativePath.split(path.sep).join('/') === '.opencode/opencode.json'
       ));
-      assert.strictEqual(enabledConfig.contentTransform, 'opencode-home-skills-path');
+      assert.strictEqual(enabledConfig.contentTransform, 'opencode-home-config-merge');
       applyInstallPlanDirect(enabledPlan);
       assert.deepStrictEqual(JSON.parse(fs.readFileSync(enabledConfig.destinationPath, 'utf8')).skills.paths, ['./skills']);
       for (const name of OPENCODE_ENTRYPOINTS) {

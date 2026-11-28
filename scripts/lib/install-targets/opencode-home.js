@@ -103,13 +103,19 @@ module.exports = createInstallTargetAdapter({
         }
         // Keep the repository template's sibling skills path for direct use,
         // but point home installs at the skills copied inside the config root.
-        return [operation, createManagedOperation({
+        // The home config is merged, not overwritten: owner-managed providers,
+        // models, permissions, plugins, and extra registrations stay intact.
+        // An existing config becomes a shared file so uninstall retains it.
+        const homeConfigPath = path.join(operation.destinationPath, 'opencode.json');
+        const homeConfigOperation = createManagedOperation({
           moduleId: module.id,
           sourceRelativePath: '.opencode/opencode.json',
-          destinationPath: path.join(operation.destinationPath, 'opencode.json'),
+          destinationPath: homeConfigPath,
           strategy: operation.strategy,
-          contentTransform: 'opencode-home-skills-path',
-        })];
+          ownership: fs.existsSync(homeConfigPath) ? 'shared' : 'managed',
+          contentTransform: 'opencode-home-config-merge',
+        });
+        return [operation, { ...homeConfigOperation, allowUnrecordedMerge: true }];
       }));
     const scriptOperation = operations.find(operation => (
       String(operation.sourceRelativePath).replace(/\\/g, '/').startsWith('scripts/')
