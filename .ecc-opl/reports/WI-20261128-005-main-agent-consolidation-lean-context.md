@@ -147,13 +147,12 @@ Nothing is claimed above the level actually observed. The full v1.2 functional e
   process (M9, M11), which loads the installed configuration from disk; the fix landed there. The
   already-running TUI still holds its original prompt until the owner restarts it
   (`kill 48542 && opencode`).
-- **Portable ECC rules reach consumer projects as a project-scoped file; home scope unverified.**
-  v1.3 §4 installs `.opencode/instructions/ECC-COMMON.md` and lists it by absolute path. Proven in a
-  disposable consumer project: the runtime resolves the entry and the canary `4F19-7C3E` is answered
-  from that file (M14). A relative entry and the `OPENCODE_CONFIG_DIR` / `OPENCODE_CONFIG` overrides
-  are all ignored by OpenCode v2.4.2. Whether a **home-config** `instructions` entry is loaded could
-  not be verified without editing the owner's live `~/.config/opencode`, so it is reported as a
-  runtime limitation instead of claimed.
+- **Portable ECC rules load from the home config — verified live.** v1.3 §4 installs
+  `instructions/ECC-COMMON.md` and lists it by absolute path. Two probes: a disposable consumer
+  project answered canary `4F19-7C3E` from the project-scoped file (M14), and after the live install
+  an independent project answered the same canary from `~/.config/opencode/instructions/ECC-COMMON.md`
+  (M15). A relative entry and the `OPENCODE_CONFIG_DIR` / `OPENCODE_CONFIG` overrides are all ignored
+  by OpenCode v2.4.2. The earlier "home scope unverified" status is closed.
 - **Acceptance test scope.** `tests/scripts/main-agent-consolidation.test.js` runs its 8 repo
   assertions in CI; its 7 installed-runtime assertions need `ECC_VERIFY_LOCAL_RUNTIME=1` and are
   skipped otherwise, so CI never depends on a machine-local `~/.config/opencode`.
@@ -257,10 +256,9 @@ install write boundary`) also fails at `6b3716c6` in a clean worktree: pre-exist
 | §5 wording | Planning by complexity/impact/governing workflow (not file count); coverage follows the applicable project/workflow requirement; UWW binding does not impose every engineering stage; explicit planning/TDD/review/approval contracts preserved; new rule 6 "Unanswered is not approval" | `AGENTS.md` §Core principles, §Testing, §Workflow |
 | §6 focused verification | Merge 13/13, ownership 6/6, hook-consent-safety 86/86, hook-consent 12/12, install-state 10/10, install-plan-boundary 3/3, consent-legacy-lock 41/41; fake-HOME 21/21 checks; full install suite parity with baseline. §14 raises the merge suite to 18/18 and the fake-HOME matrix to 26 checks | `evidence/m13-installer-durability.md`, `evidence/m15-ownership-corrections.md` |
 
-Installer limitations, stated separately: the home-config-level `instructions` loading is unverified
-in this environment (v2.4.2 reads only `~/.config/opencode/opencode.json`), no install was run against
-the owner's live config, and the pre-existing `doctor` / lifecycle / Trae suite failures were not
-reworked.
+Installer limitations, stated separately: no install was run against
+the owner's live config during the v1.3 verification, and the pre-existing `doctor` / lifecycle / Trae
+suite failures were not reworked.
 
 ## 14. Final ownership corrections
 
@@ -274,11 +272,33 @@ and closed; `build.txt` was not touched.
 | §2 owner runtime overrides | `OWNER_RUNTIME_FIELDS = ['model','variant','temperature','topP','permission','tools']` are taken from the owner entry even when the template defines them — the `tools` overwrite is the corrected defect. A body ECC cannot prove it owns is preserved whole and reported. Preserving an owner value cannot widen access | `evidence/m15-ownership-corrections.md`; `build tools={"bash":false,"write":true}` |
 | §3 portable instruction deduplication | Only the exact managed absolute path and the legacy relative `instructions/ECC-COMMON.md` are deduplicated. An unrelated `/owner/rules/ECC-COMMON.md` is kept | `evidence/m15-ownership-corrections.md`; `owner instruction preserved=true` |
 | §4 focused regression checks | Merge suite 13 → 18 cases (five added, one per defect); ownership 6/6; one isolated fake-HOME install/reinstall run at 26 checks | `evidence/m15-ownership-corrections.md` |
-| §5 limitations retained | Home-level instruction loading **UNVERIFIED**; JSONC synchronization skipped; historical install-suite failures unchanged; `npm run build:opencode` still exits 1 and no successful build is claimed | §10 above; `evidence/m15-ownership-corrections.md` |
+| §5 limitations retained | JSONC synchronization skipped; historical install-suite failures unchanged; `npm run build:opencode` still exits 1 and no successful build is claimed. Home-level instruction loading moved from **UNVERIFIED** to **VERIFIED** by the live install (§15) | §10 above; `evidence/m15-ownership-corrections.md` |
 
 Unchanged and still true: 100-command retirement set, `intent-gate` retirement, ledger-derived
 ownership, drift-skip at preflight, no live configuration change, no commit, no push.
 
 One new preflight report case: a retired name re-pointed outside the managed root lands in
 `preserved` rather than `removed`, so the warning names it instead of the entry vanishing silently.
+
+## 15. Live install and delivery
+
+Owner authorization: commit, push, update the installed ECC, and make sessions use the update.
+
+| Step | Result |
+|---|---|
+| Commit | `44974846` — 13 files, +828/−88, working tree only; `.ecc-opl/work-items/**` excluded |
+| Push | `origin/main` `8fb91735..44974846` |
+| Backup | `~/.config/opencode/opencode.json.bak-20261129-pre-v14` written before the merge |
+| Install | `install-apply --target opencode --modules commands-core,hooks-runtime,platform-configs,framework-language,database,skill-unified-memory,workflow-quality,orchestration,shared-script-utils,security --enable-hooks`; exit 0, no errors |
+| Config merge | 37 agents, 17 commands, retired entries gone, `build` prompt intact, `instructions` now `["AGENTS.md", "<root>/instructions/ECC-COMMON.md"]` |
+| Reference check | 0 dangling `{file:…}` prompt/template references |
+| Payload parity | 160 of 166 pre-existing unrecorded files already byte-identical; 11 stale ECC content files refreshed by the owner's explicit update request (8 agent prompts, 2 skill files, `scripts/e2e-registry.mjs`) |
+| Deliberately untouched | `package.json`, `package-lock.json` (owner dependencies), `intent-gate.log` (log), and the consent-disabled `plugins/ecc-hooks.ts` / `plugins/index.ts` shims — overwriting the shims would re-enable hooks without owner consent |
+| New-session proof | fresh `opencode run` in an unrelated project answered canary `4F19-7C3E` from `~/.config/opencode/instructions/ECC-COMMON.md` |
+| Running session | the interactive TUI (PID 48542) keeps its pre-update prompt until restarted; new sessions already use the update |
+
+Note on the guard: the installer skips a pre-existing destination file that the ledger does not
+record, so the 11 stale content files above were refreshed by explicit copy rather than by the
+installer. That is the guard working as designed, not a defect.
+
 
