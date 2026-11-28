@@ -73,6 +73,7 @@ function planInstallTargetScaffold(options = {}) {
   const operations = adapter.planOperations({
     ...planningInput,
     modules,
+    installStatePath,
   });
 
   return {

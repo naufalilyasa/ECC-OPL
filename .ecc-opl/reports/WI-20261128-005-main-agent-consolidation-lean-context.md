@@ -19,12 +19,16 @@ Evidence: same work item's `evidence/` (`m0-runtime-discovery.md`, `plan-review-
 | `scripts/skill-manager-tui.js` | `'intent-gate'` removed from the `classifyAgent` T1 list |
 | `.opencode/workflows/active.json` | plan/review/approval binding + task-bound RED and GREEN evidence |
 | `tests/scripts/main-agent-consolidation.test.js` | new acceptance test, 14 assertions (8 repo + 7 `ECC_VERIFY_LOCAL_RUNTIME=1` runtime, 1 conditional) |
-| `scripts/lib/install/content-transform.js` | v1.2 §3: new `opencode-home-config-merge` (additive merge, owner keys preserved); hook-disable transform now composes with it |
-| `scripts/lib/install-targets/opencode-home.js` | v1.2 §3: home `opencode.json` uses the merge; `shared` ownership when the destination already exists |
+| `scripts/lib/install/content-transform.js` | v1.2 §3: new `opencode-home-config-merge` (additive merge, owner keys preserved); hook-disable transform composes with it. v1.3 §1/§4: per-registration field merge (`mergeRegistration`) keeps owner `model`/`variant`/`permission` and leaves a rewritten command untouched; `inspectOpenCodeHomeConfigMerge` preflight view; portable absolute `instructions` entry |
+| `scripts/lib/install-targets/opencode-home.js` | v1.2 §3: home `opencode.json` uses the merge; `shared` ownership when the destination already exists. v1.3 §2: `recordedHomeConfigOwnership` — the ledger decides `managed` vs `shared`, so reinstall and uninstall agree |
 | `scripts/lib/install/plan.js` | v1.2 §3: `buildCopyFileOperation` propagates `ownership` instead of forcing `managed` |
-| `scripts/lib/install/ownership-guard.js` | v1.2 §3: non-destructive merge exempt from the unrecorded-file skip and drift refusal |
-| `tests/lib/opencode-home-config-merge.test.js` | v1.2 §3: new, 9 assertions |
-| `tests/lib/install-executor.test.js` | v1.2 §3: one expectation updated from `opencode-home-skills-path` to `opencode-home-config-merge` (same installed output asserted) |
+| `scripts/lib/install/ownership-guard.js` | v1.2 §3: non-destructive merge exempt from the unrecorded-file skip and drift refusal. v1.3 §2: exemption limited to the unrecorded-file case (`!drifted && !editedConfig`); preflight retired-removal / preserved-unprovable / JSONC-skip warnings |
+| `tests/lib/opencode-home-config-merge.test.js` | v1.2 §3: new, 9 assertions; v1.3 §1/§2/§3 rewritten to 13 cases (nested preservation, customized command, retired removal, preflight inspection, JSONC skip, idempotency, malformed fail-closed) |
+| `scripts/lib/install/retired-registrations.js` | v1.3 §1/§3: **new**. One authoritative retired set (`intent-gate` + the 100 Lean Harness commands) and `isRetiredEccRegistration`, which requires the ECC file reference before removal |
+| `scripts/lib/install/apply.js` | v1.3 §2: an owner byte-diff on the additive home-config merge is not a hook-deactivation conflict |
+| `.opencode/instructions/ECC-COMMON.md` | v1.3 §4: **new** portable 31-line rule file with canary `4F19-7C3E` |
+| `tests/lib/opencode-home-ownership.test.js` | v1.3 §2/§6: **new**, 6 ownership/drift cases |
+| `tests/lib/install-executor.test.js` | v1.2 §3: one expectation updated from `opencode-home-skills-path` to `opencode-home-config-merge`. v1.3 §2/§4: absolute portable instruction expected; the `modified-config` drift scenario now asserts preflight preservation plus a warning instead of a refusal |
 | *(runtime, outside git)* `~/.config/opencode/opencode.json` | `instructions: ["AGENTS.md"]`; 24 agents (was 25); 17 `command` keys (was 117) |
 | *(runtime)* `~/.config/opencode/opencode.jsonc` | `intent-gate` model-override block removed |
 | *(runtime)* `~/.config/opencode/prompts/agents/build.txt` | synced (2,801 B, sha256 `2521382d…`) |
@@ -47,10 +51,16 @@ explicitly exempt from exploration, delegation, and work items.
 
 ## 3. Canonical instruction policy
 
-- One entry per scope: `instructions: ["AGENTS.md"]` in both project and global config.
+- One entry per scope, plus the portable ECC rule file where the installer manages the config:
+  `instructions: ["AGENTS.md", "<configRoot>/instructions/ECC-COMMON.md"]`.
 - Project scope resolves `<repo>/AGENTS.md` (5,355 B, this repo's engineering rules + the three
   catalog-parsed lines `scripts/ci/catalog.js` requires).
-- Global scope resolves `~/.config/opencode/AGENTS.md` (1,770 B, CodeGraph block).
+- Global scope resolves `~/.config/opencode/AGENTS.md` (1,770 B, CodeGraph block). The installer does
+  **not** write it; it adds the absolute path of the installed `instructions/ECC-COMMON.md` as a
+  second entry (v1.3 §4).
+- `ECC-COMMON.md` carries only the universal engineering rules and states that it adds no workflow
+  stage; repo-contribution rules stay in `AGENTS.md`. A relative `instructions` entry is silently
+  ignored by OpenCode v2.4.2, hence the absolute path.
 - `CONTRIBUTING.md` and `instructions/INSTRUCTIONS.md` stay on disk as reference; they are no longer
   injected on every session.
 - Skill bodies load on demand through the skill tool; none is force-injected.
@@ -137,18 +147,24 @@ Nothing is claimed above the level actually observed. The full v1.2 functional e
   process (M9, M11), which loads the installed configuration from disk; the fix landed there. The
   already-running TUI still holds its original prompt until the owner restarts it
   (`kill 48542 && opencode`).
-- **Portable ECC rules do not reach consumer projects.** M9 probe B: a consumer project gets the
-  global CodeGraph block plus its own `AGENTS.md`, not this repository's engineering rules. Closing
-  that gap would either overwrite the user-managed global `AGENTS.md` or add a new injection plugin;
-  both are excluded by the brief, so the gap is recorded rather than fixed.
+- **Portable ECC rules reach consumer projects as a project-scoped file; home scope unverified.**
+  v1.3 §4 installs `.opencode/instructions/ECC-COMMON.md` and lists it by absolute path. Proven in a
+  disposable consumer project: the runtime resolves the entry and the canary `4F19-7C3E` is answered
+  from that file (M14). A relative entry and the `OPENCODE_CONFIG_DIR` / `OPENCODE_CONFIG` overrides
+  are all ignored by OpenCode v2.4.2. Whether a **home-config** `instructions` entry is loaded could
+  not be verified without editing the owner's live `~/.config/opencode`, so it is reported as a
+  runtime limitation instead of claimed.
 - **Acceptance test scope.** `tests/scripts/main-agent-consolidation.test.js` runs its 8 repo
   assertions in CI; its 7 installed-runtime assertions need `ECC_VERIFY_LOCAL_RUNTIME=1` and are
   skipped otherwise, so CI never depends on a machine-local `~/.config/opencode`.
 - **Installer overwrite (fixed).** `platform-configs` no longer replaces the global runtime config;
   it merges ECC `agent`/`command` registrations into the destination and keeps every other owner
-  key. Verified in an isolated fake HOME only — the destructive installer was not run against the
-  owner's live `~/.config/opencode`. Stale ECC command keys already present in a destination are
-  preserved, not pruned.
+  key, including nested owner `model`/`variant`/`permission` (v1.3 §1) and an owner-rewritten command
+  body. Only registrations present in the authoritative retired list **and** still pointing at the
+  ECC file are pruned; unknown, user-managed, or unprovable entries are preserved and reported
+  (v1.3 §3). A drifted managed config is skipped at preflight with a warning rather than overwritten
+  or aborted (v1.3 §2). Verified in an isolated fake HOME only — the destructive installer was not
+  run against the owner's live `~/.config/opencode`.
 - **M0 correction.** Enforcement plugins are not inert — they load by flat-file discovery under
   `~/.config/opencode/plugins/`, and `retry-policy.ts` is already performing cross-model failover.
   Left untouched; no registration change was made.
@@ -194,7 +210,7 @@ Historical logs need no rollback: nothing wrote to them.
 | Item | Outcome | Evidence |
 |---|---|---|
 | §1 rule reconciliation | 8 over-universal rules in `AGENTS.md` made conditional on task type, existing project convention, or the governing workflow contract. No gate, approval, or explicit TDD/planning/review/verify contract removed; `build.txt` untouched | `evidence/m8-instruction-reconciliation.md`; `npm run catalog:check` → counts match |
-| §2 consumer-project loading | Project `AGENTS.md` is loaded (canary answered). Full skill bodies are not injected; on-demand load works via a real `Read`. An explicit workflow command (`/code-review-quick`) loads its skill and runs its own subagent. Portable ECC rules are **not** available to a consumer project | `evidence/m9-consumer-project-loading.md` (probes A–D) |
+| §2 consumer-project loading | Project `AGENTS.md` is loaded (canary answered). Full skill bodies are not injected; on-demand load works via a real `Read`. An explicit workflow command (`/code-review-quick`) loads its skill and runs its own subagent. Portable ECC rules were **not** available to a consumer project at this stage (closed in §13 §4) | `evidence/m9-consumer-project-loading.md` (probes A–D) |
 | §3 installer durability | `platform-configs` merges instead of overwriting: ECC `agent`/`command` synced, every owner key preserved, `intent-gate` and the 100 retired keys not restored, pre-existing config recorded `shared` so uninstall retains it, JSONC config left byte-identical, malformed config fails closed. Idempotent | `evidence/m10-installer-reconciliation.md`; `tests/lib/opencode-home-config-merge.test.js` 9/9 |
 | §4 acceptance correction | G/J/K/L/M/N re-stated at the observed level: G and L and M upgraded with new live evidence; J **UNVERIFIED**; K **static only**; N compression **NOT_RUN** | `evidence/m7-acceptance.md`; §9 above |
 | §5 fresh-session behaviour | 7 behaviours exercised in disposable Git projects; all 7 observed, including an explicit `/code-review-quick` run that loaded its skill and dispatched a review subagent | `evidence/m11-fresh-session.md` |
@@ -203,17 +219,66 @@ Historical logs need no rollback: nothing wrote to them.
 
 ### Final instruction policy
 
-- One always-loaded file per scope: this repository's `AGENTS.md` (project) and
-  `~/.config/opencode/AGENTS.md` (global, user-managed, CodeGraph block only).
-- `instructions: ["AGENTS.md"]` in the installed config — a single entry, no rules directory.
+- Two always-loaded files per scope: this repository's `AGENTS.md` (project) plus the portable
+  `instructions/ECC-COMMON.md` the installer lists by absolute path; the global
+  `~/.config/opencode/AGENTS.md` (user-managed, CodeGraph block only) is never overwritten.
+- `AGENTS.md` carries the repo-contribution rules; `ECC-COMMON.md` carries only the universal
+  engineering rules and states that it adds no workflow stage.
 - Skills are discoverable by description and loaded on demand; no skill body is auto-injected.
 - Workflow commands load their own supporting material when invoked; they do not preload it.
 - No intent gate, no exclusive-dispatch serialization, no per-request intent log.
 
 ### Regression status
 
-`node tests/run-all.js install` → `Passed: 667, Failed: 36` on this working tree. The same 10 test
-files and the same 36 count fail at baseline `8fb91735` (measured in a detached worktree with
-`node_modules` linked), so no failure in that group is attributable to this change. The only test
-expectation edited is `tests/lib/install-executor.test.js:1187`, which asserted the old transform
-name and now asserts `opencode-home-config-merge` while checking the same installed output.
+`node tests/run-all.js install` → `Passed: 667, Failed: 36` on this working tree. The same 13 test
+files and the same 36 count fail at the pre-existing baseline `8fb91735` (measured in a detached
+worktree), so no failure in that group is attributable to this change. Edited expectations, all
+matching a behaviour this brief requires:
+
+- `tests/lib/install-executor.test.js` — transform name `opencode-home-config-merge` (same installed
+  output); the absolute portable `instructions` entry; the `modified-config` drift scenario now
+  asserts preflight preservation plus a warning instead of a refusal.
+- `tests/lib/install-lifecycle.test.js` — the doctor hook-disable transform expectations include the
+  absolute portable `instructions` entry.
+- `tests/lib/opencode-home-config-merge.test.js` — 13 cases written for v1.3 §1–§3, extended to 18 in
+  §14 for the ownership corrections.
+
+The one remaining `install-executor` failure (`OpenCode decline preserves activation changed at the
+install write boundary`) also fails at `6b3716c6` in a clean worktree: pre-existing, not fixed.
+
+## 13. v1.3 closure — installation durability
+
+| Item | Outcome | Evidence |
+|---|---|---|
+| §1 nested owner config | `mergeRegistration` keeps nested `model`/`variant`/`permission`/`temperature` and leaves a rewritten command body untouched; only template-shipped fields are synchronized. One authoritative retired-registration list replaces the hardcoded `intent-gate` special case. Refined in §14: owner `tools` is now included, and a body is preserved only when it cannot be proven ECC-managed | `evidence/m13-installer-durability.md`, `evidence/m15-ownership-corrections.md` |
+| §2 drift at preflight | Merge exemption narrowed to the unrecorded-file case; preflight inspects and skips a drifted managed config with a warning instead of aborting mid-install; the pre-write recheck is unchanged; ledger-derived ownership keeps reinstall and uninstall consistent | `evidence/m13-installer-durability.md`; `tests/lib/opencode-home-ownership.test.js` 6/6 |
+| §3 retired registrations | Removed only for confirmed names still referencing the ECC file; unknown/user-managed preserved; unprovable preserved and reported; JSONC byte-identical with an explicit synchronization-skipped warning. Refined in §14: "referencing the ECC file" is now an exact-reference test, not a substring test | `evidence/m13-installer-durability.md`, `evidence/m15-ownership-corrections.md`; checks 6, 7, 20, 21 |
+| §4 portable instructions | `instructions/ECC-COMMON.md` installed and listed by absolute path; consumer-project canary answered; no overwrite of the owner's global `AGENTS.md`; no injection plugin; home-scope loading reported as a runtime limitation | `evidence/m14-portable-instructions.md` |
+| §5 wording | Planning by complexity/impact/governing workflow (not file count); coverage follows the applicable project/workflow requirement; UWW binding does not impose every engineering stage; explicit planning/TDD/review/approval contracts preserved; new rule 6 "Unanswered is not approval" | `AGENTS.md` §Core principles, §Testing, §Workflow |
+| §6 focused verification | Merge 13/13, ownership 6/6, hook-consent-safety 86/86, hook-consent 12/12, install-state 10/10, install-plan-boundary 3/3, consent-legacy-lock 41/41; fake-HOME 21/21 checks; full install suite parity with baseline. §14 raises the merge suite to 18/18 and the fake-HOME matrix to 26 checks | `evidence/m13-installer-durability.md`, `evidence/m15-ownership-corrections.md` |
+
+Installer limitations, stated separately: the home-config-level `instructions` loading is unverified
+in this environment (v2.4.2 reads only `~/.config/opencode/opencode.json`), no install was run against
+the owner's live config, and the pre-existing `doctor` / lifecycle / Trae suite failures were not
+reworked.
+
+## 14. Final ownership corrections
+
+Four independently reproduced ownership defects, fixed without widening ownership, changing the
+approved retirement set, or redesigning the installer. The Main Agent consolidation remains accepted
+and closed; `build.txt` was not touched.
+
+| Item | Outcome | Evidence |
+|---|---|---|
+| §1 retired registration ownership | `isRetiredEccRegistration` no longer uses substring matching. An entry is removed only when its reference is the exact template reference (`{file:commands/<name>.md}`, `{file:prompts/agents/<name>.txt}`, optional trailing `$ARGUMENTS`) or an absolute path resolving exactly to that file inside the managed root. `{file:/owner/commands/aside.md}` is preserved and reported | `evidence/m15-ownership-corrections.md`; fake-HOME `retired security present=false`, `foreign aside preserved` |
+| §2 owner runtime overrides | `OWNER_RUNTIME_FIELDS = ['model','variant','temperature','topP','permission','tools']` are taken from the owner entry even when the template defines them — the `tools` overwrite is the corrected defect. A body ECC cannot prove it owns is preserved whole and reported. Preserving an owner value cannot widen access | `evidence/m15-ownership-corrections.md`; `build tools={"bash":false,"write":true}` |
+| §3 portable instruction deduplication | Only the exact managed absolute path and the legacy relative `instructions/ECC-COMMON.md` are deduplicated. An unrelated `/owner/rules/ECC-COMMON.md` is kept | `evidence/m15-ownership-corrections.md`; `owner instruction preserved=true` |
+| §4 focused regression checks | Merge suite 13 → 18 cases (five added, one per defect); ownership 6/6; one isolated fake-HOME install/reinstall run at 26 checks | `evidence/m15-ownership-corrections.md` |
+| §5 limitations retained | Home-level instruction loading **UNVERIFIED**; JSONC synchronization skipped; historical install-suite failures unchanged; `npm run build:opencode` still exits 1 and no successful build is claimed | §10 above; `evidence/m15-ownership-corrections.md` |
+
+Unchanged and still true: 100-command retirement set, `intent-gate` retirement, ledger-derived
+ownership, drift-skip at preflight, no live configuration change, no commit, no push.
+
+One new preflight report case: a retired name re-pointed outside the managed root lands in
+`preserved` rather than `removed`, so the warning names it instead of the entry vanishing silently.
+

@@ -805,9 +805,13 @@ function runTests() {
         applyInstallPlan(plan);
         const installed = JSON.parse(fs.readFileSync(configPath, 'utf8'));
         const dormantConfig = { ...config, plugin: config.plugin.filter(plugin => plugin !== './plugins') };
+        const portableInstruction = path.join(plan.targetRoot, 'instructions', 'ECC-COMMON.md');
+        const managedSurface = Boolean(config.agent || config.command || config.skills);
         const expected = index === 0
-          ? { ...dormantConfig, skills: { ...config.skills, paths: ['./skills', '/custom/skills', '../other-skills'] } }
-          : dormantConfig;
+          ? { ...dormantConfig, skills: { ...config.skills, paths: ['./skills', '/custom/skills', '../other-skills'] }, instructions: [...(config.instructions || []), portableInstruction] }
+          : managedSurface
+            ? { ...dormantConfig, instructions: [...(config.instructions || []), portableInstruction] }
+            : dormantConfig;
         assert.deepStrictEqual(installed, expected);
         assert.strictEqual(fs.readFileSync(configSourcePath, 'utf8'), originalContent, 'repository template must stay unchanged');
         assert.ok(fs.existsSync(path.join(plan.targetRoot, 'skills', 'demo', 'SKILL.md')));
@@ -1237,12 +1241,13 @@ function runTests() {
       try {
         const enabledPlan = createOpenCodePlan(homeDir, 'enabled', true);
         applyInstallPlanDirect(enabledPlan);
+        const configPath = path.join(enabledPlan.targetRoot, 'opencode.json');
         const state = JSON.parse(fs.readFileSync(enabledPlan.installStatePath, 'utf8'));
         const pluginPath = path.join(enabledPlan.targetRoot, 'plugins', 'ecc-hooks.ts');
         if (scenario === 'modified-plugin') {
           fs.appendFileSync(pluginPath, '// user modification\n');
         } else if (scenario === 'modified-config') {
-          fs.appendFileSync(path.join(enabledPlan.targetRoot, 'opencode.json'), ' \n');
+          fs.appendFileSync(configPath, ' \n');
         } else if (scenario === 'missing-digest') {
           delete state.operations.find(operation => operation.destinationPath === pluginPath).contentSha256;
           writeJson(homeDir, path.relative(homeDir, enabledPlan.installStatePath), state);
@@ -1257,9 +1262,18 @@ function runTests() {
           writeJson(homeDir, path.relative(homeDir, enabledPlan.installStatePath), state);
         }
         const declinedPlan = createOpenCodePlan(homeDir, 'declined');
-        const before = snapshotFiles(homeDir);
-        assert.throws(() => applyInstallPlanDirect(declinedPlan), /OpenCode hook|OpenCode.*activation|OpenCode.*plugin/i);
-        assert.deepStrictEqual(snapshotFiles(homeDir), before, `No writes for ${scenario}`);
+        if (scenario === 'modified-config') {
+          // An edited managed config is a drift case: preflight preserves it with
+          // a warning instead of aborting the decline mid-install.
+          const driftedBytes = fs.readFileSync(configPath);
+          const result = applyInstallPlanDirect(declinedPlan);
+          assert.deepStrictEqual(fs.readFileSync(configPath), driftedBytes, 'No write to the drifted config');
+          assert.match((result.warnings || []).join('\n'), /Preserved user-modified managed file/);
+        } else {
+          const before = snapshotFiles(homeDir);
+          assert.throws(() => applyInstallPlanDirect(declinedPlan), /OpenCode hook|OpenCode.*activation|OpenCode.*plugin/i);
+          assert.deepStrictEqual(snapshotFiles(homeDir), before, `No writes for ${scenario}`);
+        }
       } finally {
         cleanup(homeDir);
       }

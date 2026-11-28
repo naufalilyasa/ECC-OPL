@@ -9,10 +9,7 @@ const { adaptAntigravityRule } = require('./antigravity-rule');
 const { adaptCopilotAgent } = require('./copilot-agent');
 const { adaptCopilotRule } = require('./copilot-rule');
 const { disableOpenCodeHookPluginRegistration, getDisabledOpenCodePluginContent, parseJsoncConfig } = require('./hook-consent');
-
-// Retired ECC agent registrations reference prompt files that install no longer
-// ships; keeping them in a merged config leaves a dangling {file:...} entry.
-const RETIRED_INTENT_GATE_PROMPT = 'prompts/agents/intent-gate.txt';
+const { isRetiredEccRegistration, resolvesInsideManagedRoot, retiredNames } = require('./retired-registrations');
 
 function rewriteCopilotWorkflowPaths(content, sourceRelativePath) {
   if (!/\.md$/i.test(sourceRelativePath)) return content;
@@ -109,9 +106,12 @@ function transformInstallContent(operation, content) {
  * Home install of the OpenCode config: the repository file is the canonical
  * template, but the destination may carry owner-managed keys (providers, models,
  * permissions, plugins, MCP servers, extra agents or commands). Overwrite only
- * the ECC-managed registration surfaces and keep everything else byte-stable.
- * Keys present in the destination but absent from the template are never deleted,
- * so retired definitions are not resurrected either.
+ * the ECC-managed registration fields and keep everything else.
+ *
+ * A matching registration name does not imply ownership of every nested
+ * property: `model`, `variant`, `permission`, `temperature` and any other key
+ * the template does not ship stay as the owner set them. A command whose
+ * template was customized is left untouched entirely.
  */
 function mergeOpenCodeHomeConfig(content, destinationPath) {
   const source = JSON.parse(content);
@@ -129,7 +129,8 @@ function mergeOpenCodeHomeConfig(content, destinationPath) {
       installed = JSON.parse(existing);
     } catch (error) {
       // Comments and owner formatting cannot survive a rewrite, so a JSONC
-      // destination is left byte-identical instead of being merged.
+      // destination is left byte-identical instead of being merged. Preflight
+      // skips it with a warning; this branch is the defensive backstop.
       parseJsoncConfig(existing, path.basename(destinationPath));
       return existing;
     }
@@ -147,6 +148,10 @@ function mergeOpenCodeHomeConfig(content, destinationPath) {
     if (sourceSkillPaths.length > 0) {
       fresh.skills = { ...source.skills, paths: sourceSkillPaths };
     }
+    fresh.instructions = mergePortableInstructionPaths(
+      fresh.instructions,
+      destinationPath ? path.dirname(destinationPath) : null,
+    );
     return `${JSON.stringify(fresh, null, 2)}\n`;
   }
 
@@ -157,16 +162,14 @@ function mergeOpenCodeHomeConfig(content, destinationPath) {
     const installedEntries = installed[key] && typeof installed[key] === 'object' && !Array.isArray(installed[key])
       ? installed[key]
       : {};
-    const nextEntries = { ...installedEntries, ...sourceEntries };
-    // A retired ECC registration left in the destination would point at a
-    // prompt file that stale-operation reconciliation deletes.
-    if (key === 'agent') {
-      for (const [name, entry] of Object.entries(nextEntries)) {
-        const referenced = entry && entry.prompt;
-        if (typeof referenced === 'string' && referenced.includes(RETIRED_INTENT_GATE_PROMPT)) {
-          delete nextEntries[name];
-        }
-      }
+    const nextEntries = { ...installedEntries };
+    for (const [name, sourceEntry] of Object.entries(sourceEntries)) {
+      nextEntries[name] = mergeRegistration(key, name, sourceEntry, installedEntries[name], destinationPath);
+    }
+    for (const [name, entry] of Object.entries(nextEntries)) {
+      // Only a registration that still carries the retired ECC file reference is
+      // removed; a same-named owner entry pointing elsewhere stays.
+      if (isRetiredEccRegistration(key, name, entry, destinationPath)) delete nextEntries[name];
     }
     merged[key] = nextEntries;
   }
@@ -180,8 +183,134 @@ function mergeOpenCodeHomeConfig(content, destinationPath) {
   if (nextSkillPaths.length > 0) {
     merged.skills = { ...(installed.skills || {}), paths: nextSkillPaths };
   }
+  merged.instructions = mergePortableInstructionPaths(
+    installed.instructions,
+    path.dirname(destinationPath),
+  );
 
   return `${JSON.stringify(merged, null, 2)}\n`;
 }
 
-module.exports = { transformInstallContent };
+/**
+ * Owner-controlled runtime overrides. The registration name never implies
+ * ownership of these, so they survive even when the template also defines them.
+ * Preserving them cannot widen access: a value the owner set stays in force.
+ */
+const OWNER_RUNTIME_FIELDS = Object.freeze([
+  'model', 'variant', 'temperature', 'topP', 'permission', 'tools',
+]);
+
+/** The field that carries the ECC-owned body of a registration. */
+function managedBodyField(kind) {
+  return kind === 'agent' ? 'prompt' : 'template';
+}
+
+/**
+ * Merge one registration: ECC re-synchronizes only the fields it ships, while
+ * owner runtime overrides and owner-authored bodies are kept.
+ *
+ * A body/prompt the owner wrote is not distinguishable from an ECC reference by
+ * name, so it is kept unless it resolves inside the ECC-managed directory of
+ * this config. That is the only ownership evidence available here; anything
+ * ambiguous is preserved and reported by the preflight inspection.
+ */
+function mergeRegistration(kind, name, sourceEntry, installedEntry, destinationPath) {
+  if (!isPlainObject(installedEntry)) return sourceEntry;
+  const bodyField = managedBodyField(kind);
+  const installedBody = installedEntry[bodyField];
+  if (typeof installedBody === 'string'
+    && installedBody !== sourceEntry[bodyField]
+    && !resolvesInsideManagedRoot(kind, installedEntry, destinationPath)) {
+    return installedEntry;
+  }
+  const merged = { ...sourceEntry };
+  for (const [field, value] of Object.entries(installedEntry)) {
+    if (OWNER_RUNTIME_FIELDS.includes(field) || !Object.hasOwn(sourceEntry, field)) {
+      merged[field] = value;
+    }
+  }
+  return merged;
+}
+
+const PORTABLE_INSTRUCTION_PATH = path.join('instructions', 'ECC-COMMON.md');
+
+/**
+ * Add the portable rule file to the supported `instructions` array, once.
+ *
+ * The entry is written as an absolute path: OpenCode v2.4.2 resolves only
+ * absolute entries (and silently ignores relative ones), and a home config is
+ * read regardless of which project is open.
+ *
+ * Only the managed reference is deduplicated -- the exact installed path, or the
+ * relative form an earlier v1.3 build wrote. An owner file that happens to share
+ * the basename (for example `/owner/rules/ECC-COMMON.md`) stays in the array.
+ */
+function mergePortableInstructionPaths(instructions, configRoot) {
+  const portable = configRoot
+    ? path.join(configRoot, PORTABLE_INSTRUCTION_PATH)
+    : PORTABLE_INSTRUCTION_PATH;
+  const normalized = entry => String(entry).split(path.sep).join('/');
+  const managed = new Set([normalized(portable), normalized(PORTABLE_INSTRUCTION_PATH)]);
+  const kept = Array.isArray(instructions)
+    ? instructions.filter(entry => !managed.has(normalized(entry)))
+    : [];
+  return [...kept, portable];
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * Preflight view of the merge, so ownership questions are answered before any
+ * write: whether the destination can be merged at all, which retired
+ * registrations will be removed, and which ECC-shaped entries cannot be proven
+ * ECC-owned and are therefore preserved and reported.
+ */
+function inspectOpenCodeHomeConfigMerge(sourceContent, destinationPath) {
+  const result = { skip: null, removed: [], preserved: [] };
+  if (!destinationPath || !fs.existsSync(destinationPath)) return result;
+
+  const existing = fs.readFileSync(destinationPath, 'utf8');
+  let installed;
+  try {
+    installed = JSON.parse(existing);
+  } catch (error) {
+    parseJsoncConfig(existing, path.basename(destinationPath));
+    result.skip = 'jsonc';
+    return result;
+  }
+  if (!isPlainObject(installed)) {
+    result.skip = 'not-an-object';
+    return result;
+  }
+
+  const source = JSON.parse(sourceContent);
+  for (const kind of ['agent', 'command']) {
+    const sourceEntries = isPlainObject(source[kind]) ? source[kind] : {};
+    const installedEntries = isPlainObject(installed[kind]) ? installed[kind] : {};
+    const bodyField = managedBodyField(kind);
+    for (const [name, entry] of Object.entries(installedEntries)) {
+      if (isRetiredEccRegistration(kind, name, entry, destinationPath)) {
+        result.removed.push(`${kind}:${name}`);
+        continue;
+      }
+      // An ECC-shaped reference ECC cannot prove it owns, an owner-authored body
+      // under a name the template also ships, or a retired name re-pointed
+      // elsewhere: keep it and say so.
+      const sourceEntry = sourceEntries[name];
+      const installedBody = entry && entry[bodyField];
+      const ownerBody = isPlainObject(sourceEntry)
+        && typeof installedBody === 'string'
+        && installedBody !== sourceEntry[bodyField];
+      const eccShaped = resolvesInsideManagedRoot(kind, entry, destinationPath);
+      const retiredButForeign = retiredNames(kind).includes(name) && !eccShaped;
+      if (ownerBody || retiredButForeign || (eccShaped && !isPlainObject(sourceEntry))) {
+        result.preserved.push(`${kind}:${name}`);
+      }
+    }
+  }
+  return result;
+}
+
+module.exports = { transformInstallContent, inspectOpenCodeHomeConfigMerge, PORTABLE_INSTRUCTION_PATH };

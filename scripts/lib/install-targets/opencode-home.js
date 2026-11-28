@@ -36,6 +36,24 @@ function isExpectedType(absolutePath, expectedType) {
   return expectedType === 'file' ? stat.isFile() : stat.isDirectory();
 }
 
+// A reinstall must not silently downgrade a config ECC created wholesale to a
+// shared file: uninstall would then leave it behind. The ledger is authoritative
+// when it already records this destination; only an unrecorded pre-existing file
+// is shared.
+function recordedHomeConfigOwnership(installStatePath, homeConfigPath) {
+  if (!installStatePath || !fs.existsSync(installStatePath)) return null;
+  let state;
+  try {
+    state = JSON.parse(fs.readFileSync(installStatePath, 'utf8'));
+  } catch (error) {
+    return null;
+  }
+  const recorded = (state && Array.isArray(state.operations) ? state.operations : [])
+    .find(operation => operation && operation.destinationPath
+      && path.resolve(operation.destinationPath) === path.resolve(homeConfigPath));
+  return recorded && recorded.ownership ? recorded.ownership : null;
+}
+
 function defaultValidateOpencodeHome(input = {}) {
   if (!input.homeDir && !os.homedir()) {
     return [
@@ -112,7 +130,8 @@ module.exports = createInstallTargetAdapter({
           sourceRelativePath: '.opencode/opencode.json',
           destinationPath: homeConfigPath,
           strategy: operation.strategy,
-          ownership: fs.existsSync(homeConfigPath) ? 'shared' : 'managed',
+          ownership: recordedHomeConfigOwnership(input.installStatePath, homeConfigPath)
+            || (fs.existsSync(homeConfigPath) ? 'shared' : 'managed'),
           contentTransform: 'opencode-home-config-merge',
         });
         return [operation, { ...homeConfigOperation, allowUnrecordedMerge: true }];

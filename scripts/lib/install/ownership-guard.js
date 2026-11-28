@@ -7,6 +7,7 @@ const path = require('path');
 const { readInstallState } = require('../install-state');
 const { assertWithinTrustedRoot } = require('../path-safety');
 const { hasEditedCodexUserConfig } = require('./codex-user-config');
+const { inspectOpenCodeHomeConfigMerge } = require('./content-transform');
 
 /**
  * A merge operation rewrites only the ECC-managed registration surfaces of the
@@ -132,10 +133,14 @@ function prepareUserOwnedFileGuard(plan, migration, recordedState) {
       && hasEditedCodexUserConfig(plan, operation, previousOperation);
     const drifted = !editedConfig && previousOperation
       && hasDriftedFromRecordedContent(plan, operation, previousOperation);
+    // The merge may write into an unrecorded destination, but it must not paper
+    // over an edited managed file: that is a different case, and preflight is
+    // where it has to be caught.
+    const mergeTarget = isNonDestructiveMerge(operation) && !drifted && !editedConfig;
     if (
       operation
       && operation.kind === 'copy-file'
-      && !isNonDestructiveMerge(operation)
+      && !mergeTarget
       && operation.destinationPath
       && pathExists(operation.destinationPath)
       && (!managedDestinations.has(comparablePath(operation.destinationPath)) || editedConfig || drifted)
@@ -148,10 +153,34 @@ function prepareUserOwnedFileGuard(plan, migration, recordedState) {
           : `Skipped user-owned file ${operation.destinationPath}: the existing file is not recorded in ECC install-state.`);
       continue;
     }
+    if (mergeTarget && operation.destinationPath && pathExists(operation.destinationPath)) {
+      const inspection = inspectOpenCodeHomeConfigMerge(
+        fs.readFileSync(operation.sourcePath, 'utf8'),
+        operation.destinationPath,
+      );
+      if (inspection.skip) {
+        skippedOperations.push(operation);
+        warnings.push(inspection.skip === 'jsonc'
+          ? `Preserved JSONC configuration ${operation.destinationPath}: ECC registration synchronization skipped because comments cannot survive a rewrite.`
+          : `Preserved configuration ${operation.destinationPath}: ECC registration synchronization skipped because its contents are not a JSON object.`);
+        continue;
+      }
+      if (inspection.removed.length > 0) {
+        warnings.push(`Removed retired ECC registrations from ${operation.destinationPath}: ${inspection.removed.join(', ')}.`);
+      }
+      if (inspection.preserved.length > 0) {
+        warnings.push(`Preserved ${inspection.preserved.length} registration(s) in ${operation.destinationPath} without ownership evidence: ${inspection.preserved.join(', ')}.`);
+      }
+    }
   }
 
   if (skippedOperations.length === 0) {
-    return { ...migration, managedDestinations, previousManagedOperations };
+    return {
+      ...migration,
+      managedDestinations,
+      previousManagedOperations,
+      warnings: [...((migration && migration.warnings) || []), ...warnings],
+    };
   }
 
   const skippedDestinations = new Set(

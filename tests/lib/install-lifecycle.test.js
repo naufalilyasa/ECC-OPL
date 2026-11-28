@@ -1999,6 +1999,12 @@ function runTests() {
         ...sourceConfig,
         plugin: sourceConfig.plugin.filter(plugin => plugin !== './plugins'),
         skills: { ...sourceConfig.skills, paths: ['./skills'] },
+        // The hook-disabled transform composes with the home config merge, which
+        // appends the portable instruction file as an absolute path.
+        instructions: [
+          ...sourceConfig.instructions,
+          path.join(targetRoot, 'instructions', 'ECC-COMMON.md'),
+        ],
       }, null, 2)}\n`;
       fs.mkdirSync(targetRoot, { recursive: true });
       fs.writeFileSync(destinationPath, expectedContent, 'utf8');

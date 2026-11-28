@@ -29,10 +29,13 @@ unregistered until explicitly requested.
 2. **Security is not optional** — validate at every trust boundary, never hardcode secrets.
 3. **Immutability** — where the codebase already follows it, return new objects and never mutate
    arguments or shared state. Match the conventions of the surrounding code.
-4. **Plan when the work needs it** — use `/plan` for multi-file, multi-session, or ambiguous work,
-   and whenever a workflow contract or the owner requires a plan. A small, authorized, reversible
+4. **Plan when the work needs it** — planning is determined by task complexity, impact, and the
+   governing workflow, not by file count. Use `/plan` when a workflow contract or the owner
+   requires it, or when the change is ambiguous or hard to reverse. A small, authorized, reversible
    change proceeds directly.
 5. **Smallest complete change** — no speculative abstractions, options, or cleanup.
+6. **Unanswered is not approval** — in non-interactive execution, unavailable owner input must not
+   be treated as authorization for a material unresolved decision. State what is blocked.
 
 ## Progressive disclosure
 
@@ -75,8 +78,9 @@ do not remediate it.
 
 ## Testing
 
-Minimum coverage 80% for code that has a suite; docs, config, prompts, and generated files are
-exempt. All three layers where applicable: unit, integration, E2E.
+Coverage follows the applicable project or workflow requirement; where none is declared, 80% for
+code that has a suite. Docs, config, prompts, and generated files are exempt. All three layers
+where applicable: unit, integration, E2E.
 
 Cycle: RED (test fails for the intended reason) → GREEN (smallest fix) → refactor (tests
 stay green). When a check fails, verify test isolation and mocks before editing the
@@ -86,10 +90,12 @@ Report what was actually executed. Never claim a test, build, or lint that did n
 
 ## Workflow
 
-Required when the change binds a work item or runs under a workflow command; both define their own
-gates, and those gates are not weakened by this section.
+Required when the change runs under a workflow command, and that command defines its own gates;
+those gates are not weakened by this section. Binding a UWW work item records the work; it does not
+by itself impose every stage below. Apply the stages the task or the governing workflow requires.
 
-1. **Plan** — bind a UWW work item, write the plan, get owner approval before implementing.
+1. **Plan** — for work that needs a plan: bind a UWW work item, write the plan, get owner approval
+   before implementing.
 2. **Implement** — test-first for behaviour, keep the diff to the requested scope.
 3. **Review** — fresh-eyes review for correctness, security, and maintainability.
 4. **Verify** — run the project's real gates; record the commands and their results.

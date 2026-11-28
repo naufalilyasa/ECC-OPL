@@ -9,15 +9,28 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { transformInstallContent } = require('../../scripts/lib/install/content-transform');
+const {
+  transformInstallContent,
+  inspectOpenCodeHomeConfigMerge,
+} = require('../../scripts/lib/install/content-transform');
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'opencode-home-merge-'));
 
 const TEMPLATE = {
   $schema: './schema.json',
   agent: {
-    build: { model: 'template-model', prompt: '{file:./prompts/agents/build.txt}' },
-    planner: { mode: 'subagent' },
+    build: {
+      description: 'Primary coding agent',
+      mode: 'primary',
+      tools: { write: true, edit: true, bash: true, read: true },
+      prompt: '{file:prompts/agents/build.txt}',
+    },
+    'code-reviewer': {
+      description: 'Review specialist',
+      mode: 'subagent',
+      tools: { read: true, bash: true, write: false, edit: false },
+      prompt: '{file:prompts/agents/code-reviewer.txt}',
+    },
   },
   command: {
     plan: { template: '{file:commands/plan.md}' },
@@ -61,12 +74,21 @@ function test(name, fn) {
 test('fresh install writes the template with the home skills path', () => {
   const merged = run(path.join(tmpRoot, 'missing/opencode.json'));
   assert.deepStrictEqual(merged.skills.paths, ['./skills']);
-  assert.deepStrictEqual(merged.instructions, ['AGENTS.md']);
-  assert.ok(merged.agent.build);
+  assert.ok(merged.agent.build.prompt, 'ECC registration is written');
   assert.strictEqual(merged.permission['*'], 'allow');
 });
 
-test('owner-managed keys survive the merge', () => {
+test('fresh install adds the portable instruction file once', () => {
+  const root = path.join(tmpRoot, 'missing-instructions');
+  const merged = run(path.join(root, 'opencode.json'));
+  assert.deepStrictEqual(merged.instructions, [
+    'AGENTS.md',
+    path.join(root, 'instructions', 'ECC-COMMON.md'),
+  ]);
+  assert.ok(path.isAbsolute(merged.instructions[1]), 'OpenCode resolves only absolute entries');
+});
+
+test('owner-managed top-level keys survive the merge', () => {
   const destinationPath = writeDestination('owner.json', {
     $schema: './schema.json',
     provider: { 'my-gateway': { models: { foo: {} } } },
@@ -88,39 +110,186 @@ test('owner-managed keys survive the merge', () => {
   assert.deepStrictEqual(merged.mcp, { owner: { type: 'local', command: ['owner'] } });
   assert.deepStrictEqual(merged.agent['my-agent'], { model: 'owner-model' });
   assert.deepStrictEqual(merged.command['my-command'], { template: 'do the thing' });
-  assert.deepStrictEqual(merged.instructions, ['AGENTS.md', 'OWNER-NOTES.md']);
+  assert.deepStrictEqual(merged.instructions, [
+    'AGENTS.md',
+    'OWNER-NOTES.md',
+    path.join(tmpRoot, 'instructions', 'ECC-COMMON.md'),
+  ]);
   assert.deepStrictEqual(merged.skills.paths, ['./skills', './extra-skills']);
+});
+
+test('a matching agent name does not take ownership of its model or variant', () => {
+  const destinationPath = writeDestination('agent-overrides.json', {
+    agent: {
+      build: { model: 'anthropic/claude-opus', variant: 'high', permission: { edit: 'ask' } },
+      'code-reviewer': { model: 'anthropic/claude-haiku', permission: { bash: 'deny' } },
+    },
+    skills: { paths: ['./skills'] },
+  });
+  const merged = run(destinationPath);
+
+  assert.strictEqual(merged.agent.build.model, 'anthropic/claude-opus');
+  assert.strictEqual(merged.agent.build.variant, 'high');
+  assert.deepStrictEqual(merged.agent.build.permission, { edit: 'ask' });
+  assert.strictEqual(merged.agent['code-reviewer'].model, 'anthropic/claude-haiku');
+  assert.deepStrictEqual(merged.agent['code-reviewer'].permission, { bash: 'deny' });
+  // ECC still owns the registration fields the template ships.
+  assert.strictEqual(merged.agent.build.prompt, '{file:prompts/agents/build.txt}');
+  assert.deepStrictEqual(merged.agent.build.tools, TEMPLATE.agent.build.tools);
 });
 
 test('ECC-managed registrations are synchronized from the template', () => {
   const destinationPath = writeDestination('stale.json', {
-    agent: { build: { model: 'old-model' } },
-    command: { plan: { template: 'old plan' } },
+    agent: { build: { description: 'old', mode: 'subagent' } },
+    command: { plan: { template: '{file:commands/plan.md}' } },
     skills: { paths: ['./skills'] },
   });
   const merged = run(destinationPath);
-  assert.strictEqual(merged.agent.build.model, 'template-model');
-  assert.deepStrictEqual(merged.agent.planner, { mode: 'subagent' });
+  assert.strictEqual(merged.agent.build.description, 'Primary coding agent');
+  assert.strictEqual(merged.agent.build.mode, 'primary');
+  assert.deepStrictEqual(merged.agent['code-reviewer'], TEMPLATE.agent['code-reviewer']);
   assert.deepStrictEqual(merged.command.plan, { template: '{file:commands/plan.md}' });
   assert.deepStrictEqual(merged.command.tdd, { template: '{file:commands/tdd.md}' });
 });
 
-test('retired definitions absent from the template are never restored', () => {
-  const destinationPath = writeDestination('retired.json', {
-    agent: {},
-    command: { aside: { template: '{file:commands/aside.md}' } },
+test('a customized command body is preserved', () => {
+  const destinationPath = writeDestination('custom-command.json', {
+    command: { plan: { template: 'owner rewrote this\n$ARGUMENTS', description: 'mine' } },
     skills: { paths: ['./skills'] },
   });
   const merged = run(destinationPath);
+  assert.strictEqual(merged.command.plan.template, 'owner rewrote this\n$ARGUMENTS');
+  assert.strictEqual(merged.command.plan.description, 'mine');
+  assert.deepStrictEqual(merged.command.tdd, { template: '{file:commands/tdd.md}' });
+});
+
+test('confirmed retired ECC registrations are removed, owner entries are not', () => {
+  const destinationPath = writeDestination('retired.json', {
+    agent: {
+      'intent-gate': { prompt: '{file:prompts/agents/intent-gate.txt}' },
+      custom: { prompt: '{file:prompts/agents/custom.txt}' },
+    },
+    command: {
+      aside: { template: '{file:commands/aside.md}' },
+      'my-command': { template: 'do the thing' },
+    },
+    skills: { paths: ['./skills'] },
+  });
+  const merged = run(destinationPath);
+
   assert.ok(!Object.hasOwn(merged.agent, 'intent-gate'));
-  // Destination-only keys are preserved; the template never deletes them.
-  assert.ok(Object.hasOwn(merged.command, 'aside'));
+  assert.ok(!Object.hasOwn(merged.command, 'aside'));
+  assert.ok(Object.hasOwn(merged.agent, 'custom'), 'owner agent preserved');
+  assert.ok(Object.hasOwn(merged.command, 'my-command'), 'owner command preserved');
+  assert.ok(merged.agent.build, 'ECC registrations are synchronized');
+});
+
+test('preflight reports retired removals and preserved unowned registrations', () => {
+  const destinationPath = writeDestination('inspect.json', {
+    agent: { 'intent-gate': { prompt: '{file:prompts/agents/intent-gate.txt}' } },
+    command: {
+      aside: { template: '{file:commands/aside.md}' },
+      'custom-ecc': { template: '{file:commands/custom-ecc.md}' },
+    },
+  });
+  const inspection = inspectOpenCodeHomeConfigMerge(templateJson, destinationPath);
+  assert.strictEqual(inspection.skip, null);
+  assert.deepStrictEqual(inspection.removed.sort(), ['agent:intent-gate', 'command:aside']);
+  assert.deepStrictEqual(inspection.preserved, ['command:custom-ecc']);
+});
+
+test('a retired name pointing outside the managed root belongs to the owner', () => {
+  const destinationPath = writeDestination('retired-owner.json', {
+    command: {
+      aside: { template: '{file:/owner/commands/aside.md}' },
+      plan: { template: '{file:commands/plan.md}' },
+    },
+    skills: { paths: ['./skills'] },
+  });
+  const merged = run(destinationPath);
+
+  assert.deepStrictEqual(merged.command.aside, { template: '{file:/owner/commands/aside.md}' });
+  const inspection = inspectOpenCodeHomeConfigMerge(templateJson, destinationPath);
+  assert.deepStrictEqual(inspection.removed, []);
+  assert.deepStrictEqual(inspection.preserved, ['command:aside']);
+});
+
+test('owner tool restrictions survive even when the template defines tools', () => {
+  const destinationPath = writeDestination('agent-tools.json', {
+    agent: {
+      build: {
+        model: 'anthropic/claude-opus',
+        variant: 'high',
+        temperature: 0.1,
+        permission: { edit: 'ask' },
+        tools: { bash: false, write: true },
+      },
+    },
+    skills: { paths: ['./skills'] },
+  });
+  const merged = run(destinationPath);
+
+  assert.deepStrictEqual(merged.agent.build.tools, { bash: false, write: true });
+  assert.strictEqual(merged.agent.build.model, 'anthropic/claude-opus');
+  assert.strictEqual(merged.agent.build.variant, 'high');
+  assert.strictEqual(merged.agent.build.temperature, 0.1);
+  assert.deepStrictEqual(merged.agent.build.permission, { edit: 'ask' });
+  assert.strictEqual(merged.agent.build.prompt, '{file:prompts/agents/build.txt}');
+});
+
+test('an owner instruction sharing the portable basename is preserved', () => {
+  const destinationPath = writeDestination('owner-instruction.json', {
+    instructions: ['AGENTS.md', '/owner/rules/ECC-COMMON.md'],
+    skills: { paths: ['./skills'] },
+  });
+  const merged = run(destinationPath);
+
+  assert.deepStrictEqual(merged.instructions, [
+    'AGENTS.md',
+    '/owner/rules/ECC-COMMON.md',
+    path.join(tmpRoot, 'instructions', 'ECC-COMMON.md'),
+  ]);
+});
+
+test('the managed portable instruction is deduplicated on reinstall', () => {
+  const destinationPath = writeDestination('portable-idempotent.json', {
+    instructions: ['AGENTS.md'],
+    skills: { paths: ['./skills'] },
+  });
+  const first = run(destinationPath);
+  fs.writeFileSync(destinationPath, JSON.stringify(first));
+  const second = run(destinationPath);
+
+  const managed = path.join(tmpRoot, 'instructions', 'ECC-COMMON.md');
+  assert.strictEqual(second.instructions.filter(entry => entry === managed).length, 1);
+  assert.deepStrictEqual(second, first);
+});
+
+test('an earlier relative managed reference is replaced, not duplicated', () => {
+  const destinationPath = writeDestination('portable-relative.json', {
+    instructions: ['AGENTS.md', 'instructions/ECC-COMMON.md'],
+    skills: { paths: ['./skills'] },
+  });
+  const merged = run(destinationPath);
+
+  assert.deepStrictEqual(merged.instructions, [
+    'AGENTS.md',
+    path.join(tmpRoot, 'instructions', 'ECC-COMMON.md'),
+  ]);
+});
+
+test('preflight reports a JSONC destination as an explicit synchronisation skip', () => {
+  const jsonc = '{\n  // owner note\n  "plugin": ["user-plugin"],\n}\n';
+  const destinationPath = writeDestination('inspect-jsonc.json', jsonc);
+  const inspection = inspectOpenCodeHomeConfigMerge(templateJson, destinationPath);
+  assert.strictEqual(inspection.skip, 'jsonc');
+  assert.deepStrictEqual(inspection.removed, []);
 });
 
 test('merge is idempotent', () => {
   const destinationPath = writeDestination('idempotent.json', {
     provider: { keep: true },
-    agent: {},
+    agent: { build: { model: 'keep-me' } },
     skills: { paths: ['./skills'] },
   });
   const first = run(destinationPath);
@@ -145,19 +314,6 @@ test('JSONC destination is left byte-identical', () => {
     ),
     jsonc,
   );
-});
-
-test('retired ECC agent registrations are not carried into the merge', () => {
-  const destinationPath = writeDestination('retired.json', JSON.stringify({
-    agent: {
-      'intent-gate': { prompt: '{file:prompts/agents/intent-gate.txt}' },
-      custom: { prompt: '{file:prompts/agents/custom.txt}' },
-    },
-  }));
-  const merged = run(destinationPath);
-  assert.ok(!('intent-gate' in merged.agent));
-  assert.ok(merged.agent.custom, 'owner agents are preserved');
-  assert.ok(merged.agent.build, 'ECC registrations are synchronized');
 });
 
 test('content without a managed surface is passed through untouched', () => {

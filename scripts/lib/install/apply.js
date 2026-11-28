@@ -542,6 +542,10 @@ function assertOpenCodeHookDeactivationReady(plan, options = {}) {
     }
     const recorded = previous.get(key);
     if (inactive && (kind === 'plugin' || options.allowVerifiedLegacyRemoval || !recorded)) continue;
+    // The home config merge is additive and the activation is already inactive,
+    // so a byte-level owner edit is not a deactivation conflict. The ownership
+    // guard still skips a drifted managed file and warns.
+    if (inactive && replacement && replacement.allowUnrecordedMerge === true) continue;
     if (options.allowVerifiedLegacyRemoval && recorded) {
       const verified = verifyManagedLegacyFile(recorded, {
         targetRoot: plan.targetRoot, installStatePath: plan.installStatePath,
