@@ -124,6 +124,7 @@ function canvasCss() {
   .mode-group button{font:inherit;font-size:11.5px;color:var(--text2);background:none;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
   .mode-group button[aria-pressed="true"]{background:var(--bg4);color:var(--text)}
   .mode-group button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .mode-group button[aria-disabled="true"],.toggle[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 
   .icon-btn{height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:11.5px;display:flex;align-items:center;gap:5px;transition:all .12s}
   .icon-btn:hover{border-color:var(--border-light);color:var(--text);background:var(--bg4)}
@@ -431,7 +432,15 @@ function canvasClientJs() {
       : 'Waiting for the annotation SDK in the live app - add the canvas dev-server adapter';
   }
   function setMode(next) {
-    if (!sdkReady) return;
+    // A dead control that silently does nothing reads as a broken button; say why.
+    if (!sdkReady) {
+      const n = $('staleNotice');
+      if (n) {
+        n.textContent = 'The preview app never connected its annotation SDK. Reload the canvas; if it stays dead, the app layout is missing the sdk include.';
+        n.hidden = false;
+      }
+      return;
+    }
     mode = next === 'interact' || next === 'edit' ? next : 'annotate';
     renderAnnotate();
     postToFrame({ type: 'pc:set-mode', mode });

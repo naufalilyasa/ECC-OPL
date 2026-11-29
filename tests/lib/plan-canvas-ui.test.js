@@ -80,7 +80,9 @@ function runTests() {
 
   if (test('annotate mode waits for the SDK in live previews', () => {
     assert.ok(js.includes("let sdkReady = boot.previewMode !== 'framework-native';"), 'artifact mode starts ready');
-    assert.ok(js.includes("if (!sdkReady) return;"), 'setAnnotate refused until the app greets the canvas');
+    assert.ok(js.includes('if (!sdkReady) {'), 'setMode refuses until the app greets the canvas');
+    assert.ok(js.includes("n.hidden = false;"), 'refusal surfaces a visible reason instead of a dead control');
+    assert.ok(css.includes('.mode-group button[aria-disabled="true"]'), 'disabled mode buttons look disabled');
     assert.ok(js.includes("msg.type === 'pc:ready'"), 'readiness handshake handled');
     assert.ok(js.includes('add the canvas dev-server adapter'), 'toggle explains how to enable it');
   })) passed++; else failed++;
