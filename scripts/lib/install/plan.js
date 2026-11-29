@@ -13,7 +13,12 @@ const {
   materializeManagedHooks,
 } = require('./claude-settings');
 
-const EXCLUDED_GENERATED_SOURCE_SUFFIXES = ['/ecc-install-state.json', '/ecc/install-state.json'];
+const EXCLUDED_GENERATED_SOURCE_SUFFIXES = [
+  '/ecc-install-state.json',
+  '/ecc/install-state.json',
+  // Runtime log written by the hook runtime inside the repo; it is state, not configuration.
+  '.opencode/intent-gate.log',
+];
 const IGNORED_DIRECTORY_NAMES = new Set([
   'node_modules',
   '.git',

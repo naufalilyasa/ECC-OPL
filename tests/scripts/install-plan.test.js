@@ -206,6 +206,15 @@ function runTests() {
     }
   })) passed++; else failed++;
 
+  if (test('does not ship the hook runtime log from .opencode as an asset', () => {
+    const result = run(['--json', '--target', 'opencode', '--modules', 'platform-configs']);
+    assert.strictEqual(result.code, 0, result.stderr);
+    const parsed = JSON.parse(result.stdout);
+    const paths = (parsed.operations || []).map(operation => operation.sourceRelativePath);
+    assert.ok(!paths.some(p => p && p.endsWith('intent-gate.log')), 'runtime log excluded');
+    assert.ok(paths.includes('.opencode/opencode.json'), 'sibling config still installed');
+  })) passed++; else failed++;
+
   if (test('fails on unknown arguments', () => {
     const result = run(['--unknown-flag']);
     assert.strictEqual(result.code, 1);
