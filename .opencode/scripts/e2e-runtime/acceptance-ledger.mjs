@@ -297,29 +297,88 @@ function safeEvidenceRead(root, rel) {
 // Playwright reporter artifact parser (supported formats: structured JSON or
 // the V2.0 `# PLAYWRIGHT REPORTER` key/value log). Outcome is derived from the
 // artifact bytes, never from a caller-provided PASS summary.
+//
+// E2E-09: normalization is explicit and typed. A value that is missing,
+// malformed, contradictory or of an unsupported shape becomes `null` and is
+// recorded in `malformed` — nothing is coerced by JavaScript truthiness, and
+// eligibility is decided downstream only on explicitly positive fields.
+// Supported legacy spellings, normalized here (never silently accepted):
+//   status:        "PASS" | "FAIL" | "BLOCKED" (case-insensitive)
+//   exit_code:     integer number, or decimal-integer string (fractions rejected)
+//   assertion_kind: "behavioral" | "visibility-only" | "none" (case-insensitive);
+//                  JSON alias `assertion` accepted, substring matching rejected
+//   test_count:    non-negative integer number, or decimal-integer string ("0.5" rejected)
+//   skipped:       boolean, or the exact strings "true"/"false" (case-insensitive)
+//   test_id/command: non-empty strings, optional
+const REPORTER_STATUSES = Object.freeze(['PASS', 'FAIL', 'BLOCKED'])
+const REPORTER_ASSERTIONS = Object.freeze(['behavioral', 'visibility-only', 'none'])
+
+function reporterIntegerField(value) {
+  if (typeof value === 'number') return Number.isInteger(value) ? value : null
+  if (typeof value === 'string' && /^[+-]?\d+$/.test(value.trim())) {
+    return Number.parseInt(value.trim(), 10)
+  }
+  return null
+}
+
+function reporterStatusField(value) {
+  if (typeof value !== 'string') return null
+  const s = value.trim().toUpperCase()
+  return REPORTER_STATUSES.includes(s) ? s : null
+}
+
+function reporterAssertionField(value) {
+  if (typeof value !== 'string') return null
+  const s = value.trim().toLowerCase()
+  return REPORTER_ASSERTIONS.includes(s) ? s : null
+}
+
+function reporterSkippedField(value) {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'string') {
+    const s = value.trim().toLowerCase()
+    if (s === 'true') return true
+    if (s === 'false') return false
+  }
+  return null
+}
+
+function reporterTextField(value) {
+  return typeof value === 'string' && value.trim().length > 0 ? value : null
+}
+
 function parseReporter(bytes, name = '') {
   const text = Buffer.isBuffer(bytes) ? bytes.toString('utf8') : String(bytes)
   let raw
   if (name.endsWith('.json') || /^\s*[{[]/.test(text)) {
     try { raw = JSON.parse(text) } catch { return null }
     if (!raw || typeof raw !== 'object') return null
-    return {
-      status: raw.status, exit_code: raw.exit_code ?? raw.exitCode,
-      assertion_kind: raw.assertion_kind ?? raw.assertionKind ?? raw.assertion,
-      test_count: raw.test_count ?? raw.testCount,
-      skipped: raw.skipped, test_id: raw.test_id ?? raw.testId, command: raw.command,
+  } else {
+    if (!/PLAYWRIGHT REPORTER/i.test(text)) return null
+    const get = (key) => {
+      const m = new RegExp('^' + key + ':\\s*(.+)$', 'im').exec(text)
+      return m ? m[1].trim() : null
+    }
+    raw = {
+      status: get('status'), exit_code: get('exit_code'), assertion: get('assertion'),
+      test_count: get('test_count'), skipped: get('skipped'),
+      test_id: get('test_id'), command: get('command'),
     }
   }
-  if (!/PLAYWRIGHT REPORTER/i.test(text)) return null
-  const get = (key) => {
-    const m = new RegExp('^' + key + ':\\s*(.+)$', 'im').exec(text)
-    return m ? m[1].trim() : null
-  }
-  const status = get('status'), exit = get('exit_code'), assertion = get('assertion')
-  const count = get('test_count'), skipped = get('skipped')
-  if (!status || exit === null || !assertion || count === null || skipped === null) return null
-  return { status, exit_code: Number(exit), assertion_kind: assertion.includes('behavioral') ? 'behavioral' : assertion,
-    test_count: Number(count), skipped: /^true$/i.test(skipped), test_id: get('test_id'), command: get('command') }
+  const status = reporterStatusField(raw.status)
+  const exit_code = reporterIntegerField(raw.exit_code ?? raw.exitCode)
+  const assertion_kind = reporterAssertionField(raw.assertion_kind ?? raw.assertionKind ?? raw.assertion)
+  const test_count = reporterIntegerField(raw.test_count ?? raw.testCount)
+  const skipped = reporterSkippedField(raw.skipped)
+  const test_id = reporterTextField(raw.test_id ?? raw.testId)
+  const command = reporterTextField(raw.command)
+  const malformed = []
+  if (status === null) malformed.push('status')
+  if (exit_code === null) malformed.push('exit_code')
+  if (assertion_kind === null) malformed.push('assertion_kind')
+  if (test_count === null) malformed.push('test_count')
+  if (skipped === null) malformed.push('skipped')
+  return { status, exit_code, assertion_kind, test_count, skipped, test_id, command, malformed }
 }
 function normalizeSpec(p) {
   if (typeof p !== 'string') return null
@@ -338,105 +397,114 @@ export function verifyExecutionEvidence({
   specRoot, runKey = 'happy', authorizedTarget = 'E2E_NONPROD_LOCAL_FIXTURE',
 } = {}) {
   const read = safeEvidenceRead(evidenceRoot, evidencePath)
-  if (!read.ok) return { ok: false, code: read.code }
+  if (!read.ok) return { ok: false, eligible: false, code: read.code }
   const actualSha = sha(read.bytes)
   if (typeof expectedSha256 !== 'string' || !HEX64.test(expectedSha256) || actualSha !== expectedSha256) {
-    return { ok: false, code: 'EVIDENCE_SHA_MISMATCH', actual_sha256: actualSha }
+    return { ok: false, eligible: false, code: 'EVIDENCE_SHA_MISMATCH', actual_sha256: actualSha }
   }
   let body
   try { body = JSON.parse(read.bytes.toString('utf8')) } catch {
-    return { ok: false, code: 'EVIDENCE_NOT_JSON' }
+    return { ok: false, eligible: false, code: 'EVIDENCE_NOT_JSON' }
   }
   if (body?.scenario_id !== 'C04' && !Array.isArray(body?.acceptance)) {
-    return { ok: false, code: 'EVIDENCE_SCHEMA_INVALID' }
+    return { ok: false, eligible: false, code: 'EVIDENCE_SCHEMA_INVALID' }
   }
   if (Array.isArray(body.acceptance) && !body.acceptance.includes('C04')) {
-    return { ok: false, code: 'EVIDENCE_SCENARIO_UNBOUND' }
+    return { ok: false, eligible: false, code: 'EVIDENCE_SCENARIO_UNBOUND' }
   }
   const run = body?.runs?.[runKey]
-  if (!run || typeof run !== 'object') return { ok: false, code: 'PLAYWRIGHT_RUN_MISSING' }
+  if (!run || typeof run !== 'object') return { ok: false, eligible: false, code: 'PLAYWRIGHT_RUN_MISSING' }
   if (run.executionMethod !== 'real_playwright_scratch') {
-    return { ok: false, code: 'NOT_REAL_PLAYWRIGHT' }
+    return { ok: false, eligible: false, code: 'NOT_REAL_PLAYWRIGHT' }
   }
-  if (run.targetLabel !== authorizedTarget) return { ok: false, code: 'TARGET_NOT_AUTHORIZED' }
+  if (run.targetLabel !== authorizedTarget) return { ok: false, eligible: false, code: 'TARGET_NOT_AUTHORIZED' }
   if (typeof body.spec !== 'string' || body.spec.length === 0) {
-    return { ok: false, code: 'SPEC_IDENTITY_MISSING' }
+    return { ok: false, eligible: false, code: 'SPEC_IDENTITY_MISSING' }
   }
   // SPEC IDENTITY IS MANDATORY and comes from the registry/approved proposal,
   // never from optional caller text. An evidence file presenting an unrelated
   // spec cannot qualify, even if every other field is positive.
   if (typeof specPath !== 'string' || specPath.length === 0) {
-    return { ok: false, code: 'SPEC_IDENTITY_UNBOUND' }
+    return { ok: false, eligible: false, code: 'SPEC_IDENTITY_UNBOUND' }
   }
   const expectedSpec = normalizeSpec(specPath)
   if (expectedSpec === null || normalizeSpec(body.spec) !== expectedSpec) {
-    return { ok: false, code: 'SPEC_IDENTITY_MISMATCH', expected: expectedSpec, observed: body.spec }
+    return { ok: false, eligible: false, code: 'SPEC_IDENTITY_MISMATCH', expected: expectedSpec, observed: body.spec }
   }
   if (typeof specSha256 !== 'string' || !HEX64.test(specSha256)) {
-    return { ok: false, code: 'SPEC_DIGEST_MISSING' }
+    return { ok: false, eligible: false, code: 'SPEC_DIGEST_MISSING' }
   }
   if (body.spec_sha256 !== specSha256) {
-    return { ok: false, code: 'SPEC_DIGEST_MISMATCH', expected: specSha256, observed: body.spec_sha256 }
+    return { ok: false, eligible: false, code: 'SPEC_DIGEST_MISMATCH', expected: specSha256, observed: body.spec_sha256 }
   }
   // Verify the real spec bytes under the trusted repository root.
   if (typeof specRoot === 'string' && specRoot.length > 0) {
     const specRead = safeEvidenceRead(specRoot, specPath)
-    if (!specRead.ok) return { ok: false, code: 'SPEC_FILE_MISSING', reason: specRead.code }
+    if (!specRead.ok) return { ok: false, eligible: false, code: 'SPEC_FILE_MISSING', reason: specRead.code }
     if (sha(specRead.bytes) !== specSha256) {
-      return { ok: false, code: 'SPEC_FILE_DIGEST_MISMATCH', expected: specSha256 }
+      return { ok: false, eligible: false, code: 'SPEC_FILE_DIGEST_MISMATCH', expected: specSha256 }
     }
   }
   if (typeof testNode !== 'string' || testNode.length === 0) {
-    return { ok: false, code: 'TEST_NODE_UNBOUND' }
+    return { ok: false, eligible: false, code: 'TEST_NODE_UNBOUND' }
   }
   if (body.test_node !== testNode) {
-    return { ok: false, code: 'TEST_NODE_MISMATCH', expected: testNode, observed: body.test_node }
+    return { ok: false, eligible: false, code: 'TEST_NODE_MISMATCH', expected: testNode, observed: body.test_node }
   }
   // Recompute artifact hashes AND parse a supported reporter artifact. A valid
   // hash on arbitrary text is not execution evidence.
   const artifacts = Array.isArray(run.artifacts) ? run.artifacts : []
-  if (artifacts.length === 0) return { ok: false, code: 'RUNNER_ARTIFACTS_EMPTY' }
+  if (artifacts.length === 0) return { ok: false, eligible: false, code: 'RUNNER_ARTIFACTS_EMPTY' }
   let reporter = null
   for (const a of artifacts) {
     const p = safeEvidenceRead(evidenceRoot, a.path)
-    if (!p.ok) return { ok: false, code: 'RUNNER_ARTIFACT_MISSING', artifact: a.path }
+    if (!p.ok) return { ok: false, eligible: false, code: 'RUNNER_ARTIFACT_MISSING', artifact: a.path }
     if (sha(p.bytes) !== a.sha256 || p.bytes.length !== a.bytes) {
-      return { ok: false, code: 'RUNNER_ARTIFACT_HASH_MISMATCH', artifact: a.path }
+      return { ok: false, eligible: false, code: 'RUNNER_ARTIFACT_HASH_MISMATCH', artifact: a.path }
     }
     const parsed = parseReporter(p.bytes, a.path)
     if (parsed && !reporter) reporter = { ...parsed, path: a.path }
   }
-  if (!reporter) return { ok: false, code: 'REPORTER_ARTIFACT_INVALID' }
+  if (!reporter) return { ok: false, code: 'REPORTER_ARTIFACT_INVALID', eligible: false }
   // Outcome, counts and test identity come from the parsed execution artifact.
   if (reporter.test_id && reporter.test_id !== testId) {
-    return { ok: false, code: 'REPORTER_TEST_ID_MISMATCH', expected: testId, observed: reporter.test_id }
+    return { ok: false, code: 'REPORTER_TEST_ID_MISMATCH', expected: testId, observed: reporter.test_id, eligible: false }
   }
-  if (!Number.isFinite(reporter.test_count) || reporter.test_count < 0) {
-    return { ok: false, code: 'REPORTER_TEST_COUNT_INVALID' }
+  // E2E-09: malformed, missing or unsupported mandatory reporter fields are
+  // rejected outright — they can never fall through to a permissive verdict.
+  if (reporter.malformed.length > 0) {
+    return { ok: false, code: 'REPORTER_FIELDS_MALFORMED', fields: reporter.malformed, eligible: false }
   }
-  const exit = Number(reporter.exit_code)
-  if (!Number.isFinite(exit)) return { ok: false, code: 'REPORTER_EXIT_INVALID' }
-  const assertion = typeof reporter.assertion_kind === 'string' ? reporter.assertion_kind : ''
-  if (!['behavioral', 'visibility-only', 'none'].includes(assertion)) {
-    return { ok: false, code: 'REPORTER_ASSERTION_INVALID', observed: assertion }
+  if (!Number.isInteger(reporter.test_count) || reporter.test_count < 0) {
+    return { ok: false, code: 'REPORTER_TEST_COUNT_INVALID', eligible: false }
   }
+  const exit = reporter.exit_code
+  if (!Number.isInteger(exit)) return { ok: false, code: 'REPORTER_EXIT_INVALID', eligible: false }
+  if (reporter.assertion_kind === null) {
+    return { ok: false, code: 'REPORTER_ASSERTION_INVALID', observed: reporter.assertion_kind, eligible: false }
+  }
+  // Explicit positive eligibility (E2E-09): PASS_VERIFIED requires every
+  // mandatory semantic field to be present, well-typed and positive. There is
+  // no permissive fallback: "not proven bad" is never "proven good".
   const verdict = reporter.skipped === true || reporter.test_count === 0 ? 'NOT_EXECUTED'
-    : exit !== 0 || reporter.status === 'FAIL' ? 'FAIL'
-      : assertion !== 'behavioral' ? 'PASS_UNVERIFIED' : 'PASS_VERIFIED'
-  const eligible = verdict === 'PASS_VERIFIED' && reporter.skipped !== true
+    : reporter.status === 'BLOCKED' ? 'BLOCKED'
+      : reporter.status === 'FAIL' || exit !== 0 ? 'FAIL'
+        : reporter.assertion_kind !== 'behavioral' ? 'PASS_UNVERIFIED'
+          : reporter.status === 'PASS' ? 'PASS_VERIFIED' : 'PASS_UNVERIFIED'
+  const eligible = verdict === 'PASS_VERIFIED'
   if (typeof testId === 'string' && testId.length > 0
       && !(typeof body.test_id === 'string' ? body.test_id === testId
         : Array.isArray(body.test_ids) && body.test_ids.includes(testId))) {
-    return { ok: false, code: 'TEST_ID_MISMATCH', expected: testId }
+    return { ok: false, code: 'TEST_ID_MISMATCH', expected: testId, eligible: false }
   }
   return { ok: true, code: eligible ? 'VERIFIED' : 'VERIFIED_NON_COVERING', eligible, verdict,
     sha256: actualSha, bytes: read.bytes.length, artifacts_verified: artifacts.length,
     reporter_artifact: reporter.path,
-    run: { key: runKey, status: reporter.status, exit_code: exit, assertion_kind: assertion,
-      test_count: reporter.test_count, skipped: Boolean(reporter.skipped), target_label: run.targetLabel,
-      command: typeof reporter.command === 'string' ? reporter.command : null },
+    run: { key: runKey, status: reporter.status, exit_code: exit, assertion_kind: reporter.assertion_kind,
+      test_count: reporter.test_count, skipped: reporter.skipped, target_label: run.targetLabel,
+      command: reporter.command },
     spec: body.spec, spec_sha256: body.spec_sha256 ?? null, test_node: body.test_node ?? null,
-    command: typeof reporter.command === 'string' ? reporter.command : null,
+    command: reporter.command,
     test_id: reporter.test_id ?? body.test_id ?? body.test_ids ?? null }
 }
 

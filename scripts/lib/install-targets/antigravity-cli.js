@@ -27,6 +27,10 @@ const SUPPORTED_SOURCE_PREFIXES = [
   // modules that declare them plan zero operations and the installed
   // entrypoints reference files that were never materialized.
   '.opencode/scripts',
+  // Shared agent resources (e.g. the E2E journey mapper the registry tool's
+  // `map` operation resolves per target). Without this prefix the path filters
+  // to zero operations before planSourcePath ever runs.
+  '.opencode/resources',
   'scripts',
 ];
 
@@ -326,7 +330,43 @@ function planSourcePath(moduleId, normalizedSourcePath, context) {
       strategy: 'preserve-relative-path',
     }));
   }
+  // Shared `.opencode/resources` files project to the documented AGY resource
+  // location (`<targetRoot>/ecc-opl/e2e/…`), which the registry tool's `map`
+  // operation resolves for the antigravity-cli target.
+  if (normalizedSourcePath === '.opencode/resources'
+      || normalizedSourcePath.startsWith('.opencode/resources/')) {
+    const relative = normalizedSourcePath.slice('.opencode/resources'.length).replace(/^\//, '');
+    const files = relative
+      ? [relative]
+      : listRelativeFiles(path.join(context.repoRoot, '.opencode', 'resources'));
+    return files.map(rel => createManagedOperation({
+      moduleId,
+      sourceRelativePath: path.join('.opencode', 'resources', rel),
+      destinationPath: path.join(context.targetRoot, 'ecc-opl', 'e2e', rel),
+      strategy: 'preserve-relative-path',
+    }));
+  }
   return [];
+}
+
+// Both `.js` (CommonJS) and `.mjs` (ESM) helpers land under `<targetRoot>/scripts/`.
+// The consumer project may be `"type": "module"`, so the CommonJS boundary file is
+// projected whenever any script operation exists — `.mjs` stays ESM regardless.
+function requiresCommonJsBoundary(operations) {
+  return operations.some(operation => {
+    const dest = String(operation.destinationPath).replace(/\\/g, '/');
+    return dest.includes('/scripts/');
+  });
+}
+
+function withCommonJsScriptBoundary(operations, moduleId, targetRoot) {
+  if (!requiresCommonJsBoundary(operations)) return operations;
+  return [...operations, createManagedOperation({
+    moduleId,
+    sourceRelativePath: 'manifests/install-assets/commonjs-scripts-package.json',
+    destinationPath: path.join(targetRoot, 'scripts', 'package.json'),
+    strategy: 'preserve-relative-path',
+  })];
 }
 
 module.exports = createInstallTargetAdapter({
@@ -362,7 +402,12 @@ module.exports = createInstallTargetAdapter({
           planSourcePath(module.id, normalizeRelativePath(sourceRelativePath), context));
     });
 
-    return dedupeAgentDestinations(dedupeSkillDestinations(operations));
+    const scriptOwner = operations.find(operation =>
+      String(operation.destinationPath).replace(/\\/g, '/').includes('/scripts/')
+    )?.moduleId ?? modules[0]?.id;
+    return dedupeAgentDestinations(dedupeSkillDestinations(
+      withCommonJsScriptBoundary(operations, scriptOwner, targetRoot)
+    ));
   },
 });
 

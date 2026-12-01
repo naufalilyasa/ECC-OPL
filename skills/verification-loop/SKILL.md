@@ -34,14 +34,15 @@ If build fails, STOP and fix before continuing.
 ### Phase 2: Type Check
 ```bash
 set -o pipefail
-# TypeScript projects
+# Run the project's own declared type check, not an invented command.
+# Node/TypeScript example (only when the project declares it):
 npx --no-install tsc --noEmit 2>&1 | sed -n '1,30p'
-
-# Python projects
+# Python example (only when the project declares it):
 pyright . 2>&1 | sed -n '1,30p'
 ```
 
-Report all type errors. Fix critical ones before continuing.
+Report all type errors. Fix critical ones before continuing. When the project
+declares no type check, record NOT_APPLICABLE — do not fabricate a command.
 
 ### Phase 3: Lint Check
 
@@ -49,28 +50,30 @@ Use `sed` to limit displayed output while consuming the whole stream. This keeps
 successful linter from failing on SIGPIPE when `pipefail` is enabled.
 ```bash
 set -o pipefail
-# JavaScript/TypeScript
+# Run only the lint command the project itself declares.
+# JavaScript/TypeScript example:
 npm run lint 2>&1 | sed -n '1,30p'
 
-# Python
+# Python example:
 ruff check . 2>&1 | sed -n '1,30p'
 ```
 
 ### Phase 4: Test Suite
 ```bash
 set -o pipefail
-# Run tests with coverage
+# Run the project's declared test command with its declared coverage flag.
 npm run test -- --coverage 2>&1 | tail -50
 
-# Check coverage threshold
-# Target: 80% minimum
+# Coverage: report the project's own configured threshold. There is no
+# universal minimum — a project with no coverage tooling is NOT_APPLICABLE,
+# not a failure. Never weaken a threshold the project has configured.
 ```
 
 Report:
 - Total tests: X
 - Passed: X
 - Failed: X
-- Coverage: X%
+- Coverage: X% (against the project's own threshold, or NOT_APPLICABLE)
 
 ### Phase 5: Security Scan
 ```bash
@@ -119,7 +122,7 @@ VERIFICATION REPORT
 Build:     [PASS/FAIL]
 Types:     [PASS/FAIL] (X errors)
 Lint:      [PASS/FAIL] (X warnings)
-Tests:     [PASS/FAIL] (X/Y passed, Z% coverage)
+Tests:     [PASS/FAIL/NOT_APPLICABLE] (X/Y passed, coverage vs project threshold)
 Security:  [PASS/FAIL] (X issues)
 Diff:      [X files changed]
 

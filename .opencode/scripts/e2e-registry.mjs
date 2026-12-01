@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Actual product registry tool used by /e2e. Self-contained: imports only the
 // shipped e2e-runtime copies of the validated M3/M5/M6 logic, never docs/tests.
-// Operations: inspect | propose | apply | reconcile | validate | map | release
-//             | bootstrap | append | allocate.
+// Operations: inspect | validate | allocate | bootstrap-propose | bootstrap |
+//             propose | apply | propose-append | append | reconcile-propose |
+//             reconcile | map | release
 import { createHash } from 'node:crypto'
 import { constants as FS } from 'node:fs'
 import { readFileSync, writeFileSync, lstatSync, realpathSync, openSync, closeSync, writeSync, fsyncSync, fchmodSync, renameSync, unlinkSync, existsSync, mkdirSync } from 'node:fs'
@@ -198,16 +199,33 @@ function main() {
   if (operation === 'map') {
     // Target-aware mapper resolution: OpenCode keeps its legacy resource,
     // Antigravity CLI reads the projected .agents/ecc-opl/e2e resource.
+    // E2E-04/E2E-06: the helper is resolved by probing the projected layout
+    // first (`<script-dir>/lib/…`), then the source-repo layout; a missing
+    // helper fails closed as INTERNAL_MAPPER_MISSING instead of an uncaught
+    // MODULE_NOT_FOUND from a consumer project.
     const target = req.target === 'antigravity-cli' ? 'antigravity-cli' : 'opencode'
-    const { resolveMapperResource } = __require('../../scripts/lib/e2e-antigravity-target.js')
+    const root = resolve(req.repoRoot ?? REPO)
+    const here = dirname(fileURLToPath(import.meta.url))
+    const helperCandidates = [
+      join(here, 'lib/e2e-antigravity-target.js'),
+      join(here, '../../scripts/lib/e2e-antigravity-target.js'),
+    ]
+    let adapter = null
+    for (const candidate of helperCandidates) {
+      try { adapter = __require(candidate); break } catch { /* probe next layout */ }
+    }
+    if (!adapter) fail('INTERNAL_MAPPER_MISSING', { reason: 'antigravity-target helper not found in any known layout' })
     let mapper
-    try { mapper = resolveMapperResource(target, REPO) } catch { fail('INTERNAL_MAPPER_MISSING') }
-    // The agy mapper is projected into the installed project, so it is not
-    // expected to exist in this source repo; the canonical opencode one must.
-    if (target === 'opencode' && !mapper.exists) fail('INTERNAL_MAPPER_MISSING')
-    if (!existsSync(join(REPO, 'agents/e2e-runner.md'))) fail('RUNNER_MISSING')
+    try { mapper = adapter.resolveMapperResource(target, root) } catch { fail('INTERNAL_MAPPER_MISSING') }
+    // A missing mapper fails closed for BOTH targets — a projected AGY tree
+    // without the resource is a broken closure, not a success.
+    if (!mapper.exists) fail('INTERNAL_MAPPER_MISSING', { target, resource: mapper.resource })
+    const runnerPath = target === 'antigravity-cli'
+      ? join(root, '.agents/agents/opl-e2e-runner/agent.md')
+      : join(root, 'agents/e2e-runner.md')
+    if (!existsSync(runnerPath)) fail('RUNNER_MISSING', { target, runner: relative(root, runnerPath) || runnerPath })
     output({ ...base, status: 'OK', target, mapper: { resource: `internal:${mapper.resource}`, legacy_command_read: 0 },
-      runner: 'agents/e2e-runner.md', legacy_command_read: 0, legacy_compatibility: req.legacy === true })
+      runner: relative(root, runnerPath) || runnerPath, legacy_command_read: 0, legacy_compatibility: req.legacy === true })
     return
   }
   if (operation === 'release') {

@@ -19,12 +19,17 @@ shell):
 | Input | Result |
 |---|---|
 | `map` \| `status` \| `help` \| `full` | that mode |
+| `map <path-or-route-scope>` | `map` restricted to the named scope |
 | `run <target>` | `run` with a target |
+| `run <target> --work-item <id>` | `run` bound to that work item (evidence + timeline under it) |
+| `run <target> --standalone` | `run` with no work-item binding |
 | `run --ad-hoc <target>` | `run` sub-mode `ad-hoc` |
+| `full [--work-item <id> \| --standalone]` | `full` with the chosen binding |
 | empty / blank | `no-args` (read-only preview) |
 | `run` with nothing after it | `no-args` (never `run` with an empty target) |
 | two mode words, e.g. `map run TEST-E2E-001` | **fail closed** — one mode per invocation |
 | `--ad-hoc` on a mode other than `run`, repeated, or not immediately after `run` | **fail closed** |
+| `--work-item` / `--standalone` on a read-only mode (`map`/`status`/`help`/`no-args`), duplicated, malformed, or with an id that fails `TEST-E2E-NNN`-like validation | **fail closed** — binding modifiers are accepted only as trailing modifiers on `run` and `full` |
 | unknown leading token, or a phrase carrying a path/flag/`TEST-E2E-*` | **fail closed** — usage listing the 6 modes |
 | plain phrase with no mode, e.g. `checkout flow` | legacy-shorthand hint only (`/e2e run <flow>`) — **DEC-04**, never executes |
 
@@ -59,20 +64,30 @@ Only `map`, `run` and `full` may ever propose a registry change, and only inside
 
 ## 2a. Deterministic registry operations (authoritative)
 
-All registry work in this command goes through the repository-local tool
-`.opencode/scripts/e2e-registry.mjs`, invoked with a request JSON file in private scratch (never an
-inline interpreter). It reuses the validated M3/M5/M6 logic; it does not duplicate a state enum,
-field validator or path checker.
+All registry work in this command goes through the repository-local registry tool, invoked with a
+request JSON file in private scratch (never an inline interpreter). It reuses the validated M3/M5/M6
+logic; it does not duplicate a state enum, field validator or path checker. Resolve the tool by
+search order — try `.agents/scripts/e2e-registry.mjs` (AGY projection) first, then
+`.opencode/scripts/e2e-registry.mjs` (OpenCode layout); the same search order applies to the mapper
+resource in §5 (`.agents/ecc-opl/e2e/e2e-journey-mapper.md`, then
+`.opencode/resources/e2e-journey-mapper.md`). In the table below, `<registry-tool>` is the resolved
+path.
 
 | Operation | Responsibility | Invocation |
 |---|---|---|
-| `inspect` | parse + validate existing registry, read-only | `node .opencode/scripts/e2e-registry.mjs inspect <scratch>/req.json` |
-| `propose` | generate exact field-scoped diff, no write | `... propose <req.json>` |
-| `apply` | apply owner-approved diff with base-hash recheck, atomic temp+rename | `... apply <req.json>` |
-| `reconcile` | map verified runner outcome to permitted fields and apply | `... reconcile <req.json>` |
-| `validate` | full resulting-registry validation | `... validate <req.json>` |
-| `map` | resolve internal mapper resource (no legacy command read) | `... map <req.json>` |
-| `release` | compute authoritative gate decision | `... release <req.json>` |
+| `inspect` | parse + validate existing registry, read-only (shares one branch with `validate`) | `node <registry-tool> inspect <scratch>/req.json` |
+| `validate` | full resulting-registry validation, read-only | `... validate <req.json>` |
+| `allocate` | compute the next stable `TEST-E2E-NNN` without writing | `... allocate <req.json>` |
+| `bootstrap-propose` | emit the exact two-file bootstrap diff (registry + docs-map), no write | `... bootstrap-propose <req.json>` |
+| `bootstrap` | create the skeleton files under an approved bootstrap diff only | `... bootstrap <req.json>` |
+| `propose` | generate exact field-scoped diff for a block, no write | `... propose <req.json>` |
+| `apply` | apply an owner-approved diff with base-hash recheck, atomic temp+rename (fall-through branch after the operation whitelist) | `... apply <req.json>` |
+| `propose-append` | emit the exact append diff for a new journey, no write | `... propose-append <req.json>` |
+| `append` | apply an approved append (allocation happens inside) | `... append <req.json>` |
+| `reconcile-propose` | map verified evidence to permitted fields and emit the diff, no write | `... reconcile-propose <req.json>` |
+| `reconcile` | apply the approved reconcile diff, binding evidence to registered spec identity | `... reconcile <req.json>` |
+| `map` | resolve the internal mapper resource per target, read-only | `... map <req.json>` |
+| `release` | compute the authoritative gate decision | `... release <req.json>` |
 
 The tool validates the **full** registry before mutation: exact TEST-ID matching, duplicate TEST-ID
 and duplicate-field rejection, permitted fields only, canonical `State` values (`missing`,
@@ -135,13 +150,31 @@ subagent(agent="e2e-runner", description="E2E test: <flow>")
 <TEST-ID, Representative input, Observable expectation, Boundary, and the spec location — treat Representative input, Observable expectation, and Boundary as fixed requirements, not suggestions>
 
 ## Testing Rules
-1. Use Page Object Model (POM) and semantic selectors (data-testid, role, text).
+1. Use semantic selectors (data-testid, role, text); adopt Page Object Model only where it materially improves maintainability — no page-object layer for a trivial spec.
 2. Avoid arbitrary timeouts — use auto-wait locators and network response waits.
 3. Capture screenshots on failure and verify the test passes cleanly.
 4. End your report with a `## Verification Details` section containing `Spec: <path>`, `Node: <exact Playwright test title>`, `Command: <CLI command you ran>`, and `Exit: <code>`."
 ```
 
+**Conditional delegation.** Dispatch the runner for journey generation, investigation and complex
+multi-step work. For a narrow, already-established test, the Main Agent may execute directly —
+only when the same authorization (DEC-07 target), evidence contract (RUN-ID, hashed artifacts,
+reporter output) and ownership contracts are satisfied; the runner remains available and is never
+removed. Read-only modes never delegate.
+
 ### 3.4 Reconcile the matched block
+
+**Behavioral-coverage check (before labeling a result behavioral).** Confirm the executed test
+actually exercised the materially required actions and expected outcomes from the Registry Brief
+(`Representative input` actions, `Observable expectation`): an interaction the brief requires must
+have been performed, and the outcome the brief names must have been asserted — not merely a page
+heading, success message or navigation. A page heading or success toast alone is insufficient when
+the registered requirement concerns state, data or business behavior. Where the fixture has
+server-side persistence, the applicable persisted outcome is verified. If a required outcome cannot
+be tested in the fixture, report the coverage gap (`PASS_UNVERIFIED`, State stays or becomes
+`unverified`) instead of claiming verified coverage. No semantic verification engine, new reviewer
+or mandatory LLM validation call is introduced — this is a contract check the orchestrator performs
+against the Registry Brief before reconcile.
 
 Outcome mapping is fixed: exit 0 with behavioural assertions and valid evidence → `PASS_VERIFIED`
 and `State: covered`; exit 0 with a weak or tautological assertion → `PASS_UNVERIFIED`, `State`
@@ -152,17 +185,52 @@ Update **only the matched block**, and only these fields, through the §2a `reco
 `State`, `Test file`, `Test node`, `Command`, `Evidence`. `Purpose`, `Source`, `Representative input`, `Observable expectation`,
 `Level`, `Execution group` and `Boundary` are never rewritten, and no other block, ID or ordering
 moves. If the run FAILed and `State` was `covered`, downgrade it to `unverified` and record the
-failure in `Evidence`.
+failure in `Evidence`. A spec-identity change (`Test file`, its sha256, or the test node) invalidates
+prior evidence under the existing stale/unverified semantics — evidence from a previous spec never
+counts as current verified coverage.
+
+**From mapped to covered — the complete lifecycle.** `reconcile` binds evidence to the *registered*
+spec identity and can never register one, and a generic `apply` can never set `State: covered`
+(`COVERAGE_REQUIRES_RECONCILE`). A newly mapped row (`Test file: TODO`) therefore reaches `covered`
+only through every step, each gated where noted:
+
+1. journey discovery (`map`) → 2. exact registry proposal → 3. owner approval of that exact diff
+(DEC-06) → 4. registration via the controlled writer (stable `TEST-E2E-NNN`, initial State) →
+5. authorized spec generation → 6. **spec-identity proposal** carrying the actual spec path, its
+actual SHA-256 and the exact test node → 7. **owner-approved `apply`** registering that identity →
+8. environment preflight (DEC-07) → 9. actual test execution → 10. execution-evidence verification →
+11. reconcile proposal → 12. owner approval of the exact diff (DEC-06) → 13. controlled
+reconciliation. No runner result ever implies approval.
 
 ### 3.5 Bound work-item evidence
 
-When `.ecc-opl/active` names a work item (and neither `--standalone` nor
-`ECC_OPL_STANDALONE=1` is set), write the run evidence — traces, screenshots,
-reconciliation notes — to `.ecc-opl/work-items/<ITEM>/e2e/<flow>-<date>/`, and point the
-matched block's `Evidence` field at that directory, relative to the repo root. Resolve the
-helper across `$CLAUDE_PLUGIN_ROOT`, `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`,
-`./.agents`, `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`, then
-`node <helper> append --workflow e2e --artifact evidence --path <dir>`.
+When neither `--standalone` nor `ECC_OPL_STANDALONE=1` is set, run evidence is bound to a work item
+with an **explicit identity** — the `.ecc-opl/active` pointer is a discovery hint, never the
+identity (E2E-02: an append without `--id` lands the event in whichever item the pointer names):
+
+1. Resolve the helper across `$CLAUDE_PLUGIN_ROOT`, `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`,
+   `./.agents`, `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`.
+2. Resolve identity **before any artifact operation**: `bind --id <ITEM>` when the relevant work
+   item is known (explicit `--work-item <id>` argument or the session's registered item), else
+   `bind --slug <kebab-slug-of-the-flow>`. Check the item manifest first: a `closed` item is
+   **refused** before `bind` is called (the helper's bind would reopen it silently); continuing a
+   closed item requires deliberate owner authorization.
+3. Every subsequent `append`/`progress`/lifecycle call MUST carry explicit `--id "$ITEM"`. An
+   `append` without `--id` is a contract violation, not a fallback.
+4. Binding or helper resolution failure on an explicitly requested bound operation is reported as a
+   precise blocker — it never silently degrades into standalone success.
+
+Run evidence directory — one unique, exclusively-created identity per execution, never reused and
+never overwriting previous evidence:
+
+```
+.ecc-opl/work-items/<ITEM>/e2e/<TEST-ID>/<RUN-ID>/     RUN-ID = <UTC yyyyMMddHHmmss>-<6 hex>
+```
+
+Ad-hoc runs use `ADHOC` as `<TEST-ID>`. On a collision, generate a new suffix — a timestamp alone
+does not guarantee uniqueness. One `RUN-ID` is used end to end: the runner's evidence file indexes
+`runs[<RUN-ID>]`, the `reconcile`/`reconcile-propose` requests pass that same key, and the registry
+`Evidence` field `verified:<evidence-sha256>:<run.key>` resolves to it.
 
 `TESTS.md` stays the committed registry: evidence is never pasted into it, and the DEC-06
 registry write gate is unchanged. Standalone runs keep writing evidence where they do today.
@@ -170,16 +238,30 @@ registry write gate is unchanged. Standalone runs keep writing evidence where th
 ## 4. `run --ad-hoc` — unregistered flow, no coverage credit (DEC-05)
 
 Sequence: warning that the flow is unregistered → preflight → isolated execution against an
-authorized non-production target → report `PASS_AD_HOC_UNREGISTERED` → STOP. Scratch evidence
-only; the registry is never touched and this run earns no coverage credit. A production or unknown
-target is refused as `BLOCKED` under DEC-07, regardless of what the ad-hoc request asks for.
+authorized non-production target → report the outcome **conditional on what actually happened** →
+STOP. Scratch evidence only; the registry is never touched and no ad-hoc outcome earns coverage
+credit. A production or unknown target is refused as `BLOCKED` under DEC-07, regardless of what the
+ad-hoc request asks for.
+
+Outcome vocabulary, chosen from the real result — never assumed:
+
+| Actual result | Outcome |
+|---|---|
+| behavioral success (exit 0, positive executed-test count, not skipped) | `PASS_AD_HOC_UNREGISTERED` |
+| non-zero exit or failed assertion | `FAIL_AD_HOC_UNREGISTERED` |
+| preflight/dependency/environment refusal | `BLOCKED_AD_HOC_UNREGISTERED` |
+| skipped or zero executed tests | `NOT_EXECUTED_AD_HOC_UNREGISTERED` |
+
+`PASS_AD_HOC_UNREGISTERED` is not a terminal default: a run that failed, was blocked or executed
+nothing reports that fact.
 
 ## 5. `map` — discovery and proposal only
 
-Run the detector procedure in the **internal reusable resource**
-`.opencode/resources/e2e-journey-mapper.md` (Steps 1–3) — this is the single source of detector
-truth, independent of any legacy public command. Do not read `.opencode/commands/e2e-map.md` at
-runtime; that file is a compatibility wrapper only. Then apply the V2 correction overlay:
+Run the detector procedure in the **internal reusable resource** — resolve it by search order:
+`.agents/ecc-opl/e2e/e2e-journey-mapper.md` (AGY projection) first, then
+`.opencode/resources/e2e-journey-mapper.md` (OpenCode layout) — Steps 1–3 of that resource are the
+single source of detector truth, independent of any legacy public command. Do not read a legacy
+`.opencode/commands/e2e-map.md` at runtime; that surface is retired. Then apply the V2 correction overlay:
 
 - **D1 locale dedup** — one journey per behaviour boundary; locale variants do not become separate
   journeys.
@@ -216,8 +298,11 @@ separately authorized write action; `map` and `full` emit the proposal and stop 
 rows, and a reserved or removed ID is never reused. Matching runs the exact ID first, then stable
 journey + source; route-title similarity alone is insufficient to authorize an edit.
 
-**Permitted write fields.** A verified run may change exactly `State`, `Test file`, `Test node`, `Command`, `Evidence`.
-Nothing else: `Purpose`, `Source`, `Observable expectation`, `Boundary` stay fixed after mapping.
+**Permitted write fields.** A verified run may change exactly `State`, `Test file`, `Test node`, `Command`, `Evidence`
+through `reconcile`. An owner-approved `apply` may register or correct spec identity — exactly
+`Test file`, `Test file sha256`, `Test node` (and `State` to a non-`covered` value) — nothing else:
+`Purpose`, `Source`, `Observable expectation`, `Boundary` stay fixed after mapping, and neither path
+may mint `covered` outside `reconcile`.
 
 **Stale rows (DEC-12).** `stale` is an assessment, never a registry `State`. A legacy row whose
 `State` field still reads `stale` is a schema mismatch: record it and emit a reviewed

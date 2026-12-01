@@ -171,10 +171,15 @@ test('RT22 tool uses shipped runtime deps, not docs/tests', () => {
   assert.ok(existsSync(join(ROOT, '.opencode/resources/e2e-journey-mapper.md')))
 })
 
-test('RT23 legacy wrapper has no independent write instructions', () => {
-  const s = readFileSync(join(ROOT, '.opencode/commands/e2e-map.md'), 'utf8')
-  assert.match(s, /compatibility wrapper/i)
-  assert.match(s, /\/e2e map/)
+test('RT23 legacy e2e-map surface stays retired (D1); the mapper resource is the detector owner', () => {
+  // D1: the legacy public /e2e-map command is removed and must not be resurrected.
+  // The internal mapper resource + `/e2e map` are the documented detection owners.
+  assert.equal(existsSync(join(ROOT, '.opencode/commands/e2e-map.md')), false)
+  const resource = readFileSync(join(ROOT, '.opencode/resources/e2e-journey-mapper.md'), 'utf8')
+  assert.match(resource, /Internal journey-detection resource/)
+  assert.doesNotMatch(resource, /argument-hint/)
+  const command = readFileSync(join(ROOT, '.opencode/commands/e2e.md'), 'utf8')
+  assert.match(command, /## 5\. `map` — discovery and proposal only/)
 })
 
 test('RT24 generic apply cannot set State covered', () => {

@@ -1580,6 +1580,11 @@
       "description": "Complete active ECC-OPL engineering workflow suite for Antigravity CLI: every enabled customized workflow entrypoint, its agent and skill dependency closure, and the runtime scripts those workflows actually reference. Advanced gates stay enforced at execution time.",
       "paths": [
         ".opencode/scripts/e2e-registry.mjs",
+        ".opencode/scripts/e2e-runtime",
+        ".opencode/resources/e2e-journey-mapper.md",
+        ".opencode/commands/e2e.md",
+        "agents/e2e-runner.md",
+        "scripts/lib/e2e-antigravity-target.js",
         "scripts/design-build-v2/rendered-authority.mjs",
         "scripts/design-build-v2/section-gate.mjs",
         "scripts/design-build-v2/state-machine.mjs",
@@ -1587,18 +1592,16 @@
         "scripts/design-build-v2/preview-runtime.mjs",
         "scripts/design-build-v2/compare-section.mjs",
         "scripts/design-build-v2/render-parity.mjs",
-        "scripts/design-build-v2/capture-rendered-evidence.mjs",
-        "scripts/plan-canvas.js",
-        "scripts/lib/plan-canvas",
-        "scripts/lib/platform-launch.js",
-        "scripts/lib/loopback-guard.js"
+        "scripts/design-build-v2/capture-rendered-evidence.mjs"
       ],
       "targets": [
         "antigravity-cli"
       ],
       "dependencies": [
         "shared-script-utils",
-        "antigravity-cli-tdd-minimal"
+        "antigravity-cli-tdd-minimal",
+        "workflow-quality",
+        "documentation-test-regression"
       ],
       "defaultInstall": false,
       "cost": "heavy",

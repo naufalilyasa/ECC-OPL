@@ -1,6 +1,6 @@
 ---
 name: e2e-testing
-description: Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management, and flaky test strategies. Use when writing Playwright tests, structuring page objects, or fixing flaky E2E runs in CI.
+description: Playwright E2E testing patterns, Page Object Model, configuration, artifact management, and flaky test strategies. Use when writing Playwright tests, structuring page objects, or fixing flaky E2E runs. CI/CD guidance is reference-only and requires explicit owner authorization.
 metadata:
   origin: ECC
 ---
@@ -223,10 +223,17 @@ use: {
 }
 ```
 
-## CI/CD Integration
+## CI/CD Integration (optional — authorization-gated)
+
+CI automation is **out of scope** for the accepted E2E V2.0 boundary. The example below is a
+**reference only**: adopt it solely when the project already runs CI and the owner explicitly
+authorizes the pipeline change, the target environment, and the browser-binary installation step
+(`npx playwright install --with-deps` downloads binaries and must never run implicitly). The
+`BASE_URL` in the example points at a staging variable — any live target beyond the authorized
+local non-production fixture requires its own explicit authorization.
 
 ```yaml
-# .github/workflows/e2e.yml
+# .github/workflows/e2e.yml  (reference — requires explicit owner authorization)
 name: E2E Tests
 on: [push, pull_request]
 
@@ -239,7 +246,7 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - run: npx playwright install --with-deps
+      - run: npx playwright install --with-deps   # authorized binary download only
       - run: npx playwright test
         env:
           BASE_URL: ${{ vars.STAGING_URL }}
