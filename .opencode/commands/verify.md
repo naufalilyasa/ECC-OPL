@@ -11,6 +11,12 @@ a recommended next action, never an automatic source change unless separately au
 
 **Arguments**: $ARGUMENTS
 
+> **Flag parsing.** `EXPLICIT_ID` (from `--work-item <id>`) and `STANDALONE` (from `--standalone`)
+> are derived from a position-independent scan of `$ARGUMENTS` before §4 — never from `$1`, so a
+> leading `--depth`/`--scope`/`--work-item` does not hide `--standalone`. Both flags set is a
+> parse error (`BLOCKED`), and `EXPLICIT_ID` is validated against `WI-YYYYMMDD-NNN-<slug>` before
+> any filesystem or helper access.
+
 ## 1. Resolve scope and depth (before any check runs)
 
 **Scope precedence** (E2E V2.1.1 — parent-repository inspection must not silently change the
@@ -107,25 +113,39 @@ configuration always exists.
 ```bash
 # EXPLICIT_ID comes from the parsed --work-item <id> argument; TASK_SLUG from the objective.
 # TASK_SLUG is this task's identity, not the last active pointer.
-# find_item_by_slug lists .ecc-opl/work-items/ dirs ending in "-$TASK_SLUG" (helper's own match rule).
-if [ -z "$WI" ]; then
+# Work-item ids have the form WI-YYYYMMDD-NNN-<slug>; anything else (including a
+# path with separators or "..") is rejected BEFORE it reaches the filesystem, so
+# a crafted --work-item can never probe or mutate outside .ecc-opl/work-items/.
+WI_ID_RE='^WI-[0-9]{8}-[0-9]{3}-[a-z0-9-]+$'
+if [ -n "$EXPLICIT_ID" ] && ! printf '%s' "$EXPLICIT_ID" | grep -Eq "$WI_ID_RE"; then
+  echo "BLOCKED: invalid --work-item id: $EXPLICIT_ID (expected WI-YYYYMMDD-NNN-<slug>)"; MODE=blocked
+elif [ -n "$STANDALONE" ] && [ -n "$EXPLICIT_ID" ]; then
+  echo "BLOCKED: --standalone and --work-item are mutually exclusive"; MODE=blocked
+elif [ -z "$WI" ]; then
   if [ -n "$EXPLICIT_ID" ]; then
     echo "BLOCKED: helper not found but explicit binding was requested (--work-item $EXPLICIT_ID) — not downgrading to standalone"; MODE=blocked
   else
     echo "work-item helper not found — running standalone (legacy paths)"; MODE=standalone
   fi
-elif [ "$ECC_OPL_STANDALONE" = "1" ] || [ "${1:-}" = "--standalone" ]; then echo "legacy paths (explicit opt-out)"; MODE=standalone
+elif [ "$ECC_OPL_STANDALONE" = "1" ] || [ -n "$STANDALONE" ]; then echo "legacy paths (explicit opt-out)"; MODE=standalone
 else
   # Pre-bind lifecycle check — applies to BOTH explicit --id and slug matches.
   # The helper's bind reopens closed items, so refuse a closed item BEFORE
-  # calling bind; do not silently reopen it.
+  # calling bind; do not silently reopen it. The slug resolution mirrors the
+  # helper exactly: strip ^WI-\d{8}-\d{3}-, match the FULL slug (never a suffix
+  # glob), and take the latest sorted item; then read the manifest as JSON.
   CLOSED=""
-  if [ -n "$EXPLICIT_ID" ]; then
-    grep -q '"status": *"closed"' ".ecc-opl/work-items/$EXPLICIT_ID/manifest.json" 2>/dev/null && CLOSED="$EXPLICIT_ID"
-  else
-    for D in .ecc-opl/work-items/*-"$TASK_SLUG"; do
-      [ -d "$D" ] && grep -q '"status": *"closed"' "$D/manifest.json" 2>/dev/null && CLOSED="$(basename "$D")"
-    done
+  ITEM="$EXPLICIT_ID"
+  if [ -z "$ITEM" ]; then
+    ITEM=$(find .ecc-opl/work-items .ecc-opl/archive -maxdepth 1 -type d -name 'WI-*-*' 2>/dev/null \
+      | sed 's#.*/##' \
+      | sed -E 's/^WI-[0-9]{8}-[0-9]{3}-//; t; d' \
+      | awk -v slug="$TASK_SLUG" '$0 == slug {print}' \
+      | sort | tail -1)
+  fi
+  if [ -n "$ITEM" ] && [ -f ".ecc-opl/work-items/$ITEM/manifest.json" ]; then
+    STATUS=$(node -e 'try{const m=require(process.argv[1]);process.stdout.write(m.status||"")}catch{process.stdout.write("")}' ".ecc-opl/work-items/$ITEM/manifest.json")
+    [ "$STATUS" = "closed" ] && CLOSED="$ITEM"
   fi
   if [ -n "$CLOSED" ]; then
     echo "BLOCKED: work item $CLOSED is closed — reopening requires explicit owner authorization"; MODE=blocked
@@ -142,8 +162,12 @@ fi
   (creating an item only when no slug matches). The active pointer is a hint, never identity.
 - **Explicit binding + missing helper is `BLOCKED`, not standalone** — never silently downgrade an
   explicitly requested bound operation.
-- The pre-bind closed check applies to slug matches (all `.ecc-opl/work-items/*-<slug>` dirs) as
-  well as to `--id`.
+- **`--work-item` ids are validated before any filesystem access** (`WI-YYYYMMDD-NNN-<slug>`); an
+  invalid id (containing separators, `..`, or other characters) is `BLOCKED` and never reaches the
+  helper. `--standalone` and `--work-item` are mutually exclusive; both set is `BLOCKED`.
+- The pre-bind closed check applies to slug matches as well as to `--id`, mirroring the helper's own
+  match rule (strip `^WI-\d{8}-\d{3}-`, exact slug equality, latest sorted item) and reading the
+  manifest as JSON (not by `grep`).
 - When bound, write the report to
   `.ecc-opl/work-items/<ITEM>/implementation/verify-<UTC yyyyMMddHHmmss>-<6hex>.md` — the 6-hex
   suffix is collision-safe (regenerate on `EEXIST`; exclusive creation via `set -C`/`O_EXCL` or the

@@ -119,11 +119,11 @@ After running all phases, produce a verification report:
 VERIFICATION REPORT
 ==================
 
-Build:     [PASS/FAIL]
-Types:     [PASS/FAIL] (X errors)
-Lint:      [PASS/FAIL] (X warnings)
-Tests:     [PASS/FAIL/NOT_APPLICABLE] (X/Y passed, coverage vs project threshold)
-Security:  [PASS/FAIL] (X issues)
+Build:     [PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE]
+Types:     [PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE] (X errors)
+Lint:      [PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE] (X warnings)
+Tests:     [PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE] (X/Y passed, coverage vs project threshold)
+Security:  [PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE] (X issues)
 Diff:      [X files changed]
 
 Overall:   [READY/NOT READY] for PR

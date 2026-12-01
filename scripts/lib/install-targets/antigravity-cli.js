@@ -352,15 +352,20 @@ function planSourcePath(moduleId, normalizedSourcePath, context) {
 // Both `.js` (CommonJS) and `.mjs` (ESM) helpers land under `<targetRoot>/scripts/`.
 // The consumer project may be `"type": "module"`, so the CommonJS boundary file is
 // projected whenever any script operation exists — `.mjs` stays ESM regardless.
-function requiresCommonJsBoundary(operations) {
-  return operations.some(operation => {
-    const dest = String(operation.destinationPath).replace(/\\/g, '/');
-    return dest.includes('/scripts/');
-  });
+// The match is anchored to the target's own `scripts/` directory: a destination
+// under a skill's `scripts/` subdir, or a bare path that merely contains
+// "/scripts/" in the absolute prefix, must not trigger the boundary.
+function isTargetScriptsOperation(operation, targetRoot) {
+  const scriptsPrefix = `${String(path.join(targetRoot, 'scripts')).replace(/\\/g, '/')}/`
+  return String(operation.destinationPath).replace(/\\/g, '/').startsWith(scriptsPrefix)
+}
+
+function requiresCommonJsBoundary(operations, targetRoot) {
+  return operations.some(operation => isTargetScriptsOperation(operation, targetRoot))
 }
 
 function withCommonJsScriptBoundary(operations, moduleId, targetRoot) {
-  if (!requiresCommonJsBoundary(operations)) return operations;
+  if (!requiresCommonJsBoundary(operations, targetRoot)) return operations;
   return [...operations, createManagedOperation({
     moduleId,
     sourceRelativePath: 'manifests/install-assets/commonjs-scripts-package.json',
@@ -403,7 +408,7 @@ module.exports = createInstallTargetAdapter({
     });
 
     const scriptOwner = operations.find(operation =>
-      String(operation.destinationPath).replace(/\\/g, '/').includes('/scripts/')
+      isTargetScriptsOperation(operation, targetRoot)
     )?.moduleId ?? modules[0]?.id;
     return dedupeAgentDestinations(dedupeSkillDestinations(
       withCommonJsScriptBoundary(operations, scriptOwner, targetRoot)

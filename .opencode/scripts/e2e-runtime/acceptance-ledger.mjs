@@ -314,9 +314,10 @@ const REPORTER_STATUSES = Object.freeze(['PASS', 'FAIL', 'BLOCKED'])
 const REPORTER_ASSERTIONS = Object.freeze(['behavioral', 'visibility-only', 'none'])
 
 function reporterIntegerField(value) {
-  if (typeof value === 'number') return Number.isInteger(value) ? value : null
+  if (typeof value === 'number') return Number.isSafeInteger(value) ? value : null
   if (typeof value === 'string' && /^[+-]?\d+$/.test(value.trim())) {
-    return Number.parseInt(value.trim(), 10)
+    const n = Number.parseInt(value.trim(), 10)
+    return Number.isSafeInteger(n) ? n : null
   }
   return null
 }
@@ -352,7 +353,15 @@ function parseReporter(bytes, name = '') {
   let raw
   if (name.endsWith('.json') || /^\s*[{[]/.test(text)) {
     try { raw = JSON.parse(text) } catch { return null }
-    if (!raw || typeof raw !== 'object') return null
+    // A reporter artifact is a flat object carrying at least one known reporter
+    // field. Arrays and unrelated JSON (trace metadata, HAR, console logs) are
+    // NOT reporter artifacts — otherwise a non-reporter `.json` listed before
+    // the real reporter locks in as the first match and fails verification.
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+    const isReporter = ['status', 'exit_code', 'exitCode', 'assertion', 'assertion_kind',
+      'assertionKind', 'test_count', 'testCount', 'skipped', 'test_id', 'testId', 'command']
+      .some((key) => Object.hasOwn(raw, key))
+    if (!isReporter) return null
   } else {
     if (!/PLAYWRIGHT REPORTER/i.test(text)) return null
     const get = (key) => {
@@ -480,15 +489,15 @@ export function verifyExecutionEvidence({
   }
   const exit = reporter.exit_code
   if (!Number.isInteger(exit)) return { ok: false, code: 'REPORTER_EXIT_INVALID', eligible: false }
-  if (reporter.assertion_kind === null) {
-    return { ok: false, code: 'REPORTER_ASSERTION_INVALID', observed: reporter.assertion_kind, eligible: false }
-  }
   // Explicit positive eligibility (E2E-09): PASS_VERIFIED requires every
   // mandatory semantic field to be present, well-typed and positive. There is
   // no permissive fallback: "not proven bad" is never "proven good".
-  const verdict = reporter.skipped === true || reporter.test_count === 0 ? 'NOT_EXECUTED'
-    : reporter.status === 'BLOCKED' ? 'BLOCKED'
-      : reporter.status === 'FAIL' || exit !== 0 ? 'FAIL'
+  // BLOCKED and FAIL take precedence over an empty test run: a preflight
+  // refusal or a runner crash legitimately has test_count 0 and must still be
+  // reported as BLOCKED/FAIL, never NOT_EXECUTED.
+  const verdict = reporter.status === 'BLOCKED' ? 'BLOCKED'
+    : reporter.status === 'FAIL' || exit !== 0 ? 'FAIL'
+      : reporter.skipped === true || reporter.test_count === 0 ? 'NOT_EXECUTED'
         : reporter.assertion_kind !== 'behavioral' ? 'PASS_UNVERIFIED'
           : reporter.status === 'PASS' ? 'PASS_VERIFIED' : 'PASS_UNVERIFIED'
   const eligible = verdict === 'PASS_VERIFIED'

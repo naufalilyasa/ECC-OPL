@@ -4,10 +4,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import * as F from './fixtures.mjs'
+
+const require = createRequire(import.meta.url)
+const { parseJsoncConfig } = require('../../../../scripts/lib/install/hook-consent.js')
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const ROOT = F.ROOT
@@ -15,7 +19,7 @@ const HOME = process.env.HOME
 const REPORTS = join(ROOT, 'docs/e2e-v2/m6/reports')
 
 const PINS = {
-  'e2e.md': [join(ROOT, '.opencode/commands/e2e.md'), '8bc7f4956c93fc27ecba6f59507a04a0326f03400e656c7d48b8e552d09fdd79'],
+  'e2e.md': [join(ROOT, '.opencode/commands/e2e.md'), 'e1ce0cceb52b5012426cc95774e1b0b57595a5d49594c28c8cb078f1135d3d52'],
 }
 
 test('CONF-M6-0: pinned command definitions are byte-identical', () => {
@@ -30,17 +34,21 @@ test('CONF-M6-1: project and global command registration surfaces are present an
   // v2.1 reconciliation: byte-pinning owner-controlled active configs made this
   // check a gate over files M6 never owned and cannot hold stable (D2-era drift
   // is observational, see CONF-M6-4/5). Presence + parseability is the contract;
-  // exact content belongs to the owner.
-  const surfaces = [
-    join(ROOT, '.opencode/opencode.json'),
-    join(HOME, '.config/opencode/opencode.json'),
-    join(HOME, '.config/opencode/opencode.jsonc'),
-  ]
-  for (const path of surfaces) {
-    assert.equal(existsSync(path), true, path)
-    const text = readFileSync(path, 'utf8')
-    const stripped = text.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')
-    assert.doesNotMatch(stripped, /^\s*$/, path)
+  // exact content belongs to the owner. The project surface is required; global
+  // surfaces are validated only when present (a clean CI/dev machine without a
+  // global opencode config is not a repo defect).
+  const projectSurface = join(ROOT, '.opencode/opencode.json')
+  assert.equal(existsSync(projectSurface), true, projectSurface)
+  assert.doesNotThrow(() => JSON.parse(readFileSync(projectSurface, 'utf8')), `${projectSurface} is not valid JSON`)
+  for (const name of ['opencode.json', 'opencode.jsonc']) {
+    const p = join(HOME, '.config/opencode', name)
+    if (!existsSync(p)) continue
+    const text = readFileSync(p, 'utf8')
+    if (name.endsWith('.json')) {
+      assert.doesNotThrow(() => JSON.parse(text), `${p} is not valid JSON`)
+    } else {
+      assert.doesNotThrow(() => parseJsoncConfig(text), `${p} is not valid JSONC`)
+    }
   }
 })
 

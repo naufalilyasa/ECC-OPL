@@ -1,6 +1,6 @@
 ---
 description: Generate and run Playwright E2E tests for critical user flows by delegating to the e2e-runner subagent with session context
-argument-hint: "[map|run|full|status|help] [target | TEST-E2E-NNN] [--ad-hoc]"
+argument-hint: "[map|run|full|status|help] [target | TEST-E2E-NNN] [--ad-hoc] [--work-item <id> | --standalone]"
 ---
 
 # `/e2e` — Unified Interface (V2.0)
@@ -29,7 +29,7 @@ shell):
 | `run` with nothing after it | `no-args` (never `run` with an empty target) |
 | two mode words, e.g. `map run TEST-E2E-001` | **fail closed** — one mode per invocation |
 | `--ad-hoc` on a mode other than `run`, repeated, or not immediately after `run` | **fail closed** |
-| `--work-item` / `--standalone` on a read-only mode (`map`/`status`/`help`/`no-args`), duplicated, malformed, or with an id that fails `TEST-E2E-NNN`-like validation | **fail closed** — binding modifiers are accepted only as trailing modifiers on `run` and `full` |
+| `--work-item` / `--standalone` on a read-only mode (`map`/`status`/`help`/`no-args`), duplicated, malformed, conflicting, or with an id that fails `WI-YYYYMMDD-NNN-<slug>` validation (`/^WI-\d{8}-\d{3}-[a-z0-9-]+$/`) | **fail closed** — binding modifiers are accepted only as trailing modifiers on `run` and `full` |
 | unknown leading token, or a phrase carrying a path/flag/`TEST-E2E-*` | **fail closed** — usage listing the 6 modes |
 | plain phrase with no mode, e.g. `checkout flow` | legacy-shorthand hint only (`/e2e run <flow>`) — **DEC-04**, never executes |
 
@@ -41,7 +41,7 @@ Fail-closed output is exactly this shape and nothing else:
 
 ```
 FAIL_CLOSED: <reason>
-Usage: /e2e [map|run|full|status|help] [target | TEST-E2E-NNN] [--ad-hoc]
+Usage: /e2e [map|run|full|status|help] [target | TEST-E2E-NNN] [--ad-hoc] [--work-item <id> | --standalone]
 action: none
 ```
 
@@ -149,11 +149,14 @@ subagent(agent="e2e-runner", description="E2E test: <flow>")
 ## Registry Brief
 <TEST-ID, Representative input, Observable expectation, Boundary, and the spec location — treat Representative input, Observable expectation, and Boundary as fixed requirements, not suggestions>
 
+## Run Identity
+<RUN-ID assigned by the orchestrator; write run evidence under .ecc-opl/work-items/<ITEM>/e2e/<TEST-ID>/<RUN-ID>/ and index the run under runs[<RUN-ID>]>
+
 ## Testing Rules
 1. Use semantic selectors (data-testid, role, text); adopt Page Object Model only where it materially improves maintainability — no page-object layer for a trivial spec.
 2. Avoid arbitrary timeouts — use auto-wait locators and network response waits.
 3. Capture screenshots on failure and verify the test passes cleanly.
-4. End your report with a `## Verification Details` section containing `Spec: <path>`, `Node: <exact Playwright test title>`, `Command: <CLI command you ran>`, and `Exit: <code>`."
+4. End your report with a `## Verification Details` section containing `Spec: <path>`, `Node: <exact Playwright test title>`, `Command: <CLI command you ran>`, `Exit: <code>`, and the SHA-256 hash of every evidence artifact (log/screenshot/trace)."
 ```
 
 **Conditional delegation.** Dispatch the runner for journey generation, investigation and complex
@@ -208,8 +211,10 @@ When neither `--standalone` nor `ECC_OPL_STANDALONE=1` is set, run evidence is b
 with an **explicit identity** — the `.ecc-opl/active` pointer is a discovery hint, never the
 identity (E2E-02: an append without `--id` lands the event in whichever item the pointer names):
 
-1. Resolve the helper across `$CLAUDE_PLUGIN_ROOT`, `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`,
-   `./.agents`, `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`.
+1. Resolve the helper across `$CLAUDE_PLUGIN_ROOT`,
+   `${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}`,
+   `./.opencode`, `./.agents`, `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}` — a project-local
+   `.opencode` install and a configured runtime directory are first-class roots.
 2. Resolve identity **before any artifact operation**: `bind --id <ITEM>` when the relevant work
    item is known (explicit `--work-item <id>` argument or the session's registered item), else
    `bind --slug <kebab-slug-of-the-flow>`. Check the item manifest first: a `closed` item is

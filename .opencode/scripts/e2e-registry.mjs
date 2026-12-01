@@ -205,25 +205,44 @@ function main() {
     // MODULE_NOT_FOUND from a consumer project.
     const target = req.target === 'antigravity-cli' ? 'antigravity-cli' : 'opencode'
     const root = resolve(req.repoRoot ?? REPO)
-    const here = dirname(fileURLToPath(import.meta.url))
     const helperCandidates = [
-      join(here, 'lib/e2e-antigravity-target.js'),
-      join(here, '../../scripts/lib/e2e-antigravity-target.js'),
+      join(dirname(fileURLToPath(import.meta.url)), 'lib/e2e-antigravity-target.js'),
+      join(REPO, 'scripts/lib/e2e-antigravity-target.js'),
     ]
     let adapter = null
     for (const candidate of helperCandidates) {
-      try { adapter = __require(candidate); break } catch { /* probe next layout */ }
+      try { adapter = __require(candidate); break } catch (err) {
+        // Keep probing only for a genuinely absent module; any other load error
+        // (ERR_REQUIRE_ESM, SyntaxError) is a real defect and must surface.
+        if (err?.code !== 'MODULE_NOT_FOUND') throw err
+      }
     }
     if (!adapter) fail('INTERNAL_MAPPER_MISSING', { reason: 'antigravity-target helper not found in any known layout' })
     let mapper
-    try { mapper = adapter.resolveMapperResource(target, root) } catch { fail('INTERNAL_MAPPER_MISSING') }
+    try { mapper = adapter.resolveMapperResource(target, root) } catch (err) {
+      if (err?.code !== 'MODULE_NOT_FOUND') throw err
+      fail('INTERNAL_MAPPER_MISSING', { target, resource: null })
+    }
     // A missing mapper fails closed for BOTH targets — a projected AGY tree
     // without the resource is a broken closure, not a success.
-    if (!mapper.exists) fail('INTERNAL_MAPPER_MISSING', { target, resource: mapper.resource })
+    if (!mapper.exists) {
+      // OpenCode installs ECC into the tool's own root (~/.config/opencode),
+      // not the consumer app. Fall back to the tool root for the mapper and
+      // runner before declaring the closure broken.
+      if (target === 'opencode' && root !== REPO) {
+        try {
+          const fallback = adapter.resolveMapperResource(target, REPO)
+          if (fallback.exists) { mapper = fallback; }
+        } catch { /* keep original missing result */ }
+      }
+      if (!mapper.exists) fail('INTERNAL_MAPPER_MISSING', { target, resource: mapper.resource })
+    }
     const runnerPath = target === 'antigravity-cli'
       ? join(root, '.agents/agents/opl-e2e-runner/agent.md')
       : join(root, 'agents/e2e-runner.md')
-    if (!existsSync(runnerPath)) fail('RUNNER_MISSING', { target, runner: relative(root, runnerPath) || runnerPath })
+    const runnerExists = existsSync(runnerPath)
+      || (target === 'opencode' && root !== REPO && existsSync(join(REPO, 'agents/e2e-runner.md')))
+    if (!runnerExists) fail('RUNNER_MISSING', { target, runner: relative(root, runnerPath) || runnerPath })
     output({ ...base, status: 'OK', target, mapper: { resource: `internal:${mapper.resource}`, legacy_command_read: 0 },
       runner: relative(root, runnerPath) || runnerPath, legacy_command_read: 0, legacy_compatibility: req.legacy === true })
     return
@@ -387,8 +406,19 @@ function main() {
   }
 
   if ((req.outcome ?? {}).State === 'covered') fail('COVERAGE_REQUIRES_RECONCILE')
-  requireApproval(req, proposalFor(text, blockId, req.outcome ?? {}).diff, t.base_sha256, 'apply')
-  const p = proposalFor(text, blockId, req.outcome ?? {})
+  // DEC-06 `apply` registers or corrects spec identity only — exactly
+  // `Test file`, `Test file sha256`, `Test node` (and `State` to a non-`covered`
+  // value). `Command`/`Evidence` are reconcile-only fields (permitted on
+  // `reconcile`, never on `apply`). The structural-injection content gate runs
+  // FIRST (a malicious value in any field is a security rejection regardless of
+  // which fields this operation allows), then the field whitelist.
+  const APPLY_FIELDS = ['State', 'Test file', 'Test file sha256', 'Test node']
+  const applyOutcome = req.outcome ?? {}
+  rejectInjection(applyOutcome)
+  const applyIllegal = Object.keys(applyOutcome).filter((k) => !APPLY_FIELDS.includes(k))
+  if (applyIllegal.length > 0) fail('FIELD-NOT-PERMITTED', { fields: applyIllegal, operation: 'apply' })
+  requireApproval(req, proposalFor(text, blockId, applyOutcome).diff, t.base_sha256, 'apply')
+  const p = proposalFor(text, blockId, applyOutcome)
   const conflict = m5Conflict({ hashBefore: req.baseSha256, hashNow: sha(text), diff: p.diff })
   if (conflict.conflict) fail('WRITE_CONFLICT')
   const w = atomicWrite(file, p.nextText, t.base_sha256)
