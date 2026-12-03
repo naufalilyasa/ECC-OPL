@@ -42,7 +42,7 @@ Every emitted command must carry its step's identity and scope. A command accept
 | `/plan-prd` | `[product/feature idea] (blank = start with questions)` |
 | `/typography` | `[--inspect \| --fix \| brief or brand description]` |
 
-**Everything else fails closed.** Commands whose documented arguments cannot carry plan scope — `/refactor-clean` (an explicit target path only), `/update-docs` (no documented argument form), `/plan-canvas` (a specific artifact path only) — are never emitted. A step that classifies to one of them is reported as:
+**Everything else fails closed.** Commands whose documented arguments cannot carry plan scope — `/refactor-clean` (an explicit target path only), `/update-docs` (an optional doc path or `--standalone` only), `/plan-canvas` (a specific artifact path only) — are never emitted. A step that classifies to one of them is reported as:
 
 ```
 BLOCKED — /<command> cannot carry plan scope; run manually if wanted: <exact documented command form>
@@ -80,7 +80,7 @@ Classify each step by its primary tag and map it to the command below. "Carried"
 | `prd` | requirements, PRD, scope, spec | `/plan-prd` | carried | Product requirements come before the implementation plan. |
 | `ui` | typography, brand, font, visual | `/typography` | carried | Takes a brand description or a `--inspect`/`--fix` target. |
 | `refactor` | refactor, cleanup, dedupe, split, restructure, dead code | `/refactor-clean` | fails closed | Takes an explicit target path only, so give the manual form with the path from the step. |
-| `docs` | docs, readme, codemap, changelog | `/update-docs` | fails closed | Syncs documentation from the source of truth; takes no argument form. |
+| `docs` | docs, readme, codemap, changelog | `/update-docs` | fails closed | Takes at most one doc path or `--standalone`; it cannot carry a broader plan scope. |
 | `artifact` | review plan, annotate, approve artifact | `/plan-canvas` | fails closed | Opens one specific artifact path; give the manual form with that path. |
 
 Tag resolution rules:

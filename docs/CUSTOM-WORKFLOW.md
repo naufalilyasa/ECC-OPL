@@ -91,8 +91,10 @@ Command custom yang telah dibuat dan diselaraskan di `.opencode/commands/` dan `
    - **Alur**: Menanyakan scope (uncommitted vs HEAD, sejak marker terakhir, N commit, atau file modified sesi ini) -> panggil `code-reviewer` -> catat stempel ke `.opencode/markers/code-review-quick.md`.
 
 7. **`/update-docs`** *(Enhanced)*
-   - **Tujuan**: Sinkronisasi dokumentasi dan codemaps berdasarkan evolusi codebase.
-   - **Alur**: Membandingkan diff/perubahan dari baseline terakhir (header dokumen atau `.opencode/markers/docs-sync.md`) -> panggil `explore` -> delegasikan ke `doc-updater` untuk menyematkan stempel header: `**Last Updated:** YYYY-MM-DD · Commit/Snapshot: <ref>`.
+   - **Tujuan**: Menyelaraskan dokumentasi dengan delta sumber yang sebenarnya — baseline sadar-worktree, edit terbatas pada dampak nyata, validasi jujur, dan satu laporan akhir per work item.
+   - **Alur**: Tentukan work item (`bind`/`standalone`; setiap operasi helper memakai `--id "$ITEM"` eksplisit) -> resolusi baseline **per dokumen** lalu klasifikasikan buktinya (revisi sumber terdokumentasi, bukti sinkronisasi work item, commit terakhir yang menyentuh dokumen = petunjuk saja, atau tidak ada baseline tepercaya) -> baca posisi sebenarnya (`git status --porcelain`, `git ls-files --others --exclude-standard`, `git diff <baseline> --`) -> analisis dokumen mana yang benar-benar terdampak -> edit langsung atau delegasikan ke `doc-updater` -> validasi (path/link/command/route/schema + prose bila relevan, tanpa mengulang validasi yang sudah dilakukan `doc-updater`) -> tulis delta ke `documentation/docs-update-<YYYYMMDDTHHMMSSmmmZ>.md` (cap UTC presisi milidetik, suffix `-2`, `-3`, … bila sudah terpakai) dan rekonsiliasi satu laporan di `.ecc-opl/reports/<ITEM>.md` -> `finalize` (`close --id "$ITEM"`).
+   - **Workflow state**: tahap `baseline → impact → edit → validate → finalize`. `.opencode/workflows/active.json` bersifat **single-owner**: bila file itu masih hidup (<12 jam) dan milik `plan`/`tdd`/`design-build`, `/update-docs` tidak menulis, tidak menutup, dan tidak menghapusnya — kelanjutannya dibaca dari timeline dan delta work item. Hanya bila tidak ada workflow lain yang memilikinya, `/update-docs` menulis state itu dan mengeset `phase: done` di `finalize`.
+   - **Catatan**: `git diff <base>...HEAD` **bukan** delta — triple-dot melewatkan perubahan staged, unstaged, dan untracked. Commit yang terakhir menyentuh sebuah dokumen bukan bukti bahwa dokumen itu sudah tersinkron, jadi diff kosong terhadap commit tersebut tidak boleh dipakai untuk menyimpulkan `NO_DOC_CHANGES_NEEDED`. Tidak ada marker global dan tidak ada `markerWritten`: sinkronisasi dokumentasi bukan bukti implementasi selesai, dan `NO_DOC_CHANGES_NEEDED` adalah hasil yang sah.
 
 8. **`/init-deep`** *(Enhanced OmO Native Architecture)*
    - **Tujuan**: Inisialisasi basis pengetahuan hierarkis `AGENTS.md` proyek berstandar OmO native (root overview + modul leaf dengan skor 30 poin).
@@ -155,10 +157,15 @@ Catatan lokasi:
   Salinan `humanizer` di sana identik dengan salinan aktif; perlakukan
   `~/.config/opencode/skills/` sebagai sumber kebenaran.
 - State file workflow disimpan dalam format Markdown murni di direktori
-  `.opencode/markers/`: `.opencode/markers/code-review-quick.md` dan
-  `.opencode/markers/docs-sync.md`. Desain ini bekerja seragam pada repositori
+  `.opencode/markers/` untuk command yang memakai riwayat marker, misalnya
+  `.opencode/markers/code-review-quick.md`. Desain ini bekerja seragam pada repositori
   Git maupun folder non-Git (seperti project client tanpa VCS). File marker ini
   diabaikan oleh git (`.gitignore`) dan aman di-regenerasi otomatis pada run berikutnya.
+  `/update-docs` **tidak** memakai marker: baseline-nya melekat pada tiap dokumen
+  (stempel header dokumen, bukti sinkronisasi work item, atau petunjuk commit terakhir),
+  sehingga tidak ada penanda global yang bisa menggeser baseline seluruh dokumentasi
+  sekaligus. Untuk daya tahan terhadap compression ia meminjam
+  `.opencode/workflows/active.json` hanya bila tidak ada workflow lain yang memilikinya.
 
 ---
 

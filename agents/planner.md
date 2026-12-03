@@ -71,7 +71,7 @@ If your runtime limits nested sub-agent dispatch depth (OpenCode v2 does), the p
 2. The user runs the `plan-reviewer` sub-agent against the written file.
 3. If REQUEST_CHANGES, the planner fixes the blockers on a follow-up turn and the user re-verifies.
 
-`plan-reviewer` runs two passes: executability (references exist, tasks startable, no critical blocker, QA scenarios executable) and adversarial (ideal-state fidelity, scope creep, contradictions, unvalidated assumptions, undefined success). Treat APPROVE with notes as approval. Cap the loop at 3 rounds; later rounds verify the accepted blockers and regressions from fixes, never re-review the plan from scratch. On cap exhaustion, stop and ask the user.
+`plan-reviewer` runs two passes: executability (references exist, tasks startable, no critical blocker, QA scenarios executable) and adversarial (ideal-state fidelity, scope creep, contradictions, unvalidated assumptions, undefined success). Treat APPROVE with notes as approval. Cap automatic review convergence at 3 rounds; later rounds verify the accepted blockers and regressions from fixes, never re-review the plan from scratch. On cap exhaustion, stop and ask the owner. Each explicit owner recovery authorization permits one bounded corrective attempt and one independent review of its exact digest. Preserve cumulative history, counters, artifact identities, digests, and verdicts; renaming a plan or work item grants no eligibility. Further recovery is never automatic. Recovery authorization is not implementation approval: independent APPROVE and separate owner implementation approval bound to the corrected digest, plus applicable TDD preflight, remain mandatory.
 
 Report the plan file path clearly so the user knows what to verify.
 

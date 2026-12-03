@@ -351,9 +351,12 @@ function runTests() {
     assert.deepStrictEqual(plan.skippedModuleIds, []);
     assert.strictEqual(plan.targetAdapterId, 'qwen-home');
     assert.strictEqual(plan.targetRoot, path.join(homeDir, '.qwen'));
+    // The tracked .qwen adapter directory was removed with the owner adapter
+    // cleanup (bc38a1df); the profile installs shared modules under the Qwen home.
     assert.ok(
-      plan.operations.some(operation => operation.sourceRelativePath === '.qwen'),
-      'Should install Qwen native config'
+      plan.operations.length > 0
+        && plan.operations.every(operation => operation.destinationPath.startsWith(`${plan.targetRoot}${path.sep}`)),
+      'Should install Qwen modules under the Qwen home root'
     );
     assert.ok(
       !plan.operations.some(operation => operation.destinationPath.includes(`${path.sep}hooks`)),
@@ -384,9 +387,12 @@ function runTests() {
     assert.deepStrictEqual(plan.skippedModuleIds, []);
     assert.strictEqual(plan.targetAdapterId, 'zed-project');
     assert.strictEqual(plan.targetRoot, path.join(projectRoot, '.zed'));
+    // The tracked .zed adapter directory was removed with the owner adapter
+    // cleanup (bc38a1df); the profile installs shared modules under the Zed root.
     assert.ok(
-      plan.operations.some(operation => operation.sourceRelativePath === '.zed'),
-      'Should install Zed native project settings'
+      plan.operations.length > 0
+        && plan.operations.every(operation => operation.destinationPath.startsWith(`${plan.targetRoot}${path.sep}`)),
+      'Should install Zed modules under the Zed project root'
     );
     assert.ok(
       !plan.selectedModuleIds.includes('hooks-runtime')

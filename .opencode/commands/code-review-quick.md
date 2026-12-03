@@ -62,6 +62,10 @@ Determine the review scope before dispatching the review:
 
 ## Step 1 — Dispatch Code-Reviewer Subagent
 
+> **P4b token:** when `$ARGUMENTS` contains the literal `--external-mandatory-review`, do **not**
+> dispatch the native `code-reviewer` here. `## Step 1b` replaces this step for that run. Without
+> the token, this step is unchanged.
+
 Synthesize recent session context (files recently modified, features touched, bugs discussed) and dispatch `code-reviewer`:
 
 ```
@@ -84,6 +88,129 @@ Files to review: <list of files from git diff or session changed files>
 Report findings with exact file:line citations and severity levels."
 ```
 
+## Step 1a — Optional supplemental external review (advisory only)
+
+Run this only after or alongside the mandatory `code-reviewer` dispatch in Step 1, only when the
+owner opts in for this run, and only when Herdr is available with `HERDR_ENV=1`. It never replaces
+the mandatory review and never changes the CRITICAL/HIGH disposition rules in Step 2.
+
+Resolve the managed root and the bridge once:
+
+```bash
+AR=""
+for R in "$CLAUDE_PLUGIN_ROOT" \
+         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
+  [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
+done
+```
+
+Set `--current-runtime` to the runtime this command is executing in: `opencode` for OpenCode,
+`antigravity-cli` for Antigravity CLI. Use one run id for the whole attempt.
+
+Worker step (before `prepare`): when `$AR` is non-empty, set
+`AW="${AR%/*}/worker-provisioning.js"` and run
+`node "$AW" ensure --command code-review-quick --role advisory-review
+--current-runtime <runtime> --repository "$PWD" --json`, adding `--provision-worker` only when
+`$ARGUMENTS` contains the literal `--external-provision-worker`. Print any `code: message`.
+- `HERDR_PEER_AMBIGUOUS`: show `details.panes` and ask the owner; never choose.
+- `HERDR_BLOCKED`: show the pane and stop; never answer the dialog.
+- `ROUTING_PROVISIONING_REQUIRED` or any other unavailable code: continue with the mandatory
+  native review. This path is supplemental.
+- `ok: true`: remember `action`, `worker.paneId`, `worker.agent`, `worker.session.value`, and
+  `worker.taskOwned`.
+- If a task-owned worker disappears before any dispatch, one bounded replacement is allowed only
+  when `$ARGUMENTS` contains `--external-provision-worker`: re-run `ensure` with `--replace
+  <prior paneId> --prior-submission none` (and `--provision-worker` only under that token).
+  After a dispatch where `submitted` is `true` or `null`, never call `ensure --replace` and never
+  re-dispatch; report the uncertainty and leave the task-owned pane for the owner.
+
+1. Prepare with the reviewed artifact (the diff file or a project-relative review-scope file inside
+   the repository):
+   `node "$AR" prepare --command code-review-quick --role advisory-review
+   --current-runtime <runtime> --repository "$PWD" --run-id "<run-id>"
+   --assignment-id "<assignment-id>" --objective "<one-line objective>"
+   --artifact "<review artifact>" --json`.
+   If `available` is false, print its one-line `code: reason` and continue with the mandatory review.
+2. Present the returned `scopeText` exactly, including `CONFIRM: <bindingSha256>`, and ask the
+   owner once to confirm that exact digest.
+3. On explicit approval, dispatch exactly once:
+   `node "$AR" dispatch --run-id "<run-id>" --confirm "<bindingSha256>"
+   --repository "$PWD" --json`. Never resubmit after an uncertain submission, a timeout, a blocked
+   peer, or an identity/session change.
+4. On a verified result (`ok: true`), when `MODE=bound`, record it:
+   `node "$AR" record --run-id "<run-id>" --item "$ITEM" --command code-review-quick
+   --repository "$PWD" --helper "$WI" --json`.
+5. If `action` was `provisioned`, run
+   `node "$AW" cleanup --pane <worker.paneId> --agent <worker.agent>
+   --session <worker.session.value> --json` after the verified result and any record. Never clean up
+   a reused worker. If `submitted` was `null` or delivery is uncertain, do not close the pane; report
+   the uncertainty and leave the task-owned pane for the owner.
+6. Report the external verdict separately as supplemental evidence only. It is not an approval,
+   does not change the CRITICAL/HIGH advice below, and does not replace the mandatory review.
+
+## Step 1b — Mandatory external review (P4b, owner opt-in only)
+
+Run only when `$ARGUMENTS` contains the literal token `--external-mandatory-review`. Strip the
+token before scope negotiation. With the token, `## Step 1` does **not** dispatch the native
+`code-reviewer`; this step replaces it. Without the token, `## Step 1` is unchanged. Resolve `$AR`
+exactly as `## Step 1a`.
+
+- **`MODE=standalone`:** do not prepare or dispatch. Print
+  `ROUTING_STANDALONE_EVIDENCE_UNSUPPORTED: standalone mandatory external code review has no
+  existing strict review-evidence path; re-run with a work item or use the native code-reviewer.`
+  Native standalone behavior is unchanged.
+- **`MODE=bound`:**
+  0. Worker step before `prepare`: set `AW="${AR%/*}/worker-provisioning.js"` and run
+     `node "$AW" ensure --command code-review-quick --capability mandatory-review --role
+     code-reviewer --current-runtime <runtime> --repository "$PWD" --json`, adding
+     `--provision-worker` only when `$ARGUMENTS` contains the literal
+     `--external-provision-worker` in addition to `--external-mandatory-review`. Print any
+     `code: message`.
+     - `HERDR_PEER_AMBIGUOUS`: show `details.panes` and ask the owner; never choose.
+     - `HERDR_BLOCKED`: show the pane and stop; never answer the dialog.
+     - `ROUTING_PROVISIONING_REQUIRED` or any other unavailable code: print `code: reason` and stop
+       the external path. Do not fall back to native unless the owner explicitly chooses it.
+     - `ok: true`: remember `action`, `worker.paneId`, `worker.agent`, `worker.session.value`, and
+       `worker.taskOwned`.
+     - If a task-owned worker disappears before any dispatch, one bounded replacement is allowed
+       only when `$ARGUMENTS` contains `--external-provision-worker`: re-run `ensure` with `--replace
+       <prior paneId> --prior-submission none` (and `--provision-worker` only under that token).
+       After a dispatch where `submitted` is `true` or `null`, never call `ensure --replace` and
+       never re-dispatch; report the uncertainty and leave the task-owned pane for the owner.
+  1. Build the canonical review-scope manifest under the bound item's `evidence/` directory:
+     `node "$AR" scope --command code-review-quick --repository "$PWD" --base "<base>"
+     --target "<target|worktree>" --files "<path1>" --files "<path2>" ... --output
+     ".ecc-opl/work-items/$ITEM/evidence/<run-id>-review-scope.json" --json`.
+     The manifest binds the file list, statuses, content hashes, and `scopeSha256`; it is the
+     artifact the external reviewer receives.
+  2. Prepare with `--command code-review-quick --mode mandatory --role code-reviewer
+     --opt-in-external-mandatory --evidence-mode bound --item "$ITEM"
+     --review-scope "<manifest>" --current-runtime <runtime> --repository "$PWD"
+     --run-id "<run-id>" --assignment-id "<assignment-id>" --objective "<one-line objective>"
+     --json`.
+  3. Present the returned `scopeText` exactly, including `ROLE: code-reviewer`, `CAPABILITY:
+     mandatory-review`, `REVIEWED SNAPSHOT SHA-256`, the file count, and `CONFIRM:
+     <bindingSha256>`. Ask the owner once to confirm that exact digest and to attest that the peer
+     did not author the reviewed code. If the owner does not confirm, stop the external path.
+  4. Dispatch exactly once:
+     `node "$AR" dispatch --run-id "<run-id>" --confirm "<bindingSha256>"
+     --repository "$PWD" --independence-attested --json`. Never resubmit after `submitted: null`, a timeout, a stall, a
+     block, or a session/identity change. Never substitute another peer.
+  5. On `ok: true`, record the mandatory report and strict evidence:
+     `node "$AR" record --run-id "<run-id>" --command code-review-quick --mode mandatory
+     --evidence-mode bound --item "$ITEM" --repository "$PWD" --helper "$WI" --json`.
+     Use the full report in `## Step 2`; the CRITICAL/HIGH disposition rules and marker are
+     unchanged. The strict evidence value is the review-scope digest, not the manifest bytes.
+  5a. If `action` was `provisioned`, run
+      `node "$AW" cleanup --pane <worker.paneId> --agent <worker.agent>
+      --session <worker.session.value> --json` after the mandatory result is verified and recorded.
+      If `submitted` was `null` or the attempt failed after a possible submission, do not close the
+      pane; report the uncertainty and leave the task-owned pane for the owner. Never clean up a
+      reused worker.
+  6. On a failed or incomplete attempt, stop and ask the owner; the owner may explicitly choose a
+     native `code-reviewer` run. No silent fallback and no resubmission.
+
 ## Step 2 — Report & Record Marker
 
 Once the `code-reviewer` subagent returns:
@@ -101,4 +228,4 @@ Once the `code-reviewer` subagent returns:
        - <file2>
      ```
 3. If CRITICAL or HIGH issues were found, advise resolving them before merge.
-4. If bound (`MODE=bound`), also persist the report: write it to `.ecc-opl/work-items/<ITEM>/review/<date>-<slug>-run<N>.md` and append `node "$WI" append --workflow code-review-quick --artifact review --path <report>`. The marker above is still written in both modes (it is the incremental baseline, not a gate). If the write fails, say so in one line and keep the chat report.
+4. If bound (`MODE=bound`), also persist the report: write it to `.ecc-opl/work-items/<ITEM>/review/<date>-<slug>-run<N>.md` and append `node "$WI" append --id "$ITEM" --workflow code-review-quick --artifact review --path <report>`. The marker above is still written in both modes (it is the incremental baseline, not a gate). If the write fails, say so in one line and keep the chat report. A supplemental external result from Step 1a is recorded separately and is never this mandatory review report.

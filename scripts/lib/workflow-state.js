@@ -97,7 +97,8 @@ function acquireWorkflowLock(lockPath, { lockTimeoutMs = DEFAULT_LOCK_TIMEOUT_MS
         const lockData = JSON.parse(raw);
         const age = Date.now() - (lockData.createdAt || 0);
 
-        const isStale = age > staleTimeoutMs || !isProcessAlive(lockData.pid);
+        // Age alone must never evict a paused live writer.
+        const isStale = !isProcessAlive(lockData.pid);
         if (isStale) {
           try {
             fs.unlinkSync(lockPath);
@@ -403,3 +404,15 @@ module.exports = {
   DEFAULT_TTL_SECONDS,
   ERRORS,
 };
+
+// Coordinator entry point: uses the same ownership guards and lock as library callers.
+if (require.main === module) {
+  try {
+    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+    if (input.force || input.handoff || input.skipLock || input.customPath) throw new Error('Privileged writer options are not supported by the coordinator CLI');
+    process.stdout.write(`${JSON.stringify(writeWorkflowState(input))}\n`);
+  } catch (error) {
+    console.error(`Workflow initialization failed: ${error.message}`);
+    process.exitCode = 1;
+  }
+}

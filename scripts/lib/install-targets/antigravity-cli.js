@@ -17,6 +17,7 @@ const {
 } = require('./antigravity-destinations');
 
 const SUPPORTED_SOURCE_PREFIXES = [
+  'policy',
   'rules',
   'agents',
   'skills',
@@ -32,6 +33,14 @@ const SUPPORTED_SOURCE_PREFIXES = [
   // to zero operations before planSourcePath ever runs.
   '.opencode/resources',
   'scripts',
+  // The P1 agent-configuration schema. The resolver reads it at
+  // `<root>/schemas/agent-config.schema.json` relative to its own location, so
+  // the AGY target must plan it with the same relative shape as `scripts/`.
+  'schemas',
+  // Vendored runtime dependency closure. Deliberately narrow: only the routing
+  // closure is accepted, and it is rerouted to `<root>/scripts/node_modules`
+  // so Node resolves it from the installed resolver.
+  'vendor/agent-routing',
 ];
 
 function supportsAntigravityCliSourcePath(sourceRelativePath) {
@@ -105,6 +114,23 @@ function planRuleOperations(moduleId, normalizedSourcePath, { repoRoot, targetRo
     sourceRelativePath: normalizedSourcePath,
     destinationDir: path.join(targetRoot, 'rules'),
   }).map(withAntigravityRuleTrigger);
+}
+
+// A policy pack is deliberately outside `rules/`: `rules-core` claims the whole
+// `rules` tree for many targets, so a policy file there would leak to those
+// targets. The AGY flat rule projection is reused, but the trigger transform is
+// set directly because isRulePackMarkdown only recognizes a `rules/` prefix.
+function planPolicyOperations(moduleId, normalizedSourcePath, { repoRoot, targetRoot }) {
+  return createFlatRuleOperations({
+    moduleId,
+    repoRoot,
+    sourceRelativePath: normalizedSourcePath,
+    destinationDir: path.join(targetRoot, 'rules'),
+  }).map(operation => (
+    /\.md$/i.test(operation.sourceRelativePath)
+      ? { ...operation, contentTransform: 'antigravity-rule-frontmatter' }
+      : operation
+  ));
 }
 
 function planCommandOperations(moduleId, normalizedSourcePath, { repoRoot, targetRoot, sourceBase = '' }) {
@@ -292,6 +318,9 @@ function planSourcePath(moduleId, normalizedSourcePath, context) {
       { ...context, sourceBase: '.opencode' }
     );
   }
+  if (normalizedSourcePath === 'policy' || normalizedSourcePath.startsWith('policy/')) {
+    return planPolicyOperations(moduleId, normalizedSourcePath, context);
+  }
   if (normalizedSourcePath === 'rules' || normalizedSourcePath.startsWith('rules/')) {
     return planRuleOperations(moduleId, normalizedSourcePath, context);
   }
@@ -327,6 +356,35 @@ function planSourcePath(moduleId, normalizedSourcePath, context) {
       moduleId,
       sourceRelativePath: path.join('scripts', rel),
       destinationPath: path.join(context.targetRoot, 'scripts', rel),
+      strategy: 'preserve-relative-path',
+    }));
+  }
+  // The P1 resolver reads its schema at `<root>/schemas/agent-config.schema.json`,
+  // computed from its own `__dirname`. Keep that shape at the AGY target root.
+  if (normalizedSourcePath === 'schemas' || normalizedSourcePath.startsWith('schemas/')) {
+    const relative = normalizedSourcePath.slice('schemas'.length).replace(/^\//, '');
+    const files = relative
+      ? [relative]
+      : listRelativeFiles(path.join(context.repoRoot, 'schemas'));
+    return files.map(rel => createManagedOperation({
+      moduleId,
+      sourceRelativePath: path.join('schemas', rel),
+      destinationPath: path.join(context.targetRoot, 'schemas', rel),
+      strategy: 'preserve-relative-path',
+    }));
+  }
+  // Vendored runtime dependencies resolve from `<root>/scripts/node_modules`,
+  // which is where Node's algorithm looks from `<root>/scripts/lib/...`.
+  if (normalizedSourcePath === 'vendor/agent-routing'
+      || normalizedSourcePath.startsWith('vendor/agent-routing/')) {
+    const relative = normalizedSourcePath.slice('vendor/agent-routing'.length).replace(/^\//, '');
+    const files = relative
+      ? [relative]
+      : listRelativeFiles(path.join(context.repoRoot, 'vendor', 'agent-routing'));
+    return files.map(rel => createManagedOperation({
+      moduleId,
+      sourceRelativePath: path.join('vendor', 'agent-routing', rel),
+      destinationPath: path.join(context.targetRoot, 'scripts', 'node_modules', rel),
       strategy: 'preserve-relative-path',
     }));
   }

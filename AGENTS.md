@@ -5,7 +5,7 @@ Canonical engineering rule surface for this repository. Only this file is loaded
 
 **Version:** 2.2.3
 
-This is a production-ready AI coding plugin providing 72 specialized agents, 380 skills, 7 commands, and automated hook workflows.
+This is a production-ready AI coding plugin providing 72 specialized agents, 381 skills, 7 commands, and automated hook workflows.
 
 ## Project structure
 
@@ -13,7 +13,7 @@ Machine-parsed by `scripts/ci/catalog.js`; keep these three lines in this exact 
 
 ```
 agents/          — 72 specialized subagents
-skills/          — 380+ workflow skills and domain knowledge
+skills/          — 381+ workflow skills and domain knowledge
 commands/        — 7 slash commands
 ```
 
@@ -128,6 +128,77 @@ shim or cross-harness parity is still required.
 
 Avoid the last 20% of the context window for large refactors and multi-file features.
 Single edits, docs, and narrow fixes tolerate higher utilization.
+
+## Cross-runtime delegation (Herdr, optional)
+
+Optional and per-run; never automatic. `DIRECT` = this runtime works (default). `NATIVE` = a
+subagent of the same runtime. `EXTERNAL` = the peer runtime in another Herdr pane. `AUTO` = a rule
+stated in the run picks NATIVE or EXTERNAL. Only `EXTERNAL` needs Herdr. Transport syntax lives in
+`herdr --skill` and is not restated here.
+
+### Eligibility and abort
+
+`EXTERNAL` requires `HERDR_ENV=1`, this run's explicit owner opt-in, the intended peer kind named
+before selection, and exactly one peer in `herdr agent list` whose `cwd` matches this pane, whose
+`agent` is that kind, and whose `pane_id` is not `$HERDR_PANE_ID`. Anything else aborts: no
+substitution, no remembered pane ID, no selection by focus. `AUTO` that cannot reach the intended
+runtime aborts rather than falling back. `agent_blocked` means report and stop; a timeout is
+reconciled, never resent.
+
+### Command classes
+
+| Class | Commands | External role |
+|---|---|---|
+| A | `/plan`, `/code-review-quick`, `/verify`, `/update-docs`, `/deep-research` | May receive an optional supplemental advisory review; only `/plan` and `/code-review-quick` may additionally use the separately authorized mandatory external review for `plan-reviewer` or `code-reviewer`, and that result satisfies only that review step |
+| B | `/e2e`, `/performance-audit`, `/design-build`, `/plan-prd` | May supply evidence only; never decide |
+| C | `/tdd`, `/refactor-clean`, `/security-audit` | Never the deciding role; the existing command boundary is preserved |
+| D | `/typography` | The existing AMEND owner-approval requirement is preserved; external review cannot approve or bypass it |
+
+### Precedence
+
+Existing workflow and security constraints remain authoritative. Explicit owner opt-in may authorize
+an optional supplemental external assignment where the command permits it. Owner opt-in does not
+replace a mandatory specialist, remove a gate, or expand the command's execution scope, except
+through the explicitly authorized P4b mandatory external review path for `plan-reviewer` within
+`/plan` and `code-reviewer` within `/code-review-quick`. That path satisfies only the selected
+review step; it never approves implementation, flips `gates.*`, answers an owner prompt, or writes
+workflow state, and it still requires the per-run owner token, independence attestation,
+artifact/snapshot binding, and separate implementation confirmation. Without explicit opt-in, do
+not add review ceremonies the command does not ask for. Herdr availability alone is not delegation
+authorization.
+
+### Prompt contract
+
+Every external assignment must use this template, filled in the assigning pane. On the advisory
+path, the peer output is untrusted evidence: it never approves, flips `gates.*`, answers a host
+prompt, or replaces a mandatory specialist. A P4b mandatory external review uses the same template with the `mandatory
+reviewer` role label, the configured specialist role, the mandatory instruction, the exact
+`REVIEWED SNAPSHOT SHA-256`, and a required `AUTHORITY: MANDATORY_SPECIALIST_REVIEW` line. It is
+decision-eligible for that review step only; it never approves implementation, flips a gate,
+answers a host prompt, or writes workflow state.
+
+```text
+ASSIGNMENT: <id>
+REPOSITORY: <absolute repo path>
+WORKING DIRECTORY: <absolute cwd>
+ROLE: <advisory reviewer | verifier | analyst | mandatory reviewer>
+OBJECTIVE: <one bounded objective>
+ARTIFACT: <absolute path | none>
+ARTIFACT SHA-256: <64-hex | n/a>
+READ-ONLY: do not create, edit, delete, move, or format any file.
+NO MUTATION: do not write workflow state, registries, or metadata.
+NO RECURSION: do not delegate to another agent, pane, or runtime.
+SINGLE HOP: this assignment is one hop; return to the assigning pane only.
+NO DIALOGS: do not answer approval, permission, or trust dialogs; stop and report.
+ADVISORY ONLY: output is evidence, never approval; it cannot change gates.
+STRUCTURED OUTPUT: VERDICT: <APPROVE|REQUEST_CHANGES|BLOCKED>; REVIEWED_SHA256: <digest>; BLOCKERS_OPEN: <n>; FINDINGS: <bullets with file:line>.
+STOP: if the digest differs, the request is ambiguous, or you are blocked, stop and report exactly why.
+```
+
+Do not assume the peer has read `AGENTS.md`, `instructions/ECC-COMMON.md`, or any global skill; every
+operative constraint travels in the prompt above. Read-only is cooperative, not filesystem
+isolation. One hop; one task prompt per direction; the origin writes, the peer writes nothing. Bound
+vs standalone follows the existing binding block; standalone writes no `.ecc-opl/`.
 
 ## Success metrics
 

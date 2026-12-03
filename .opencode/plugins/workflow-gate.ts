@@ -1,0 +1,1400 @@
+import type { Plugin } from "@opencode-ai/plugin";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const requireLocal = createRequire(import.meta.url);
+const pluginDir = dirname(fileURLToPath(import.meta.url));
+const workflowWriter = requireLocal(existsSync(resolve(pluginDir, "../scripts/lib/workflow-state.js"))
+  ? resolve(pluginDir, "../scripts/lib/workflow-state.js")
+  : resolve(pluginDir, "../../scripts/lib/workflow-state.js"));
+
+// Require the native confirmation helper lazily. On a Node runtime without
+// node:sqlite the module must still load so RED/plan guards keep working; only
+// an approved-plan authorization check fails closed.
+let nativeConfirmationModule: any;
+function nativeConfirmation(): any {
+  if (!nativeConfirmationModule) {
+    nativeConfirmationModule = requireLocal(existsSync(resolve(pluginDir, "../scripts/lib/native-confirmation.js"))
+      ? resolve(pluginDir, "../scripts/lib/native-confirmation.js")
+      : resolve(pluginDir, "../../scripts/lib/native-confirmation.js"));
+  }
+  return nativeConfirmationModule;
+}
+
+/**
+ * workflow-gate — keeps a gated command's step sequence alive across
+ * dcp-compress, /aside, and long sessions.
+ *
+ *  1. experimental.chat.system.transform re-injects the on-disk state on EVERY
+ *     prompt, so compression cannot erase the current step.
+ *  2. tool.execute.before denies a narrow, deterministic set of violations.
+ *  3. tool.execute.after flips the TDD red gate once a test run actually fails.
+ *
+ * State lives in <project>/.opencode/workflows/active.json and is written by the
+ * command itself. Kill switch: OPENCODE_WORKFLOW_GATE_OFF=1.
+ * Debug: OPENCODE_WORKFLOW_GATE_DEBUG=1.
+ */
+
+const STATE_REL = ".opencode/workflows/active.json";
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const DEBUG = process.env.OPENCODE_WORKFLOW_GATE_DEBUG === "1";
+
+export interface PlanArtifactState {
+  path: string;
+  revision?: string;
+  sha256: string;
+  scope?: string;
+  readiness?: string;
+  upstream?: Record<string, unknown>;
+}
+
+export interface ReviewArtifactState {
+  verdict: string;
+  reviewed_plan_sha256: string;
+  round?: number;
+  blockers_open?: number;
+  evidence_ref?: string;
+}
+
+export interface ApprovalArtifactState {
+  status: string;
+  approved_plan_sha256: string;
+  owner_confirmation_ref?: string;
+  confirmation_source?: string;
+  confirmation_session_id?: string;
+  confirmation_message_id?: string;
+  confirmation_at?: string;
+  approved_at?: string;
+}
+
+export interface PlanRefBinding {
+  path: string;
+  revision?: string;
+  sha256: string;
+  scope?: string;
+  review?: {
+    verdict: string;
+    reviewed_plan_sha256: string;
+    blockers_open: number;
+  };
+  approval?: {
+    status: string;
+    approved_plan_sha256: string;
+  };
+  upstream?: string | Record<string, unknown> | null;
+}
+
+export interface TestEvidence {
+  task_id?: string;
+  outcome?: TestOutcome;
+  command?: string;
+  runner?: string;
+  cwd?: string;
+  exit_code?: number | null;
+  test_ids?: string[];
+  counts?: { passed?: number | null; failed?: number | null; skipped?: number | null; total?: number | null };
+  signature?: string | null;
+  at?: string;
+}
+
+export interface WorkflowState {
+  workflow: string;
+  phase: string;
+  steps?: string[];
+  current?: number;
+  plan?: PlanArtifactState;
+  plan_ref?: PlanRefBinding;
+  review?: ReviewArtifactState;
+  approval?: ApprovalArtifactState;
+  gates?: Record<string, boolean>;
+  updatedAt?: string;
+  note?: string;
+  // TDD task lifecycle (Patch 2). Evidence is bound to `current_task` so it can never be
+  // inherited by a different task (R04/R05); completion requires verified ACs (G02/F02).
+  current_task?: string;
+  red_evidence?: TestEvidence;
+  green_evidence?: TestEvidence;
+  ac_status?: Record<string, "VERIFIED" | "NOT_VERIFIED" | "NOT_APPLICABLE">;
+  pending_tasks?: string[];
+  completed_tasks?: string[];
+  coverage?: { status?: "MEASURED" | "NOT_MEASURED"; percent?: number | null; command?: string; note?: string };
+  last_test_run?: Record<string, unknown>;
+  mode?: "FEATURE_OR_BUG" | "CHARACTERIZATION_REFACTOR";
+  // Patch 3 (F01): a behaviour-preserving refactor has no legitimate RED, so it is authorised by an
+  // owner-confirmed mode plus a task-bound PASS baseline instead. Unknown modes fail closed to
+  // FEATURE_OR_BUG, and the baseline is only honoured in phase "refactor".
+  mode_authorization?: { mode?: string; confirmed_by?: string; confirmed_at?: string; scope?: string[] };
+  baseline_evidence?: TestEvidence;
+  provenance?: Record<string, unknown> | null;
+  // D5: the work item this state belongs to. camelCase is what the writer emits;
+  // snake_case accepted only as a legacy spelling.
+  workItem?: string;
+  work_item?: string;
+  workItemId?: string;
+  // Runtime identity. The OpenCode state path must declare target "opencode";
+  // conversationId binds the state to the session that owns it.
+  target?: string;
+  conversationId?: string;
+}
+
+function log(msg: string): void {
+  if (DEBUG) console.error(`[workflow-gate] ${msg}`);
+}
+
+function off(): boolean {
+  return process.env.OPENCODE_WORKFLOW_GATE_OFF === "1";
+}
+
+function statePath(root: string): string {
+  return join(root, STATE_REL);
+}
+
+export type StateReason = "missing" | "malformed" | "stale" | "done" | "foreign";
+
+export interface InspectResult {
+  /** Injection-relevant state: null when the payload is not usable as prompt context. */
+  state: WorkflowState | null;
+  reason?: StateReason;
+  file: string;
+  /** Work-item id declared by the state payload ("" when it declares none). */
+  bound?: string;
+  /** Work-item id in <project>/.ecc-opl/active ("" when the pointer is absent). */
+  active?: string;
+  /**
+   * D5-A: the parsed payload, retained even when it is stale or foreign. Prompt
+   * relevance (B) must not be the same decision as mechanical gate applicability (D).
+   */
+  payload?: WorkflowState | null;
+  /** D5-B: whether the payload timestamp is inside the freshness window. */
+  fresh?: boolean;
+  /** D5-C: bound is set, the project tracks work items, and bound differs from the pointer. */
+  foreign?: boolean;
+}
+
+// A timestamp is usable only when it is a string, carries an explicit timezone (a naive
+// string is parsed in local time), and is not implausibly in the future — otherwise
+// `Date.now() - updated` goes negative and the state never expires.
+const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const TIMESTAMP_WITH_TZ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function parseTimestamp(value: unknown, now: number): number | null {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!TIMESTAMP_WITH_TZ.test(raw)) return null;
+  const parsed = Date.parse(raw);
+  if (!Number.isFinite(parsed)) return null;
+  if (parsed - now > MAX_CLOCK_SKEW_MS) return null;
+  return parsed;
+}
+
+/** The declared work item. camelCase is what the writer emits; snake_case is legacy. */
+function boundOf(state: WorkflowState): string {
+  const raw = state.workItem ?? state.work_item;
+  return typeof raw === "string" ? raw.trim() : "";
+}
+
+/** Work-item ownership only means something when the project keeps a .ecc-opl root. */
+function tracksWorkItems(root: string): boolean {
+  return existsSync(join(root, ".ecc-opl"));
+}
+
+/** Read a regular file that stays inside `root`; symlinks and special files are refused. */
+function readContainedText(file: string, root: string): string | null {
+  try {
+    if (!lstatSync(file).isFile()) return null;
+    const base = realpathSync(root);
+    const real = realpathSync(file);
+    if (!real.startsWith(`${base}${sep}`)) return null;
+    return readFileSync(real, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * D5-A (parsing/validation) plus the metadata used to split B/C/D/E.
+ *
+ * `state` keeps its historical meaning: the payload may be used as *prompt context*.
+ * Stale and foreign payloads therefore return `state: null`. But `payload` still carries
+ * the parsed state, because prompt-injection suppression must not disable a mechanical
+ * gate (see `gateState`). Freshness comes from the payload timestamp only — a git-restored
+ * file with a fresh mtime is stale, not current, so the mtime fallback is deliberately gone.
+ */
+export function inspectState(root: string): InspectResult {
+  const file = statePath(root);
+  if (!existsSync(file)) return { state: null, reason: "missing", file, payload: null };
+  const text = readContainedText(file, root);
+  if (text === null) {
+    log("state file is not a regular file inside the project root; ignoring");
+    return { state: null, reason: "malformed", file, payload: null };
+  }
+  let state: WorkflowState | null = null;
+  try {
+    state = JSON.parse(text.replace(/^\uFEFF/, "")) as WorkflowState;
+  } catch (error) {
+    log(`could not read state: ${String(error)}`);
+    return { state: null, reason: "malformed", file, payload: null };
+  }
+  if (
+    !state ||
+    typeof state !== "object" ||
+    typeof state.workflow !== "string" ||
+    typeof state.phase !== "string"
+  ) {
+    return { state: null, reason: "malformed", file, payload: null };
+  }
+  if (state.phase === "done") return { state: null, reason: "done", file, payload: null };
+
+  const bound = boundOf(state);
+  const active = activeItem(root);
+  // A state that names another work item is not this project's *prompt* workflow.
+  // Whether it is also not this session's mechanical gate is decided by `gateState`.
+  const foreign = !!bound && bound !== active && tracksWorkItems(root);
+
+  const now = Date.now();
+  const updated = parseTimestamp(state.updatedAt, now);
+  const fresh = updated !== null && now - updated <= MAX_AGE_MS;
+
+  if (!fresh) {
+    log("state is stale (updatedAt missing, unparseable, timezone-naive, in the future, or too old); not injected");
+    return { state: null, reason: "stale", file, bound, active, payload: state, fresh: false, foreign };
+  }
+  if (foreign) {
+    log(`state belongs to ${bound} but the active work item is ${active || "(none)"}; not injected`);
+    return { state: null, reason: "foreign", file, bound, active, payload: state, fresh: true, foreign: true };
+  }
+  return { state, file, bound, active, payload: state, fresh: true, foreign: false };
+}
+
+/** Prompt-relevant state only (D5-B). Kept as-is for injection callers and compatibility. */
+export function readState(root: string): WorkflowState | null {
+  return inspectState(root).state;
+}
+
+export type GateReason = StateReason | "foreign-session";
+
+export interface GateResult {
+  /** The state whose mechanical guards apply to this session, or null. */
+  state: WorkflowState | null;
+  bound: string;
+  active: string;
+  reason?: GateReason;
+}
+
+/**
+ * D5-D — operation-level gate applicability.
+ *
+ * This is deliberately independent of prompt relevance (B):
+ *  - a stale state still enforces its guards (staleness is a hint problem, not an authorization);
+ *  - a changed or missing global pointer still enforces (a pointer move is not an approval);
+ *  - only positive evidence that the state belongs to a different work item disables the gate.
+ *
+ * `sessionWorkItem` is an explicit session/work-item identity when the harness supplies
+ * one. It is never fabricated: an absent identity falls back to the project semantics above.
+ */
+export function gateState(root: string, opts: { sessionWorkItem?: string } = {}): GateResult {
+  const info = inspectState(root);
+  const bound = info.bound ?? "";
+  const active = info.active ?? "";
+  const payload = info.payload ?? null;
+  if (!payload) return { state: null, bound, active, reason: info.reason ?? "missing" };
+  const sessionItem = typeof opts.sessionWorkItem === "string" ? opts.sessionWorkItem.trim() : "";
+  if (sessionItem && bound && sessionItem !== bound) {
+    return { state: null, bound, active, reason: "foreign-session" };
+  }
+  return { state: payload, bound, active };
+}
+
+/**
+ * D5-E — evidence mutation authority.
+ *
+ * Evidence may be written only to the project's own state. A payload bound to a different
+ * work item than the project pointer is preserved untouched: an unrelated workflow must not
+ * receive this session's evidence. Freshness does not gate this — a matching, old state is
+ * recoverable by recording a new run.
+ */
+export function evidenceState(root: string, opts: { sessionWorkItem?: string } = {}): GateResult {
+  const g = gateState(root, opts);
+  if (!g.state) return g;
+  if (g.bound && tracksWorkItems(root)) {
+    // F02: an explicit identity that already passed gateState is authoritative for this
+    // session. The global pointer may lag behind (or point at a sibling work item) without
+    // invalidating evidence for the workflow this session is actually running. When no
+    // explicit identity exists the pointer remains the only owner signal, so ambiguous
+    // ownership keeps the conservative reject.
+    const sessionItem = typeof opts.sessionWorkItem === "string" ? opts.sessionWorkItem.trim() : "";
+    const owner = sessionItem || g.active;
+    if (g.bound !== owner) {
+      return { state: null, bound: g.bound, active: g.active, reason: "foreign" };
+    }
+  }
+  return g;
+}
+
+function activeItem(root: string): string {
+  const file = join(root, ".ecc-opl", "active");
+  if (!existsSync(file)) return "";
+  const text = readContainedText(file, root);
+  if (text === null) return "";
+  return text
+    .replace(/^\uFEFF/, "")
+    .replace(/[\u200B-\u200D]/g, "")
+    .trim()
+    .split(/\r\n|\r|\n/)[0]
+    .trim();
+}
+
+// One report per (file, reason[, binding]) per process — a stale pointer must not spam
+// every prompt. The registry lives on globalThis so a hot-reload does not re-emit, and the
+// keys for a file are dropped as soon as valid state renders again, so a later regression
+// in the same process is still reported.
+const REPORT_KEY = "__workflowGateReported";
+const reported: Set<string> = ((globalThis as any)[REPORT_KEY] ??= new Set<string>());
+const REPORT_CAP = 256;
+
+function rememberReport(key: string): void {
+  if (reported.size >= REPORT_CAP) reported.clear();
+  reported.add(key);
+}
+
+function forgetReports(file: string): void {
+  for (const key of reported) if (key.startsWith(`${file}:`)) reported.delete(key);
+}
+
+/** Decide what the injection hook may push. A malformed payload never escapes as a throw. */
+export function stateForInjection(
+  root: string,
+  opts: { sessionWorkItem?: string } = {},
+): { text: string | null; diagnostic: string | null } {
+  try {
+    return computeInjection(root, opts);
+  } catch (error) {
+    log(`injection suppressed after an internal error: ${String(error)}`);
+    return { text: null, diagnostic: null };
+  }
+}
+
+function computeInjection(
+  root: string,
+  opts: { sessionWorkItem?: string } = {},
+): { text: string | null; diagnostic: string | null } {
+  const info = inspectState(root);
+  const { reason, file, bound = "", active = "", payload = null, fresh = false, foreign = false } = info;
+  const sessionItem = typeof opts.sessionWorkItem === "string" ? opts.sessionWorkItem.trim() : "";
+
+  if (!payload) {
+    if (!reason || reason === "missing" || reason === "done") return { text: null, diagnostic: null };
+    const key = reason === "foreign" ? `${file}:${reason}:${bound}:${active}` : `${file}:${reason}`;
+    if (reported.has(key)) return { text: null, diagnostic: null };
+    rememberReport(key);
+    const where = `file=${relative(root, file) || file}`;
+    const detail = reason === "foreign" ? ` bound=${bound} active=${active || "(none)"}` : "";
+    return { text: null, diagnostic: `workflow-state ignored: reason=${reason} ${where}${detail}` };
+  }
+
+  // F01: prompt relevance must honour the same explicit identity the gate uses. A payload
+  // positively bound to a different work item is not relevant to this session even when the
+  // global pointer still names it. Conversely, a matching explicit identity must not be
+  // rejected solely because the pointer drifted. Freshness keeps its own policy: stale
+  // context is suppressed, while an unbound legacy payload carries no positive foreign
+  // evidence and stays injectable under the existing ambiguity rule.
+  const foreignBySession = !!sessionItem && !!bound && sessionItem !== bound;
+  const foreignByPointer = foreign && !sessionItem;
+  if (!fresh || foreignBySession || foreignByPointer) {
+    const why = !fresh ? "stale" : foreignBySession ? "foreign-session" : "foreign";
+    const key =
+      why === "foreign-session"
+        ? `${file}:${why}:${bound}:${sessionItem}`
+        : why === "foreign"
+          ? `${file}:${why}:${bound}:${active}`
+          : `${file}:${why}`;
+    if (reported.has(key)) return { text: null, diagnostic: null };
+    rememberReport(key);
+    const where = `file=${relative(root, file) || file}`;
+    const detail =
+      why === "foreign-session"
+        ? ` bound=${bound} session=${sessionItem}`
+        : why === "foreign"
+          ? ` bound=${bound} active=${active || "(none)"}`
+          : "";
+    return { text: null, diagnostic: `workflow-state ignored: reason=${why} ${where}${detail}` };
+  }
+
+  forgetReports(file);
+  // Never stamp the project's active id onto a state that does not declare one.
+  return { text: renderState(payload, bound || undefined), diagnostic: null };
+}
+
+export function writeState(root: string, state: WorkflowState): void {
+  const lock = workflowWriter.resolveWorkflowLockPath(statePath(root));
+  workflowWriter.acquireWorkflowLock(lock);
+  try {
+    const file = statePath(root);
+    mkdirSync(dirname(file), { recursive: true });
+    if (existsSync(file)) {
+      const current = JSON.parse(readFileSync(file, "utf8"));
+      for (const key of ["workflow", "conversationId", "workItem", "workItemId", "worktreeId", "plan_ref", "approval", "review"]) {
+        if (JSON.stringify(current[key]) !== JSON.stringify((state as any)[key])) throw new Error(`Concurrent workflow authorization changed: ${key}`);
+      }
+    }
+    state = { ...state, updatedAt: new Date().toISOString() };
+    // Write then rename so a concurrent read never sees half a file.
+    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+    writeFileSync(tmp, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+    renameSync(tmp, file);
+    // Fresh state is authoritative again: allow a future regression to be reported.
+    forgetReports(file);
+  } catch (error) {
+    log(`could not write state: ${String(error)}`);
+    throw error;
+  } finally {
+    workflowWriter.releaseWorkflowLock(lock);
+  }
+}
+
+function argPath(args: Record<string, unknown> | undefined): string {
+  if (!args) return "";
+  const value = args.filePath ?? args.file_path ?? args.path ?? args.targetPath ?? args.file;
+  return typeof value === "string" ? value : "";
+}
+
+const WRITE_TOOLS = new Set(["write", "edit", "patch", "multi_edit", "multiedit"]);
+
+// A05-B: narrow shell guard for the workflow state file.
+// The before-hook DOES receive bash/shell commands (args.command), so shell mutation of
+// active.json is interceptable. This is a deliberate pattern match, NOT a sandbox:
+// encoded payloads, indirection through scripts, and env expansion are not covered.
+// See docs/ACCEPTED_LIMITATION.md for the residual bypass list.
+const STATE_PATH_MENTION = /\.opencode\/workflows\/active\.json|(?<![\w./-])active\.json/;
+const STATE_MUTATION =
+  /(>>?|\btee\b|\bcp\b|\bmv\b|\brm\b|\btruncate\b|\bdd\b|\bsed\s+-i|\bperl\s+-i|\bnode\s+-e|\bpython[0-9.]*\s+-c)/;
+
+// Test locations are decided by DIRECTORY (tests/, __tests__/, spec/) or by an explicit
+// language suffix. A bare `.*Test\.php$` rule is deliberately NOT used: it classified
+// production files such as `app/Test.php`, `app/Models/Contest.php` and `latest.php`
+// as tests, exempting them from the RED gate (R06).
+const TEST_PATH = new RegExp(
+  [
+    "(^|[\\\\/])(tests?|__tests__|spec)([\\\\/]|$)",
+    "\\.(test|spec)\\.[cm]?[jt]sx?$",
+    "(^|[\\\\/])test_[^\\\\/]*\\.py$",
+    "(^|[\\\\/])[^\\\\/]*_test\\.py$",
+    "(^|[\\\\/])[^\\\\/]*_(test|spec)\\.rb$",
+    "(^|[\\\\/])[^\\\\/]*_test\\.go$",
+    "(^|[\\\\/])[^\\\\/]*_(test|spec)\\.(java|kt|cs)$",
+    "(^|[\\\\/])tests?([\\\\/]|$)",
+  ].join("|"),
+  "i",
+);
+
+// Runner recognition covers JS/TS package scripts, direct runner binaries, Python/Go/Rust,
+// and the Laravel/PHP and container wrappers that real projects actually use (R02).
+const TEST_COMMAND = new RegExp(
+  [
+    "\\b(npm|pnpm|yarn|bun)\\s+(run\\s+)?tests?\\b",
+    "\\bvitest\\b", "\\bjest\\b", "\\bmocha\\b",
+    "\\bpytest\\b", "\\bpython\\S*\\s+-m\\s+(unittest|pytest)\\b",
+    "\\bgo\\s+test\\b", "\\bcargo\\s+test\\b", "\\brspec\\b",
+    "\\bphpunit\\b", "\\bpest\\b",
+    "\\bphp\\s+artisan\\s+test\\b",
+    "\\bartisan\\s+test\\b",
+    "\\bcomposer\\s+(run\\s+)?test\\b",
+    "\\bsail\\s+(artisan\\s+)?test\\b",
+    "\\bdocker(-)?compose\\s+exec\\b[^|;&]*\\b(php\\s+artisan\\s+test|pest|phpunit|(npm|pnpm|yarn|bun)\\s+(run\\s+)?test)\\b",
+    "\\bmvn\\b[^|;&]*\\btest\\b", "\\bgradlew?\\b[^|;&]*\\btest\\b", "\\bdotnet\\s+test\\b",
+  ].join("|"),
+  "i",
+);
+
+// "0 failed" is a pass, so only a non-zero count counts as a failure.
+const FAILURE_SIGNAL = /(\bFAIL(ED|URE)?\b|\bfailing\b|\b[1-9]\d*\s+failed\b|✗|AssertionError)/;
+
+export function isTestPath(p: string): boolean {
+  return TEST_PATH.test(p);
+}
+
+export function isTestCommand(command: string): boolean {
+  return TEST_COMMAND.test(command);
+}
+
+/** exitCode wins when available; text is only a fallback heuristic. */
+export function isFailureOutput(exitCode: number, text: string): boolean {
+  if (Number.isFinite(exitCode)) return exitCode !== 0;
+  return FAILURE_SIGNAL.test(text);
+}
+
+/**
+ * R01/R03: classify a test run instead of equating "non-zero exit" with RED.
+ * Exit codes are evidence, not proof. A command that never ran a test can never be RED_VALID.
+ */
+export type TestOutcome = "RED_VALID" | "PASS" | "INFRA_ERROR" | "TEST_INVALID" | "UNKNOWN";
+
+export interface TestClassification {
+  outcome: TestOutcome;
+  reason: string;
+  testIds: string[];
+  counts: { passed: number | null; failed: number | null; skipped: number | null; total: number | null };
+  signature: string | null;
+}
+
+const INFRA_SIGNAL = new RegExp(
+  [
+    "command not found", "\\bnot found\\b", "no such file or directory",
+    "permission denied", "\\bEACCES\\b", "\\bEPERM\\b",
+    "timed out", "timeout", "\\bETIMEDOUT\\b",
+    "connection refused", "ECONNREFUSED", "SQLSTATE", "could not connect",
+    "out of memory", "\\bOOM\\b", "killed", "segmentation fault", "core dumped",
+    "cannot find module", "module not found", "modulenotfounderror",
+    "importerror", "no module named",
+    "docker", "cannot connect to the docker daemon",
+    "\\berror TS\\d+", "failed to compile", "cannot resolve",
+  ].join("|"),
+  "i",
+);
+
+const NO_TEST_SIGNAL =
+  /no tests? (found|ran|executed|discovered)|no test files found|0 tests? (found|ran)|test suite must contain at least one test|no tests to run/i;
+
+const PARSE_SIGNAL = /parse error|syntax error|unexpected token|unexpected end of input/i;
+
+const ASSERTION_SIGNAL =
+  /(failed asserting|assertionerror|expect\(|expected .* (to|not to) |toBe|toEqual|✗|✕|\(\s*fail\s*\)|\bfailed\b)/i;
+
+const SKIP_SIGNAL = /\b(skipped|pending|todo|incomplete)\b/i;
+
+function countMatches(text: string, re: RegExp): number | null {
+  const m = re.exec(text);
+  if (!m) return null;
+  const n = Number.parseInt(m[1]!, 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseCounts(text: string) {
+  const passed =
+    countMatches(text, /(\d+)\s+passed/i) ??
+    countMatches(text, /(\d+)\s+passing/i) ??
+    countMatches(text, /(\d+)\s+pass\b/i);
+  const failed =
+    countMatches(text, /(\d+)\s+failed/i) ??
+    countMatches(text, /(\d+)\s+failing/i) ??
+    countMatches(text, /(\d+)\s+fail\b/i);
+  const skipped = countMatches(text, /(\d+)\s+(skipped|pending)/i);
+  let total = countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
+  if (total === null) {
+    const sum = (passed ?? 0) + (failed ?? 0) + (skipped ?? 0);
+    total = sum > 0 ? sum : null;
+  }
+  return { passed, failed, skipped, total };
+}
+
+/** Test identifiers: `FAIL path::name`, `Tests\Feature\X > it does`, `✗ name`. */
+function parseTestIds(text: string): string[] {
+  const ids = new Set<string>();
+  const patterns = [
+    /(?:^|\n)\s*(?:FAIL|✗|✕|×)\s+([^\n]+)/g,
+    // Bun/Jest style per-test markers: "(fail) name [0.03ms]" / "(pass) name"
+    /(?:^|\n)\s*\((?:fail|pass)\)\s+(.+?)(?:\s+\[\d+(?:\.\d+)?m?s\])?\s*$/gm,
+    /(?:^|\n)\s*([\w.\\/-]+::[\w ]+)/g,
+    /(?:^|\n)\s*([\w\\]+ > [^\n]+)/g,
+  ];
+  for (const re of patterns) {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text)) !== null) {
+      const id = m[1]!.trim();
+      if (id && ids.size < 50) ids.add(id);
+    }
+  }
+  return [...ids];
+}
+
+export function classifyTestOutcome(args: {
+  command: string;
+  exitCode: number | null | undefined;
+  output: string;
+}): TestClassification {
+  const text = String(args.output ?? "");
+  const counts = parseCounts(text);
+  const testIds = parseTestIds(text);
+  const base = { testIds, counts };
+
+  const code = args.exitCode;
+  if (code === null || code === undefined || Number.isNaN(Number(code))) {
+    return { ...base, outcome: "UNKNOWN", reason: "No exit code was reported; the command may not have completed.", signature: null };
+  }
+  const exitCode = Number(code);
+
+  // Runnable command that never existed / could not start.
+  if (exitCode === 127) {
+    return { ...base, outcome: "INFRA_ERROR", reason: "Command not found (exit 127).", signature: null };
+  }
+  if (exitCode === 126) {
+    return { ...base, outcome: "INFRA_ERROR", reason: "Command not executable or permission denied (exit 126).", signature: null };
+  }
+  if (exitCode === 124) {
+    return { ...base, outcome: "INFRA_ERROR", reason: "Command timed out (exit 124).", signature: null };
+  }
+
+  if (INFRA_SIGNAL.test(text) && !ASSERTION_SIGNAL.test(text)) {
+    return { ...base, outcome: "INFRA_ERROR", reason: "Runner, dependency, service or container failure.", signature: null };
+  }
+  if (PARSE_SIGNAL.test(text)) {
+    return { ...base, outcome: "TEST_INVALID", reason: "Parse or compile error rather than a behavioural failure.", signature: null };
+  }
+  if (NO_TEST_SIGNAL.test(text)) {
+    return { ...base, outcome: "TEST_INVALID", reason: "No tests were discovered or executed.", signature: null };
+  }
+
+  if (exitCode === 0) {
+    const executed = (counts.passed ?? 0) + (counts.failed ?? 0);
+    if (counts.passed === 0 && executed === 0 && (counts.skipped ?? 0) > 0) {
+      return { ...base, outcome: "TEST_INVALID", reason: "Suite passed only because every test was skipped or pending.", signature: null };
+    }
+    if (counts.total === 0) {
+      return { ...base, outcome: "TEST_INVALID", reason: "Runner reported zero tests.", signature: null };
+    }
+    return { ...base, outcome: "PASS", reason: "Command exited 0.", signature: null };
+  }
+
+  // Non-zero: only a behavioural failure with evidence that a test actually ran counts as RED.
+  const behavioural = ASSERTION_SIGNAL.test(text);
+  const ranSomething = (counts.failed ?? 0) > 0 || (counts.total ?? 0) > 0 || testIds.length > 0
+    || /failed asserting|assertionerror/i.test(text);
+  if (behavioural && ranSomething) {
+    const sigMatch = /(failed asserting[^\n]*|assertionerror[^\n]*|expected [^\n]*)/i.exec(text);
+    return { ...base, outcome: "RED_VALID", reason: "A test executed and failed on an assertion.", signature: sigMatch ? sigMatch[1]!.trim().slice(0, 300) : null };
+  }
+  if (SKIP_SIGNAL.test(text) && !behavioural) {
+    return { ...base, outcome: "TEST_INVALID", reason: "Failure came from a skipped/incomplete suite, not a behavioural assertion.", signature: null };
+  }
+  return { ...base, outcome: "UNKNOWN", reason: "Non-zero exit with no reliable evidence that a target test failed.", signature: null };
+}
+
+export function relTo(root: string, p: string): string {
+  const abs = resolve(root, p);
+  const rel = relative(root, abs);
+  return rel.startsWith("..") ? abs : rel.split(sep).join("/");
+}
+
+/** Section files look like docs/design/sections/03-proof.html */
+export function sectionNumber(p: string): number | null {
+  const match = /(?:^|[\\/])sections[\\/](\d+)[-_]/.exec(p);
+  if (!match) return null;
+  const n = Number.parseInt(match[1]!, 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+export interface Denial {
+  reason: string;
+}
+
+export function checkGuards(
+  state: WorkflowState,
+  root: string,
+  tool: string,
+  args: Record<string, unknown> | undefined,
+  sessionId?: string,
+): Denial | null {
+  const name = String(tool ?? "").toLowerCase();
+  const target = relTo(root, argPath(args));
+
+  // Tooling state must always stay writable, but narrow to safe state paths:
+  // workflows, plans, and temp files.
+  if (
+    target === STATE_REL ||
+    target.startsWith(".opencode/workflows/") ||
+    target.includes("/.opencode/workflows/") ||
+    target.startsWith(".opencode/plans/") ||
+    target.includes("/.opencode/plans/") ||
+    target.endsWith(".tmp")
+  ) {
+    if (target === STATE_REL) {
+      // A prompt-authored write must never arm TDD from an active plan workflow (A04/A05-A).
+      // Presence of a plausible plan_ref + digest is NOT a substitute for the canonical
+      // transition, which validates the full authorization snapshot.
+      const content = String(args?.content ?? args?.newString ?? "");
+      if (state.workflow === "plan" && /"workflow"\s*:\s*"tdd"/.test(content)) {
+        return {
+          reason:
+            "Direct write to active.json cannot arm TDD from a plan workflow. " +
+            `Use 'node "$HOME/.config/opencode/scripts/preflight-plan.js" --transition --plan <path>' ` +
+            "to continue the approved plan, or '--standalone --confirm-cancel-plan <plan sha256|CANCEL>' " +
+            "after the owner agrees to abandon it.",
+        };
+      }
+
+      // L4 fix: reject agent-authored evidence synthesis (trace9).
+      // TestEvidence is an object. Writing a string means the agent synthesized it.
+      const parsed: Record<string, unknown> | null = (() => {
+        try { return JSON.parse(content) as Record<string, unknown>; }
+        catch { return null; }
+      })();
+      if (parsed) {
+        const redRaw = (parsed as any).red_evidence;
+        const greenRaw = (parsed as any).green_evidence;
+        if (typeof redRaw === "string" || typeof greenRaw === "string") {
+          return {
+            reason:
+              "Cannot write red_evidence or green_evidence as strings. " +
+              "Evidence must be recorded by the after-hook from actual test runs. " +
+              "Use 'bun test' to trigger the classifier; do not synthesize evidence manually.",
+          };
+        }
+      }
+
+      // TDD completion gate (F02/G01/G02). `done` requires real terminal evidence for the
+      // current task plus every declared acceptance criterion resolved. A dispatched subagent,
+      // a session id, or a prose summary is not terminal success.
+      if (state.workflow === "tdd" && /"phase"\s*:\s*"done"/.test(content)) {
+        const taskId = typeof state.current_task === "string" && state.current_task.trim() !== "" ? state.current_task : null;
+        const green = state.green_evidence;
+        const problems: string[] = [];
+        if (!green || green.outcome !== "PASS") problems.push("no PASS green_evidence record");
+        else if (taskId !== null && green.task_id !== taskId) problems.push(`green_evidence belongs to "${green.task_id}", not "${taskId}"`);
+        if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) problems.push(`${state.pending_tasks.length} task(s) still pending`);
+        const acEntries = Object.entries(state.ac_status ?? {});
+        const unverified = acEntries.filter(([, s]) => s === "NOT_VERIFIED").map(([k]) => k);
+        if (unverified.length > 0) problems.push(`acceptance criteria not verified: ${unverified.join(", ")}`);
+        if (acEntries.length === 0) problems.push("no acceptance criteria were recorded");
+        if (!state.coverage || !state.coverage.status) problems.push("coverage status was not recorded (use NOT_MEASURED when no tool ran)");
+        if (problems.length > 0) {
+          return {
+            reason:
+              `Cannot mark the workflow done: ${problems.join("; ")}. ` +
+              `Completion must be evidence-based.`,
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  // A05-B: narrow shell guard (see STATE_MUTATION comment). Runs before the write-tool check
+  // because bash is not in WRITE_TOOLS.
+  if (name === "bash" || name === "shell") {
+    const cmd = String(args?.command ?? "");
+    if (cmd && STATE_PATH_MENTION.test(cmd) && STATE_MUTATION.test(cmd)) {
+      return {
+        reason:
+          "Shell command appears to mutate the workflow state file (active.json). " +
+          `Use the canonical transition helper instead: 'node "$HOME/.config/opencode/scripts/preflight-plan.js" ` +
+          "--transition --plan <path>' or '--standalone --confirm-cancel-plan <plan sha256|CANCEL>'.",
+      };
+    }
+    return null;
+  }
+
+  if (!WRITE_TOOLS.has(name)) return null;
+
+  // TDD: linked-plan integrity AND authorization binding (A04).
+  // Digest-only validation is insufficient: a revoked, wrong-type or missing approval must not
+  // authorize production edits when a run is resumed.
+  if (state.workflow === "tdd" && state.plan_ref) {
+    const pr: any = state.plan_ref;
+    const prodOnly = (reason: string) =>
+      target && !isTestPath(target) ? { reason } : null;
+
+    if (!pr.path || !pr.sha256) {
+      const d = prodOnly(
+        "Linked plan reference in active state is incomplete (missing path or sha256). " +
+          "Implementation cannot proceed without a valid plan binding.",
+      );
+      if (d) return d;
+    } else if (
+      !pr.review ||
+      pr.review.verdict !== "APPROVE" ||
+      typeof pr.review.blockers_open !== "number" ||
+      pr.review.blockers_open !== 0 ||
+      pr.review.reviewed_plan_sha256 !== pr.sha256
+    ) {
+      const d = prodOnly(
+        "Linked plan review authorization is not valid on resume: an APPROVE verdict with zero " +
+          "material blockers bound to the current plan digest is required. Re-run review and obtain owner approval.",
+      );
+      if (d) return d;
+    } else if (
+      !pr.approval ||
+      pr.approval.status !== "APPROVED" ||
+      pr.approval.record_type !== "IMPLEMENTATION_PLAN" ||
+      pr.approval.approved_plan_sha256 !== pr.sha256
+    ) {
+      const d = prodOnly(
+        "Linked plan owner approval is missing, revoked, or of the wrong record type. " +
+          "An IMPLEMENTATION_PLAN approval bound to the current plan digest is required.",
+      );
+      if (d) return d;
+    } else {
+      // New linked handoffs retain evidence hashes; bound paths cannot become legacy
+      // merely by deleting integrity fields from the state.
+      const boundPath = /^\.ecc-opl\/work-items\/[^/]+\/plan\//.test(String(pr.path).replace(/\\/g, "/"));
+      const hashBound = boundPath || (state as any).evidence_integrity !== undefined || pr.review?.evidence_sha256 !== undefined || pr.approval?.evidence_sha256 !== undefined;
+      if (hashBound) {
+        for (const [label, record] of [["review", pr.review], ["approval", pr.approval]] as const) {
+          try {
+            if (typeof record?.evidence_ref !== "string" || !/^[a-f0-9]{64}$/.test(record?.evidence_sha256 ?? "")) throw new Error("missing evidence binding");
+            const file = resolve(root, record.evidence_ref);
+            const rel = relative(realpathSync(root), realpathSync(file));
+            if (rel === ".." || rel.startsWith(`..${sep}`) || resolve(root, rel) !== file) throw new Error("evidence outside project or symlinked");
+            const item = /^\.ecc-opl\/work-items\/([^/]+)\/plan\//.exec(String(pr.path).replace(/\\/g, "/"));
+            if (item && !rel.split(sep).join("/").startsWith(`.ecc-opl/work-items/${item[1]}/`)) throw new Error("evidence outside work item");
+            if (createHash("sha256").update(readFileSync(file)).digest("hex") !== record.evidence_sha256) throw new Error("evidence digest mismatch");
+          } catch (err) {
+            const d = prodOnly(`Linked plan ${label} evidence failed integrity on resume: ${String(err)}`);
+            if (d) return d;
+          }
+        }
+      }
+      const planFile = resolve(root, pr.path);
+      if (!existsSync(planFile)) {
+        const d = prodOnly(
+          `Linked plan file "${pr.path}" does not exist on disk. ` +
+            `Implementation cannot continue without the verified plan.`,
+        );
+        if (d) return d;
+      } else {
+        try {
+          const currentHash = createHash("sha256").update(readFileSync(planFile)).digest("hex");
+          if (currentHash !== pr.sha256) {
+            const d = prodOnly(
+              `Linked plan file "${pr.path}" has been modified post-approval (digest mismatch). ` +
+                `Re-run review and obtain explicit owner approval before continuing implementation.`,
+            );
+            if (d) return d;
+          }
+        } catch (err) {
+          const d = prodOnly(
+            `Failed to read linked plan file "${pr.path}": ${String(err)}`,
+          );
+          if (d) return d;
+        }
+      }
+    }
+  }
+
+  // TDD: RED gate. Production code may not change before a *task-bound* valid RED exists.
+  // A global `gates.redVerified` boolean no longer authorises anything: it could be set by a
+  // command-not-found exit (R01/R03) or carried over from a previous task (R05).
+  // Patch 3 (F01): behaviour-preserving refactors have no legitimate RED, so an owner-confirmed
+  // CHARACTERIZATION_REFACTOR mode with a task-bound PASS baseline authorises edits in phase
+  // "refactor" only. Anything else — including an unknown `mode` value — still demands RED_VALID.
+  if (state.workflow === "tdd" && !isTestPath(target)) {
+    const taskId = typeof state.current_task === "string" && state.current_task.trim() !== "" ? state.current_task : null;
+    const red = state.red_evidence;
+    const redOk =
+      !!red &&
+      taskId !== null &&
+      red.task_id === taskId &&
+      red.outcome === "RED_VALID";
+
+    const legacyRed = state.gates?.redVerified === true;
+
+    const mode = state.mode === "CHARACTERIZATION_REFACTOR" ? "CHARACTERIZATION_REFACTOR" : "FEATURE_OR_BUG";
+    const auth = state.mode_authorization;
+    const baseline = state.baseline_evidence;
+    const modeAuthorised =
+      mode === "CHARACTERIZATION_REFACTOR" &&
+      !!auth &&
+      auth.mode === "CHARACTERIZATION_REFACTOR" &&
+      typeof auth.confirmed_by === "string" &&
+      auth.confirmed_by.trim() !== "" &&
+      typeof auth.confirmed_at === "string" &&
+      !Number.isNaN(Date.parse(auth.confirmed_at));
+    const baselineOk =
+      modeAuthorised &&
+      state.phase === "refactor" &&
+      !!baseline &&
+      taskId !== null &&
+      baseline.task_id === taskId &&
+      baseline.outcome === "PASS";
+
+    if ((state.phase === "red" || state.phase === "green" || state.phase === "refactor") && !redOk && !baselineOk) {
+      const why = !red
+        ? "no red_evidence record exists"
+        : red.outcome !== "RED_VALID"
+          ? `the recorded run outcome was "${red.outcome}" — only RED_VALID counts`
+          : red.task_id !== taskId
+            ? `red_evidence belongs to "${red.task_id}" but the current task is "${taskId ?? "unset"}"`
+            : "the record is incomplete";
+      const modeHint =
+        state.mode === "CHARACTERIZATION_REFACTOR" && !modeAuthorised
+          ? ` Characterization refactor requires a recorded owner authorization: set mode_authorization {mode:"CHARACTERIZATION_REFACTOR", confirmed_by, confirmed_at} after the owner approves.`
+          : state.mode === "CHARACTERIZATION_REFACTOR" && state.phase !== "refactor"
+            ? ` A behaviour-preserving baseline only authorises edits in phase "refactor" (current: "${state.phase}").`
+            : "";
+      return {
+        reason:
+          `RED gate not satisfied: ${why}. ` +
+          `Run the target test for the current task and record a RED_VALID result bound to task_id. ` +
+          `A non-zero exit alone is not RED (command-not-found, timeouts, parse/DB errors and unrelated suites do not count). ` +
+          `Test files are always allowed.` +
+          modeHint +
+          (legacyRed && taskId === null ? " Set \"current_task\" to bind evidence to a task." : ""),
+      };
+    }
+  }
+
+  // design-build: no advancing past an unapproved section.
+  if (state.workflow === "design-build" && state.phase === "section-loop") {
+    const targetSection = sectionNumber(target);
+    const current = typeof state.current === "number" ? state.current : null;
+    if (targetSection !== null && current !== null && targetSection > current + 1 && !state.gates?.sectionApproved) {
+      return {
+        reason:
+          `Section ${current} has no canvas verdict yet. ` +
+          `Do not build section ${targetSection} before section ${current} is approved. ` +
+          `Get kind:"verdict", verdict:"approve" for section ${current} first.`,
+      };
+    }
+  }
+
+  // plan: no product implementation while in planning workflow
+  if (state.workflow === "plan") {
+    if (target && !/\.(md|mdx|markdown)$/i.test(target)) {
+      // 1. If marked approved, but plan artifact digest was tampered or modified post-approval:
+      if (state.phase === "approved" && state.approval?.approved_plan_sha256 && state.plan?.path) {
+        try {
+          const planFile = resolve(root, state.plan.path);
+          if (existsSync(planFile)) {
+            const currentHash = createHash("sha256").update(readFileSync(planFile)).digest("hex");
+            if (currentHash !== state.approval.approved_plan_sha256) {
+              return {
+                reason:
+                  `Plan file "${state.plan.path}" has been modified post-approval (digest mismatch). ` +
+                  `Re-run review and obtain explicit owner approval for the new revision before editing code.`,
+              };
+            }
+          }
+        } catch (err) {
+          log(`failed to verify plan hash: ${String(err)}`);
+        }
+      }
+
+      // 1b. An approved OpenCode plan must carry a verified native user-role
+      // confirmation, not only a cooperative evidence file. The OpenCode state
+      // path must also declare its runtime target, and the live session must
+      // match the session that recorded the confirmation.
+      if (state.phase === "approved") {
+        if (state.target !== "opencode") {
+          return {
+            reason:
+              `Approved plan state is missing its OpenCode runtime target (found: ${JSON.stringify(state.target)}). ` +
+              `Re-run /plan and record approval through the native recorder; a foreign or absent target cannot authorize implementation.`,
+          };
+        }
+        if (sessionId && state.conversationId !== sessionId) {
+          return {
+            reason:
+              `Owner confirmation belongs to session ${state.conversationId ?? "(missing)"}, not the live session ${sessionId}. ` +
+              `Obtain the exact CONFIRM IMPLEMENTATION token in this session before writing code.`,
+          };
+        }
+        // Freshness is enforced by preflight's plan/review `notBefore` cutoff.
+        // This gate re-verifies message identity, session binding and target
+        // without an mtime read, preserving the gate's no-stat invariant.
+        try {
+          nativeConfirmation().verifyRecordedConfirmation({ root, state });
+        } catch (err) {
+          return {
+            reason:
+              `Owner confirmation is not a verified native user message (${String((err as Error).message || err)}). ` +
+              `Re-run /plan and obtain the exact CONFIRM IMPLEMENTATION token as a separate owner message before writing code.`,
+          };
+        }
+      }
+
+      // 2. Unapproved phases strictly reject production code edits
+      const unapprovedPhases = new Set(["drafting", "draft", "review", "awaiting-approval"]);
+      const isApproved = state.approval?.status === "APPROVED";
+
+      if (unapprovedPhases.has(state.phase) || !isApproved) {
+        return {
+          reason:
+            `Plan has not been approved yet (current phase: "${state.phase}"). Finish the plan, pass review, record approval in the workflow state, ` +
+            `then write code ("${target}" is not a plan or doc file).`,
+        };
+      }
+
+      // 3. Even if approved, planning approval authorizes starting /tdd, not editing code directly in planning workflow
+      if (state.phase === "approved") {
+        return {
+          reason:
+            `Active workflow is "plan" (phase: "approved"). Planning approval authorizes starting /tdd with preflight verification, ` +
+            `not editing implementation code directly while in planning workflow. Run /tdd with preflight verification first ("${target}" is not a plan or doc file).`,
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+export function renderState(state: WorkflowState, workItem?: string): string {
+  const steps = Array.isArray(state.steps) ? state.steps : [];
+  const current = typeof state.current === "number" ? state.current : null;
+  const remaining = current === null ? steps : steps.slice(current);
+  const lines = [
+    "<workflow-state>",
+    `Active workflow: ${state.workflow} (phase: ${state.phase}${current === null ? "" : `, step ${current + 1}/${steps.length}`})`,
+    "Do not skip steps. The command's steps stay authoritative even after context compression.",
+  ];
+  if (workItem) lines.push(`Work item: ${workItem}`);
+  if (remaining.length > 0) {
+    lines.push(`Remaining steps: ${remaining.join(" -> ")}`);
+  }
+  if (state.note) lines.push(`Note: ${state.note}`);
+  if (state.workflow === "tdd") {
+    const taskId = state.current_task ?? "(unset)";
+    const red = state.red_evidence;
+    const green = state.green_evidence;
+    const acs = Object.entries(state.ac_status ?? {});
+    lines.push(
+      `TDD task: ${taskId} | RED: ${red ? `${red.outcome} (${red.task_id ?? "unbound"})` : "none"} | ` +
+        `GREEN: ${green ? `${green.outcome} (${green.task_id ?? "unbound"})` : "none"}`,
+    );
+    if (acs.length > 0) {
+      const pending = acs.filter(([, s]) => s !== "VERIFIED").map(([k]) => k);
+      lines.push(`Acceptance criteria: ${acs.length} recorded${pending.length ? `, unresolved: ${pending.join(", ")}` : ", all verified"}`);
+    } else {
+      lines.push("Acceptance criteria: none recorded — completion will be refused.");
+    }
+    if (state.coverage?.status) lines.push(`Coverage: ${state.coverage.status}`);
+    if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) {
+      lines.push(`Pending tasks: ${state.pending_tasks.join(", ")}`);
+    }
+    if (state.mode === "CHARACTERIZATION_REFACTOR") {
+      const auth = state.mode_authorization;
+      const ok =
+        auth?.mode === "CHARACTERIZATION_REFACTOR" &&
+        typeof auth.confirmed_by === "string" &&
+        auth.confirmed_by.trim() !== "";
+      const base = state.baseline_evidence;
+      lines.push(
+        `Mode: CHARACTERIZATION_REFACTOR (${ok ? "owner-confirmed" : "NOT AUTHORISED — owner confirmation missing"}) | ` +
+          `baseline: ${base ? `${base.outcome} (${base.task_id ?? "unbound"})` : "none"}`,
+      );
+    } else if (state.mode && state.mode !== "FEATURE_OR_BUG") {
+      lines.push(`Mode: "${state.mode}" is not recognised — treated as FEATURE_OR_BUG (RED_VALID required).`);
+    }
+  }
+  lines.push("</workflow-state>");
+  return lines.join("\n");
+}
+
+export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
+  const root: string = ctx?.worktree || process.cwd();
+  // D5-C: explicit relevant work-item identity, when a harness supplies it. The OpenCode
+  // v2.4.2 event surface exposes sessionID but no session→work-item mapping, so this stays
+  // empty at runtime and gateState falls back to the project pointer (never fabricated).
+  const sessionWorkItem = typeof ctx?.workItem === "string" ? ctx.workItem : "";
+  log(`root=${root}${sessionWorkItem ? ` workItem=${sessionWorkItem}` : ""}`);
+
+  return {
+    "experimental.chat.system.transform": async (input: any, output: any) => {
+      if (off()) return;
+      if (!Array.isArray(output?.system)) return;
+      const { text, diagnostic } = stateForInjection(root, { sessionWorkItem });
+      if (text) {
+        output.system.push(text);
+        log("injected workflow state");
+      } else if (diagnostic) {
+        output.system.push(diagnostic);
+        log(diagnostic);
+      }
+    },
+
+    "tool.execute.before": async (input: any, output: any) => {
+      if (off()) return;
+      // D5-D: apply the mechanical gate on the parsed payload, not on prompt relevance.
+      const { state } = gateState(root, { sessionWorkItem });
+      if (!state) return;
+      const args = (output?.args ?? input?.args ?? {}) as Record<string, unknown>;
+      const denial = checkGuards(state, root, input?.tool, args, input?.sessionID);
+      if (denial) {
+        log(`denied ${input?.tool}`);
+        throw new Error(`[workflow-gate] ${denial.reason}`);
+      }
+    },
+
+    "tool.execute.after": async (input: any, output: any) => {
+      if (off()) return;
+      const tool = String(input?.tool ?? "").toLowerCase();
+      if (tool !== "bash" && tool !== "shell") return;
+      const command = String(input?.args?.command ?? output?.args?.command ?? "") || "";
+      if (!isTestCommand(command)) return;
+
+      const rawExit = output?.metadata?.exitCode ?? output?.metadata?.exit_code ?? null;
+      const exitCode = rawExit === null || rawExit === undefined || rawExit === "" ? null : Number(rawExit);
+      const text = String(output?.output ?? "");
+
+      // D5-E: evidence may only be written to this project's own state, never to a
+      // foreign work item's state file.
+      const { state } = evidenceState(root, { sessionWorkItem });
+      if (!state) return;
+      if (state.workflow !== "tdd") return;
+
+      const taskId = typeof state.current_task === "string" && state.current_task.trim() !== "" ? state.current_task : null;
+      const cwd = String(input?.args?.cwd ?? output?.args?.cwd ?? ".") || ".";
+      const classification = classifyTestOutcome({ command, exitCode, output: text });
+
+      const evidence: TestEvidence = {
+        task_id: taskId ?? undefined,
+        outcome: classification.outcome,
+        command,
+        runner: command.trim().split(/\s+/)[0] ?? command.trim(),
+        cwd,
+        exit_code: Number.isFinite(exitCode as number) ? (exitCode as number) : null,
+        test_ids: classification.testIds,
+        counts: classification.counts,
+        signature: classification.signature,
+        at: new Date().toISOString(),
+      };
+
+      // A run can never authorise production edits for a different task.
+      if (taskId !== null && classification.outcome === "RED_VALID") {
+        writeState(root, {
+          ...state,
+          phase: state.phase === "red" ? "red" : state.phase,
+          red_evidence: evidence,
+          updatedAt: new Date().toISOString(),
+        });
+        log(`red evidence recorded (${classification.testIds.length} test id(s))`);
+        return;
+      }
+
+      if (taskId !== null && classification.outcome === "PASS") {
+        // GREEN must be the SAME target test as RED. A run that silently dropped or skipped the
+        // recorded targets is not GREEN, otherwise deleting/`.skip()`-ing a required test would
+        // manufacture a pass (G01).
+        const redOk = state.red_evidence?.outcome === "RED_VALID" && state.red_evidence.task_id === taskId;
+        if (redOk) {
+          const redIds = Array.isArray(state.red_evidence?.test_ids) ? state.red_evidence!.test_ids! : [];
+          const greenIds = classification.testIds;
+          const passedSome = (classification.counts.passed ?? 0) > 0;
+          const reportedSkip = (classification.counts.skipped ?? 0) > 0;
+          const missingTargets = redIds.length > 0 && !redIds.every((id) => greenIds.includes(id));
+          const targetsPreserved = passedSome && !(missingTargets && reportedSkip) && !(redIds.length === 0 && reportedSkip);
+
+          if (targetsPreserved) {
+            writeState(root, {
+              ...state,
+              phase: state.phase === "red" ? "green" : state.phase,
+              green_evidence: { ...evidence, outcome: "PASS" },
+              updatedAt: new Date().toISOString(),
+            });
+            log("green evidence recorded");
+          } else {
+            writeState(root, {
+              ...state,
+              last_test_run: evidence as unknown as Record<string, unknown>,
+              updatedAt: new Date().toISOString(),
+              note:
+                `GREEN refused: the passing run did not preserve the RED target test(s) ` +
+                `(${missingTargets ? "target test(s) missing or skipped" : "no tests reported as passed"}).`,
+            });
+            log("green refused: target tests not preserved");
+          }
+          return;
+        }
+
+        // Patch 3 (F01): in an owner-authorised characterization refactor there is no legitimate
+        // RED. The first task-bound PASS is the baseline that authorises behaviour-preserving edits;
+        // a later PASS against the same task is the post-refactor verification (GREEN).
+        const modeAuth =
+          state.mode === "CHARACTERIZATION_REFACTOR" &&
+          state.mode_authorization?.mode === "CHARACTERIZATION_REFACTOR" &&
+          typeof state.mode_authorization?.confirmed_by === "string" &&
+          state.mode_authorization.confirmed_by.trim() !== "";
+        if (modeAuth && !redOk) {
+          const base = state.baseline_evidence;
+          const baselineForTask =
+            !!base && base.task_id === taskId && base.outcome === "PASS";
+          const passedSome = (classification.counts.passed ?? 0) > 0;
+          const reportedSkip = (classification.counts.skipped ?? 0) > 0;
+
+          if (baselineForTask) {
+            const baseIds = Array.isArray(base!.test_ids) ? base!.test_ids! : [];
+            const greenIds = classification.testIds;
+            const missingTargets = baseIds.length > 0 && !baseIds.every((id) => greenIds.includes(id));
+            const targetsPreserved = passedSome && !(missingTargets && reportedSkip) && !(baseIds.length === 0 && reportedSkip);
+            if (targetsPreserved) {
+              writeState(root, {
+                ...state,
+                green_evidence: { ...evidence, outcome: "PASS" },
+                updatedAt: new Date().toISOString(),
+              });
+              log("characterization post-refactor green recorded");
+            } else {
+              writeState(root, {
+                ...state,
+                last_test_run: evidence as unknown as Record<string, unknown>,
+                updatedAt: new Date().toISOString(),
+                note: `GREEN refused: the post-refactor run did not preserve the baseline target test(s).`,
+              });
+              log("characterization green refused");
+            }
+            return;
+          }
+
+          writeState(root, {
+            ...state,
+            baseline_evidence: { ...evidence, outcome: "PASS" },
+            updatedAt: new Date().toISOString(),
+          });
+          log("characterization baseline recorded");
+          return;
+        }
+      }
+
+      // Non-RED outcomes are recorded for auditability but never unlock anything.
+      writeState(root, {
+        ...state,
+        last_test_run: evidence as unknown as Record<string, unknown>,
+        updatedAt: new Date().toISOString(),
+      });
+      log(`test outcome ${classification.outcome}: ${classification.reason}`);
+    },
+  };
+};
+
+// ---------------------------------------------------------------------------
+// V2 registration (OpenCode v2). The binary loads the default export and calls
+// `setup(ctx)`; it ignores the V1 `server()` shape. We keep the V1 hook function
+// `WorkflowGatePlugin` intact for the test suites and delegate to it from the
+// V2 hooks after normalising the event shapes.
+// ---------------------------------------------------------------------------
+
+/** Extract { command, exitCode, output } from whichever event shape arrived. */
+function normalizeShellEvent(input: any, result: any) {
+  const command =
+    String(input?.args?.command ?? input?.input?.command ?? input?.command ?? "") || "";
+  const cwd = String(input?.args?.cwd ?? input?.input?.cwd ?? "") || ".";
+  let exitCode: number | null = null;
+  let output = "";
+
+  // The SDK event can arrive in several shapes across versions:
+  //   A. { status:"completed", result:{ metadata:{ metadata:{ exit }, content:[{type:"text",text}] } } }
+  //   B. { status:"completed", result:{ output:"...", metadata:{ exitCode } } }
+  //   C. flat: { status:"completed", output:"...", metadata:{ metadata:{ status, exit } } }
+  // Read defensively from all of them; later sources win over empty.
+  const shells: any[] = [];
+  if (result && typeof result === "object") shells.push(result);
+  if (input && typeof input === "object") shells.push(input);
+
+  for (const s of shells) {
+    if (s.status === "completed") {
+      const inner = s.result ?? {};
+      const meta = inner.metadata?.metadata ?? inner.metadata ?? {};
+      const rawExit =
+        meta.exit ?? inner.metadata?.exitCode ?? inner.metadata?.exit_code ?? null;
+      if (rawExit !== null && rawExit !== undefined && rawExit !== "") {
+        exitCode = Number(rawExit);
+      }
+      const content = Array.isArray(inner.content) ? inner.content : [];
+      const text = content
+        .map((c: any) => (c && typeof c.text === "string" ? c.text : ""))
+        .join("\n");
+      if (text) output = text;
+      else if (inner.output) output = String(inner.output);
+      if (!output && s.output) output = String(s.output);
+    } else if (s.status === "error" && s.error) {
+      exitCode = 1;
+      if (!output) output = String(s.error.message ?? s.error.error ?? "") || "";
+    }
+    // Fallbacks for flat metadata / output that appeared on the event itself.
+    if (exitCode === null && s.metadata != null) {
+      const flat =
+        s.metadata.exit ?? s.metadata.exitCode ?? s.metadata.exit_code ??
+        s.metadata.metadata?.exit ?? s.metadata.metadata?.exitCode ?? null;
+      if (flat !== null && flat !== undefined && flat !== "") exitCode = Number(flat);
+    }
+    if (!output && s.output) output = String(s.output);
+  }
+
+  return { command, exitCode, output, cwd };
+}
+
+const V2_PLUGIN: { id: string; setup: (ctx: any) => Promise<void> } = {
+  id: "workflow-gate",
+  async setup(ctx: any) {
+    let hooks: Record<string, any> | null = null;
+    const root: string =
+      (ctx as any)?.location?.directory ?? (ctx as any)?.worktree ?? process.cwd();
+
+    // PluginOptions is a supported static surface. A per-session work-item identity is not
+    // exposed by the v2.4.2 context/execute events, so this is only an explicit opt-in seam.
+    const configuredItem = (ctx as any)?.options?.workItem;
+    const sessionWorkItem = typeof configuredItem === "string" ? configuredItem.trim() : "";
+
+    const getHooks = async () => {
+      if (hooks) return hooks;
+      hooks = await (WorkflowGatePlugin as any)({
+        worktree: root,
+        ...(typeof configuredItem === "string" ? { workItem: configuredItem } : {}),
+      }) as Record<string, any>;
+      return hooks;
+    };
+
+    const disposers: Array<() => void> = [];
+
+    // tool.execute.before — delegating to the V1 hook so checkGuards/denial logic
+    // stays in exactly one place. Only this hook may reject (throw = denial).
+    const before = await ctx.tool.hook("execute.before", async (event: any) => {
+      if (off()) return;
+      const h = await getHooks();
+      if (!h) return;
+      const args = event?.input ?? event?.args ?? {};
+      await h["tool.execute.before"]?.(event, { args });
+    });
+    disposers.push(() => before?.dispose?.());
+
+    // tool.execute.after — normalise V2 result, delegate; never throws.
+    const after = await ctx.tool.hook("execute.after", async (event: any) => {
+      if (off()) return;
+      const tool = String(event?.tool ?? "").toLowerCase();
+      if (tool !== "bash" && tool !== "shell") return;
+      const { command, exitCode, output, cwd } = normalizeShellEvent(event, event?.result);
+      if (!isTestCommand(command)) return;
+      const h = await getHooks();
+      if (!h) return;
+      await h["tool.execute.after"]?.(event, { output, metadata: { exitCode }, args: { command, cwd } });
+    });
+    disposers.push(() => after?.dispose?.());
+
+    // session context — replaces the V1 experimental.chat.system.transform.
+    if (ctx.session?.hook) {
+      const sess = await ctx.session.hook("context", async (event: any) => {
+        if (off()) return;
+        if (!Array.isArray(event?.system)) return;
+        const { text, diagnostic } = stateForInjection(root, { sessionWorkItem });
+        if (text) event.system.push({ type: "text", text });
+        else if (diagnostic) {
+          event.system.push({ type: "text", text: diagnostic });
+          log(diagnostic);
+        }
+      });
+      disposers.push(() => sess?.dispose?.());
+    }
+
+    // Hot-reload: dispose the previous registrations this plugin made.
+    // Key is per-file (import.meta.url) because installed (~/.config) and canonical
+    // (ECC/.opencode) copies of this plugin both load and share one globalThis;
+    // a single shared key let each copy dispose the other's hooks (observed live).
+    const G = globalThis as any;
+    const key = `__workflowGateCleanups_${import.meta.url}`;
+    G[key] = G[key] || [];
+    for (const d of G[key]) d?.();
+    G[key] = disposers;
+  },
+};
+
+export default V2_PLUGIN;

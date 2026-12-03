@@ -490,6 +490,10 @@
     "plan-prd": {
       "description": "Write a lean PRD before planning",
       "template": "{file:commands/plan-prd.md}\n\n$ARGUMENTS"
+    },
+    "performance-audit": {
+      "description": "Evidence-driven performance audit across source, endpoints, database, runtime, browser and controlled load — measures with recorded commands, declares an evidence level per finding, keeps execution, budget and comparison verdicts separate, and stops at findings",
+      "template": "{file:commands/performance-audit.md}\n\n$ARGUMENTS"
     }
   },
   "permission": {

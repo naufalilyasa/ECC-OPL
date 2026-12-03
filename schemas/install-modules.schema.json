@@ -36,7 +36,6 @@
           },
           "paths": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "type": "string",
               "minLength": 1
@@ -114,6 +113,12 @@
           "defaultInstall",
           "cost",
           "stability"
+        ],
+        "allOf": [
+          {
+            "if": { "properties": { "paths": { "type": "array", "maxItems": 0 } }, "required": ["paths"] },
+            "then": { "properties": { "dependencies": { "type": "array", "minItems": 1 } }, "required": ["dependencies"] }
+          }
         ],
         "additionalProperties": false
       }

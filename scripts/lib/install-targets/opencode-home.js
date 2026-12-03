@@ -18,6 +18,23 @@ const REQUIRED_COMPILED_ARTEFACTS = Object.freeze([
 ]);
 const BUILD_COMMAND_HINT = 'node scripts/build-opencode.js (or: npm run build:opencode)';
 
+// Vendored runtime dependencies must resolve from `<configRoot>/scripts/node_modules`,
+// which is where Node looks from `<configRoot>/scripts/lib/agent-config/resolver.js`.
+// The source tree keeps them outside `node_modules` so they survive git and npm pack.
+const VENDORED_RUNTIME_SOURCE = 'vendor/agent-routing';
+
+function isVendoredRuntimeSource(sourceRelativePath) {
+  const normalized = String(sourceRelativePath || '').replace(/\\/g, '/');
+  return normalized === VENDORED_RUNTIME_SOURCE || normalized.startsWith(`${VENDORED_RUNTIME_SOURCE}/`);
+}
+
+function vendoredRuntimeRelative(sourceRelativePath) {
+  return String(sourceRelativePath || '')
+    .replace(/\\/g, '/')
+    .slice(VENDORED_RUNTIME_SOURCE.length)
+    .replace(/^\/+/, '');
+}
+
 // Errors that mean "this artefact does not exist at the expected path / type".
 // Anything else (EACCES, EIO, ...) is a genuine system fault we surface to the
 // caller rather than masking as a missing artefact.
@@ -115,6 +132,19 @@ module.exports = createInstallTargetAdapter({
     const operations = modules.flatMap(module => (Array.isArray(module.paths) ? module.paths : [])
       .filter(sourcePath => !isForeignPlatformPath(sourcePath, adapter.target))
       .flatMap(sourcePath => {
+        if (isVendoredRuntimeSource(sourcePath)) {
+          return [createManagedOperation({
+            moduleId: module.id,
+            sourceRelativePath: sourcePath,
+            destinationPath: path.join(
+              adapter.resolveRoot(input),
+              'scripts',
+              'node_modules',
+              vendoredRuntimeRelative(sourcePath),
+            ),
+            strategy: 'preserve-relative-path',
+          })];
+        }
         const operation = adapter.createScaffoldOperation(module.id, sourcePath, input);
         if (operation.sourceRelativePath !== '.opencode') {
           return [operation];

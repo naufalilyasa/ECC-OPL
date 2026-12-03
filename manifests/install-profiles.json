@@ -108,7 +108,9 @@
         "documentation-module-governance",
         "documentation-test-regression",
         "antigravity-cli-tdd-minimal",
-        "antigravity-cli-workflows-full"
+        "antigravity-cli-ecc-policy",
+        "antigravity-cli-workflows-full",
+        "agent-routing-core"
       ]
     }
   }

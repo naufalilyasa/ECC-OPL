@@ -33,7 +33,6 @@
       "kind": "agents",
       "description": "Agent definitions and project-level agent guidance.",
       "paths": [
-        ".agents",
         "agents",
         "AGENTS.md"
       ],
@@ -139,19 +138,9 @@
       "description": "Baseline platform configs, package-manager setup, and MCP catalog.",
       "paths": [
         ".claude-plugin",
-        ".codex",
-        ".cursor",
-        ".gemini",
         ".opencode",
-        ".pi",
-        ".qwen",
-        ".zed",
         "mcp-configs",
-        "scripts/auto-update.js",
-        ".hermes",
-        ".openclaw",
-        ".kimi",
-        ".adal"
+        "scripts/auto-update.js"
       ],
       "targets": [
         "claude",
@@ -433,6 +422,7 @@
         "skills/iterative-retrieval",
         "skills/living-docs-governance",
         "skills/loop-design-check",
+        "skills/performance-audit",
         "skills/plan-canvas",
         "skills/plankton-code-quality",
         "skills/product-lens",
@@ -1531,6 +1521,10 @@
         "scripts/setup-package-manager.js",
         "scripts/lib/package-manager.js",
         "scripts/lib/state-store/file-lock.js",
+        "scripts/preflight-plan.js",
+        "scripts/lib/workflow-state.js",
+        "scripts/lib/approval-handoff.js",
+        "scripts/lib/native-confirmation.js",
         "scripts/lib/state-store/package.json",
         "scripts/lib/work-item/work-item.js",
         "scripts/lib/work-item/package.json"
@@ -1575,6 +1569,21 @@
       "stability": "experimental"
     },
     {
+      "id": "antigravity-cli-ecc-policy",
+      "kind": "rules",
+      "description": "Portable ECC common policy for Antigravity CLI as an always-on workspace rule. The canonical text is .opencode/instructions/ECC-COMMON.md; the projection body is byte-identical.",
+      "paths": [
+        "policy/ecc-policy"
+      ],
+      "targets": [
+        "antigravity-cli"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "light",
+      "stability": "stable"
+    },
+    {
       "id": "antigravity-cli-workflows-full",
       "kind": "commands",
       "description": "Complete active ECC-OPL engineering workflow suite for Antigravity CLI: every enabled customized workflow entrypoint, its agent and skill dependency closure, and the runtime scripts those workflows actually reference. Advanced gates stay enforced at execution time.",
@@ -1600,11 +1609,34 @@
       "dependencies": [
         "shared-script-utils",
         "antigravity-cli-tdd-minimal",
+        "antigravity-cli-ecc-policy",
         "workflow-quality",
         "documentation-test-regression"
       ],
       "defaultInstall": false,
       "cost": "heavy",
+      "stability": "experimental"
+    },
+    {
+      "id": "agent-routing-core",
+      "kind": "platform",
+      "description": "Native and Herdr routing adapter for OpenCode and Antigravity CLI: the closed P1 resolver, its JSONC parser and schema, the routing decision/transport/verdict modules, the trusted work-item helper dependency used by bound evidence, and the pruned Ajv runtime closure those modules load at the installed location.",
+      "paths": [
+        "scripts/agent-routing",
+        "scripts/lib/agent-config/resolver.js",
+        "scripts/lib/jsonc.js",
+        "schemas/agent-config.schema.json",
+        "vendor/agent-routing"
+      ],
+      "targets": [
+        "opencode",
+        "antigravity-cli"
+      ],
+      "dependencies": [
+        "shared-script-utils"
+      ],
+      "defaultInstall": false,
+      "cost": "light",
       "stability": "experimental"
     }
   ]

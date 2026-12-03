@@ -169,10 +169,12 @@ When called with a `.prd.md` file, write the plan to `.claude/plans/{kebab-case-
 
 After writing the artifact, report its path and WAIT for confirmation before writing code.
 
-> **Visual review:** instead of asking for a typed confirmation, you can open the
-> artifact in the browser Plan Canvas (`/plan-canvas`, or the `plan-canvas` skill):
-> the user annotates the plan in place and clicks **Approve plan** or **Request
-> changes**, which arrives as your confirmation signal.
+> **Visual review:** the Plan Canvas (`/plan-canvas`, or the `plan-canvas` skill) is a
+> review aid: the user annotates the plan in place and clicks **Approve plan** or
+> **Request changes**. A canvas approval is a review signal only; it is **not**
+> implementation confirmation. The owner must still send the exact native
+> `CONFIRM IMPLEMENTATION <sha256> [FOR <work-item>]` token before any approval record is
+> written.
 
 ## Example Usage
 
@@ -229,12 +231,12 @@ Assistant:
 - Testing: 2-3 hours
 - Total: 9-13 hours
 
-**WAITING FOR CONFIRMATION**: Proceed with this plan? (yes/no/modify)
+**WAITING FOR CONFIRMATION**: Approve this plan for implementation? (yes/no/modify)
 ```
 
 ## Important Notes
 
-**CRITICAL**: This command will **NOT** write any code until you explicitly confirm the plan with "yes" or "proceed" or similar affirmative response.
+**CRITICAL**: This command writes no code while it is planning. It will **NOT** write any code until you explicitly confirm the plan; that chat confirmation approves the **plan review**, not implementation. For an executable OpenCode handoff, the owner must additionally send the separate exact native message `CONFIRM IMPLEMENTATION <plan sha256> [FOR <work-item>]`. A question-tool selection, Plan Canvas approval, assistant text, tool output, and an agent-written evidence file are not implementation confirmation; the recorder fails closed without the native message.
 
 If you want changes, respond with:
 - "modify: [your changes]"
@@ -244,8 +246,19 @@ If you want changes, respond with:
 ## Integration with Other Commands
 
 After planning:
-- Verify the written plan with the `plan-reviewer` subagent. It runs two passes - executability (references exist, tasks startable, no critical blocker, QA scenarios executable) and adversarial (ideal-state fidelity, scope creep, contradictions, unvalidated assumptions, undefined success) - then returns one verdict, and treats APPROVE with notes as approval. Cap the loop at 3 rounds; later rounds verify accepted blockers and regressions from fixes, never a fresh full review.
-- Use `/plan-canvas` to run the confirmation gate visually in the browser (annotate + approve)
+- For executable plan-linked implementation, the coordinator must use the maintained
+  recorder and preflight handoff described in `.opencode/commands/plan.md` and
+  `.opencode/commands/tdd.md`; neither a review verdict nor a canvas/tool permission
+  substitutes for separate owner implementation confirmation. The OpenCode recorder
+  requires an actual native user-role `CONFIRM IMPLEMENTATION <sha256> [FOR <work-item>]`
+  message; without it the handoff fails closed. The token must be the owner's own message: a
+  subagent child or forked session is rejected, and an agent-created top-level `opencode run`
+  session is indistinguishable from an owner-run CLI (a cooperative residual, not owner proof).
+  Preserve evidence and digests;
+  `gates.approved` alone never authorizes implementation.
+- Verify the written plan with the `plan-reviewer` subagent. It runs two passes - executability (references exist, tasks startable, no critical blocker, QA scenarios executable) and adversarial (ideal-state fidelity, scope creep, contradictions, unvalidated assumptions, undefined success) - then returns one verdict, and treats APPROVE with notes as approval. Cap automatic review convergence at 3 rounds; later rounds verify accepted blockers and regressions from fixes, never a fresh full review. On cap exhaustion stop. Each explicit owner recovery authorization permits one bounded corrective attempt and one independent review of its exact digest. Preserve cumulative review history, counters, artifact identities, digests, and verdicts. Renaming a plan or work item grants no eligibility; further recovery is never automatic. Recovery authorization is not implementation approval: independent APPROVE and separate owner implementation approval bound to the corrected digest, plus applicable TDD preflight, remain mandatory.
+- Use `/plan-canvas` to run the plan-review confirmation gate visually (annotate + approve). Canvas
+  approval is plan review, not the native implementation confirmation required by the recorder.
 - Use the `tdd-workflow` skill to implement with test-driven development
 - Fix build errors as they appear
 - Run a review pass (the `code-reviewer` subagent, or the code-review-quick command where installed)

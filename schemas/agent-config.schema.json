@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ECC-OPL unified agent configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "defaults": {
+      "$ref": "#/definitions/role"
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/role"
+      }
+    }
+  },
+  "definitions": {
+    "runtime": {
+      "enum": [
+        "current",
+        "opencode",
+        "antigravity-cli"
+      ]
+    },
+    "delegation": {
+      "enum": [
+        "native",
+        "herdr",
+        "none"
+      ]
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "variant": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "$ref": "#/definitions/runtime"
+        },
+        "model": {
+          "$ref": "#/definitions/model"
+        },
+        "variant": {
+          "$ref": "#/definitions/variant"
+        },
+        "delegation": {
+          "$ref": "#/definitions/delegation"
+        }
+      }
+    }
+  }
+}

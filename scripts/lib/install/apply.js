@@ -511,11 +511,37 @@ function assertOpenCodeHookDeactivationReady(plan, options = {}) {
     .map(operation => [comparablePath(operation.destinationPath), operation]));
   const desired = new Map(plan.operations.filter(operation => getOpenCodeActivationKind(plan, operation))
     .map(operation => [comparablePath(operation.destinationPath), operation]));
+  // A filtered, additive install selects no activation destination at all. It
+  // must not be mistaken for a plan that deactivates the hooks it deliberately
+  // leaves untouched. The flag is valid only when the plan carries no activation
+  // operation; an actual deactivation plan still goes through every check below.
+  const preserveUntouchedActivation = plan.preserveOpenCodeActivation === true;
+  if (preserveUntouchedActivation && desired.size > 0) {
+    throw new Error('Refusing OpenCode hook deactivation: preserveOpenCodeActivation cannot accompany activation operations.');
+  }
+  if (preserveUntouchedActivation && plan.hookConsent === 'declined') {
+    throw new Error('Refusing OpenCode hook deactivation: preserveOpenCodeActivation is not valid when hooks are declined.');
+  }
+  const preservedDestinations = new Set(
+    ((plan.statePreview && plan.statePreview.operations) || [])
+      .filter(operation => operation && typeof operation.destinationPath === 'string')
+      .map(operation => comparablePath(operation.destinationPath)),
+  );
   const snapshot = new Map();
   for (const [key, operation] of openCodeActivationCandidates(plan, [...previous.values(), ...(options.legacyOperations || [])])) {
     const kind = getOpenCodeActivationKind(plan, operation);
     if (kind === 'package') {
       throw new Error(`Unsupported OpenCode package metadata deactivation: ${operation.destinationPath}`);
+    }
+    if (preserveUntouchedActivation) {
+      // The plan carries no activation destination, so it neither rewrites nor
+      // removes any activation file, recorded or unrecorded. Preserve all of
+      // them and keep their ownership records. A recorded file must still be
+      // present in the state preview; otherwise the additive claim is false.
+      if (previous.has(key) && !preservedDestinations.has(key)) {
+        throw new Error(`Refusing OpenCode hook deactivation: activation record is missing from the additive state preview at ${operation.destinationPath}`);
+      }
+      continue;
     }
     const expectedTransform = kind === 'plugin'
       ? 'opencode-disable-plugin-entrypoint' : 'opencode-disable-ecc-hooks';

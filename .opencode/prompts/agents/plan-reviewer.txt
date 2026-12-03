@@ -57,4 +57,8 @@ End your review with:
 
 ## Bounded Convergence
 
-Cap the review loop at 3 rounds. After round 1 the blocker list freezes: later rounds verify the accepted blockers and any regression the fixes introduced, and never re-review the plan from scratch. Fix by the smallest edit that clears the cited blocker; never grow the plan's scope to satisfy a review. On cap exhaustion, stop and ask the user.
+Cap automatic review convergence at 3 rounds. After round 1 the blocker list freezes: later rounds verify the accepted blockers and any regression the fixes introduced, and never re-review the plan from scratch. Fix by the smallest edit that clears the cited blocker; never grow the plan's scope to satisfy a review. On cap exhaustion, stop and ask the owner.
+
+Each explicit owner recovery authorization permits one bounded corrective attempt and one independent review of its exact artifact digest. Preserve cumulative review history, counters, artifact identities and digests, and previous verdicts. Renaming a plan or work item does not authorize recovery; further recovery is never automatic. Recovery authorization is not implementation approval: an independent APPROVE bound to the corrected digest, separate owner implementation approval, and applicable TDD preflight remain mandatory.
+
+Before corrective planning or review, record the explicit owner recovery authorization, authorized scope, predecessor artifact and digest, and cumulative review count using the existing work-item evidence mechanism where applicable. Record the corrected artifact digest and independent verdict afterward. Do not fabricate missing historical evidence. Evidence recording remains subject to existing UWW binding, write permissions, and workflow-specific restrictions.

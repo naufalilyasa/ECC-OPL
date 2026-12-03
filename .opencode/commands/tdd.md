@@ -42,22 +42,22 @@ refused, not silently adopted.
 ## Orchestration Workflow
 
 ### 0. Arm the Workflow State (required, do this first)
-Write `.opencode/workflows/active.json` before anything else, so the RED gate
-survives context compression and `/aside`:
+For plan-linked work, invoke the managed canonical preflight before dispatching or
+writing TDD state: `node <managed-scripts>/preflight-plan.js --root "$PWD" --plan
+"$PLAN_PATH" --transition`. Stop on failure. The transition preserves the approved
+plan reference; never overwrite it with the standalone template below.
+
+Only for genuine standalone work, use the managed preflight's `--standalone` mode
+and respect its cancellation confirmation checks. The resulting state arms RED;
+do not write the following illustrative template over an existing workflow:
 
 ```json
 { "workflow": "tdd", "phase": "red", "steps": ["context", "RED", "implement", "GREEN", "refactor", "report"], "current": 1, "gates": { "redVerified": false } }
 ```
 
-```bash
-mkdir -p .opencode/workflows
-cat > .opencode/workflows/active.json <<'EOF'
-{ "workflow": "tdd", "phase": "red", "steps": ["context", "RED", "implement", "GREEN", "refactor", "report"], "current": 1, "gates": { "redVerified": false } }
-EOF
-```
-
-The `workflow-gate` plugin reads this file and denies writes to production code
-while `phase` is `red` and `redVerified` is false. It flips `redVerified`
+The `workflow-gate` plugin reads this file and cooperatively blocks write/edit/patch
+tool calls to production code while `phase` is `red` and `redVerified` is false. Shell
+redirection is only narrowly guarded and is not a sandbox. It flips `redVerified`
 automatically when a test command fails. Update `phase` to `green` once the
 implementation passes, then `done` at the end.
 

@@ -33,7 +33,9 @@ else ITEM=$(node "$WI" bind --slug "$TASK_SLUG") || exit 1; MODE=bound; fi
 [ "$MODE" = "bound" ] && echo "bound: $ITEM -> .ecc-opl/work-items/$ITEM"
 ```
 
-Standalone mode is byte-identical to the pre-workspace behavior: no `.ecc-opl/` writes of any kind.
+Standalone mode makes no `.ecc-opl/` writes. Executable unbound plans still require
+the same independent review and separate owner confirmation; use docs/plans/ and
+project-relative evidence outside work-item directories, omitting item binding.
 
 ### 0a. Applicable PRD (bound only)
 Read `.ecc-opl/work-items/$ITEM/prd/*.prd.md` and consume the newest one whose last status line is
@@ -47,14 +49,20 @@ Write `.opencode/workflows/active.json` so the approval gate survives context
 compression and `/aside`:
 
 ```bash
-mkdir -p .opencode/workflows
-cat > .opencode/workflows/active.json <<'EOF'
-{ "workflow": "plan", "phase": "awaiting-approval", "steps": ["context", "plan", "review", "approval"], "current": 1, "gates": { "approved": false } }
-EOF
+node <managed-scripts>/lib/workflow-state.js < <coordinator-input.json>
 ```
 
-While `phase` is `awaiting-approval`, the `workflow-gate` plugin denies writes to
-non-markdown files. Schema and rules: `workflow-state` skill.
+While `phase` is `awaiting-approval`, the `workflow-gate` plugin cooperatively blocks
+write/edit/patch tool calls to non-markdown files. Shell redirection is only narrowly
+guarded and is not a sandbox. Schema and rules: `workflow-state` skill.
+The JSON input is `{ "projectRoot": "<project>", "target": "opencode", "state":
+{ "workflow": "plan", "phase": "awaiting-approval", "conversationId": "<current-session>",
+"gates": { "approved": false } } }`. Include workItemId/workItem for bound work,
+and worktreeId when present. Do not use force, handoff, skipLock or direct shell
+state writes. Once the exact plan is ready, update this owned state through the
+same writer with plan path, digest, revision, scope, readiness, explicit upstream
+and prerequisites. Unbound executable plans use docs/plans/ and omit item binding;
+they still require independent review and separate owner implementation approval.
 
 ### 1. Context Synthesis
 Gather the working context from the active session:
@@ -90,10 +98,166 @@ Once the `planner` subagent returns:
 0. If bound: append the artifact to the record layer and point execution state at it —
    `node "$WI" append --workflow plan --artifact plan --path <plan path>` and add
    `"plan_ref": { "path": "<plan path>" }` to `.opencode/workflows/active.json`
-   (additive; the rest of the schema is unchanged). If `ensure` or the append fails,
-   fall back to `docs/plans/` with a one-line warning — never abort the chain.
+   through the workflow-state writer (additive; preserve ownership metadata).
+   If binding or append fails, stop executable handoff and report the failure;
+   do not silently reclassify a bound plan as legacy/unbound.
 1. Present the plan overview, intent announcement, and the path to the written `.plan.md` file to the user.
-2. Direct the user to verify the plan with `plan-reviewer` (Momus) if desired.
-3. Prompt for user confirmation: "Proceed with this plan? (yes/no/modify)".
-4. Do NOT start implementation until the user explicitly confirms.
-5. On explicit confirmation, rewrite `.opencode/workflows/active.json` with `"phase": "approved", "gates": { "approved": true }`. On decline or abandonment, set `"phase": "done"`. Never leave `awaiting-approval` armed after the user has answered — it blocks every non-markdown write.
+2. Obtain independent `plan-reviewer` review for executable plan-linked work. Cap automatic review convergence at 3 rounds, then stop. Each explicit owner recovery authorization permits one bounded corrective attempt and one independent review of its exact digest; preserve cumulative history, counters, artifact identities, digests, and previous verdicts. A rename or new work item grants no eligibility; further recovery is never automatic. Recovery authorization is not implementation approval: a fresh independent APPROVE bound to the corrected digest, separate owner implementation approval, and applicable TDD preflight remain mandatory.
+2a. Optional supplemental external review (advisory evidence only) — only when the governing command
+    permits it, this run's owner explicitly opts in, and Herdr is available with `HERDR_ENV=1`.
+    Resolve the managed root and the bridge once, then use the one executable procedure below. Do
+    not restate the R4 transport rules here.
+
+    ```bash
+    AR=""
+    for R in "$CLAUDE_PLUGIN_ROOT" \
+             "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+             "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
+      [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
+    done
+    ```
+
+    Set `--current-runtime` to the runtime this command is executing in: `opencode` for OpenCode,
+    `antigravity-cli` for Antigravity CLI. Use one run id for the whole attempt.
+
+    Worker step (before `prepare`): when `$AR` is non-empty, set
+    `AW="${AR%/*}/worker-provisioning.js"` and run
+    `node "$AW" ensure --command plan --role advisory-review --current-runtime <runtime>
+    --repository "$PWD" --json`, adding `--provision-worker` only when `$ARGUMENTS` contains the
+    literal `--external-provision-worker`. Print any `code: message`.
+    - `HERDR_PEER_AMBIGUOUS`: show `details.panes` and ask the owner; never choose.
+    - `HERDR_BLOCKED`: show the pane and stop; never answer the dialog.
+    - `ROUTING_PROVISIONING_REQUIRED`, or any other unavailable code: continue with the mandatory
+      native workflow. This path is supplemental.
+    - `ok: true`: remember `action`, `worker.paneId`, `worker.agent`, `worker.session.value`, and
+      `worker.taskOwned`.
+    - If a task-owned worker disappears before any dispatch, one bounded replacement is allowed only
+      when `$ARGUMENTS` contains `--external-provision-worker`: re-run `ensure` with `--replace
+      <prior paneId> --prior-submission none` (and `--provision-worker` only under that token).
+      After a dispatch where `submitted` is `true` or `null`, never call `ensure --replace` and never
+      re-dispatch; report the uncertainty and leave the task-owned pane for the owner.
+
+    1. Prepare:
+       `node "$AR" prepare --command plan --role advisory-review --current-runtime <runtime>
+       --repository "$PWD" --run-id "<run-id>" --assignment-id "<assignment-id>"
+       --objective "<one-line objective>" --artifact "<plan path>" --json`.
+       If `available` is false, print its one-line `code: reason` and continue with the mandatory
+       workflow. An unavailable supplemental review never blocks the mandatory review.
+    2. Present the returned `scopeText` exactly — command, role, peer runtime, repository,
+       assignment, objective, artifact path and digest, model/variant, and
+       `CONFIRM: <bindingSha256>` — and ask the owner once to confirm that exact `bindingSha256`.
+    3. On explicit approval, dispatch exactly once:
+       `node "$AR" dispatch --run-id "<run-id>" --confirm "<bindingSha256>"
+       --repository "$PWD" --json`.
+       Never resubmit after `submitted: null`, `HERDR_TIMEOUT`, `HERDR_PROMPT_STALLED`,
+       `HERDR_BLOCKED`, or a session/identity change. Never substitute another peer.
+    4. On a verified result (`ok: true`), when `MODE=bound`, record it:
+       `node "$AR" record --run-id "<run-id>" --item "$ITEM" --command plan
+       --repository "$PWD" --helper "$WI" --json`.
+       In standalone mode write nothing under `.ecc-opl/`.
+    5. If `action` was `provisioned`, run
+       `node "$AW" cleanup --pane <worker.paneId> --agent <worker.agent>
+       --session <worker.session.value> --json` after the verified result and any record. Never
+       clean up a reused worker. If `submitted` was `null` or any delivery uncertainty remains, do
+       not close the pane; report the uncertainty and leave the task-owned pane for the owner.
+    6. Report the verdict as supplemental evidence only. It never replaces or reorders the mandatory
+       `plan-reviewer` review, never changes the three-round cap or the recovery rules, never flips
+       `gates.*`, and never answers the owner confirmation prompt. Steps 3–6 below are unchanged.
+2b. Mandatory external review (P4b, owner opt-in only) — run only when `$ARGUMENTS` contains the
+    literal token `--external-mandatory-review`. Strip the token from the planning objective before
+    planning. Native `plan-reviewer` remains the default; a typo or a bare configuration role is
+    not consent.
+
+    Resolve `$AR` exactly as item 2a. Set `--current-runtime` to the runtime this command is
+    executing in. Determine the evidence mode from the binding: `bound` when `MODE=bound`,
+    `standalone` under the explicit opt-outs. Use one run id for the whole attempt.
+
+    Worker step (before `prepare`): set `AW="${AR%/*}/worker-provisioning.js"` and run
+    `node "$AW" ensure --command plan --capability mandatory-review --role plan-reviewer
+    --current-runtime <runtime> --repository "$PWD" --json`, adding `--provision-worker` only when
+    `$ARGUMENTS` contains the literal `--external-provision-worker` in addition to
+    `--external-mandatory-review`. Print any `code: message`.
+    - `HERDR_PEER_AMBIGUOUS`: show `details.panes` and ask the owner; never choose.
+    - `HERDR_BLOCKED`: show the pane and stop; never answer the dialog.
+    - `ROUTING_PROVISIONING_REQUIRED` or any other unavailable code: print `code: reason` and stop
+      the external path. Do not fall back to native unless the owner explicitly chooses it.
+    - `ok: true`: remember `action`, `worker.paneId`, `worker.agent`, `worker.session.value`, and
+      `worker.taskOwned`.
+    - If a task-owned worker disappears before any dispatch, one bounded replacement is allowed only
+      when `$ARGUMENTS` contains `--external-provision-worker`: re-run `ensure` with `--replace
+      <prior paneId> --prior-submission none` (and `--provision-worker` only under that token).
+      After a dispatch where `submitted` is `true` or `null`, never call `ensure --replace` and never
+      re-dispatch; report the uncertainty and leave the task-owned pane for the owner.
+
+    1. Prepare:
+       `node "$AR" prepare --command plan --mode mandatory --role plan-reviewer
+       --opt-in-external-mandatory --evidence-mode <bound|standalone> [--item "$ITEM"]
+       --current-runtime <runtime> --repository "$PWD" --run-id "<run-id>"
+       --assignment-id "<assignment-id>" --objective "<one-line objective>"
+       --artifact "<plan path>" --json`.
+       If `available` is false, print `code: reason` and stop the external path; use native only
+       after the owner explicitly chooses it. This is not an automatic fallback.
+    2. Present the returned `scopeText` exactly, including `ROLE: plan-reviewer`,
+       `CAPABILITY: mandatory-review`, `REVIEWED SNAPSHOT SHA-256`, the evidence mode, and
+       `CONFIRM: <bindingSha256>`. Ask the owner once to confirm that exact digest and to attest
+       that the peer did not author the plan. If the owner does not confirm, stop the external path.
+    3. On explicit confirmation, dispatch exactly once:
+       `node "$AR" dispatch --run-id "<run-id>" --confirm "<bindingSha256>"
+       --repository "$PWD" --independence-attested --json`. Never resubmit after `submitted: null`, a timeout, a stall, a
+       block, or a session/identity change. Never substitute another peer.
+    4. On `ok: true`, record the mandatory evidence:
+       `node "$AR" record --run-id "<run-id>" --command plan --mode mandatory
+       --evidence-mode <bound|standalone> [--item "$ITEM"] --repository "$PWD" [--helper "$WI"]
+       --json`. Bound mode appends the full report under the work item's `review/`; standalone mode
+       writes the full report and strict evidence under `docs/plans/` and writes nothing under
+       `.ecc-opl/`. On a failed or incomplete attempt, record nothing and stop.
+    4a. If `action` was `provisioned` and the mandatory result was verified and recorded, run
+        `node "$AW" cleanup --pane <worker.paneId> --agent <worker.agent>
+        --session <worker.session.value> --json`. If `submitted` was `null` or the attempt failed
+        after a possible submission, do not close the pane; report the uncertainty and leave the
+        task-owned pane for the owner. Never clean up a reused worker.
+    5. On the owner's separate implementation approval, pass the strict evidence path and digest to
+       `approval-handoff.js` as `review` (`verdict`, `blockers_open`, `reviewed_plan_sha256`,
+       `evidence_ref`, `evidence_sha256`). The review must be `APPROVE` with `blockers_open: 0` and
+       `reviewed_plan_sha256` equal to the plan digest; the owner confirmation remains separate.
+       The mandatory result never answers `Proceed with this plan?`, never flips `gates.*`, and
+       never replaces the owner's confirmation.
+    6. Treat the attempt as one review round. On `REQUEST_CHANGES`, run the normal correction loop;
+       on `BLOCKED` or a failed delivery, stop and ask the owner. No silent fallback or
+       resubmission.
+
+3. Owner implementation confirmation is a separate native interaction, not a chat acknowledgement. After the independent review is `APPROVE` with zero blockers bound to the exact plan digest, print exactly:
+   - bound: `CONFIRM IMPLEMENTATION <plan sha256> FOR <workItemId>`
+   - unbound: `CONFIRM IMPLEMENTATION <plan sha256>`
+
+   Ask the owner to send that line as a separate message. A question-tool selection, chat "yes",
+   Plan Canvas approval, review verdict, external assignment confirmation or agent-written evidence
+   file is not implementation confirmation. Do not start implementation until the recorder accepts
+   the native token. A subagent child session or a forked session is rejected as an owner source.
+   The token must come from the owner's own message in this session; a top-level session created by
+   the agent with `opencode run "CONFIRM IMPLEMENTATION ..."` produces a user-role row that the store
+   cannot distinguish from an owner-run CLI. That same-user CLI path is a cooperative-boundary
+   residual, not owner proof — never create such a session.
+   Do not modify the plan or review evidence after the token: the recorder and preflight derive the
+   freshness cutoff from those files' mtimes.
+4. Do NOT write a confirmation evidence file before the owner's message. After the owner sends the
+   exact token, create the confirmation evidence file from that native message (`record_type`,
+   `status`, `approved_plan_sha256`, optional `approved_at` equal to the native message time) and
+   invoke `node <managed-scripts>/lib/approval-handoff.js` with the JSON handoff on stdin. Supply
+   `root`, bound `item` (omit for unbound), `plan`, `sha`, `revision`, `scope`, `conversationId`
+   (the actual native session id, for example `$OPENCODE_SESSION_ID`), independent `review`
+   (`verdict`, `blockers_open`, `reviewed_plan_sha256`, `evidence_ref`, `evidence_sha256`) and
+   separate `confirmation` (`kind: IMPLEMENTATION_PLAN`, `approved_plan_sha256`, `evidence_ref`,
+   `evidence_sha256`). Evidence must be separate owned work-item files when bound, or
+   project-relative non-work-item files when unbound. Use exact structured evidence fields: review
+   has `verdict: APPROVE` and `reviewed_plan_sha256: <digest>`; confirmation has
+   `record_type: IMPLEMENTATION_PLAN`, `status: APPROVED`, `approved_plan_sha256: <digest>`, and
+   optional `approved_at`. The recorder reads the OpenCode native session store and fails closed
+   unless an actual user-role message contains the exact token for this session, repository, work
+   item, plan digest and time. If it fails, stop at `awaiting-approval` and report the reason; do
+   not retry with another evidence file, do not re-ask with reworded options, and do not implement.
+   On an explicit owner decline, close the workflow through the supported `workflow-state` done
+   transition and record no approval. The coordinator records the handoff, never the reviewer.
+   Initialize the existing owned plan state and explicit readiness/upstream/prerequisites metadata
+   before invoking. If the helper or native store is unavailable, stop; `gates.approved` alone is
+   insufficient.

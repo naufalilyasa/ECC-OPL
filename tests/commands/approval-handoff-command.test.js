@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+test('plan and tdd contracts route through maintained coordinator helpers', () => {
+  const read = name => fs.readFileSync(path.resolve(__dirname, '../../.opencode/commands', name), 'utf8');
+  const plan = read('plan.md'), tdd = read('tdd.md');
+  assert.match(plan, /lib\/workflow-state\.js/);
+  assert.match(plan, /lib\/approval-handoff\.js/);
+  assert.doesNotMatch(plan, /cat > \.opencode\/workflows\/active\.json/);
+  assert.match(plan, /Cap automatic review convergence at 3 rounds/);
+  assert.match(plan, /Recovery authorization is not implementation approval/);
+  assert.match(plan, /CONFIRM IMPLEMENTATION/);
+  assert.match(plan, /native session store/);
+  assert.match(plan, /fails closed/);
+  assert.match(plan, /Plan Canvas approval[\s\S]*not implementation confirmation/i);
+  assert.match(tdd, /preflight-plan\.js/);
+  assert.match(tdd, /--transition/);
+  assert.doesNotMatch(tdd, /cat > \.opencode\/workflows\/active\.json/);
+});

@@ -1,0 +1,190 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Ajv = require('ajv');
+
+const { stripJsonc } = require('../jsonc');
+
+const SCHEMA_PATH = path.join(__dirname, '..', '..', '..', 'schemas', 'agent-config.schema.json');
+const schema = require(SCHEMA_PATH);
+const ajv = new Ajv({ allErrors: true, strict: false });
+const validateSchema = ajv.compile(schema);
+
+const RUNTIMES = Object.freeze(['opencode', 'antigravity-cli']);
+const FIELDS = Object.freeze(['runtime', 'model', 'variant', 'delegation']);
+const ROLE_PATTERN = /^[a-z][a-z0-9-]*$/;
+const BUILTIN_DEFAULTS = Object.freeze({
+  runtime: 'current',
+  model: null,
+  variant: null,
+  delegation: 'native',
+});
+
+class AgentConfigError extends Error {
+  constructor(code, message, { file = null, path: location = '' } = {}) {
+    super(message);
+    this.name = 'AgentConfigError';
+    this.code = code;
+    this.file = file;
+    this.path = location;
+  }
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function errorForAjv(issue, file) {
+  const location = typeof issue.instancePath === 'string' ? issue.instancePath : '';
+  let code = 'CONFIG_SCHEMA_INVALID';
+  if (
+    (issue.keyword === 'required' && issue.params && issue.params.missingProperty === 'version')
+    || location === '/version'
+  ) {
+    code = 'CONFIG_VERSION_UNSUPPORTED';
+  }
+  const property = issue.params && (issue.params.additionalProperty
+    || issue.params.propertyName
+    || issue.params.missingProperty);
+  const detail = property ? ` property "${property}"` : '';
+  return new AgentConfigError(
+    code,
+    `Invalid agent configuration${file ? ` in ${file}` : ''} at ${location || '/'}: `
+      + `[${issue.keyword}]${detail} ${issue.message}`,
+    { file, path: location },
+  );
+}
+
+function validateAgentConfig(value, { source = null } = {}) {
+  const valid = validateSchema(value);
+  if (valid) return { valid: true, errors: [] };
+  const errors = (validateSchema.errors || []).map(issue => errorForAjv(issue, source));
+  return { valid: false, errors };
+}
+
+function readConfigFile(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw new AgentConfigError('CONFIG_IO_ERROR', `Cannot read ${file}: ${error.message}`, { file });
+  }
+  let value;
+  try {
+    value = JSON.parse(stripJsonc(text));
+  } catch (error) {
+    throw new AgentConfigError('CONFIG_JSONC_INVALID', `Invalid JSONC in ${file}: ${error.message}`, { file });
+  }
+  if (!isPlainObject(value)) {
+    throw new AgentConfigError('CONFIG_NOT_OBJECT', `Invalid ${file}: expected a JSON object`, { file });
+  }
+  const result = validateAgentConfig(value, { source: file });
+  if (!result.valid) throw result.errors[0];
+  return { value, file };
+}
+
+function applyFields(target, fields, layer, file, sources, role = null) {
+  if (!isPlainObject(fields)) return;
+  for (const field of FIELDS) {
+    if (!Object.hasOwn(fields, field)) continue;
+    target[field] = fields[field];
+    sources.push({ layer, path: file, field, ...(role ? { role } : {}) });
+  }
+}
+
+function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd() } = {}) {
+  const globalPath = path.join(homeDir, '.config', 'ecc-opl', 'config.jsonc');
+  const projectPath = path.join(projectRoot, '.ecc-opl', 'config.jsonc');
+  const globalConfig = readConfigFile(globalPath);
+  const projectConfig = readConfigFile(projectPath);
+  const sources = FIELDS.map(field => ({ layer: 'builtin', path: null, field }));
+  const warnings = [];
+  if (!globalConfig && !projectConfig) warnings.push('no unified configuration');
+
+  const defaults = { ...BUILTIN_DEFAULTS };
+  applyFields(defaults, globalConfig && globalConfig.value.defaults, 'global-defaults', globalPath, sources);
+  applyFields(defaults, projectConfig && projectConfig.value.defaults, 'project-defaults', projectPath, sources);
+
+  const roleNames = new Set([
+    ...Object.keys((globalConfig && globalConfig.value.roles) || {}),
+    ...Object.keys((projectConfig && projectConfig.value.roles) || {}),
+  ]);
+  const roles = {};
+  for (const role of roleNames) {
+    const resolved = { ...BUILTIN_DEFAULTS };
+    const scratch = [];
+    applyFields(resolved, globalConfig && globalConfig.value.defaults, 'global-defaults', globalPath, scratch);
+    applyFields(
+      resolved,
+      globalConfig && globalConfig.value.roles && globalConfig.value.roles[role],
+      'global-role',
+      globalPath,
+      sources,
+      role,
+    );
+    applyFields(resolved, projectConfig && projectConfig.value.defaults, 'project-defaults', projectPath, scratch);
+    applyFields(
+      resolved,
+      projectConfig && projectConfig.value.roles && projectConfig.value.roles[role],
+      'project-role',
+      projectPath,
+      sources,
+      role,
+    );
+    roles[role] = resolved;
+  }
+
+  return {
+    config: { version: 1, defaults, roles },
+    sources,
+    warnings,
+  };
+}
+
+function resolveAgentConfig({
+  role,
+  currentRuntime,
+  knownRoles = [],
+  homeDir = os.homedir(),
+  projectRoot = process.cwd(),
+} = {}) {
+  if (!RUNTIMES.includes(currentRuntime)) {
+    throw new AgentConfigError(
+      'RUNTIME_UNKNOWN',
+      `Unsupported current runtime "${currentRuntime}" (expected ${RUNTIMES.join(' or ')}).`,
+    );
+  }
+  if (typeof role !== 'string' || !ROLE_PATTERN.test(role)) {
+    throw new AgentConfigError('ROLE_UNKNOWN', `Invalid agent role id "${role}".`, { path: '/role' });
+  }
+  const loaded = loadAgentConfig({ homeDir, projectRoot });
+  const declared = Object.hasOwn(loaded.config.roles, role);
+  const known = Array.isArray(knownRoles) && knownRoles.includes(role);
+  if (!declared && !known) {
+    throw new AgentConfigError('ROLE_UNKNOWN', `Unknown agent role "${role}".`, { path: '/role' });
+  }
+  const resolved = declared ? { ...loaded.config.roles[role] } : { ...loaded.config.defaults };
+  const runtime = resolved.runtime === 'current' ? currentRuntime : resolved.runtime;
+  const sources = loaded.sources.filter(entry => entry.role === undefined || entry.role === role);
+  return {
+    role,
+    runtime,
+    model: resolved.model === undefined ? null : resolved.model,
+    variant: resolved.variant === undefined ? null : resolved.variant,
+    delegation: resolved.delegation === undefined ? 'native' : resolved.delegation,
+    requiresOwnerOptIn: resolved.delegation === 'herdr',
+    authorizedToDispatch: false,
+    sources,
+    warnings: loaded.warnings,
+  };
+}
+
+module.exports = {
+  AgentConfigError,
+  loadAgentConfig,
+  resolveAgentConfig,
+  validateAgentConfig,
+};

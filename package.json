@@ -95,8 +95,11 @@
     "manifests/",
     "mcp-configs/",
     "plugins/ecc/",
+    "policy/",
     "rules/",
     "schemas/",
+    "scripts/agent-routing/",
+    "vendor/",
     "scripts/agent-convert.js",
     "scripts/catalog.js",
     "scripts/ci/scan-supply-chain-iocs.js",
@@ -497,6 +500,7 @@
     "!**/.pytest_cache/**",
     "skills/conventional-commit-review/",
     "skills/brownfield-retrospective/",
+    "skills/performance-audit/",
     "skills/agent-runtime-gateway-smoke-test/"
   ],
   "bin": {

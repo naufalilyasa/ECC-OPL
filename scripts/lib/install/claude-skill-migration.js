@@ -244,6 +244,7 @@ function createDisabledMigration(plan, previousState) {
     finalState,
     legacyOperationsToRemove: [],
     retainedLegacyOperations: [],
+    flatSkillDestinations: new Set(),
     requiresBridgeState: plan.operations.length > 0,
   };
 }
@@ -385,6 +386,14 @@ function prepareClaudeSkillMigration(plan) {
     // conflicts, or skills this plan does not install). Stale-operation
     // reconciliation must not treat them as obsolete.
     retainedLegacyOperations: [...classification.retainedLegacyOperations],
+    // Flat skill destinations are retry-tracked even when a later operation
+    // fails before writing them; a retry must not misclassify them as
+    // user-owned. This set is internal and never serialized.
+    flatSkillDestinations: new Set(
+      [...currentGroups.values()].flat().map(({ descriptor }) => (
+        comparablePath(descriptor.flatDestinationPath)
+      )),
+    ),
     requiresBridgeState: states.requiresBridgeState,
   };
 }

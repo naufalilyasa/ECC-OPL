@@ -248,13 +248,16 @@ function assertNoNewUserOwnedFile(migration, operation, plan) {
 
 function preserveUnwrittenFiles(state, migration, writtenDestinations) {
   const writtenPaths = new Set([...writtenDestinations].map(comparablePath));
+  const flatSkillDestinations = migration && migration.flatSkillDestinations instanceof Set
+    ? migration.flatSkillDestinations
+    : new Set();
   return {
     ...state,
     operations: state.operations.filter(operation => (
       operation.kind !== 'copy-file'
       || migration.managedDestinations.has(comparablePath(operation.destinationPath))
       || writtenPaths.has(comparablePath(operation.destinationPath))
-      || !pathExists(operation.destinationPath)
+      || flatSkillDestinations.has(comparablePath(operation.destinationPath))
     )).map(operation => {
       const destination = comparablePath(operation.destinationPath);
       return operation.kind === 'copy-file' && !writtenPaths.has(destination)

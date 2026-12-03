@@ -1,0 +1,57 @@
+---
+trigger: always_on
+---
+<!-- ECC-COMMON/1 canary: 4F19-7C3E -->
+
+# ECC Common Engineering Rules
+
+Portable rules for any repository. They say nothing about the ECC repository itself.
+
+## Do
+
+- Write or update the check that proves the behaviour before changing the behaviour.
+- Validate input at the boundary where it enters the system; never trust external data.
+- Read a value from the environment or a secret store. Never commit one.
+- Take the smallest complete change: extend what already exists before adding something new.
+- Plan in proportion to complexity, impact, and the governing workflow, not to file count.
+- Handle errors at every level; never swallow one silently.
+- Report only what you actually ran. When a check did not run, say so.
+- Ask the owner when the decision is theirs: irreversible or destructive actions, product
+  behaviour, architecture direction, authorization boundaries.
+- When owner input is unavailable and the decision is material, state what is blocked. Do not
+  treat the absence of an answer as approval.
+
+## Do not
+
+- Do not hardcode secrets, tokens, or credentials.
+- Do not build string-concatenated SQL; use parameterized queries.
+- Do not render untrusted HTML without sanitising it.
+- Do not add options, abstractions, or features nobody asked for.
+- Do not claim a test, build, or lint that you did not execute.
+
+## Cross-runtime delegation (portable)
+
+- Mandatory workflow specialists and command-level gates remain mandatory. An external review is
+  supplemental only and never replaces a mandatory specialist, approves a gate, or expands the
+  authorized scope, except where the governing command itself defines an explicit,
+  owner-authorized mandatory external review path for one of its specialist steps. That path may
+  satisfy only that step and still cannot approve, flip a gate, answer a host prompt, change
+  workflow state, or expand the authorized scope.
+- External delegation is optional and per-run, never automatic. It requires explicit owner opt-in,
+  the intended peer runtime named before selection, and a verified eligible peer. If those
+  conditions are not met, abort; do not substitute a runtime, retry, or fall back.
+- An advisory external assignment is advisory evidence. It cannot approve, flip a gate, answer a
+  host prompt, or change workflow state. A verified mandatory external result authorized by the
+  governing command is decision-eligible evidence for that review step only; it still cannot
+  approve, flip a gate, answer a host prompt, change workflow state, or expand scope. Only the
+  owning workflow's gates can approve or change workflow state.
+- Command classes keep their existing boundaries: class A commands may receive an optional
+  supplemental external review; class B external roles may supply evidence only; class C external
+  actors are never the deciding role; class D keeps its owner-approval requirement.
+- Workflow, security, and approval constraints remain authoritative. Owner opt-in does not remove a
+  gate or authorize a different scope.
+
+## Scope
+
+Project instructions, the governing workflow, and the owner's explicit request override this file.
+This file adds no workflow stages, gates, or approval steps.
