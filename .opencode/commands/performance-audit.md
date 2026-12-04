@@ -136,7 +136,7 @@ elif [ -z "$WI" ]; then
 elif [ -n "$EXPLICIT_ID" ]; then
   ITEM=$(node "$WI" bind --id "$EXPLICIT_ID") || exit 1; MODE=bound
 else
-  # bind --slug silently reopens a closed exact-slug match. Never revive finished work:
+  # bind --slug refuses a closed exact-slug match. Never revive finished work:
   # detect it first and start this audit under a date-suffixed slug instead.
   SLUG="$TASK_SLUG"
   node -e '
@@ -147,7 +147,7 @@ else
         const f=p.join(d,n,"manifest.json");
         if (!fs.existsSync(f)) continue;
         const m=JSON.parse(fs.readFileSync(f,"utf8"));
-        if (m.slug===slug && m.status==="closed") process.exit(0);
+        if (m.slug===slug && (m.status==="closed" || m.status==="deferred")) process.exit(0);
       }
     }
     process.exit(1);
@@ -167,11 +167,11 @@ default only when the audit was not asked to touch a work item. If the request n
 **unavailable**: say so, keep the audit read-only, and never report a skipped binding as a
 successful standalone run.
 
-`bind --slug` reopens a closed item as a side effect. Before calling it, read the `status` of every
+`bind` refuses a closed or deferred exact-slug match. Before calling it, read the `status` of every
 exact-slug match under `.ecc-opl/work-items/` and `.ecc-opl/archive/`:
 
-- a closed match → use a distinct slug for this new audit,
-- a genuine owner-requested continuation → `bind --id <id>` deliberately.
+- a closed/deferred match → use a distinct slug for this new audit,
+- a genuine owner-requested continuation → run `reopen --id <id>` first, then bind.
 
 Never reopen closed work because a slug happened to match.
 

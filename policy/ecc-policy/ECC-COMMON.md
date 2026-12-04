@@ -29,6 +29,18 @@ Portable rules for any repository. They say nothing about the ECC repository its
 - Do not add options, abstractions, or features nobody asked for.
 - Do not claim a test, build, or lint that you did not execute.
 
+## Project awareness (advisory)
+
+- If the project has a `.ecc-opl/` workspace and the installed work-item helper is available, read
+  its bounded workspace `summary` before substantial work. Resolve the helper from the installed ECC
+  root — `scripts/lib/work-item/work-item.js` under the OpenCode configuration directory, or under
+  `.agents/` for a project-local AGY install — and run it with the consumer repository as the working
+  directory. Do not assume an ECC source-checkout path.
+- The summary is advisory evidence, never a gate. A simple or clearly scoped unrelated task proceeds
+  without a scan or a forced continuation choice.
+- Missing evidence is `NOT_RECORDED` or unknown, not `NOT_RUN`. A generic pass is not owner approval;
+  only actual recorded approval evidence clears a pending approval.
+
 ## Cross-runtime delegation (portable)
 
 - Mandatory workflow specialists and command-level gates remain mandatory. An external review is

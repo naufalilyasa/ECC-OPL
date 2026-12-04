@@ -40,7 +40,9 @@ DESIGN_ROOT=".ecc-opl/work-items/$ITEM/design"
 Resolve the helper (`scripts/lib/work-item/work-item.js`) at `$CLAUDE_PLUGIN_ROOT`,
 `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`, `./.agents`, `.`,
 `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`. A missing helper still means standalone, so an
-uninstalled project is never blocked — but a missing pointer is not an opt-out.
+uninstalled project is never blocked — but a missing pointer is not an opt-out. `bind` refuses a
+`closed` or `deferred` exact match; resume it only through the explicit owner-directed
+`reopen --id <id>`, never by retrying bind.
 
 `--resume` reads `$DESIGN_ROOT/BUILD-STATE.md` first, then falls back to
 `docs/design/BUILD-STATE.md`, so a build started before binding still resumes. Canvas state stays

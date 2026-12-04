@@ -16,6 +16,9 @@ Resolve the workspace helper, then decide bound vs standalone. Precedence:
 A missing pointer is not an opt-out: the helper binds the item whose slug matches this task and creates
 one when none matches. If you cannot name this task in one slug, ask the owner instead of reusing the
 node that happens to be active. Legacy paths survive only through the two explicit opt-outs above.
+`bind` refuses a `closed` or `deferred` exact match; the helper returns an advisory and the explicit
+owner-directed `reopen --id <id>` is required. For substantial work the default `summary` is a
+bounded, read-only workspace view; use `summary --id <id>` for the chosen item.
 
 ```bash
 WI=""

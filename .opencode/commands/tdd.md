@@ -104,6 +104,9 @@ When bound, persist the TDD record instead of leaving it in chat:
 - Record path: `.ecc-opl/work-items/<ITEM>/implementation/<name>.tdd.md` (standalone keeps the legacy record locations from the `tdd-workflow` skill).
 - Append a timeline event at each checkpoint:
   `node "$WI" append --workflow tdd --artifact red|green|refactor --path <record> [--note "<command + result>"]`.
+- When a later corrective run deliberately retires an earlier recorded red/green key on the same
+  scope, it may add `--event-id <id> --supersedes <earlier-event-id>`. That is advisory lineage, not
+  an approval transfer; never use it to clear a pending approval.
 - If the helper or the work item is unavailable, continue with the legacy paths and say so in one line — never block the chain.
 
 ### 4. Close the Workflow State

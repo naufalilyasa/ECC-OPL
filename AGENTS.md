@@ -46,8 +46,10 @@ unregistered until explicitly requested.
 - Workflow commands (`/plan`, `/tdd`, `/design-build`, `/code-review-quick`,
   `/security-audit`, `/verify`, `/e2e`, `/deep-research`, `/update-docs`,
   `/refactor-clean`, `/plan-prd`, `/typography`) define their own contract. Follow it.
-- Unfinished-work awareness is advisory and read-only: see `docs/UWW-AWARENESS.md`. Use the
-  bounded `summary` output for substantial work; never turn it into a gate.
+- Unfinished-work awareness is advisory and read-only. If the installed work-item helper is
+  available, run its bounded workspace `summary` from the consumer repository root before
+  substantial work; use `summary --id <id>` for one item. Never turn it into a gate. Source
+  documentation: `docs/UWW-AWARENESS.md`.
 
 ## Security
 

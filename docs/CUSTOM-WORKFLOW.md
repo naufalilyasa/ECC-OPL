@@ -370,15 +370,18 @@ exact `TASK_SLUG` match > item baru. Default bukan lagi "standalone": setiap wor
 identitas task-nya sendiri lewat `node "$WI" bind --slug "$TASK_SLUG"` — item yang slug-nya sama
 di-resume, objektif berbeda membuat item baru, dan item yang aktif terakhir tidak dipakai sebagai
 tebakan. Pointer absen bukan opt-out; legacy path hanya berlaku lewat dua flag eksplisit di atas.
-`bind --id` pada item `closed` otomatis membukanya kembali (`reopen`).
+`bind` tidak pernah membuka ulang item `closed`/`deferred`; perintah itu mengembalikan advisory dan
+hanya `reopen --id <id>` yang eksplisit dapat melanjutkannya. Item `archived` tidak dapat di-bind.
 
 **Helper.** `scripts/lib/work-item/work-item.js`
-(`bind|resolve|append|progress|summary|close|reopen|archive`; `ensure` = alias `bind`; `append` also accepts `--event-id`, `--plan-sha256`, `--scope`, `--supersedes`, `--amends`, `--resolved-by`).
+(`bind|resolve|append|progress|summary|close|defer|reopen|archive`; `ensure` = alias `bind`; `append` also accepts `--event-id`, `--plan-sha256`, `--scope`, `--supersedes`, `--amends`, `--resolved-by`).
 Dicari di `$CLAUDE_PLUGIN_ROOT`, `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`, `./.agents`,
 `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`. Bila tidak ketemu: mode standalone dengan satu baris
 pemberitahuan — tidak pernah menulis `.ecc-opl/` dari inline heredoc.
 `resolve --id <unknown>` keluar dengan kode 1, bukan mencetak `none`, jadi preamble tidak bisa
-salah menganggap binding gagal sebagai sukses. `archive` menolak item yang belum `closed`,
+salah menganggap binding gagal sebagai sukses. `bind` tidak pernah membuka ulang item `closed` atau
+`deferred`; gunakan `reopen --id <id>` secara eksplisit. `defer` mencatat jeda yang disengaja dan
+`close --abandon` mencatat item yang ditinggalkan. `archive` menolak item yang belum `closed`,
 memindai `archive/` saat membuat ID baru (identitas tidak pernah dipakai ulang), dan menyimpan
 referensi artifact eksternal di `archive/index.json`.
 Helper ini CommonJS: bila disalin manual ke proyek ber-`"type": "module"` di `package.json`,
@@ -386,15 +389,25 @@ sertakan juga `scripts/lib/work-item/package.json` dan `scripts/lib/state-store/
 (isi `{"type":"commonjs"}`), kalau tidak Node menganggap `.js` sebagai ESM dan gagal dengan
 `require is not defined`.
 
+**Ringkasan workspace.** `summary` tanpa `--id` membaca seluruh `.ecc-opl/work-items/` secara
+read-only: hitungan status, item yang sedang terikat, keputusan lintas-item yang diprioritaskan, dan
+status lifecycle per item. Tidak perlu pointer aktif dan tidak pernah melakukan bind, create, atau
+tulis. `summary --id <id>` tetap menjadi drill-down satu item. `--limit`/`--decision-limit` membatasi
+output; `truncated` dan `unknown` membedakan output yang dipotong dari evidence yang rusak. Evidence
+yang tidak ada adalah `NOT_RECORDED`/`UNKNOWN`, bukan `NOT_RUN`.
+
 **Otoritas eksekusi tidak berubah.** `.opencode/workflows/active.json` tetap satu-satunya state
 eksekusi (workflow/phase/gates). `progress.json` hanya indeks turunan dari `timeline.jsonl` dan
 selalu bisa dibangun ulang. `.opencode/markers/` tetap baseline inkremental.
 
 **Event.** `append` menerima `--run`, `--revision`, `--outcome`
 (`pass|fail|blocked|pending_approval|skipped|incomplete`), `--evidence`, dan `--note` bebas.
-`progress.json` menurunkan `outcomes`, `runs`, `blockers`, `pendingApprovals`, `nextActions`;
-completion tidak pernah disimpulkan dari keberadaan artifact atau jumlah event, dan event lama
-tidak ditimpa run berikutnya (timeline append-only).
+`progress.json` menurunkan `outcomes`, `currentOutcomes`, `runs`, `blockers`, `pendingApprovals`,
+`historicalPending`, `lifecycle`, `decisions`, dan `nextActions`; `supersedes`/`amends` yang
+dideklarasikan divalidasi terhadap event lama (tidak ada link unknown, scope mismatch, atau siklus).
+Approval hanya sah dari artifact `approval` yang `pass` dengan digest yang cocok; `pass` generik
+bukan approval. Completion tidak pernah disimpulkan dari keberadaan artifact atau jumlah event, dan
+event lama tidak ditimpa run berikutnya (timeline append-only).
 
 **PRD & plan routing.** `plan-prd` menulis ke `.ecc-opl/work-items/<ITEM>/prd/`; `/plan` hanya
 mengonsumsi PRD berstatus `APPROVED` (atau draft yang disebut owner secara eksplisit), dan `tdd`

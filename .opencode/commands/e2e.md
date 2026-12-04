@@ -217,9 +217,9 @@ identity (E2E-02: an append without `--id` lands the event in whichever item the
    `.opencode` install and a configured runtime directory are first-class roots.
 2. Resolve identity **before any artifact operation**: `bind --id <ITEM>` when the relevant work
    item is known (explicit `--work-item <id>` argument or the session's registered item), else
-   `bind --slug <kebab-slug-of-the-flow>`. Check the item manifest first: a `closed` item is
-   **refused** before `bind` is called (the helper's bind would reopen it silently); continuing a
-   closed item requires deliberate owner authorization.
+   `bind --slug <kebab-slug-of-the-flow>`. The helper itself refuses a `closed` or `deferred` item
+   and returns an advisory; do not pre-check as a workaround. Continuing such an item requires the
+   explicit owner-directed `reopen --id <id>` choice.
 3. Every subsequent `append`/`progress`/lifecycle call MUST carry explicit `--id "$ITEM"`. An
    `append` without `--id` is a contract violation, not a fallback.
 4. Binding or helper resolution failure on an explicitly requested bound operation is reported as a

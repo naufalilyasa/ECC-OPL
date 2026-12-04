@@ -4,12 +4,27 @@
  */
 
 const assert = require('assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
 const HELPER = path.join(__dirname, '..', '..', 'scripts', 'lib', 'work-item', 'work-item.js');
+
+function hashTree(dir) {
+  const out = [];
+  const walk = (current) => {
+    for (const name of fs.readdirSync(current).sort()) {
+      const full = path.join(current, name);
+      const stat = fs.statSync(full);
+      if (stat.isDirectory()) walk(full);
+      else out.push(`${path.relative(dir, full)}:${crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex')}`);
+    }
+  };
+  walk(dir);
+  return out;
+}
 
 function run(cwd, args) {
   const result = spawnSync(process.execPath, [HELPER, ...args], { cwd, encoding: 'utf8' });
@@ -104,8 +119,9 @@ test('progress carries run, revision, outcome and evidence; blockers and approva
   assert.strictEqual(p.runs[0].evidence, 'e2e/shot.png');
   assert.strictEqual(p.blockers[0].workflow, 'audit');
   assert.strictEqual(p.pendingApprovals[0].workflow, 'plan');
-  assert.strictEqual(p.nextActions.length, 1);
-  assert.match(p.nextActions[0], /await owner approval for plan/);
+  assert.ok(p.nextActions.length >= 1);
+  assert.ok(p.nextActions.some((action) => /owner approval required for plan/.test(action)));
+  assert.ok(p.nextActions.some((action) => /resolve blocker: audit/.test(action)));
 }));
 
 test('append rejects an unknown outcome', () => withProject((dir) => {
@@ -124,17 +140,29 @@ test('close clears the pointer but keeps the directory', () => withProject((dir)
   assert.strictEqual(run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'p']).code, 1);
 }));
 
-// Review probe: rebinding a closed item left its manifest closed.
-test('binding a closed item reopens it', () => withProject((dir) => {
+// Review probe: rebinding a closed item used to reopen it silently.
+test('binding a closed item is refused until an explicit reopen', () => withProject((dir) => {
   const id = run(dir, ['bind', '--slug', 'x']).out;
   run(dir, ['close']);
-  assert.strictEqual(run(dir, ['bind', '--id', id]).out, id);
-  assert.strictEqual(manifest(dir, id).status, 'active');
-  assert.strictEqual(run(dir, ['resolve']).out, id);
-  const again = run(dir, ['close']);
-  assert.strictEqual(again.code, 0);
+  const byId = run(dir, ['bind', '--id', id]);
+  assert.strictEqual(byId.code, 1);
+  assert.match(byId.err, /is closed/);
+  assert.match(byId.err, /reopen --id/);
+  assert.strictEqual(manifest(dir, id).status, 'closed');
+  assert.strictEqual(run(dir, ['resolve']).out, 'none');
+
+  const bySlug = run(dir, ['bind', '--slug', 'x']);
+  assert.strictEqual(bySlug.code, 1);
+  assert.strictEqual(manifest(dir, id).status, 'closed');
+
+  // Ordinary unrelated work is not blocked by the closed item.
+  const other = run(dir, ['bind', '--slug', 'unrelated']);
+  assert.strictEqual(other.code, 0, other.err);
+  assert.notStrictEqual(other.out, id);
+
   assert.strictEqual(run(dir, ['reopen', '--id', id]).out, id);
   assert.strictEqual(manifest(dir, id).status, 'active');
+  assert.strictEqual(run(dir, ['resolve']).out, id);
 }));
 
 // Review probe: archiving an active item was accepted.
@@ -300,6 +328,8 @@ test('a later pending approval clears an earlier resolution marker', () => withP
 test('append records additive identity fields and validates them', () => withProject((dir) => {
   const id = run(dir, ['bind', '--slug', 'x']).out;
   const sha = 'a'.repeat(64);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/old.md',
+    '--event-id', 'evt-0', '--plan-sha256', sha, '--outcome', 'pending_approval']);
   const appended = run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
     '--path', 'plan/p.md', '--revision', 'r2', '--scope', 'milestone-1',
     '--event-id', 'evt-1', '--plan-sha256', sha, '--supersedes', 'evt-0', '--amends', sha,
@@ -311,6 +341,18 @@ test('append records additive identity fields and validates them', () => withPro
   assert.strictEqual(event.scope, 'milestone-1');
   assert.strictEqual(event.supersedes, 'evt-0');
   assert.strictEqual(event.amends, sha);
+  const unknown = run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
+    '--path', 'p', '--supersedes', 'missing-event']);
+  assert.strictEqual(unknown.code, 1);
+  assert.match(unknown.err, /unknown event id/);
+  const unknownDigest = run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
+    '--path', 'p', '--amends', 'b'.repeat(64)]);
+  assert.strictEqual(unknownDigest.code, 1);
+  assert.match(unknownDigest.err, /does not match a recorded plan digest/);
+  const duplicate = run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
+    '--path', 'p', '--event-id', 'evt-1']);
+  assert.strictEqual(duplicate.code, 1);
+  assert.match(duplicate.err, /already exists/);
   assert.strictEqual(run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
     '--path', 'p', '--plan-sha256', 'not-a-digest']).code, 1);
   assert.strictEqual(run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
@@ -449,12 +491,14 @@ test('explicit ids are validated before any path resolution', () => withProject(
   for (const args of [
     ['bind', '--id', '../../outside'],
     ['resolve', '--id', '../../outside'],
+    ['summary', '--id', '../../outside'],
     ['archive', '../../outside'],
   ]) {
     const result = run(dir, args);
     assert.strictEqual(result.code, 1, args.join(' '));
     assert.match(result.err, /invalid work item id/);
   }
+  assert.strictEqual(run(dir, ['summary', '--id']).code, 1);
   fs.mkdirSync(path.join(dir, '.ecc-opl'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.ecc-opl', 'active'), '../../outside\n');
   assert.strictEqual(run(dir, ['resolve']).out, 'none');
@@ -478,6 +522,412 @@ test('summary carries the plan digest on a current pending approval', () => with
     '--plan-sha256', sha, '--outcome', 'pending_approval']);
   const summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
   assert.strictEqual(summary.current.pendingApprovals[0].planSha256, sha);
+}));
+
+test('default summary is workspace-wide even when a pointer exists', () => withProject((dir) => {
+  const a = run(dir, ['bind', '--slug', 'alpha']).out;
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/a.md',
+    '--outcome', 'pending_approval']);
+  const b = run(dir, ['bind', '--slug', 'beta']).out;
+  const summary = run(dir, ['summary']);
+  assert.strictEqual(summary.code, 0, summary.err);
+  const parsed = JSON.parse(summary.out);
+  assert.strictEqual(parsed.pointer.boundItem, b);
+  assert.ok(parsed.decisions.some((d) => d.workItem === a && d.kind === 'pending_approval'),
+    'an unbound item pending approval must not be hidden');
+  assert.ok(parsed.items.some((item) => item.id === b && item.bound));
+}));
+
+test('workspace summary survives no pointer and reports malformed evidence', () => withProject((dir) => {
+  const ids = [];
+  for (let i = 0; i < 12; i += 1) ids.push(run(dir, ['bind', '--slug', `item-${i}`]).out);
+  fs.writeFileSync(
+    path.join(dir, '.ecc-opl', 'work-items', ids[0], 'manifest.json'),
+    '{not json',
+  );
+  fs.rmSync(path.join(dir, '.ecc-opl', 'active'), { force: true });
+  const bounded = JSON.parse(run(dir, ['summary', '--limit', '3']).out);
+  assert.strictEqual(bounded.scope, 'workspace');
+  assert.strictEqual(bounded.pointer.valid, false);
+  assert.strictEqual(bounded.items.length, 3);
+  assert.strictEqual(bounded.truncated.items, true);
+  assert.ok(bounded.truncated.omittedItems >= 1);
+  assert.strictEqual(bounded.counts.malformed, 1);
+  assert.strictEqual(bounded.unknown[0].id, ids[0]);
+  const all = JSON.parse(run(dir, ['summary', '--limit', '50']).out);
+  assert.strictEqual(all.items.length, 11);
+}));
+
+test('workspace summary writes nothing', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--outcome', 'pending_approval']);
+  const before = hashTree(path.join(dir, '.ecc-opl'));
+  const summary = run(dir, ['summary']);
+  assert.strictEqual(summary.code, 0, summary.err);
+  assert.deepStrictEqual(hashTree(path.join(dir, '.ecc-opl')), before);
+  assert.ok(!fs.existsSync(path.join(dir, '.ecc-opl', 'work-items', id, 'progress.json')));
+}));
+
+test('defer and abandon are explicit owner lifecycle choices', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  assert.strictEqual(run(dir, ['defer', '--id', id]).code, 0);
+  assert.strictEqual(manifest(dir, id).status, 'deferred');
+  assert.strictEqual(run(dir, ['resolve']).out, 'none');
+  assert.strictEqual(run(dir, ['append', '--id', id, '--workflow', 'plan', '--artifact', 'plan',
+    '--path', 'p']).code, 1);
+  assert.strictEqual(run(dir, ['bind', '--slug', 'x']).code, 1);
+  assert.strictEqual(run(dir, ['reopen', '--id', id]).out, id);
+  assert.strictEqual(manifest(dir, id).status, 'active');
+  assert.strictEqual(run(dir, ['close', '--id', id, '--abandon']).code, 0);
+  assert.strictEqual(manifest(dir, id).status, 'closed');
+  assert.strictEqual(manifest(dir, id).disposition, 'abandoned');
+  const summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.status, 'abandoned');
+  assert.strictEqual(summary.decisions.length, 0);
+}));
+
+test('a declared successor supersedes an old pending plan without inheriting approval', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const oldSha = 'a'.repeat(64);
+  const newSha = 'b'.repeat(64);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/old.md',
+    '--event-id', 'evt-old', '--plan-sha256', oldSha, '--outcome', 'pending_approval', '--scope', 'm1']);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/new.md',
+    '--event-id', 'evt-new', '--plan-sha256', newSha, '--supersedes', 'evt-old',
+    '--amends', oldSha, '--outcome', 'pass', '--scope', 'm1']);
+  run(dir, ['progress']);
+  const p = progress(dir, id);
+  assert.strictEqual(p.pendingApprovals.length, 0);
+  assert.strictEqual(p.historicalPending.length, 1);
+  assert.strictEqual(p.historicalPending[0].reason, 'superseded');
+  assert.strictEqual(p.historicalPending[0].supersededBy.eventId, 'evt-new');
+  assert.strictEqual(p.superseded.length, 1);
+  assert.strictEqual(p.lifecycle.plan.state, 'REVIEWED');
+  assert.ok(p.decisions.some((d) => d.kind === 'plan_reviewed_awaiting_approval'));
+  assert.ok(!p.decisions.some((d) => d.kind === 'pending_approval'));
+  assert.ok(!p.decisions.some((d) => d.kind === 'approved_not_started'));
+}));
+
+test('generic pass does not approve; an approval artifact with the digest does', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const sha = 'c'.repeat(64);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--plan-sha256', sha, '--outcome', 'pending_approval']);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--plan-sha256', sha, '--outcome', 'pass']);
+  run(dir, ['progress']);
+  let p = progress(dir, id);
+  assert.strictEqual(p.pendingApprovals.length, 0);
+  assert.strictEqual(p.lifecycle.plan.state, 'REVIEWED');
+  assert.ok(!p.decisions.some((d) => d.kind === 'approved_not_started'));
+
+  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+    '--event-id', 'evt-approve', '--plan-sha256', sha, '--outcome', 'pass']);
+  run(dir, ['progress']);
+  p = progress(dir, id);
+  assert.strictEqual(p.lifecycle.plan.state, 'APPROVED');
+  assert.ok(p.decisions.some((d) => d.kind === 'approved_not_started'));
+}));
+
+test('an approval artifact resolves a still-pending plan without a generic pass', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const sha = 'e'.repeat(64);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--plan-sha256', sha, '--outcome', 'pending_approval']);
+  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+    '--event-id', 'evt-approve', '--plan-sha256', sha, '--outcome', 'pass']);
+  run(dir, ['progress']);
+  const p = progress(dir, id);
+  assert.strictEqual(p.pendingApprovals.length, 0);
+  assert.strictEqual(p.lifecycle.plan.state, 'APPROVED');
+  assert.strictEqual(p.resolved, 1);
+}));
+
+test('declared lineage resolves a failure; a scope mismatch is rejected', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/a.red.md',
+    '--event-id', 'evt-red', '--outcome', 'fail', '--scope', 's1']);
+  const mismatch = run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/b.md',
+    '--supersedes', 'evt-red', '--outcome', 'pass', '--scope', 's2']);
+  assert.strictEqual(mismatch.code, 1);
+  assert.match(mismatch.err, /scope/);
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/a.green.md',
+    '--event-id', 'evt-green', '--supersedes', 'evt-red', '--outcome', 'pass', '--scope', 's1']);
+  run(dir, ['progress']);
+  const p = progress(dir, id);
+  assert.strictEqual(p.failures.length, 0);
+  assert.strictEqual(p.superseded.length, 1);
+  assert.ok(p.superseded[0].resolvedAt);
+  assert.strictEqual(p.lifecycle.tdd, 'PASSED');
+}));
+
+test('amendment impact is scope-aware and reports unknown links', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const sha = 'd'.repeat(64);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/base.md',
+    '--event-id', 'evt-base', '--plan-sha256', sha, '--outcome', 'pass', '--scope', 'm1']);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/amend.md',
+    '--event-id', 'evt-amend', '--amends', sha, '--outcome', 'pass', '--scope', 'm1']);
+  run(dir, ['append', '--workflow', 'implementation', '--artifact', 'implementation',
+    '--path', 'impl/m1.md', '--plan-sha256', sha, '--outcome', 'pass', '--scope', 'm1']);
+  run(dir, ['append', '--workflow', 'implementation', '--artifact', 'implementation',
+    '--path', 'impl/unscoped.md', '--outcome', 'pass']);
+  run(dir, ['progress']);
+  const p = progress(dir, id);
+  assert.strictEqual(p.amendments.length, 1);
+  const amendment = p.amendments[0];
+  assert.strictEqual(amendment.amends, sha);
+  assert.strictEqual(amendment.targetPath, 'plan/base.md');
+  assert.ok(amendment.impacted.some((entry) => entry.path === 'impl/m1.md'));
+  assert.ok(amendment.unknown.some((entry) => entry.path === 'impl/unscoped.md'));
+}));
+
+test('lifecycle uses NOT_RECORDED, not NOT_RUN, and derives statuses from evidence', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  let summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.lifecycle.plan.state, 'NOT_RECORDED');
+  assert.strictEqual(summary.lifecycle.tdd, 'NOT_RECORDED');
+  assert.ok(!JSON.stringify(summary).includes('NOT_RUN'));
+
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--outcome', 'pending_approval']);
+  summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.lifecycle.plan.state, 'PENDING_APPROVAL');
+
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/t.md',
+    '--outcome', 'incomplete']);
+  summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.lifecycle.tdd, 'INCOMPLETE');
+  assert.ok(summary.decisions.some((d) => d.kind === 'interrupted_tdd'));
+
+  run(dir, ['append', '--workflow', 'update-docs', '--artifact', 'documentation',
+    '--path', 'docs/x.md', '--outcome', 'pass']);
+  run(dir, ['append', '--workflow', 'implementation', '--artifact', 'implementation',
+    '--path', 'impl/i.md', '--outcome', 'pass']);
+  summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.lifecycle.docs.state, 'STALE');
+  assert.ok(summary.decisions.some((d) => d.kind === 'stale_docs'));
+}));
+
+test('read-only summary tolerates concurrent writers', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const helper = JSON.stringify(HELPER);
+  const node = JSON.stringify(process.execPath);
+  const script = `for i in $(seq 1 12); do ${node} ${helper} append --id ${id} --workflow tdd --artifact test --path p$i --outcome pass >/dev/null & done; ${node} ${helper} summary > summary.json; wait`;
+  const result = spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8' });
+  assert.strictEqual(result.status, 0, result.stderr);
+  const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'summary.json'), 'utf8'));
+  assert.strictEqual(parsed.scope, 'workspace');
+  assert.ok(!fs.existsSync(path.join(dir, '.ecc-opl', 'work-items', id, 'progress.json')));
+}));
+
+test('workspace summary counts closed, deferred and archived items', () => withProject((dir) => {
+  const closed = run(dir, ['bind', '--slug', 'closed-item']).out;
+  run(dir, ['close', '--id', closed]);
+  const deferred = run(dir, ['bind', '--slug', 'deferred-item']).out;
+  run(dir, ['defer', '--id', deferred]);
+  const archived = run(dir, ['bind', '--slug', 'archived-item']).out;
+  run(dir, ['close', '--id', archived]);
+  run(dir, ['archive', archived]);
+  const parsed = JSON.parse(run(dir, ['summary']).out);
+  assert.strictEqual(parsed.counts.closed, 1);
+  assert.strictEqual(parsed.counts.deferred, 1);
+  assert.strictEqual(parsed.counts.archived, 1);
+  assert.ok(parsed.items.some((item) => item.id === deferred && item.status === 'deferred'));
+}));
+
+test('runtime workflow state is session-only context, not lifecycle evidence', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  fs.mkdirSync(path.join(dir, '.opencode', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.opencode', 'workflows', 'active.json'), JSON.stringify({
+    workflow: 'tdd', phase: 'red', workItem: id,
+    updatedAt: '2026-01-01T00:00:00Z', gates: { planApproved: false },
+  }));
+  const summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.runtime.present, true);
+  assert.strictEqual(summary.runtime.relevant, true);
+  assert.strictEqual(summary.runtime.authoritative, false);
+  assert.strictEqual(summary.lifecycle.plan.state, 'NOT_RECORDED');
+  const workspace = JSON.parse(run(dir, ['summary']).out);
+  assert.strictEqual(workspace.runtime.relevantToCurrent, true);
+  assert.strictEqual(workspace.runtime.authoritative, false);
+}));
+
+test('declared resolved_by closes a failure but never a pending approval', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/fail.md',
+    '--event-id', 'evt-fail', '--outcome', 'fail']);
+  run(dir, ['append', '--workflow', 'implementation', '--artifact', 'implementation',
+    '--path', 'impl/fix.md', '--event-id', 'evt-fix', '--resolved-by', 'evt-fail', '--outcome', 'pass']);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--event-id', 'evt-pending', '--outcome', 'pending_approval']);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p2.md',
+    '--event-id', 'evt-pass', '--resolved-by', 'evt-pending', '--outcome', 'pass']);
+  run(dir, ['progress']);
+  let p = progress(dir, id);
+  assert.strictEqual(p.failures.length, 0, 'a declared resolution retires the failure');
+  assert.strictEqual(p.pendingApprovals.length, 1, 'a generic pass does not resolve approval');
+
+  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+    '--event-id', 'evt-approve', '--resolved-by', 'evt-pending', '--outcome', 'pass']);
+  run(dir, ['progress']);
+  p = progress(dir, id);
+  assert.strictEqual(p.pendingApprovals.length, 0, 'an approval artifact resolves the pending state');
+}));
+
+test('audit and performance evidence carries revision, scope and freshness', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'security-audit', '--artifact', 'report',
+    '--path', 'audit/security.md', '--revision', 'r1', '--scope', 'auth', '--outcome', 'pass']);
+  run(dir, ['append', '--workflow', 'performance-audit', '--artifact', 'report',
+    '--path', 'audit/perf.md', '--revision', 'r2', '--outcome', 'pass']);
+  const summary = JSON.parse(run(dir, ['summary', '--id', id]).out);
+  assert.strictEqual(summary.lifecycle.audits.security.state, 'PASSED');
+  assert.strictEqual(summary.lifecycle.audits.security.latest.revision, 'r1');
+  assert.strictEqual(summary.lifecycle.audits.security.latest.scope, 'auth');
+  assert.strictEqual(summary.lifecycle.audits.performance.state, 'PASSED');
+  assert.strictEqual(summary.lifecycle.audits.performance.latest.revision, 'r2');
+  assert.strictEqual(summary.lifecycle.audits.database.state, 'NOT_RECORDED');
+  assert.strictEqual(summary.lifecycle.audits.accessibility.state, 'NOT_RECORDED');
+}));
+
+test('workspace summary rejects a symlinked item directory', () => withProject((dir) => {
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-outside-item-'));
+  try {
+    fs.writeFileSync(path.join(outside, 'manifest.json'), JSON.stringify({
+      id: 'WI-20261204-001-link', slug: 'link', status: 'active',
+    }));
+    fs.mkdirSync(path.join(dir, '.ecc-opl', 'work-items'), { recursive: true });
+    fs.symlinkSync(
+      outside,
+      path.join(dir, '.ecc-opl', 'work-items', 'WI-20261204-001-link'),
+      'dir',
+    );
+    const parsed = JSON.parse(run(dir, ['summary']).out);
+    assert.strictEqual(parsed.unknown[0].id, 'WI-20261204-001-link');
+    assert.match(parsed.unknown[0].reason, /symlink/);
+  } finally {
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+}));
+
+test('a non-pass event cannot resolve a failure through resolved_by', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/f.md',
+    '--event-id', 'evt-f', '--outcome', 'fail']);
+  const rejected = run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/b.md',
+    '--event-id', 'evt-b', '--resolved-by', 'evt-f', '--outcome', 'blocked']);
+  assert.strictEqual(rejected.code, 1);
+  assert.match(rejected.err, /requires --outcome pass/);
+  run(dir, ['progress']);
+  assert.strictEqual(progress(dir, id).failures.length, 1);
+}));
+
+test('summary and append reject a symlinked item directory', () => withProject((dir) => {
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-outside-link-'));
+  try {
+    fs.writeFileSync(path.join(outside, 'manifest.json'), JSON.stringify({
+      id: 'WI-20261204-001-link', slug: 'link', status: 'active', workflows: [],
+    }));
+    fs.mkdirSync(path.join(dir, '.ecc-opl', 'work-items'), { recursive: true });
+    fs.symlinkSync(outside, path.join(dir, '.ecc-opl', 'work-items', 'WI-20261204-001-link'), 'dir');
+    const summary = run(dir, ['summary', '--id', 'WI-20261204-001-link']);
+    assert.notStrictEqual(summary.code, 0);
+    assert.match(summary.err, /symlink/i);
+    const append = run(dir, ['append', '--id', 'WI-20261204-001-link', '--workflow', 'plan',
+      '--artifact', 'plan', '--path', 'p']);
+    assert.notStrictEqual(append.code, 0);
+    assert.ok(!fs.existsSync(path.join(outside, 'timeline.jsonl')), 'must not write outside');
+  } finally {
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+}));
+
+test('workspace summary isolates null manifests and null timeline lines', () => withProject((dir) => {
+  const a = run(dir, ['bind', '--slug', 'a']).out;
+  const b = run(dir, ['bind', '--slug', 'b']).out;
+  const c = run(dir, ['bind', '--slug', 'c']).out;
+  fs.writeFileSync(path.join(dir, '.ecc-opl', 'work-items', a, 'manifest.json'), 'null\n');
+  fs.appendFileSync(path.join(dir, '.ecc-opl', 'work-items', b, 'timeline.jsonl'), 'null\n');
+  const parsed = JSON.parse(run(dir, ['summary']).out);
+  assert.strictEqual(parsed.counts.malformed, 2);
+  assert.strictEqual(parsed.unknown.length, 2);
+  assert.ok(parsed.items.some((item) => item.id === c), 'healthy item must remain visible');
+}));
+
+test('workspace decisions aggregate before the per-item display cap', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'many']).out;
+  assert.match(id, /^WI-/);
+  for (let i = 0; i < 10; i += 1) {
+    run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan',
+      '--path', `plan/p${i}.md`, '--outcome', 'pending_approval']);
+  }
+  const wide = JSON.parse(run(dir, ['summary', '--decision-limit', '20']).out);
+  assert.strictEqual(wide.decisions.filter((d) => d.kind === 'pending_approval').length, 10);
+  assert.strictEqual(wide.items[0].decisions.length, 5);
+  assert.strictEqual(wide.truncated.decisions, false);
+  const narrow = JSON.parse(run(dir, ['summary', '--decision-limit', '5']).out);
+  assert.strictEqual(narrow.decisions.filter((d) => d.kind === 'pending_approval').length, 5);
+  assert.strictEqual(narrow.truncated.decisions, true);
+  assert.ok(narrow.truncated.omittedDecisions >= 5);
+}));
+
+test('a resolved failure is PASSED in lifecycle, not FAILED', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'test', '--path', 'impl/f.md',
+    '--event-id', 'evt-f', '--outcome', 'fail']);
+  run(dir, ['append', '--workflow', 'implementation', '--artifact', 'implementation',
+    '--path', 'impl/fix.md', '--event-id', 'evt-fix', '--resolved-by', 'evt-f', '--outcome', 'pass']);
+  run(dir, ['progress']);
+  const p = progress(dir, id);
+  assert.strictEqual(p.failures.length, 0);
+  assert.strictEqual(p.resolved, 1);
+  assert.strictEqual(p.lifecycle.tdd, 'PASSED');
+}));
+
+test('empty workspace is NOT_FOUND, not a clean empty project', () => withProject((dir) => {
+  const parsed = JSON.parse(run(dir, ['summary']).out);
+  assert.strictEqual(parsed.workspace.present, false);
+  assert.strictEqual(parsed.workspace.state, 'NOT_FOUND');
+  assert.strictEqual(parsed.counts.items, 0);
+}));
+
+test('workspace summary reports nonconforming WI directories', () => withProject((dir) => {
+  fs.mkdirSync(path.join(dir, '.ecc-opl', 'work-items', 'WI-not-an-id'), { recursive: true });
+  const parsed = JSON.parse(run(dir, ['summary']).out);
+  assert.strictEqual(parsed.counts.ignored, 1);
+  assert.ok(parsed.unknown.some((entry) => entry.id === 'WI-not-an-id'
+    && /invalid work item directory/.test(entry.reason)));
+}));
+
+test('a digest-bearing pending approval needs a matching approval digest', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const sha = 'f'.repeat(64);
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--event-id', 'evt-pending', '--plan-sha256', sha, '--outcome', 'pending_approval']);
+  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+    '--event-id', 'evt-approve-a', '--resolved-by', 'evt-pending', '--outcome', 'pass']);
+  run(dir, ['progress']);
+  assert.strictEqual(progress(dir, id).pendingApprovals.length, 1, 'a digest-less approval cannot clear it');
+  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/b.md',
+    '--event-id', 'evt-approve-b', '--plan-sha256', sha, '--resolved-by', 'evt-pending', '--outcome', 'pass']);
+  run(dir, ['progress']);
+  const p = progress(dir, id);
+  assert.strictEqual(p.pendingApprovals.length, 0);
+  assert.strictEqual(p.lifecycle.plan.state, 'APPROVED');
+}));
+
+test('an unrelated workflow cannot supersede a pending approval', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
+    '--event-id', 'evt-pending', '--outcome', 'pending_approval']);
+  const rejected = run(dir, ['append', '--workflow', 'verify', '--artifact', 'report',
+    '--path', 'verify/r.md', '--supersedes', 'evt-pending', '--outcome', 'pass']);
+  assert.strictEqual(rejected.code, 1);
+  assert.match(rejected.err, /cannot supersede a pending plan\/plan approval/);
+  run(dir, ['progress']);
+  assert.strictEqual(progress(dir, id).pendingApprovals.length, 1);
 }));
 
 let passed = 0;

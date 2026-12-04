@@ -130,10 +130,11 @@ elif [ -z "$WI" ]; then
 elif [ "$ECC_OPL_STANDALONE" = "1" ] || [ -n "$STANDALONE" ]; then echo "legacy paths (explicit opt-out)"; MODE=standalone
 else
   # Pre-bind lifecycle check — applies to BOTH explicit --id and slug matches.
-  # The helper's bind reopens closed items, so refuse a closed item BEFORE
-  # calling bind; do not silently reopen it. The slug resolution mirrors the
-  # helper exactly: strip ^WI-\d{8}-\d{3}-, match the FULL slug (never a suffix
-  # glob), and take the latest sorted item; then read the manifest as JSON.
+  # The helper refuses closed/deferred items; this check keeps the BLOCKED
+  # message explicit and avoids relying on the helper's advisory text. The slug
+  # resolution mirrors the helper exactly: strip ^WI-\d{8}-\d{3}-, match the
+  # FULL slug (never a suffix glob), and take the latest sorted item; then read
+  # the manifest as JSON.
   CLOSED=""
   ITEM="$EXPLICIT_ID"
   if [ -z "$ITEM" ]; then
@@ -145,10 +146,10 @@ else
   fi
   if [ -n "$ITEM" ] && [ -f ".ecc-opl/work-items/$ITEM/manifest.json" ]; then
     STATUS=$(node -e 'try{const m=require(process.argv[1]);process.stdout.write(m.status||"")}catch{process.stdout.write("")}' ".ecc-opl/work-items/$ITEM/manifest.json")
-    [ "$STATUS" = "closed" ] && CLOSED="$ITEM"
+    [ "$STATUS" = "closed" ] || [ "$STATUS" = "deferred" ] && CLOSED="$ITEM"
   fi
   if [ -n "$CLOSED" ]; then
-    echo "BLOCKED: work item $CLOSED is closed — reopening requires explicit owner authorization"; MODE=blocked
+    echo "BLOCKED: work item $CLOSED is not active — reopening/resuming requires explicit owner authorization"; MODE=blocked
   else
     if [ -n "$EXPLICIT_ID" ]; then ITEM=$(node "$WI" bind --id "$EXPLICIT_ID") || exit 1
     else ITEM=$(node "$WI" bind --slug "$TASK_SLUG") || exit 1; fi
@@ -174,6 +175,8 @@ fi
   helper's run convention). Two runs in the same second produce two distinct reports; previous
   reports are preserved. Record it with
   `node "$WI" append --id "$ITEM" --workflow verify --artifact report --path <report> --outcome pass|fail|blocked`.
+  A deliberate re-verify may declare `--event-id <id> --supersedes <earlier-report-id>`; that
+  retires the earlier report as advisory history, never as an approval.
 - An explicitly requested bound operation that fails to bind reports the precise blocker; it never
   silently becomes standalone success. Trivial standalone checks do not create work items.
 

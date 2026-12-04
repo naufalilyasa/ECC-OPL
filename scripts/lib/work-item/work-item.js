@@ -10,7 +10,7 @@
  * Not to be confused with `scripts/work-items.js` (SQLite roadmap CLI).
  *
  *   bind --slug <slug> [--run <id>]  resolve, resume or create, then bind the pointer
- *   bind --id <id>                   bind an existing item (reopens it if closed)
+ *   bind --id <id>                   bind an existing active item (never reopens)
  *   resolve [--id <id>]              print the bound id or "none"
  *   ensure --slug <slug> [--id <id>] alias of bind (kept for existing callers)
  *   append --workflow <n> --artifact <k> --path <p>
@@ -18,9 +18,11 @@
  *          [--event-id <id>] [--plan-sha256 <hex64>] [--supersedes <id>] [--amends <digest>]
  *          [--resolved-by <id>] [--scope <label>]
  *   progress [--id <id>]             rebuild progress.json from timeline.jsonl
- *   summary [--id <id>]              read-only bounded JSON summary (no writes)
- *   close [--id <id>]                mark closed, clear the pointer, keep the directory
- *   reopen [--id <id>]               mark closed -> active and bind it
+ *   summary [--id <id>] [--limit <n>] [--decision-limit <n>]
+ *                                    read-only workspace summary, or one item with --id
+ *   close [--id <id>] [--abandon]    mark closed, clear the pointer, keep the directory
+ *   defer [--id <id>]                mark deferred, clear the pointer
+ *   reopen [--id <id>]               explicit owner-directed closed/deferred -> active
  *   archive <id> [--force]           move a closed item under archive/
  *
  * Resolution never guesses. `bind --slug` reuses an item only when the slug
@@ -37,6 +39,9 @@ const path = require('path');
 const { withStateStoreLock } = require(path.join(__dirname, '..', 'state-store', 'file-lock.js'));
 
 const WS = '.ecc-opl';
+const ITEM_ID_RE = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
+const MAX_WORKSPACE_ITEMS = 8;
+const MAX_WORKSPACE_DECISIONS = 12;
 const ARTIFACT_DIRS = [
   'research', 'prd', 'plan', 'implementation', 'review',
   'design', 'e2e', 'audit', 'documentation', 'evidence', 'canvas',
@@ -102,12 +107,54 @@ function value(flag, key) {
 function itemDir(id) { return ws('work-items', id); }
 function archivedDir(id) { return ws('archive', id); }
 
+function assertInsideWorkspace(target, label) {
+  const base = ws();
+  let realBase;
+  let realTarget;
+  try {
+    realBase = fs.realpathSync(base);
+    realTarget = fs.realpathSync(target);
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw new FileError(`cannot resolve ${label}: ${error.message}`);
+  }
+  if (realTarget !== realBase && !realTarget.startsWith(`${realBase}${path.sep}`)) {
+    throw new FileError(`${label} escapes the workspace: ${target}`);
+  }
+}
+
+/** Every read/write path goes through this containment and symlink check. */
+function safeItemDir(id) {
+  const dir = itemDir(id);
+  let stat;
+  try { stat = fs.lstatSync(dir); }
+  catch (error) {
+    if (error.code === 'ENOENT') throw new UsageError(`unknown work item: ${id}`);
+    throw new FileError(`cannot stat ${dir}: ${error.message}`);
+  }
+  if (stat.isSymbolicLink()) throw new FileError(`symlinked item directory rejected: ${id}`);
+  assertInsideWorkspace(dir, 'item directory');
+  return dir;
+}
+
+function assertRealFile(file) {
+  try {
+    if (fs.lstatSync(file).isSymbolicLink()) {
+      throw new FileError(`symlinked work-item file rejected: ${file}`);
+    }
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+}
+
 function lockTarget() { return ws('.state'); }
 
 /** The lock file lives inside `.ecc-opl/`; create it before the first bind. */
 function ensureWorkspaceDirs() {
   fs.mkdirSync(ws(), { recursive: true });
   fs.mkdirSync(ws('work-items'), { recursive: true });
+  assertInsideWorkspace(ws('work-items'), 'work-items directory');
 }
 
 function withWorkspaceLock(callback) {
@@ -119,8 +166,10 @@ function withWorkspaceLock(callback) {
 function readPointer() {
   try {
     const id = fs.readFileSync(ws('active'), 'utf8').trim();
-    if (!/^WI-\d{8}-\d{3}-[a-z0-9-]+$/.test(id)) return null;
-    return id && fs.existsSync(itemDir(id)) ? id : null;
+    if (!ITEM_ID_RE.test(id)) return null;
+    if (!id || !fs.existsSync(itemDir(id))) return null;
+    try { safeItemDir(id); } catch (_unsafe) { return null; }
+    return id;
   } catch (error) {
     if (error.code === 'ENOENT') return null;
     throw new FileError(`cannot read ${ws('active')}: ${error.message}`);
@@ -149,12 +198,16 @@ function today() {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
 }
 
-function listIds(dir) {
-  try { return fs.readdirSync(dir).filter((n) => /^WI-/.test(n)); }
+function rawListIds(dir) {
+  try { return fs.readdirSync(dir).filter((n) => n.startsWith('WI-')); }
   catch (error) {
     if (error.code === 'ENOENT') return [];
     throw new FileError(`cannot scan ${dir}: ${error.message}`);
   }
+}
+
+function listIds(dir) {
+  return rawListIds(dir).filter((n) => ITEM_ID_RE.test(n));
 }
 
 /** Ids are unique across active, closed and archived items. */
@@ -173,16 +226,70 @@ function nextId(slug) {
 }
 
 function readManifest(id) {
-  const file = path.join(itemDir(id), 'manifest.json');
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (error) {
+  const file = path.join(safeItemDir(id), 'manifest.json');
+  assertRealFile(file);
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new FileError(`manifest is not a JSON object: ${file}`);
+    }
+    return parsed;
+  } catch (error) {
+    if (error instanceof FileError) throw error;
     if (error.code === 'ENOENT') throw new UsageError(`unknown work item: ${id}`);
     throw new FileError(`cannot read ${file}: ${error.message}`);
   }
 }
 
+/** Workspace scans must report one damaged item without losing the rest. */
+function readManifestSafe(id) {
+  try {
+    return { manifest: readManifest(id), error: null };
+  } catch (error) {
+    return { manifest: null, error: error.message };
+  }
+}
+
+function readTimelineSafe(id) {
+  try { return { events: readTimeline(id), error: null }; }
+  catch (error) { return { events: [], error: `malformed timeline: ${error.message}` }; }
+}
+
+/**
+ * Execution state is host-owned and session-scoped. It is reported as context,
+ * never merged into the UWW lifecycle or treated as approval evidence.
+ */
+function readRuntimeState() {
+  const source = '.opencode/workflows/active.json';
+  const file = path.join(root(), source);
+  try {
+    assertRealFile(file);
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return {
+      present: true,
+      kind: 'session-only',
+      authoritative: false,
+      source,
+      workflow: data.workflow || null,
+      phase: data.phase || null,
+      workItem: data.workItem || data.workItemId || null,
+      updatedAt: data.updatedAt || data.timestamp || null,
+      gates: data.gates && typeof data.gates === 'object' ? data.gates : null,
+    };
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return { present: false, kind: 'session-only', authoritative: false, source };
+    }
+    return {
+      present: true, kind: 'session-only', authoritative: false, source,
+      error: `malformed: ${error.message}`,
+    };
+  }
+}
+
 function writeManifestRaw(id, data) {
-  const file = path.join(itemDir(id), 'manifest.json');
+  const file = path.join(safeItemDir(id), 'manifest.json');
+  assertRealFile(file);
   const tmp = `${file}.${process.pid}.tmp`;
   try {
     fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`);
@@ -194,11 +301,21 @@ function writeManifestRaw(id, data) {
 }
 
 function readTimeline(id) {
-  const file = path.join(itemDir(id), 'timeline.jsonl');
+  const dir = itemDir(id);
+  if (!fs.existsSync(dir)) return [];
+  safeItemDir(id);
+  const file = path.join(dir, 'timeline.jsonl');
+  assertRealFile(file);
   const wait = new Int32Array(new SharedArrayBuffer(4));
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+      return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => {
+        const parsed = JSON.parse(line);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new SyntaxError('timeline line is not a JSON object');
+        }
+        return parsed;
+      });
     } catch (error) {
       if (error.code === 'ENOENT') return [];
       if (!(error instanceof SyntaxError) || attempt === 2) {
@@ -211,7 +328,8 @@ function readTimeline(id) {
 }
 
 function appendEventRaw(id, event) {
-  const file = path.join(itemDir(id), 'timeline.jsonl');
+  const file = path.join(safeItemDir(id), 'timeline.jsonl');
+  assertRealFile(file);
   const line = `${JSON.stringify(event)}\n`;
   try {
     fs.appendFileSync(file, line);
@@ -242,8 +360,17 @@ function updateManifestWorkflowsRaw(id, additional) {
 }
 
 function assertItemId(id) {
-  if (!/^WI-\d{8}-\d{3}-[a-z0-9-]+$/.test(String(id))) {
+  if (!ITEM_ID_RE.test(String(id))) {
     throw new UsageError(`invalid work item id: ${id}`);
+  }
+  return id;
+}
+
+function requireActiveId(flag) {
+  const id = requireId(flag);
+  const manifest = readManifest(id);
+  if (manifest.status !== 'active') {
+    throw new UsageError(`${id} is ${manifest.status}; run reopen --id ${id} before recording work`);
   }
   return id;
 }
@@ -252,7 +379,7 @@ function requireId(flag) {
   const explicit = value(flag, 'id');
   if (explicit) {
     assertItemId(explicit);
-    if (!fs.existsSync(itemDir(explicit))) throw new UsageError(`unknown work item: ${explicit}`);
+    safeItemDir(explicit);
     return explicit;
   }
   const bound = readPointer();
@@ -299,8 +426,8 @@ function cmdResolve(flag) {
   const explicit = value(flag, 'id');
   if (explicit) {
     assertItemId(explicit);
-    if (fs.existsSync(itemDir(explicit))) return explicit;
-    throw new UsageError(`unknown work item: ${explicit}`);
+    safeItemDir(explicit);
+    return explicit;
   }
   return readPointer() || 'none';
 }
@@ -327,27 +454,42 @@ function materialise(id, slug) {
   return id;
 }
 
-function reopenIfClosedRaw(id) {
+function reopenRaw(id, note) {
   const manifest = readManifest(id);
   if (manifest.status === 'active') return id;
+  const at = new Date().toISOString();
   manifest.status = 'active';
-  manifest.reopenedAt = new Date().toISOString();
+  manifest.reopenedAt = at;
+  delete manifest.deferredAt;
+  delete manifest.closedAt;
+  delete manifest.disposition;
   writeManifestRaw(id, manifest);
   appendEventRaw(id, {
-    ts: manifest.reopenedAt, workflow: 'work-item', artifact: 'lifecycle',
-    path: itemDir(id), note: 'reopened',
+    ts: at, workflow: 'work-item', artifact: 'lifecycle',
+    path: itemDir(id), note: note || 'reopened',
   });
   return id;
 }
 
+function assertBindable(id) {
+  const manifest = readManifest(id);
+  if (manifest.status !== 'active') {
+    throw new UsageError(
+      `${id} is ${manifest.status}; use reopen --id ${id} to resume it deliberately, `
+      + 'or bind a different slug for unrelated work',
+    );
+  }
+  return manifest;
+}
 
 function cmdBind(flag) {
   const explicit = value(flag, 'id');
   if (explicit) {
     return withWorkspaceLock(() => {
       assertItemId(explicit);
-      if (!fs.existsSync(itemDir(explicit))) throw new UsageError(`unknown work item: ${explicit}`);
-      reopenIfClosedRaw(explicit);
+      safeItemDir(explicit);
+      assertBindable(explicit);
+      updateManifestWorkflowsRaw(explicit);
       writePointerRaw(explicit);
       ensureIgnore();
       return explicit;
@@ -366,14 +508,15 @@ function cmdBind(flag) {
       .sort()
       .pop();
     if (match && fs.existsSync(itemDir(match))) {
-      reopenIfClosedRaw(match);
+      safeItemDir(match);
+      assertBindable(match);
       updateManifestWorkflowsRaw(match);
       writePointerRaw(match);
       ensureIgnore();
       return match;
     }
     if (match && fs.existsSync(archivedDir(match))) {
-      throw new UsageError(`slug "${slug}" belongs to archived item ${match} — pass --id to reuse it deliberately`);
+      throw new UsageError(`slug "${slug}" belongs to archived item ${match} — archived items are not bindable; start a new item or restore it deliberately`);
     }
 
     for (let attempt = 0; attempt < 8; attempt += 1) {
@@ -421,6 +564,69 @@ function validateAdditive(flag) {
   return fields;
 }
 
+function findEventIndexById(events, eventId) {
+  return events.findIndex((event) => event.event_id === eventId);
+}
+
+/**
+ * Reject an unknown, ambiguous or unsafe declared link before the event is
+ * written. Lineage only ever points backwards, so a cycle is impossible.
+ */
+function validateLineage(events, fields, outcome, workflow, artifact) {
+  if (fields.event_id && findEventIndexById(events, fields.event_id) >= 0) {
+    throw new UsageError(`--event-id "${fields.event_id}" already exists in this item`);
+  }
+  let targetIndex = -1;
+  if (fields.supersedes) {
+    targetIndex = findEventIndexById(events, fields.supersedes);
+    if (targetIndex < 0) {
+      throw new UsageError(`--supersedes references unknown event id: ${fields.supersedes}`);
+    }
+  }
+  if (fields.amends) {
+    const matches = [];
+    events.forEach((event, index) => {
+      if (event.plan_sha256 === fields.amends) matches.push(index);
+    });
+    if (matches.length === 0) {
+      throw new UsageError(`--amends does not match a recorded plan digest: ${fields.amends}`);
+    }
+    if (targetIndex >= 0) {
+      if (events[targetIndex].plan_sha256 !== fields.amends) {
+        throw new UsageError('--amends does not match the superseded event plan digest');
+      }
+    } else if (matches.length === 1) {
+      targetIndex = matches[0];
+    } else {
+      throw new UsageError(`--amends matches ${matches.length} events; add --supersedes to name one`);
+    }
+  }
+  if (targetIndex >= 0) {
+    const target = events[targetIndex];
+    if (target.outcome === 'pending_approval'
+      && (workflow !== target.workflow || artifact !== target.artifact)) {
+      throw new UsageError(
+        `cannot supersede a pending ${target.workflow}/${target.artifact} approval from `
+        + `${workflow}/${artifact}; use the same workflow/artifact or resolve it explicitly`,
+      );
+    }
+    if (fields.scope && target.scope && fields.scope !== target.scope) {
+      throw new UsageError(
+        `--scope "${fields.scope}" does not match the superseded event scope "${target.scope}"`,
+      );
+    }
+  }
+  if (fields.resolved_by) {
+    if (outcome !== 'pass') {
+      throw new UsageError('--resolved-by requires --outcome pass');
+    }
+    if (findEventIndexById(events, fields.resolved_by) < 0) {
+      throw new UsageError(`--resolved-by references unknown event id: ${fields.resolved_by}`);
+    }
+  }
+  return targetIndex;
+}
+
 function cmdAppend(flag) {
   if (!value(flag, 'workflow') || !value(flag, 'artifact') || !value(flag, 'path')) {
     throw new UsageError('append requires --workflow, --artifact and --path');
@@ -439,7 +645,8 @@ function cmdAppend(flag) {
   }
   const extra = validateAdditive(flag);
   return withWorkspaceLock(() => {
-    const id = requireId(flag);
+    const id = requireActiveId(flag);
+    validateLineage(readTimeline(id), extra, outcome, workflow, artifact);
     appendEventRaw(id, {
       ts: new Date().toISOString(),
       workflow,
@@ -469,11 +676,72 @@ function eventKey(event) {
   ].join('\u0000');
 }
 
+function newEventState(event) {
+  return {
+    workflow: event.workflow, artifact: event.artifact, path: event.path,
+    ...(event.run ? { run: event.run } : {}),
+    ...(event.revision ? { revision: event.revision } : {}),
+    ...(event.scope ? { scope: event.scope } : {}),
+    ...(event.plan_sha256 ? { planSha256: event.plan_sha256 } : {}),
+    history: [], current: null, resolvedAt: null, resolvedBy: null,
+  };
+}
+
+function historyEntry(event, index) {
+  return {
+    index, ts: event.ts, outcome: event.outcome || null, path: event.path,
+    ...(event.note ? { note: event.note } : {}),
+    ...(event.run ? { run: event.run } : {}),
+    ...(event.revision ? { revision: event.revision } : {}),
+    ...(event.scope ? { scope: event.scope } : {}),
+    ...(event.event_id ? { eventId: event.event_id } : {}),
+    ...(event.plan_sha256 ? { planSha256: event.plan_sha256 } : {}),
+  };
+}
+
+function applyOutcome(state, event, index) {
+  if (!event.outcome) return;
+  const prior = state.current;
+  state.current = {
+    index, outcome: event.outcome, at: event.ts, path: event.path,
+    ...(event.note ? { note: event.note } : {}),
+    ...(event.run ? { run: event.run } : {}),
+    ...(event.revision ? { revision: event.revision } : {}),
+    ...(event.scope ? { scope: event.scope } : {}),
+    ...(event.plan_sha256 ? { planSha256: event.plan_sha256 } : {}),
+    ...(event.event_id ? { eventId: event.event_id } : {}),
+  };
+  if (event.outcome === 'pass' && prior && prior.outcome !== 'pass') {
+    // A generic pass may show that a plan was reviewed, but it is not owner
+    // approval. Only an approval artifact can resolve a pending approval.
+    if (prior.outcome === 'pending_approval' && event.artifact !== 'approval') {
+      state.reviewedAfterPending = {
+        index, at: event.ts, by: event.event_id || `event:${index}`,
+      };
+      state.resolvedAt = null;
+      state.resolvedBy = null;
+      state.resolutionKind = null;
+    } else {
+      state.resolvedAt = event.ts;
+      state.resolvedBy = event.event_id || `event:${index}`;
+      state.resolutionKind = prior.outcome === 'pending_approval' ? 'approval' : 'same-key';
+    }
+  } else if (event.outcome !== 'pass') {
+    state.resolvedAt = null;
+    state.resolvedBy = null;
+    state.resolutionKind = null;
+    state.reviewedAfterPending = null;
+  }
+}
+
 function collectEventState(events) {
   const workflows = Object.create(null);
   const runs = [];
   const outcomes = Object.create(null);
   const states = new Map();
+  const byEventId = new Map();
+  const byPlanDigest = new Map();
+  const duplicateEventIds = [];
 
   for (const [index, e] of events.entries()) {
     const wf = workflows[e.workflow]
@@ -494,50 +762,136 @@ function collectEventState(events) {
         at: e.ts,
       });
     }
+    if (e.event_id) {
+      if (byEventId.has(e.event_id)) duplicateEventIds.push(e.event_id);
+      else byEventId.set(e.event_id, { index, event: e });
+    }
+    if (e.plan_sha256) {
+      if (!byPlanDigest.has(e.plan_sha256)) byPlanDigest.set(e.plan_sha256, []);
+      byPlanDigest.get(e.plan_sha256).push({ index, event: e });
+    }
 
     const key = eventKey(e);
     let state = states.get(key);
     if (!state) {
-      state = {
-        workflow: e.workflow, artifact: e.artifact, path: e.path,
-        ...(e.run ? { run: e.run } : {}),
-        ...(e.revision ? { revision: e.revision } : {}),
-        ...(e.scope ? { scope: e.scope } : {}),
-        ...(e.plan_sha256 ? { planSha256: e.plan_sha256 } : {}),
-        history: [], current: null, resolvedAt: null, resolvedBy: null,
-      };
+      state = newEventState(e);
       states.set(key, state);
     }
-    state.history.push({
-      index, ts: e.ts, outcome: e.outcome || null, path: e.path,
-      ...(e.note ? { note: e.note } : {}),
-      ...(e.run ? { run: e.run } : {}),
-      ...(e.revision ? { revision: e.revision } : {}),
-      ...(e.scope ? { scope: e.scope } : {}),
-      ...(e.event_id ? { eventId: e.event_id } : {}),
-    });
-    if (!e.outcome) continue;
+    state.history.push(historyEntry(e, index));
+    applyOutcome(state, e, index);
+  }
+  return { workflows, runs, outcomes, states, byEventId, byPlanDigest, duplicateEventIds };
+}
 
-    const priorNonPass = state.current && state.current.outcome !== 'pass';
-    state.current = {
-      outcome: e.outcome, at: e.ts, path: e.path,
-      ...(e.note ? { note: e.note } : {}),
-      ...(e.run ? { run: e.run } : {}),
-      ...(e.revision ? { revision: e.revision } : {}),
-      ...(e.scope ? { scope: e.scope } : {}),
-      ...(e.plan_sha256 ? { planSha256: e.plan_sha256 } : {}),
-    };
-    if (e.outcome === 'pass') {
-      if (priorNonPass) {
-        state.resolvedAt = e.ts;
-        state.resolvedBy = e.event_id || `event:${index}`;
+function findLineageTarget(events, collected, index, event, issues) {
+  const amends = event.amends || null;
+  const supersedes = event.supersedes || null;
+  let targetIndex = -1;
+  if (supersedes) {
+    const hit = collected.byEventId.get(supersedes);
+    if (!hit) {
+      issues.push({ index, issue: 'unknown supersedes target', eventId: supersedes });
+      return null;
+    }
+    targetIndex = hit.index;
+  }
+  if (amends) {
+    const matches = (collected.byPlanDigest.get(amends) || [])
+      .map((hit) => hit.index)
+      .filter((i) => i < index);
+    if (matches.length === 0) {
+      issues.push({ index, issue: 'amends digest has no earlier recorded event', digest: amends });
+      return null;
+    }
+    if (targetIndex >= 0) {
+      if (events[targetIndex].plan_sha256 !== amends) {
+        issues.push({ index, issue: 'amends digest does not match the superseded event', digest: amends });
+        return null;
       }
+    } else if (matches.length === 1) {
+      targetIndex = matches[0];
     } else {
-      state.resolvedAt = null;
-      state.resolvedBy = null;
+      issues.push({ index, issue: 'amends digest is ambiguous; name an event id', digest: amends, matches: matches.length });
+      return null;
     }
   }
-  return { workflows, runs, outcomes, states };
+  if (targetIndex < 0 || targetIndex >= index) {
+    issues.push({ index, issue: 'lineage must point to an earlier event' });
+    return null;
+  }
+  const target = events[targetIndex];
+  if (event.scope && target.scope && event.scope !== target.scope) {
+    issues.push({ index, issue: 'lineage scope mismatch', scope: event.scope, targetScope: target.scope });
+    return null;
+  }
+  return { index: targetIndex, event: target };
+}
+
+/**
+ * A declared successor may retire an older key and, when the digest is
+ * verified and the successor passed, resolve a failure. It never inherits a
+ * pending approval: the successor has to earn its own approval evidence.
+ */
+function applyLineage(events, collected) {
+  const issues = collected.duplicateEventIds.map((eventId) => ({
+    issue: 'duplicate event id', eventId,
+  }));
+  for (const [index, event] of events.entries()) {
+    if (!event.supersedes && !event.amends) continue;
+    const target = findLineageTarget(events, collected, index, event, issues);
+    if (!target) continue;
+    const state = collected.states.get(eventKey(target.event));
+    if (!state) continue;
+    const digestVerified = !target.event.plan_sha256 || event.amends === target.event.plan_sha256;
+    state.supersededAt = event.ts;
+    state.supersededBy = {
+      index, eventId: event.event_id || null, ts: event.ts, path: event.path,
+      outcome: event.outcome || null, digestVerified,
+    };
+    if (event.outcome === 'pass' && digestVerified
+      && state.current && state.current.outcome !== 'pass'
+      && state.current.outcome !== 'pending_approval') {
+      state.resolvedAt = event.ts;
+      state.resolvedBy = event.event_id || `lineage:${index}`;
+      state.resolutionKind = 'lineage';
+    }
+  }
+  return issues;
+}
+
+/** A declared `resolved_by` retires a failure only; approval still needs an approval artifact. */
+function applyResolvedBy(events, collected) {
+  for (const [index, event] of events.entries()) {
+    if (!event.resolved_by || event.outcome !== 'pass') continue;
+    const target = collected.byEventId.get(event.resolved_by);
+    if (!target || target.index >= index) continue;
+    const state = collected.states.get(eventKey(target.event));
+    if (!state || !state.current || state.current.outcome === 'pass') continue;
+    if (state.current.outcome === 'pending_approval') {
+      if (!(event.artifact === 'approval' && event.outcome === 'pass')) continue;
+      const digest = state.planSha256 || state.current.planSha256;
+      if (digest && !(event.plan_sha256 === digest || event.amends === digest)) continue;
+    }
+    state.resolvedAt = event.ts;
+    state.resolvedBy = event.event_id || `event:${index}`;
+    state.resolutionKind = 'declared';
+  }
+}
+
+/** A pending approval is cleared only by an approval artifact with the digest. */
+function applyApprovals(events, collected) {
+  for (const state of collected.states.values()) {
+    if (!state.current || state.current.outcome !== 'pending_approval') continue;
+    const digest = state.planSha256 || state.current.planSha256;
+    if (!digest) continue;
+    const approvalIndex = events.findIndex((event, index) => index > state.current.index
+      && event.artifact === 'approval' && event.outcome === 'pass'
+      && (event.plan_sha256 === digest || event.amends === digest));
+    if (approvalIndex < 0) continue;
+    state.resolvedAt = events[approvalIndex].ts;
+    state.resolvedBy = events[approvalIndex].event_id || `event:${approvalIndex}`;
+    state.resolutionKind = 'approval';
+  }
 }
 
 function annotateReconciliation(states, events) {
@@ -550,6 +904,7 @@ function annotateReconciliation(states, events) {
   });
   for (const state of states.values()) {
     if (!state.current || state.current.outcome === 'pass') continue;
+    if (state.supersededAt || state.resolvedAt) continue;
     const lastOutcome = [...state.history].reverse().find((h) => h.outcome);
     const candidates = passIndex.get(`${state.workflow}\u0000${state.artifact}`) || [];
     const relatedIndex = candidates.find((i) => i > lastOutcome.index);
@@ -559,11 +914,279 @@ function annotateReconciliation(states, events) {
     state.relatedPass = {
       index: relatedIndex, ts: related.ts, path: related.path,
       ...(related.run ? { run: related.run } : {}),
+      ...(related.revision ? { revision: related.revision } : {}),
+      ...(related.scope ? { scope: related.scope } : {}),
+      ...(related.plan_sha256 ? { planSha256: related.plan_sha256 } : {}),
+      ...(related.event_id ? { eventId: related.event_id } : {}),
     };
   }
 }
 
-function projectProgress(id, events, collected) {
+function stateLastIndex(state) {
+  if (state.current) return state.current.index;
+  if (state.history.length) return state.history[state.history.length - 1].index;
+  return -1;
+}
+
+function latestState(states, predicate) {
+  let best = null;
+  for (const state of states) {
+    if (!predicate(state)) continue;
+    if (!best || stateLastIndex(state) > stateLastIndex(best)) best = state;
+  }
+  return best;
+}
+
+function summarizeStates(states) {
+  if (!states.length) return 'NOT_RECORDED';
+  const active = states.filter((state) => !state.supersededAt);
+  const pool = active.length ? active : states;
+  const unresolved = pool.filter((state) => state.current && state.current.outcome !== 'pass'
+    && !state.resolvedAt && !state.supersededAt);
+  const current = unresolved.map((state) => state.current.outcome);
+  if (current.includes('blocked')) return 'BLOCKED';
+  if (current.includes('fail')) return 'FAILED';
+  if (current.includes('incomplete')) return 'INCOMPLETE';
+  if (current.includes('pending_approval')) return 'PENDING_APPROVAL';
+  if (pool.some((state) => (state.current && state.current.outcome === 'pass') || state.resolvedAt)) return 'PASSED';
+  return 'RECORDED';
+}
+
+function planStateName(state, hasApproval) {
+  if (state.supersededAt) return 'SUPERSEDED';
+  if (hasApproval) return 'APPROVED';
+  const outcome = state.current && state.current.outcome;
+  if (outcome === 'pending_approval') return 'PENDING_APPROVAL';
+  if (outcome === 'fail') return 'FAILED';
+  if (outcome === 'blocked') return 'BLOCKED';
+  if (outcome === 'pass') return 'REVIEWED';
+  return 'UNREVIEWED';
+}
+
+function planSummary(states, events) {
+  const isPlan = (state) => ['plan', 'plan-prd'].includes(canonicalWorkflow(state.workflow))
+    && ['plan', 'prd'].includes(state.artifact);
+  const state = latestState(states, (candidate) => isPlan(candidate) && !candidate.supersededAt)
+    || latestState(states, isPlan);
+  if (!state) return { state: 'NOT_RECORDED', path: null, planSha256: null, approvalEventId: null };
+  const digest = state.planSha256
+    || (state.current && state.current.planSha256)
+    || null;
+  const planIndex = state.current ? state.current.index : stateLastIndex(state);
+  const approvalIndex = digest ? events.findIndex((event, index) => index > planIndex
+    && event.artifact === 'approval' && event.outcome === 'pass'
+    && (event.plan_sha256 === digest || event.amends === digest)) : -1;
+  const approval = approvalIndex >= 0 ? events[approvalIndex] : null;
+  const name = planStateName(state, Boolean(approval));
+  return {
+    state: name,
+    path: state.path,
+    planSha256: digest,
+    approvalEventId: approval ? (approval.event_id || null) : null,
+  };
+}
+
+function docsSummary(docsStates, changeStates) {
+  if (!docsStates.length) return { state: 'NOT_RECORDED' };
+  const docsIndex = Math.max(...docsStates.map(stateLastIndex));
+  const changeIndex = changeStates.length ? Math.max(...changeStates.map(stateLastIndex)) : -1;
+  return docsIndex < changeIndex
+    ? { state: 'STALE', lastDocsIndex: docsIndex, lastChangeIndex: changeIndex }
+    : { state: 'CURRENT', lastDocsIndex: docsIndex };
+}
+
+function auditSummary(states, workflowNames) {
+  const names = new Set(workflowNames.map(canonicalWorkflow));
+  const matched = states.filter((state) => names.has(canonicalWorkflow(state.workflow)));
+  if (!matched.length) return { state: 'NOT_RECORDED', latest: null };
+  const state = latestState(matched, () => true);
+  return {
+    state: summarizeStates(matched),
+    latest: {
+      at: state.current ? state.current.at : state.history[state.history.length - 1].ts,
+      outcome: state.current ? state.current.outcome : null,
+      path: state.path,
+      ...(state.revision ? { revision: state.revision } : {}),
+      ...(state.scope ? { scope: state.scope } : {}),
+      ...(state.current && state.current.planSha256 ? { planSha256: state.current.planSha256 } : {}),
+    },
+  };
+}
+
+function deriveLifecycle(manifest, events, collected) {
+  const states = [...collected.states.values()];
+  const plan = planSummary(states, events);
+  const implStates = states.filter((state) => canonicalWorkflow(state.workflow) === 'implementation'
+    || state.artifact === 'implementation');
+  const tddStates = states.filter((state) => canonicalWorkflow(state.workflow) === 'tdd'
+    || ['red', 'green', 'test'].includes(state.artifact));
+  const reviewStates = states.filter((state) => ['code-review-quick', 'code-review'].includes(canonicalWorkflow(state.workflow)));
+  const verifyStates = states.filter((state) => canonicalWorkflow(state.workflow) === 'verify');
+  const e2eStates = states.filter((state) => canonicalWorkflow(state.workflow) === 'e2e');
+  const docsStates = states.filter((state) => canonicalWorkflow(state.workflow) === 'update-docs'
+    || state.artifact === 'documentation');
+  const planStates = states.filter((state) => ['plan', 'plan-prd'].includes(canonicalWorkflow(state.workflow)));
+  const implementation = summarizeStates(implStates);
+  const tdd = summarizeStates(tddStates);
+  const review = summarizeStates(reviewStates);
+  const verify = summarizeStates(verifyStates);
+  const e2e = summarizeStates(e2eStates);
+  const docs = docsSummary(docsStates, [...implStates, ...tddStates, ...planStates]);
+  const audits = {
+    security: auditSummary(states, ['security-audit']),
+    performance: auditSummary(states, ['performance-audit']),
+    database: auditSummary(states, ['database', 'database-review', 'database-reviewer']),
+    accessibility: auditSummary(states, ['a11y', 'accessibility']),
+  };
+  const coverage = [];
+  const recorded = (value) => value !== 'NOT_RECORDED';
+  if (recorded(plan.state) && !recorded(implementation) && !recorded(tdd)) {
+    coverage.push({ workflow: 'implementation', state: 'NOT_RECORDED', applicableBecause: 'plan recorded; applicability unconfirmed' });
+  }
+  if ((recorded(implementation) || recorded(tdd)) && !recorded(review)) {
+    coverage.push({ workflow: 'code-review-quick', state: 'NOT_RECORDED', applicableBecause: 'implementation or TDD recorded' });
+  }
+  if ((recorded(implementation) || recorded(tdd)) && !recorded(verify)) {
+    coverage.push({ workflow: 'verify', state: 'NOT_RECORDED', applicableBecause: 'implementation or TDD recorded' });
+  }
+  if ((recorded(implementation) || recorded(tdd)) && !recorded(docs.state)) {
+    coverage.push({ workflow: 'update-docs', state: 'NOT_RECORDED', applicableBecause: 'implementation recorded; user-facing applicability unknown' });
+  }
+  const lastLifecycle = [...events].reverse()
+    .find((event) => event.workflow === 'work-item' && event.artifact === 'lifecycle') || null;
+  const status = manifest.status === 'closed' && manifest.disposition === 'abandoned'
+    ? 'abandoned' : (manifest.status || 'unknown');
+  return {
+    status,
+    plan,
+    implementation,
+    tdd,
+    review,
+    verify,
+    e2e,
+    docs,
+    audits,
+    coverage,
+    lastCheckpoint: lastLifecycle ? {
+      at: lastLifecycle.ts, note: lastLifecycle.note || null, path: lastLifecycle.path || null,
+    } : null,
+  };
+}
+
+function deriveAmendments(events) {
+  const amendments = [];
+  events.forEach((event, index) => {
+    if (!event.amends) return;
+    const targetIndex = events.findIndex((candidate, candidateIndex) => (
+      candidateIndex < index && candidate.plan_sha256 === event.amends
+    ));
+    if (targetIndex < 0) return;
+    const impacted = [];
+    const unknown = [];
+    for (let otherIndex = targetIndex + 1; otherIndex < events.length; otherIndex += 1) {
+      if (otherIndex === index) continue;
+      const other = events[otherIndex];
+      const sameScope = !event.scope || !other.scope || event.scope === other.scope;
+      if (!sameScope) continue;
+      const linked = other.plan_sha256 === event.amends || other.amends === event.amends;
+      if (linked) {
+        impacted.push({
+          index: otherIndex, workflow: other.workflow, artifact: other.artifact,
+          path: other.path, outcome: other.outcome || null,
+        });
+      } else if (!other.scope) {
+        unknown.push({
+          index: otherIndex, workflow: other.workflow, artifact: other.artifact,
+          path: other.path, reason: 'no scope or digest link',
+        });
+      }
+    }
+    amendments.push({
+      index,
+      amends: event.amends,
+      scope: event.scope || null,
+      at: event.ts,
+      targetIndex,
+      targetPath: events[targetIndex].path,
+      impacted: impacted.slice(0, 20),
+      unknown: unknown.slice(0, 20),
+      truncated: impacted.length > 20 || unknown.length > 20,
+    });
+  });
+  return amendments;
+}
+
+function terminalDecisions(lifecycle, unresolved) {
+  if (lifecycle.status === 'closed' || lifecycle.status === 'abandoned') {
+    return unresolved > 0
+      ? [{ kind: 'closed_with_unresolved', priority: 7, text: `${lifecycle.status} with ${unresolved} unresolved historical record(s)` }]
+      : [];
+  }
+  if (lifecycle.status === 'deferred') {
+    return [{ kind: 'deferred', priority: 2, text: 'work item is deferred; owner decision to resume or close' }];
+  }
+  return null;
+}
+
+function planLifecycleDecisions(lifecycle, add) {
+  if (lifecycle.plan.state === 'UNREVIEWED') {
+    add('unreviewed_plan', 3, `review plan ${lifecycle.plan.path}`, { path: lifecycle.plan.path });
+  }
+  if (lifecycle.plan.state === 'REVIEWED') {
+    add('plan_reviewed_awaiting_approval', 3, `owner approval required for reviewed plan ${lifecycle.plan.path}`, {
+      path: lifecycle.plan.path, planSha256: lifecycle.plan.planSha256,
+    });
+  }
+  if (lifecycle.plan.state === 'APPROVED'
+    && lifecycle.implementation === 'NOT_RECORDED' && lifecycle.tdd === 'NOT_RECORDED') {
+    add('approved_not_started', 4, `start implementation for approved plan ${lifecycle.plan.path}`, {
+      path: lifecycle.plan.path, planSha256: lifecycle.plan.planSha256,
+    });
+  }
+  if (lifecycle.tdd === 'INCOMPLETE') {
+    add('interrupted_tdd', 3, 'resume or close interrupted TDD');
+  }
+  if (lifecycle.docs.state === 'STALE') {
+    add('stale_docs', 6, 'documentation is older than the recorded change');
+  }
+}
+
+function deriveDecisions({ pendingApprovals, failures, blockers, incomplete, needsReconciliation, lifecycle }) {
+  const unresolved = pendingApprovals.length + failures.length + blockers.length + incomplete.length;
+  const terminal = terminalDecisions(lifecycle, unresolved);
+  if (terminal) return terminal;
+  const decisions = [];
+  const add = (kind, priority, text, extra = {}) => decisions.push({ kind, priority, text, ...extra });
+  for (const item of pendingApprovals) {
+    add('pending_approval', 1, `owner approval required for ${item.workflow}${item.run ? ` run ${item.run}` : ''} (${item.path})`, {
+      workflow: item.workflow, path: item.path, planSha256: item.planSha256 || null,
+    });
+  }
+  for (const item of blockers) {
+    add('blocker', 2, `resolve blocker: ${item.workflow} ${item.path}`, { workflow: item.workflow, path: item.path });
+  }
+  for (const item of failures) {
+    add('failure', 2, `resolve failure: ${item.workflow} ${item.path}`, { workflow: item.workflow, path: item.path });
+  }
+  for (const item of incomplete) {
+    add('incomplete', 2, `complete interrupted work: ${item.workflow} ${item.path}`, { workflow: item.workflow, path: item.path });
+  }
+  planLifecycleDecisions(lifecycle, add);
+  for (const item of needsReconciliation) {
+    add('needs_reconciliation', 3, `reconcile ${item.workflow} ${item.path} with a later pass`, {
+      workflow: item.workflow, path: item.path,
+    });
+  }
+  for (const item of lifecycle.coverage) {
+    add('workflow_not_recorded', 5, `${item.workflow} NOT_RECORDED (${item.applicableBecause})`, {
+      workflow: item.workflow,
+    });
+  }
+  decisions.sort((a, b) => a.priority - b.priority || a.text.localeCompare(b.text));
+  return decisions;
+}
+
+function projectProgress(id, events, collected, manifest) {
   const { workflows, runs, outcomes, states } = collected;
   const allStates = [...states.values()];
   for (const [name, wf] of Object.entries(workflows)) {
@@ -583,7 +1206,8 @@ function projectProgress(id, events, collected) {
   const currentOutcomes = Object.create(null);
   for (const c of current) currentOutcomes[c.outcome] = (currentOutcomes[c.outcome] || 0) + 1;
   const currentOnly = (outcome) => allStates
-    .filter((state) => state.current && state.current.outcome === outcome)
+    .filter((state) => state.current && state.current.outcome === outcome
+      && !state.supersededAt && !state.resolvedAt)
     .map((state) => ({
       workflow: state.workflow, artifact: state.artifact, path: state.path,
       ...(state.run ? { run: state.run } : {}),
@@ -598,11 +1222,46 @@ function projectProgress(id, events, collected) {
   const blockers = currentOnly('blocked');
   const failures = currentOnly('fail');
   const incomplete = currentOnly('incomplete');
+  const historicalPending = allStates
+    .filter((state) => state.reviewedAfterPending
+      || (state.current && state.current.outcome === 'pending_approval' && state.supersededAt))
+    .map((state) => ({
+      workflow: state.workflow, artifact: state.artifact, path: state.path,
+      ...(state.run ? { run: state.run } : {}),
+      ...(state.current && state.current.planSha256 ? { planSha256: state.current.planSha256 } : {}),
+      at: state.current ? state.current.at : null,
+      reason: state.reviewedAfterPending ? 'reviewed' : 'superseded',
+      ...(state.supersededBy ? { supersededBy: state.supersededBy } : {}),
+      ...(state.reviewedAfterPending ? { reviewedAfter: state.reviewedAfterPending } : {}),
+    }));
+  const superseded = allStates
+    .filter((state) => state.supersededAt)
+    .map((state) => ({
+      workflow: state.workflow, artifact: state.artifact, path: state.path,
+      ...(state.run ? { run: state.run } : {}),
+      outcome: state.current ? state.current.outcome : null,
+      supersededAt: state.supersededAt,
+      supersededBy: state.supersededBy,
+      ...(state.resolvedAt ? { resolvedAt: state.resolvedAt } : {}),
+    }));
+  const reviewedAwaitingApproval = allStates
+    .filter((state) => state.current && state.current.outcome === 'pass' && state.reviewedAfterPending
+      && !state.supersededAt)
+    .map((state) => ({
+      workflow: state.workflow, artifact: state.artifact, path: state.path,
+      ...(state.current.planSha256 ? { planSha256: state.current.planSha256 } : {}),
+      at: state.current.at,
+      reviewedAfter: state.reviewedAfterPending,
+    }));
   const canonicalWorkflowCounts = Object.create(null);
   for (const [name, wf] of Object.entries(workflows)) {
     const canonical = canonicalWorkflow(name);
     canonicalWorkflowCounts[canonical] = (canonicalWorkflowCounts[canonical] || 0) + wf.count;
   }
+  const lifecycle = deriveLifecycle(manifest, events, collected);
+  const decisions = deriveDecisions({
+    pendingApprovals, failures, blockers, incomplete, needsReconciliation, lifecycle,
+  });
 
   return {
     workItem: id,
@@ -617,27 +1276,37 @@ function projectProgress(id, events, collected) {
     failures,
     incomplete,
     needsReconciliation,
-    nextActions: pendingApprovals.length
-      ? pendingApprovals.map((p) => `await owner approval for ${p.workflow}${p.run ? ` run ${p.run}` : ''} (${p.path})`)
-      : [],
+    historicalPending,
+    reviewedAwaitingApproval,
+    superseded,
+    decisions,
+    nextActions: decisions.map((decision) => decision.text),
     runs,
     workflows,
+    lifecycle,
+    amendments: deriveAmendments(events),
+    lineageIssues: collected.lineageIssues || [],
     canonicalWorkflows: { ...WORKFLOW_ALIASES },
     canonicalWorkflowCounts,
   };
 }
 
-function buildProgress(id, events) {
+function buildProgress(id, events, manifestArg) {
+  const manifest = manifestArg || readManifest(id);
   const collected = collectEventState(events);
+  collected.lineageIssues = applyLineage(events, collected);
+  applyResolvedBy(events, collected);
+  applyApprovals(events, collected);
   annotateReconciliation(collected.states, events);
-  return projectProgress(id, events, collected);
+  return projectProgress(id, events, collected, manifest);
 }
 
 function cmdProgress(flag) {
   return withWorkspaceLock(() => {
     const id = requireId(flag);
+    const manifest = readManifest(id);
     const events = readTimeline(id);
-    const progress = buildProgress(id, events);
+    const progress = buildProgress(id, events, manifest);
     const file = path.join(itemDir(id), 'progress.json');
     const tmp = `${file}.${process.pid}.tmp`;
     try {
@@ -645,24 +1314,27 @@ function cmdProgress(flag) {
       fs.renameSync(tmp, file);
       updateManifestWorkflowsRaw(id);
     } catch (error) {
+      try { fs.rmSync(tmp, { force: true }); } catch (_cleanup) { /* best effort */ }
       throw new FileError(`cannot write ${file}: ${error.message}`);
     }
     return id;
   });
 }
 
-/** Read-only bounded summary. No lock, no progress write, no lifecycle change. */
-function cmdSummary(flag) {
-  const id = requireId(flag);
+function buildItemSummary(id) {
   const manifest = readManifest(id);
   const events = readTimeline(id);
-  const progress = buildProgress(id, events);
+  const progress = buildProgress(id, events, manifest);
   const last = events.length ? events[events.length - 1] : null;
-  const summary = {
+  const runtime = readRuntimeState();
+  runtime.relevant = Boolean(runtime.present && runtime.workItem === id);
+  return {
     workItem: id,
     slug: manifest.slug,
-    status: manifest.status,
+    status: progress.lifecycle.status,
+    disposition: manifest.disposition || null,
     bound: readPointer() === id,
+    readOnly: true,
     counts: { events: events.length, workflows: Object.keys(progress.workflows).length },
     current: {
       pendingApprovals: progress.pendingApprovals,
@@ -670,30 +1342,250 @@ function cmdSummary(flag) {
       failures: progress.failures,
       incomplete: progress.incomplete,
       needsReconciliation: progress.needsReconciliation,
+      historicalPending: progress.historicalPending,
+      reviewedAwaitingApproval: progress.reviewedAwaitingApproval,
+      superseded: progress.superseded,
     },
     resolved: progress.resolved,
+    lifecycle: progress.lifecycle,
     workflows: Object.keys(progress.workflows).sort(),
     canonicalWorkflows: progress.canonicalWorkflows,
     canonicalWorkflowCounts: progress.canonicalWorkflowCounts,
     lastEvent: last || null,
+    decisions: progress.decisions,
+    nextActions: progress.nextActions,
+    amendments: progress.amendments,
+    lineageIssues: progress.lineageIssues,
+    runtime,
+  };
+}
+
+/** Read-only workspace scan: one damaged item never hides the rest. */
+function loadItemForScan(id) {
+  try {
+    safeItemDir(id);
+  } catch (error) {
+    return { id, manifest: null, events: [], progress: null, error: error.message };
+  }
+  const safeManifest = readManifestSafe(id);
+  if (safeManifest.error) {
+    return { id, manifest: null, events: [], progress: null, error: safeManifest.error };
+  }
+  const safeTimeline = readTimelineSafe(id);
+  if (safeTimeline.error) {
+    return { id, manifest: safeManifest.manifest, events: [], progress: null, error: safeTimeline.error };
+  }
+  const manifest = safeManifest.manifest;
+  const events = safeTimeline.events;
+  const collected = collectEventState(events);
+  collected.lineageIssues = applyLineage(events, collected);
+  applyResolvedBy(events, collected);
+  applyApprovals(events, collected);
+  annotateReconciliation(collected.states, events);
+  return {
+    id,
+    manifest,
+    events,
+    progress: projectProgress(id, events, collected, manifest),
+    error: null,
+  };
+}
+
+function itemScanSummary(loaded, pointer) {
+  const progress = loaded.progress;
+  const lastEvent = loaded.events.length ? loaded.events[loaded.events.length - 1] : null;
+  return {
+    id: loaded.id,
+    slug: loaded.manifest.slug || null,
+    status: progress.lifecycle.status,
+    disposition: loaded.manifest.disposition || null,
+    bound: pointer === loaded.id,
+    lastEventAt: lastEvent ? lastEvent.ts : null,
+    counts: { events: loaded.events.length, workflows: Object.keys(progress.workflows).length },
+    current: {
+      pendingApprovals: progress.pendingApprovals.length,
+      blockers: progress.blockers.length,
+      failures: progress.failures.length,
+      incomplete: progress.incomplete.length,
+      needsReconciliation: progress.needsReconciliation.length,
+      historicalPending: progress.historicalPending.length,
+    },
+    lifecycle: {
+      plan: progress.lifecycle.plan.state,
+      implementation: progress.lifecycle.implementation,
+      tdd: progress.lifecycle.tdd,
+      review: progress.lifecycle.review,
+      verify: progress.lifecycle.verify,
+      docs: progress.lifecycle.docs.state,
+      audits: {
+        security: progress.lifecycle.audits.security.state,
+        performance: progress.lifecycle.audits.performance.state,
+        database: progress.lifecycle.audits.database.state,
+        accessibility: progress.lifecycle.audits.accessibility.state,
+      },
+      coverageNotRecorded: progress.lifecycle.coverage.length,
+    },
+    decisions: progress.decisions,
     nextActions: progress.nextActions,
   };
-  return JSON.stringify(summary, null, 2);
+}
+
+function itemRank(item) {
+  if (item.bound) return -1;
+  const urgent = item.current.pendingApprovals + item.current.blockers
+    + item.current.failures + item.current.incomplete;
+  if (item.status === 'active' && urgent > 0) return 0;
+  if (item.status === 'active') return 1;
+  if (item.status === 'deferred') return 2;
+  if (item.status === 'closed' || item.status === 'abandoned') return 3;
+  return 4;
+}
+
+function boundedLimit(raw, fallback) {
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return Math.min(50, Math.max(1, Math.floor(parsed)));
+}
+
+function compareText(a, b) {
+  const left = String(a || '');
+  const right = String(b || '');
+  return left < right ? -1 : (left > right ? 1 : 0);
+}
+
+function workspaceSummary(flag) {
+  const pointer = readPointer();
+  const limit = boundedLimit(value(flag, 'limit'), MAX_WORKSPACE_ITEMS);
+  const decisionLimit = boundedLimit(value(flag, 'decision-limit'), MAX_WORKSPACE_DECISIONS);
+  const workspacePresent = fs.existsSync(ws());
+  const rawIds = rawListIds(ws('work-items'));
+  const ignoredIds = rawIds.filter((name) => !ITEM_ID_RE.test(name));
+  const ids = rawIds.filter((name) => ITEM_ID_RE.test(name)).sort();
+  const loaded = ids.map(loadItemForScan);
+  const malformed = loaded.filter((item) => item.error);
+  const scanned = loaded.filter((item) => !item.error).map((item) => itemScanSummary(item, pointer));
+  scanned.sort((a, b) => itemRank(a) - itemRank(b)
+    || compareText(b.lastEventAt, a.lastEventAt)
+    || compareText(a.id, b.id));
+
+  const allDecisions = [];
+  for (const item of scanned) {
+    for (const decision of item.decisions) {
+      allDecisions.push({ workItem: item.id, bound: item.bound, ...decision });
+    }
+  }
+  allDecisions.sort((a, b) => (b.bound ? 1 : 0) - (a.bound ? 1 : 0)
+    || a.priority - b.priority || compareText(a.text, b.text));
+
+  const counts = {
+    items: scanned.length,
+    active: scanned.filter((item) => item.status === 'active').length,
+    deferred: scanned.filter((item) => item.status === 'deferred').length,
+    closed: scanned.filter((item) => item.status === 'closed').length,
+    abandoned: scanned.filter((item) => item.status === 'abandoned').length,
+    malformed: malformed.length,
+    ignored: ignoredIds.length,
+    withPendingDecisions: scanned.filter((item) => item.decisions.length > 0).length,
+    noRecordedEvidence: scanned.filter((item) => item.counts.events === 0).length,
+    archived: listIds(ws('archive')).length,
+  };
+  const currentItem = scanned.find((item) => item.bound) || scanned[0] || null;
+  const visibleItems = scanned.slice(0, limit).map((item) => ({
+    ...item,
+    decisions: item.decisions.slice(0, 5),
+    nextActions: item.nextActions.slice(0, 5),
+  }));
+  const visibleDecisions = allDecisions.slice(0, decisionLimit);
+  const runtime = readRuntimeState();
+
+  return {
+    scope: 'workspace',
+    readOnly: true,
+    derivedFrom: WS,
+    workspace: {
+      present: workspacePresent,
+      state: workspacePresent ? 'RECORDED' : 'NOT_FOUND',
+      root: root(),
+    },
+    pointer: { id: pointer, valid: Boolean(pointer), boundItem: pointer },
+    counts,
+    currentItem,
+    runtime: {
+      present: runtime.present,
+      kind: runtime.kind,
+      authoritative: false,
+      source: runtime.source,
+      workItem: runtime.workItem || null,
+      workflow: runtime.workflow || null,
+      phase: runtime.phase || null,
+      relevantToCurrent: Boolean(currentItem && runtime.workItem === currentItem.id),
+      ...(runtime.error ? { error: runtime.error } : {}),
+    },
+    items: visibleItems,
+    decisions: visibleDecisions,
+    nextActions: visibleDecisions.map((decision) => `${decision.workItem}: ${decision.text}`),
+    unknown: [
+      ...malformed.map((item) => ({ id: item.id, reason: item.error })),
+      ...ignoredIds.map((id) => ({ id, reason: 'invalid work item directory name' })),
+    ],
+    truncated: {
+      items: scanned.length > limit,
+      decisions: allDecisions.length > decisionLimit,
+      omittedItems: Math.max(0, scanned.length - limit),
+      omittedDecisions: Math.max(0, allDecisions.length - decisionLimit),
+    },
+  };
+}
+
+/** Read-only bounded summary. No lock, no progress write, no lifecycle change. */
+function cmdSummary(flag) {
+  if (flag.id !== undefined && !value(flag, 'id')) {
+    throw new UsageError('--id requires a value');
+  }
+  const explicit = value(flag, 'id');
+  if (explicit) {
+    const id = requireId(flag);
+    return JSON.stringify(buildItemSummary(id), null, 2);
+  }
+  return JSON.stringify(workspaceSummary(flag), null, 2);
 }
 
 function cmdClose(flag) {
   return withWorkspaceLock(() => {
     const id = requireId(flag);
     const manifest = readManifest(id);
-    if (manifest.status !== 'closed') {
+    const abandon = flag.abandon === true;
+    const disposition = abandon ? 'abandoned' : 'closed';
+    if (manifest.status !== 'closed' || (abandon && manifest.disposition !== 'abandoned')) {
       manifest.status = 'closed';
       manifest.closedAt = new Date().toISOString();
+      manifest.disposition = disposition;
       writeManifestRaw(id, manifest);
       appendEventRaw(id, {
         ts: manifest.closedAt, workflow: 'work-item', artifact: 'lifecycle',
-        path: itemDir(id), note: 'closed',
+        path: itemDir(id), note: disposition,
       });
     }
+    clearPointerRaw(id);
+    return id;
+  });
+}
+
+function cmdDefer(flag) {
+  return withWorkspaceLock(() => {
+    const id = requireId(flag);
+    const manifest = readManifest(id);
+    if (manifest.status !== 'active') {
+      throw new UsageError(`${id} is ${manifest.status}; only an active work item can be deferred`);
+    }
+    const at = new Date().toISOString();
+    manifest.status = 'deferred';
+    manifest.deferredAt = at;
+    writeManifestRaw(id, manifest);
+    appendEventRaw(id, {
+      ts: at, workflow: 'work-item', artifact: 'lifecycle',
+      path: itemDir(id), note: 'deferred',
+    });
     clearPointerRaw(id);
     return id;
   });
@@ -702,7 +1594,7 @@ function cmdClose(flag) {
 function cmdReopen(flag) {
   return withWorkspaceLock(() => {
     const id = requireId(flag);
-    reopenIfClosedRaw(id);
+    reopenRaw(id, 'reopened');
     writePointerRaw(id);
     return id;
   });
@@ -724,6 +1616,7 @@ function cmdArchive(flag) {
       if (fs.existsSync(to)) throw new UsageError(`already archived: ${id}`);
       throw new UsageError(`unknown work item: ${id}`);
     }
+    safeItemDir(id);
     const manifest = readManifest(id);
     if (manifest.status !== 'closed' && !flag.force) {
       throw new UsageError(`${id} is ${manifest.status}, not closed — close it first or pass --force`);
@@ -735,6 +1628,7 @@ function cmdArchive(flag) {
       .map((e) => ({ workflow: e.workflow, artifact: e.artifact, path: e.path }));
     try {
       fs.mkdirSync(ws('archive'), { recursive: true });
+      assertInsideWorkspace(ws('archive'), 'archive directory');
       clearPointerRaw(id);
       fs.renameSync(from, to);
       const indexFile = ws('archive', 'index.json');
@@ -768,10 +1662,11 @@ function main() {
       case 'progress': console.log(cmdProgress(flag)); break;
       case 'summary': console.log(cmdSummary(flag)); break;
       case 'close': console.log(cmdClose(flag)); break;
+      case 'defer': console.log(cmdDefer(flag)); break;
       case 'reopen': console.log(cmdReopen(flag)); break;
       case 'archive': console.log(cmdArchive(flag)); break;
       default:
-        throw new UsageError(`unknown subcommand: ${command || '(none)'} — expected bind|resolve|append|progress|summary|close|reopen|archive`);
+        throw new UsageError(`unknown subcommand: ${command || '(none)'} — expected bind|resolve|append|progress|summary|close|defer|reopen|archive`);
     }
     return 0;
   } catch (error) {
