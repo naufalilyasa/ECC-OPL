@@ -224,6 +224,11 @@ identity (E2E-02: an append without `--id` lands the event in whichever item the
    `append` without `--id` is a contract violation, not a fallback.
 4. Binding or helper resolution failure on an explicitly requested bound operation is reported as a
    precise blocker — it never silently degrades into standalone success.
+5. On completion of a bound `run` or `full` (pass, fail, or blocked), append exactly one completion
+   event with the same explicit identity:
+   `node <helper> append --id "$ITEM" --workflow e2e --artifact evidence --path <repository-relative evidence path> --run <RUN-ID> --outcome <pass|fail|blocked> [--evidence <path>]`.
+   Read-only modes (`map`, `status`, `help`), `--standalone` and ad-hoc runs without a binding write
+   no timeline event. A missing append is a recording gap, not a successful run.
 
 Run evidence directory — one unique, exclusively-created identity per execution, never reused and
 never overwriting previous evidence:

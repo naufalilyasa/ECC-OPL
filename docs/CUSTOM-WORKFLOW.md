@@ -373,7 +373,7 @@ tebakan. Pointer absen bukan opt-out; legacy path hanya berlaku lewat dua flag e
 `bind --id` pada item `closed` otomatis membukanya kembali (`reopen`).
 
 **Helper.** `scripts/lib/work-item/work-item.js`
-(`bind|resolve|append|progress|close|reopen|archive`; `ensure` = alias `bind`).
+(`bind|resolve|append|progress|summary|close|reopen|archive`; `ensure` = alias `bind`; `append` also accepts `--event-id`, `--plan-sha256`, `--scope`, `--supersedes`, `--amends`, `--resolved-by`).
 Dicari di `$CLAUDE_PLUGIN_ROOT`, `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`, `./.agents`,
 `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`. Bila tidak ketemu: mode standalone dengan satu baris
 pemberitahuan — tidak pernah menulis `.ecc-opl/` dari inline heredoc.

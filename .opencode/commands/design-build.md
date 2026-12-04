@@ -48,6 +48,11 @@ host-owned in `~/.claude/plan-canvas*/` (never moved); a bound run also writes
 `.ecc-opl/work-items/<ITEM>/canvas/session.json` with the canvas key and section paths — a pointer,
 not a gate.
 
+On completion of a bound build (pass, fail, or blocked), append exactly one event with the same explicit identity:
+`node <helper> append --id "$ITEM" --workflow design-build --artifact design --path <repository-relative design artifact> --run <run-id> --outcome <pass|fail|blocked>`. Standalone mode
+(`--standalone` or `ECC_OPL_STANDALONE=1`) writes no timeline event. The append records the result;
+it does not approve a section or gate the build.
+
 ## Framework detection (conditional skill load)
 
 Detect the target from project manifests (`package.json` → React/Inertia, Vue,
