@@ -80,6 +80,13 @@ const apiKey = process.env.API_KEY;  // Good
 
 ## Approval Criteria
 
+Classify minor low-risk corrections with deterministic proof as SELF_FIX_ELIGIBLE: main agent
+batches fixes, reads final diff, reruns regression and records original-finding closure.
+This is not independent re-approval. Security/auth, integrity, concurrency/fencing, migrations,
+contracts, governance, installer path/ownership safety, architecture, ambiguous or failed proof
+are SPECIALIST_REQUIRED. Preserve mandatory digest-bound P4b review and owner approval.
+No count/LOC cutoff and no automatic minor-fix redispatch.
+
 - Approve: No CRITICAL or HIGH issues
 - Warning: MEDIUM issues only (can merge with caution)
 - Block: CRITICAL or HIGH issues found

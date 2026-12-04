@@ -1,5 +1,13 @@
 # Custom Workflow Guide: Command, Skill, dan Agent
 
+### Bounded review corrections
+
+After independent review, the main agent may batch small low-risk corrections with deterministic
+proof: read the final diff, rerun the named regression and record closure in the existing report.
+This is not independent re-approval. High-risk changes, ambiguous/failed proof and mandatory
+digest-bound review retain their specialist and owner-approval requirements. Finding count and
+LOC are not cutoffs. Standalone mode retains the chat report; bound mode persists dispositions.
+
 Panduan komprehensif mengenai seluruh command, skill, dan agent custom/teradaptasi yang telah diintegrasikan ke dalam lingkungan kerja OpenCode v2 dan ECC Anda, lengkap dengan mental model kapan menggunakan masing-masing komponen.
 
 ---

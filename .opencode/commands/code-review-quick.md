@@ -213,6 +213,22 @@ exactly as `## Step 1a`.
 
 ## Step 2 — Report & Record Marker
 
+### Bounded remediation
+
+After initial independent review, the main agent batches related small, low-risk findings into
+one correction and verification pass. Examples: typos, naming, formatting, comments and narrow
+local corrections with deterministic evidence. Finding count and LOC are not cutoffs. Read the
+final diff, rerun the named regression, and verify the original finding against changed bytes.
+Record finding, route, command, expected/actual result and disposition in the existing report.
+Self-remediation is not independent re-approval; an old APPROVE never transfers to new bytes.
+
+Security/auth, data integrity, concurrency/locking/fencing, migrations, public contracts,
+approval/governance, installer ownership/path safety and architecture require the relevant
+specialist. Ambiguous evidence or failed verification also escalates. Preserve mandatory
+digest-bound review, P4b snapshot binding and separate owner approval exactly. Dispatch only the
+relevant specialist, not an automatic second round for minor fixes. Preserve unresolved findings
+in the existing bound report across interruption/compaction; use no additional state store.
+
 Once the `code-reviewer` subagent returns:
 1. Present the findings clearly to the user.
 2. If the review was successful, record the marker in Markdown format so future runs know the boundary (works in both Git and non-Git repositories):
