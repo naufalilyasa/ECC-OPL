@@ -1474,6 +1474,7 @@
       "paths": [
         "scripts/agent-routing",
         "scripts/lib/agent-config/resolver.js",
+        "scripts/lib/agent-config/doctor.js",
         "scripts/lib/jsonc.js",
         "schemas/agent-config.schema.json",
         "vendor/agent-routing"

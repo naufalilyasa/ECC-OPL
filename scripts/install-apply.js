@@ -192,6 +192,12 @@ async function main() {
     }
 
     let result = applyInstallPlan(rawPlan);
+    const configuration = require('./lib/agent-config/doctor').diagnoseAgentConfig({
+      homeDir: process.env.HOME || os.homedir(), projectRoot: process.cwd(),
+      currentRuntime: rawPlan.target === 'antigravity-cli' ? 'antigravity-cli' : 'opencode',
+    });
+    result = { ...result, configuration, warnings: [...result.warnings,
+      ...configuration.diagnostics.map(d => sanitizeTerminalText(`${d.code}: ${d.message}`))] };
     const { projectCanonicalInstallState } = require('./lib/install-state-store-sync');
     const installStateProjection = await projectCanonicalInstallState(result.statePreview, {
       homeDir: process.env.HOME || os.homedir(),

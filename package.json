@@ -118,6 +118,8 @@
     "scripts/codex/merge-mcp-config.js",
     "scripts/discussion-audit.js",
     "scripts/doctor.js",
+    "scripts/config.js",
+    "config.example.jsonc",
     "scripts/ecc.js",
     "scripts/feedback.js",
     "scripts/memory.js",

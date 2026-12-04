@@ -1262,6 +1262,11 @@ function buildDoctorReport(options = {}) {
     packageVersion: readPackageVersion(repoRoot)
   };
   const results = records.map(record => analyzeRecord(record, context));
+  const configuration = require('./agent-config/doctor').diagnoseAgentConfig({
+    homeDir: context.homeDir, projectRoot: context.projectRoot, env: context.env,
+    currentRuntime: options.targets && options.targets.includes('antigravity-cli') ? 'antigravity-cli' : 'opencode',
+    runtimeCatalog: options.runtimeCatalog,
+  });
   const summary = results.reduce(
     (accumulator, result) => {
       const errorCount = result.issues.filter(issue => issue.severity === 'error').length;
@@ -1286,6 +1291,7 @@ function buildDoctorReport(options = {}) {
     generatedAt: new Date().toISOString(),
     packageVersion: context.packageVersion,
     manifestVersion: context.manifestVersion,
+    configuration,
     results,
     summary
   };

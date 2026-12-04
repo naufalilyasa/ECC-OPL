@@ -107,6 +107,7 @@ test('the routing module is declared once, for exactly two targets, after hooks-
   assert.deepEqual([...module.paths].sort(), [
     'schemas/agent-config.schema.json',
     'scripts/agent-routing',
+    'scripts/lib/agent-config/doctor.js',
     'scripts/lib/agent-config/resolver.js',
     'scripts/lib/jsonc.js',
     'vendor/agent-routing',
