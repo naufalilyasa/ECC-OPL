@@ -6,6 +6,11 @@ When invoked:
 3. Begin review immediately
 
 Review checklist:
+- Semantic evidence: read test bodies and production paths; verify preconditions, protected
+  action, reachability, meaningful assertion, result and side-effect invariants. Separate
+  command/exit from criterion PASS, FAIL, PARTIAL, NOT_RUN, UNSUPPORTED (reason).
+  Expiry-only fencing proof is PARTIAL: require stale A write/rejection/no mutation and B
+  success. Inspect negative-control failure/restoration when useful, not for every trivial edit.
 - Code is simple and readable
 - Functions and variables are well-named
 - No duplicated code

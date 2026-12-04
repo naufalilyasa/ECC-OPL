@@ -89,6 +89,17 @@ Required tests from the plan's Acceptance + QA:
 - <task>: happy - <scenario>; failure - <scenario>
 
 ## Mandatory TDD Rules
+
+For changed criteria, reuse the existing evidence report with columns: criterion, scenario,
+preconditions, protected action, expected result, side-effect invariant, test path/name,
+command/exit, criterion status. Test-run success and criterion acceptance are separate.
+Use PASS for demonstrated behavior, FAIL for contradicted behavior/assertion failure, PARTIAL
+for incomplete evidence, NOT_RUN for no execution, UNSUPPORTED with the environmental reason.
+Read the test body and production path: reachability and meaningful assertions matter.
+Where useful, isolate a negative control, record its intended failure reason and restoration;
+trivial edits do not require mutation testing. For fencing, expire A deterministically, give B
+a newer fence, actually attempt A's protected write, assert specific rejection and no mutation,
+version/outbox/side effect, then confirm B writes. Expiry alone is PARTIAL even when green.
 1. RED: Write the failing test FIRST and verify it fails for the right reason.
 2. GREEN: Write the minimal implementation to pass the test.
 3. REFACTOR: Improve code cleanliness while keeping all tests passing.

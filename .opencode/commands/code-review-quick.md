@@ -213,6 +213,17 @@ exactly as `## Step 1a`.
 
 ## Step 2 — Report & Record Marker
 
+### Semantic test audit
+
+Read test bodies, fixtures and the production path, not just names or green summaries.
+Map changed criteria to preconditions, actual protected action, branch reachability, meaningful
+assertions, expected result and no unauthorized side effect. Record command/exit independently
+of criterion status: PASS, FAIL (contradiction/assertion failure), PARTIAL (missing proof),
+NOT_RUN or UNSUPPORTED with reason. For fencing, expiry without A's stale write and rejection
+is PARTIAL. Check B's valid write too. Use isolated negative controls where useful, recording
+the intended failure and restoration; no mandatory mutation for trivial changes. Report gaps
+even when tests are green; preserve unrelated failing tests.
+
 ### Bounded remediation
 
 After initial independent review, the main agent batches related small, low-risk findings into

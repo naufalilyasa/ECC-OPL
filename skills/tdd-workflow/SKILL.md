@@ -12,6 +12,18 @@ This skill ensures all code development follows TDD principles with comprehensiv
 
 ## When to Activate
 
+### Semantic acceptance evidence
+
+For each changed criterion reuse the existing report: criterion, scenario, preconditions,
+protected action, expected result, side-effect invariant, test path/name, command/exit, status.
+Separate criterion PASS from test-run success. Statuses: PASS, FAIL (contradiction/assertion
+failure), PARTIAL (incomplete proof), NOT_RUN, UNSUPPORTED (reason). Read test bodies and
+production paths for reachability and meaningful assertions. For fencing: expire A, grant B
+a newer fence, attempt stale A write, assert specific rejection and no mutation/version/outbox
+effect, then confirm B writes. Expiry alone is PARTIAL even if green. Where useful run an
+isolated negative control and record intended failure plus restoration; trivial edits need
+no mandatory mutation testing. Preserve existing governance; this adds no gate/state store.
+
 - Writing new features or functionality
 - Fixing bugs or issues
 - Refactoring existing code
