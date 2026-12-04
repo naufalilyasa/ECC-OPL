@@ -53,17 +53,10 @@
                 "antigravity",
                 "antigravity-cli",
                 "codex",
-                "copilot",
-                "gemini",
                 "opencode",
-                "codebuddy",
-                "joycode",
-                "qwen",
                 "zed",
                 "hermes",
-                "openclaw",
-                "kimi",
-                "adal"
+                "kimi"
               ]
             }
           },

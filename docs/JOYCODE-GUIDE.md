@@ -1,5 +1,9 @@
 # JoyCode Adapter Guide
 
+> **Retired in B6 wave 1.** The `joycode` install target is no longer shipped.
+> This guide is retained for historical reference only; use the manual adaptation guide
+> for current harnesses.
+
 JoyCode can consume ECC through the selective installer. The adapter installs shared ECC commands, agents, skills, and flattened rules into a project-local `.joycode/` directory.
 
 ## Install

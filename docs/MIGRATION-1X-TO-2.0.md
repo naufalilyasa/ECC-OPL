@@ -99,4 +99,12 @@ npx ecc-universal install --profile core --target opencode   # OpenCode
 npx ecc-universal install --profile core --target cursor     # Cursor
 ```
 
-Run `npx ecc-universal consult "<what you need>" --target <harness>` to preview which components fit before installing. Harness-specific guides: [ANTIGRAVITY-GUIDE.md](./ANTIGRAVITY-GUIDE.md), [HERMES-SETUP.md](./HERMES-SETUP.md), [QWEN-GUIDE.md](./QWEN-GUIDE.md), [JOYCODE-GUIDE.md](./JOYCODE-GUIDE.md).
+Run `npx ecc-universal consult "<what you need>" --target <harness>` to preview which components fit before installing. Harness-specific guides: [ANTIGRAVITY-GUIDE.md](./ANTIGRAVITY-GUIDE.md), [HERMES-SETUP.md](./HERMES-SETUP.md).
+
+## Retired install targets
+
+The following standalone install targets are retired: `copilot`, `gemini`, `codebuddy`,
+`joycode`, `qwen`, `openclaw`, and `adal`. Their `--target` IDs now fail with the standard
+unknown-target error. Use the [manual adaptation guide](./MANUAL-ADAPTATION-GUIDE.md) for those
+harnesses, or a retained target from the current support matrix. Gemini model/provider support and
+the `openclaw-persona-forge` skill are not affected.

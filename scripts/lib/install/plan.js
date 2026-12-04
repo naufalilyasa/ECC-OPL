@@ -114,14 +114,11 @@ function buildCopyFileOperation({
   // Textual Markdown projections apply only to .md files. Their directories may
   // also contain binary assets and executable helpers, which must keep their
   // bytes intact, so the transform is dropped for non-Markdown sources.
-  const isTextualProjection = contentTransform === 'copilot-workflow-paths'
-    || contentTransform === 'copilot-agent-frontmatter'
-    || contentTransform === 'antigravity-agent-frontmatter'
+  const isTextualProjection = contentTransform === 'antigravity-agent-frontmatter'
     || contentTransform === 'antigravity-agent-frontmatter-cli'
     || contentTransform === 'antigravity-command-to-skill'
     || contentTransform === 'antigravity-prompt-to-agent'
-    || contentTransform === 'antigravity-state-path-rewrite'
-    || contentTransform === 'qwen-agent-frontmatter';
+    || contentTransform === 'antigravity-state-path-rewrite';
   const applicableTransform = isTextualProjection && !/\.md$/i.test(sourceRelativePath)
     ? undefined
     : contentTransform;

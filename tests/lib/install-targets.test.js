@@ -14,6 +14,7 @@ const {
   planInstallTargetScaffold,
 } = require('../../scripts/lib/install-targets/registry');
 const { isForeignPlatformPath } = require('../../scripts/lib/install-targets/helpers');
+const { resolveInstallPlan } = require('../../scripts/lib/install-manifests');
 const { resolveInvocationEnvironment } = require('../../scripts/lib/invocation-environment');
 
 function normalizedRelativePath(value) {
@@ -41,17 +42,19 @@ function runTests() {
   if (test('lists supported target adapters', () => {
     const adapters = listInstallTargetAdapters();
     const targets = adapters.map(adapter => adapter.target);
-    assert.ok(targets.includes('claude'), 'Should include claude target');
-    assert.ok(targets.includes('claude-project'), 'Should include claude-project target');
-    assert.ok(targets.includes('cursor'), 'Should include cursor target');
-    assert.ok(targets.includes('antigravity'), 'Should include antigravity target');
-    assert.ok(targets.includes('codex'), 'Should include codex target');
-    assert.ok(targets.includes('gemini'), 'Should include gemini target');
-    assert.ok(targets.includes('opencode'), 'Should include opencode target');
-    assert.ok(targets.includes('codebuddy'), 'Should include codebuddy target');
-    assert.ok(targets.includes('joycode'), 'Should include joycode target');
-    assert.ok(targets.includes('qwen'), 'Should include qwen target');
-    assert.ok(targets.includes('zed'), 'Should include zed target');
+    const expected = ['claude', 'claude-project', 'cursor', 'antigravity', 'antigravity-cli', 'codex', 'opencode', 'zed', 'hermes', 'kimi'];
+    for (const target of expected) {
+      assert.ok(targets.includes(target), `Should include ${target} target`);
+    }
+    assert.strictEqual(targets.length, expected.length);
+  })) passed++; else failed++;
+
+  if (test('rejects every retired install target explicitly', () => {
+    const retired = ['copilot', 'gemini', 'codebuddy', 'joycode', 'qwen', 'openclaw', 'adal'];
+    for (const target of retired) {
+      assert.throws(() => getInstallTargetAdapter(target), /Unknown install target adapter/);
+      assert.throws(() => resolveInstallPlan({ target, profileId: 'minimal' }), /Unknown install target/);
+    }
   })) passed++; else failed++;
 
   if (test('resolves cursor adapter root and install-state path from project root', () => {
@@ -597,78 +600,6 @@ function runTests() {
     );
   })) passed++; else failed++;
 
-  if (test('resolves codebuddy adapter root and install-state path from project root', () => {
-    const adapter = getInstallTargetAdapter('codebuddy');
-    const projectRoot = '/workspace/app';
-    const root = adapter.resolveRoot({ projectRoot });
-    const statePath = adapter.getInstallStatePath({ projectRoot });
-
-    assert.strictEqual(adapter.id, 'codebuddy-project');
-    assert.strictEqual(adapter.target, 'codebuddy');
-    assert.strictEqual(adapter.kind, 'project');
-    assert.strictEqual(root, path.join(projectRoot, '.codebuddy'));
-    assert.strictEqual(statePath, path.join(projectRoot, '.codebuddy', 'ecc-install-state.json'));
-  })) passed++; else failed++;
-
-  if (test('resolves gemini adapter root and install-state path from project root', () => {
-    const adapter = getInstallTargetAdapter('gemini');
-    const projectRoot = '/workspace/app';
-    const root = adapter.resolveRoot({ projectRoot });
-    const statePath = adapter.getInstallStatePath({ projectRoot });
-
-    assert.strictEqual(adapter.id, 'gemini-project');
-    assert.strictEqual(adapter.target, 'gemini');
-    assert.strictEqual(adapter.kind, 'project');
-    assert.strictEqual(root, path.join(projectRoot, '.gemini'));
-    assert.strictEqual(statePath, path.join(projectRoot, '.gemini', 'ecc-install-state.json'));
-  })) passed++; else failed++;
-
-  if (test('codebuddy adapter supports lookup by target and adapter id', () => {
-    const byTarget = getInstallTargetAdapter('codebuddy');
-    const byId = getInstallTargetAdapter('codebuddy-project');
-
-    assert.strictEqual(byTarget.id, 'codebuddy-project');
-    assert.strictEqual(byId.id, 'codebuddy-project');
-    assert.ok(byTarget.supports('codebuddy'));
-    assert.ok(byTarget.supports('codebuddy-project'));
-  })) passed++; else failed++;
-
-  if (test('resolves joycode adapter root and install-state path from project root', () => {
-    const adapter = getInstallTargetAdapter('joycode');
-    const projectRoot = '/workspace/app';
-    const root = adapter.resolveRoot({ projectRoot });
-    const statePath = adapter.getInstallStatePath({ projectRoot });
-
-    assert.strictEqual(adapter.id, 'joycode-project');
-    assert.strictEqual(adapter.target, 'joycode');
-    assert.strictEqual(adapter.kind, 'project');
-    assert.strictEqual(root, path.join(projectRoot, '.joycode'));
-    assert.strictEqual(statePath, path.join(projectRoot, '.joycode', 'ecc-install-state.json'));
-  })) passed++; else failed++;
-
-  if (test('joycode adapter supports lookup by target and adapter id', () => {
-    const byTarget = getInstallTargetAdapter('joycode');
-    const byId = getInstallTargetAdapter('joycode-project');
-
-    assert.strictEqual(byTarget.id, 'joycode-project');
-    assert.strictEqual(byId.id, 'joycode-project');
-    assert.ok(byTarget.supports('joycode'));
-    assert.ok(byTarget.supports('joycode-project'));
-  })) passed++; else failed++;
-
-  if (test('resolves qwen adapter root and install-state path from home dir', () => {
-    const adapter = getInstallTargetAdapter('qwen');
-    const homeDir = '/Users/example';
-    const root = adapter.resolveRoot({ homeDir, env: {} });
-    const statePath = adapter.getInstallStatePath({ homeDir, env: {} });
-
-    assert.strictEqual(adapter.id, 'qwen-home');
-    assert.strictEqual(adapter.target, 'qwen');
-    assert.strictEqual(adapter.kind, 'home');
-    assert.strictEqual(root, path.join(homeDir, '.qwen'));
-    assert.strictEqual(statePath, path.join(homeDir, '.qwen', 'ecc-install-state.json'));
-  })) passed++; else failed++;
-
   if (test('opencode adapter honors config overrides in priority order', () => {
     const adapter = getInstallTargetAdapter('opencode');
     const homeDir = '/Users/example';
@@ -788,16 +719,6 @@ function runTests() {
     assert.strictEqual(source.OPENCODE_CONFIG_DIR, '/custom/opencode');
   })) passed++; else failed++;
 
-  if (test('qwen adapter supports lookup by target and adapter id', () => {
-    const byTarget = getInstallTargetAdapter('qwen');
-    const byId = getInstallTargetAdapter('qwen-home');
-
-    assert.strictEqual(byTarget.id, 'qwen-home');
-    assert.strictEqual(byId.id, 'qwen-home');
-    assert.ok(byTarget.supports('qwen'));
-    assert.ok(byTarget.supports('qwen-home'));
-  })) passed++; else failed++;
-
   if (test('resolves zed adapter root and install-state path from project root', () => {
     const adapter = getInstallTargetAdapter('zed');
     const projectRoot = '/workspace/app';
@@ -819,166 +740,6 @@ function runTests() {
     assert.strictEqual(byId.id, 'zed-project');
     assert.ok(byTarget.supports('zed'));
     assert.ok(byTarget.supports('zed-project'));
-  })) passed++; else failed++;
-
-  if (test('plans codebuddy rules with flat namespaced filenames', () => {
-    const repoRoot = path.join(__dirname, '..', '..');
-    const projectRoot = '/workspace/app';
-
-    const plan = planInstallTargetScaffold({
-      target: 'codebuddy',
-      repoRoot,
-      projectRoot,
-      modules: [
-        {
-          id: 'rules-core',
-          paths: ['rules'],
-        },
-      ],
-    });
-
-    assert.strictEqual(plan.adapter.id, 'codebuddy-project');
-    assert.strictEqual(plan.targetRoot, path.join(projectRoot, '.codebuddy'));
-    assert.strictEqual(plan.installStatePath, path.join(projectRoot, '.codebuddy', 'ecc-install-state.json'));
-
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'rules/common/coding-style.md'
-        && operation.destinationPath === path.join(projectRoot, '.codebuddy', 'rules', 'common-coding-style.md')
-      )),
-      'Should flatten common rules into namespaced files for codebuddy'
-    );
-    assert.ok(
-      !plan.operations.some(operation => (
-        operation.destinationPath === path.join(projectRoot, '.codebuddy', 'rules', 'common', 'coding-style.md')
-      )),
-      'Should not preserve nested rule directories for codebuddy installs'
-    );
-  })) passed++; else failed++;
-
-  if (test('plans joycode commands, agents, skills, and flattened rules', () => {
-    const repoRoot = path.join(__dirname, '..', '..');
-    const projectRoot = '/workspace/app';
-
-    const plan = planInstallTargetScaffold({
-      target: 'joycode',
-      repoRoot,
-      projectRoot,
-      modules: [
-        {
-          id: 'rules-core',
-          paths: ['rules'],
-        },
-        {
-          id: 'agents-core',
-          paths: ['agents'],
-        },
-        {
-          id: 'commands-core',
-          paths: ['commands'],
-        },
-        {
-          id: 'workflow-quality',
-          paths: ['skills/tdd-workflow'],
-        },
-      ],
-    });
-
-    assert.strictEqual(plan.adapter.id, 'joycode-project');
-    assert.strictEqual(plan.targetRoot, path.join(projectRoot, '.joycode'));
-    assert.strictEqual(plan.installStatePath, path.join(projectRoot, '.joycode', 'ecc-install-state.json'));
-
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'rules/common/coding-style.md'
-        && operation.destinationPath === path.join(projectRoot, '.joycode', 'rules', 'common-coding-style.md')
-      )),
-      'Should flatten common rules into namespaced files for joycode'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'agents'
-        && operation.destinationPath === path.join(projectRoot, '.joycode', 'agents')
-      )),
-      'Should install agents under .joycode/agents'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'commands'
-        && operation.destinationPath === path.join(projectRoot, '.joycode', 'commands')
-      )),
-      'Should install commands under .joycode/commands'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'skills/tdd-workflow'
-        && operation.destinationPath === path.join(projectRoot, '.joycode', 'skills', 'tdd-workflow')
-      )),
-      'Should install skills under .joycode/skills'
-    );
-  })) passed++; else failed++;
-
-  if (test('plans qwen commands, agents, skills, and native config under home root', () => {
-    const repoRoot = path.join(__dirname, '..', '..');
-    const homeDir = '/Users/example';
-
-    const plan = planInstallTargetScaffold({
-      target: 'qwen',
-      repoRoot,
-      homeDir,
-      modules: [
-        {
-          id: 'rules-core',
-          paths: ['rules'],
-        },
-        {
-          id: 'agents-core',
-          paths: ['agents'],
-        },
-        {
-          id: 'commands-core',
-          paths: ['commands'],
-        },
-        {
-          id: 'platform-configs',
-          paths: ['.qwen', '.gemini', 'mcp-configs'],
-        },
-        {
-          id: 'workflow-quality',
-          paths: ['skills/tdd-workflow'],
-        },
-      ],
-    });
-
-    assert.strictEqual(plan.adapter.id, 'qwen-home');
-    assert.strictEqual(plan.targetRoot, path.join(homeDir, '.qwen'));
-    assert.strictEqual(plan.installStatePath, path.join(homeDir, '.qwen', 'ecc-install-state.json'));
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'rules'
-        && operation.destinationPath === path.join(homeDir, '.qwen', 'rules')
-      )),
-      'Should preserve rules under ~/.qwen/rules'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === '.qwen'
-        && operation.destinationPath === path.join(homeDir, '.qwen')
-        && operation.strategy === 'sync-root-children'
-      )),
-      'Should sync Qwen native config into ~/.qwen'
-    );
-    assert.ok(
-      !plan.operations.some(operation => normalizedRelativePath(operation.sourceRelativePath) === '.gemini'),
-      'Should skip foreign platform config paths'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'skills/tdd-workflow'
-        && operation.destinationPath === path.join(homeDir, '.qwen', 'skills', 'tdd-workflow')
-      )),
-      'Should install skills under ~/.qwen/skills'
-    );
   })) passed++; else failed++;
 
   if (test('plans zed project settings, commands, agents, skills, and flattened rules', () => {
@@ -1055,130 +816,6 @@ function runTests() {
     assert.ok(
       !plan.operations.some(operation => normalizedRelativePath(operation.sourceRelativePath) === '.cursor'),
       'Should skip foreign Cursor platform config paths'
-    );
-  })) passed++; else failed++;
-
-  if (test('resolves adal adapter root and install-state path from project root', () => {
-    const adapter = getInstallTargetAdapter('adal');
-    const projectRoot = '/workspace/app';
-    const root = adapter.resolveRoot({ projectRoot });
-    const statePath = adapter.getInstallStatePath({ projectRoot });
-
-    assert.strictEqual(adapter.id, 'adal-project');
-    assert.strictEqual(adapter.target, 'adal');
-    assert.strictEqual(adapter.kind, 'project');
-    assert.strictEqual(root, path.join(projectRoot, '.adal'));
-    assert.strictEqual(statePath, path.join(projectRoot, '.adal', 'ecc-install-state.json'));
-  })) passed++; else failed++;
-
-  if (test('adal adapter supports lookup by target and adapter id', () => {
-    const byTarget = getInstallTargetAdapter('adal');
-    const byId = getInstallTargetAdapter('adal-project');
-
-    assert.strictEqual(byTarget.id, 'adal-project');
-    assert.strictEqual(byId.id, 'adal-project');
-    assert.ok(byTarget.supports('adal'));
-    assert.ok(byTarget.supports('adal-project'));
-  })) passed++; else failed++;
-
-  if (test('plans adal project rules, skills, and native root sync', () => {
-    const repoRoot = path.join(__dirname, '..', '..');
-    const projectRoot = '/workspace/app';
-
-    const plan = planInstallTargetScaffold({
-      target: 'adal',
-      repoRoot,
-      projectRoot,
-      modules: [
-        {
-          id: 'rules-core',
-          paths: ['rules'],
-        },
-        {
-          id: 'workflow-quality',
-          paths: ['skills/tdd-workflow'],
-        },
-        {
-          id: 'platform-configs',
-          paths: ['.adal', '.cursor', '.zed'],
-        },
-      ],
-    });
-
-    assert.strictEqual(plan.adapter.id, 'adal-project');
-    assert.strictEqual(plan.targetRoot, path.join(projectRoot, '.adal'));
-    assert.strictEqual(plan.installStatePath, path.join(projectRoot, '.adal', 'ecc-install-state.json'));
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'rules'
-        && operation.destinationPath === path.join(projectRoot, '.adal', 'rules')
-      )),
-      'Should preserve rules under .adal/rules'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'skills/tdd-workflow'
-        && operation.destinationPath === path.join(projectRoot, '.adal', 'skills', 'tdd-workflow')
-      )),
-      'Should install skills under .adal/skills'
-    );
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === '.adal'
-        && operation.destinationPath === path.join(projectRoot, '.adal')
-        && operation.strategy === 'sync-root-children'
-      )),
-      'Should sync native .adal root children in place'
-    );
-  })) passed++; else failed++;
-
-  if (test('adal adapter skips foreign platform source paths', () => {
-    const repoRoot = path.join(__dirname, '..', '..');
-    const projectRoot = '/workspace/app';
-
-    const plan = planInstallTargetScaffold({
-      target: 'adal',
-      repoRoot,
-      projectRoot,
-      modules: [
-        {
-          id: 'platform-configs',
-          paths: ['.cursor', '.zed', 'rules'],
-        },
-      ],
-    });
-
-    assert.ok(
-      plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === 'rules'
-        && operation.destinationPath === path.join(projectRoot, '.adal', 'rules')
-      )),
-      'Should still include non-foreign rules path (guards against empty-plan regression)'
-    );
-    assert.ok(
-      !plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === '.cursor'
-        || normalizedRelativePath(operation.sourceRelativePath).startsWith('.cursor/')
-      )),
-      'Should skip foreign Cursor platform paths'
-    );
-    assert.ok(
-      !plan.operations.some(operation => (
-        normalizedRelativePath(operation.sourceRelativePath) === '.zed'
-        || normalizedRelativePath(operation.sourceRelativePath).startsWith('.zed/')
-      )),
-      'Should skip foreign Zed platform paths'
-    );
-  })) passed++; else failed++;
-
-  if (test('exposes validate and planOperations on codebuddy adapter', () => {
-    const codebuddyAdapter = getInstallTargetAdapter('codebuddy');
-
-    assert.strictEqual(typeof codebuddyAdapter.planOperations, 'function');
-    assert.strictEqual(typeof codebuddyAdapter.validate, 'function');
-    assert.deepStrictEqual(
-      codebuddyAdapter.validate({ projectRoot: '/workspace/app', repoRoot: '/repo/ecc' }),
-      []
     );
   })) passed++; else failed++;
 

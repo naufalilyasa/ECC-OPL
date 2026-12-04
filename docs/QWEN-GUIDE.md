@@ -1,5 +1,9 @@
 # Qwen CLI Adapter Guide
 
+> **Retired in B6 wave 1.** The `qwen` install target is no longer shipped.
+> This guide is retained for historical reference only; use the manual adaptation guide
+> for current harnesses.
+
 ECC can install its managed command, agent, skill, rule, and MCP surfaces into the Qwen CLI home directory.
 
 ## Native extension installation and common rules

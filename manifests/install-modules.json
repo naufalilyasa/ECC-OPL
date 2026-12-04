@@ -12,16 +12,10 @@
         "claude",
         "claude-project",
         "cursor",
-        "copilot",
         "antigravity",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [],
       "defaultInstall": true,
@@ -42,15 +36,9 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [],
       "defaultInstall": true,
@@ -75,17 +63,11 @@
         "claude",
         "claude-project",
         "cursor",
-        "copilot",
         "antigravity",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "shared-script-utils"
@@ -107,8 +89,7 @@
         "claude",
         "claude-project",
         "cursor",
-        "opencode",
-        "codebuddy"
+        "opencode"
       ],
       "dependencies": [],
       "defaultInstall": true,
@@ -124,8 +105,7 @@
         "docs/HERMES-HOOKS.md"
       ],
       "targets": [
-        "hermes",
-        "openclaw"
+        "hermes"
       ],
       "dependencies": [],
       "defaultInstall": true,
@@ -146,20 +126,13 @@
         "claude",
         "claude-project",
         "cursor",
-        "copilot",
         "antigravity",
         "antigravity-cli",
         "codex",
-        "gemini",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "shared-script-utils"
@@ -260,11 +233,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -304,11 +273,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -331,17 +296,10 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
-        "gemini",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "platform-configs"
@@ -364,14 +322,9 @@
         "antigravity",
         "codex",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "workflow-quality"
@@ -451,16 +404,10 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "skill-unified-memory"
@@ -483,14 +430,9 @@
         "antigravity",
         "codex",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "workflow-quality"
@@ -519,11 +461,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -568,11 +506,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -604,11 +538,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -697,11 +627,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -744,11 +670,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -773,11 +695,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -806,9 +724,6 @@
         "antigravity",
         "codex",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [],
@@ -831,17 +746,10 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
-        "gemini",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "platform-configs"
@@ -863,15 +771,9 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
-        "gemini",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
         "kimi"
       ],
       "dependencies": [
@@ -896,11 +798,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -932,11 +830,7 @@
         "claude-project",
         "cursor",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -994,11 +888,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1058,11 +948,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1101,11 +987,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1131,11 +1013,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1170,11 +1048,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1198,11 +1072,7 @@
         "cursor",
         "antigravity",
         "codex",
-        "copilot",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1434,14 +1304,9 @@
         "antigravity",
         "codex",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "workflow-quality"
@@ -1464,9 +1329,6 @@
         "antigravity",
         "codex",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed"
       ],
       "dependencies": [
@@ -1494,14 +1356,9 @@
         "antigravity",
         "codex",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
-        "kimi",
-        "adal"
+        "kimi"
       ],
       "dependencies": [
         "workflow-quality"
@@ -1533,20 +1390,13 @@
         "claude",
         "claude-project",
         "cursor",
-        "copilot",
         "antigravity",
         "antigravity-cli",
         "opencode",
-        "codebuddy",
-        "joycode",
-        "qwen",
         "zed",
         "hermes",
-        "openclaw",
         "kimi",
-        "adal",
-        "codex",
-        "gemini"
+        "codex"
       ],
       "dependencies": [],
       "defaultInstall": false,

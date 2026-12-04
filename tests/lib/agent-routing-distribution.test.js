@@ -188,8 +188,7 @@ test('the OpenCode plan delivers the same closure under the config root', () => 
 });
 
 test('no target other than opencode and antigravity-cli plans a routing operation', () => {
-  const targets = ['claude', 'claude-project', 'cursor', 'antigravity', 'codex', 'copilot', 'gemini',
-    'codebuddy', 'joycode', 'qwen', 'zed', 'hermes', 'openclaw', 'kimi', 'adal'];
+  const targets = ['claude', 'claude-project', 'cursor', 'antigravity', 'codex', 'zed', 'hermes', 'kimi'];
   for (const target of targets) {
     const plan = planFor({ target });
     const owned = plan.operations.filter(operation => operation.moduleId === MODULE);

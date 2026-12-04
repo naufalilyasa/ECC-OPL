@@ -39,7 +39,7 @@ for (const target of ['claude', 'codex']) {
 }
 
 for (const target of ['claude', 'claude-project', 'cursor', 'antigravity', 'codex',
-  'opencode', 'codebuddy', 'joycode', 'qwen', 'zed']) {
+  'opencode', 'zed']) {
   test(`advertised ${target} capability produces copies of every delegated owner`, () => {
     assert.ok(listInstallComponents({ repoRoot: ROOT, target }).some(
       component => component.id === 'capability:module-governance'
@@ -59,7 +59,7 @@ for (const target of ['claude', 'claude-project', 'cursor', 'antigravity', 'code
   });
 }
 
-for (const target of ['hermes', 'openclaw', 'kimi', 'adal', 'copilot']) {
+for (const target of ['hermes', 'kimi']) {
   test(`does not advertise the incomplete ${target} dependency closure`, () => {
     assert.ok(!listInstallComponents({ repoRoot: ROOT, target }).some(
       component => component.id === 'capability:module-governance'

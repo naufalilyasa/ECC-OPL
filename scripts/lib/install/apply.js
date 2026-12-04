@@ -759,21 +759,8 @@ function prepareHookConsentMigration(plan, migration) {
   };
 }
 
-function preflightQwenAgentOperations(plan) {
-  for (const operation of plan.operations || []) {
-    if (operation.kind === 'copy-file' && operation.contentTransform === 'qwen-agent-frontmatter') {
-      assertSafeInstallOperation(plan, operation);
-      if (!fs.lstatSync(operation.sourcePath).isFile()) {
-        throw new Error('Refusing Qwen agent adaptation from a non-regular source file');
-      }
-      transformInstallContent(operation, fs.readFileSync(operation.sourcePath, 'utf8'));
-    }
-  }
-}
-
 function previewInstallPlan(rawPlan) {
   const plan = withMcpMergeExclusions(rawPlan, parseDisabledMcpServers(process.env.ECC_DISABLED_MCPS));
-  preflightQwenAgentOperations(plan);
   assertOpenCodeScriptBoundary(plan);
   assertOpenCodeHookDeactivationReady(plan);
   const migration = prepareStaleOperationsReconciliation(
@@ -838,7 +825,6 @@ function applyInstallPlan(plan, dependencies = {}) {
 function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = false) {
   const disabledServers = parseDisabledMcpServers(process.env.ECC_DISABLED_MCPS);
   const plan = withMcpMergeExclusions(rawPlan, disabledServers);
-  preflightQwenAgentOperations(plan);
   const persistInstallState = dependencies.writeInstallState || writeInstallState;
   const beforeInstallStateRead = dependencies.beforeInstallStateRead;
   const beforeOperationWrite = dependencies.beforeOperationWrite;
