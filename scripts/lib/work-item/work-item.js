@@ -34,6 +34,7 @@
  * 2 filesystem error.
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { withStateStoreLock } = require(path.join(__dirname, '..', 'state-store', 'file-lock.js'));
@@ -61,6 +62,17 @@ const ARTIFACT_KINDS = [
   'approval', 'audit', 'acceptance', 'red', 'green', 'refactor', 'manifest', 'lifecycle',
   'question', 'documentation', 'design', 'e2e',
 ];
+const COMPAT_RUNTIME_SOURCES = Object.freeze([
+  { host: 'opencode', source: '.opencode/workflows/active.json' },
+  { host: 'antigravity', source: '.agents/ecc-opl/workflows/active.json' },
+]);
+const COMPAT_CHECK_ROLES = Object.freeze([
+  { role: 'helper', files: ['scripts/lib/work-item/work-item.js'] },
+  { role: 'lock', files: ['scripts/lib/state-store/file-lock.js'] },
+  { role: 'policy', files: ['instructions/ECC-COMMON.md'] },
+  { role: 'policy-rules', files: ['rules/ECC-COMMON.md'] },
+  { role: 'package', files: ['scripts/package.json'] },
+]);
 
 function canonicalWorkflow(name) {
   return Object.prototype.hasOwnProperty.call(WORKFLOW_ALIASES, name) ? WORKFLOW_ALIASES[name] : name;
@@ -258,18 +270,21 @@ function readTimelineSafe(id) {
 /**
  * Execution state is host-owned and session-scoped. It is reported as context,
  * never merged into the UWW lifecycle or treated as approval evidence.
+ *
+ * Only the known runtime state files are read. A second host's state is shown
+ * beside OpenCode's rather than merged, and a disagreement is reported as
+ * ambiguous instead of being resolved by preference.
  */
-function readRuntimeState() {
-  const source = '.opencode/workflows/active.json';
-  const file = path.join(root(), source);
+function readRuntimeSource(spec) {
+  const file = path.join(root(), spec.source);
   try {
     assertRealFile(file);
     const data = JSON.parse(fs.readFileSync(file, 'utf8'));
     return {
+      host: spec.host,
+      source: spec.source,
       present: true,
-      kind: 'session-only',
       authoritative: false,
-      source,
       workflow: data.workflow || null,
       phase: data.phase || null,
       workItem: data.workItem || data.workItemId || null,
@@ -278,13 +293,229 @@ function readRuntimeState() {
     };
   } catch (error) {
     if (error.code === 'ENOENT') {
-      return { present: false, kind: 'session-only', authoritative: false, source };
+      return { host: spec.host, source: spec.source, present: false, authoritative: false };
     }
     return {
-      present: true, kind: 'session-only', authoritative: false, source,
+      host: spec.host,
+      source: spec.source,
+      present: true,
+      authoritative: false,
       error: `malformed: ${error.message}`,
     };
   }
+}
+
+function readRuntimeState() {
+  const sources = COMPAT_RUNTIME_SOURCES.map(readRuntimeSource);
+  const valid = sources.filter((source) => source.present && !source.error);
+  const errored = sources.filter((source) => source.error);
+  const primary = sources.find((source) => source.host === 'opencode' && source.present && !source.error)
+    || sources.find((source) => source.present && !source.error)
+    || sources.find((source) => source.host === 'opencode' && source.present)
+    || sources.find((source) => source.present)
+    || null;
+  const identities = new Set(valid.map((source) => [
+    source.workItem || '', source.workflow || '',
+  ].join('\u0000')));
+  const ambiguous = valid.length > 1 && identities.size > 1;
+  let state = 'NOT_RECORDED';
+  if (ambiguous) state = 'AMBIGUOUS';
+  else if (valid.length) state = 'RECORDED';
+  else if (errored.length) state = 'MALFORMED';
+  return {
+    present: Boolean(primary),
+    kind: 'session-only',
+    authoritative: false,
+    source: primary ? primary.source : COMPAT_RUNTIME_SOURCES[0].source,
+    workflow: primary ? primary.workflow : null,
+    phase: primary ? primary.phase : null,
+    workItem: primary ? primary.workItem : null,
+    updatedAt: primary ? primary.updatedAt : null,
+    gates: primary ? primary.gates : null,
+    ...(primary && primary.error ? { error: primary.error } : {}),
+    state,
+    ambiguous,
+    sources: sources.map(({ gates: _gates, ...source }) => source),
+  };
+}
+
+/** Hash one installed file without following a symlink or reading a directory. */
+function describeInstalledFile(file) {
+  try {
+    const stat = fs.lstatSync(file);
+    if (stat.isSymbolicLink()) return { state: 'unmanaged', actual: null };
+    if (!stat.isFile()) return { state: 'unmanaged', actual: null };
+    return {
+      state: 'file',
+      actual: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),
+    };
+  } catch (error) {
+    if (error.code === 'ENOENT') return { state: 'missing', actual: null };
+    return { state: 'unreadable', actual: null, error: error.message };
+  }
+}
+
+function readRootPackage() {
+  const file = path.join(path.resolve(__dirname, '..', '..', '..'), 'package.json');
+  try {
+    assertRealFile(file);
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (_error) {
+    return null;
+  }
+}
+
+/**
+ * Read the installer receipt that sits beside the installed helper. A missing
+ * receipt is NOT_RECORDED; a damaged one is UNREADABLE. Neither is a failure.
+ * Only identity-critical managed files are re-hashed, so the summary stays
+ * bounded and never walks arbitrary home content.
+ */
+function readInstallReceipt(eccRoot) {
+  const receipt = 'ecc-install-state.json';
+  const receiptPath = path.join(eccRoot, receipt);
+  let receiptStat;
+  try {
+    receiptStat = fs.lstatSync(receiptPath);
+  } catch (error) {
+    if (error.code === 'ENOENT') return { state: 'NOT_RECORDED', receipt };
+    return { state: 'UNREADABLE', receipt, error: error.message };
+  }
+  if (receiptStat.isSymbolicLink() || !receiptStat.isFile()) {
+    return { state: 'UNREADABLE', receipt, error: 'receipt is not a regular file' };
+  }
+  try {
+    const data = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return { state: 'UNREADABLE', receipt, error: 'receipt is not a JSON object' };
+    }
+    return { state: 'RECORDED', receipt, data };
+  } catch (error) {
+    return { state: 'UNREADABLE', receipt, error: error.message };
+  }
+}
+
+function compatibilityCheck(spec, operations, targetRoot, eccRoot) {
+  const match = operations.find((operation) => {
+    if (!operation || typeof operation !== 'object') return false;
+    const destination = operation.destinationPath || operation.destination || operation.path;
+    if (typeof destination !== 'string' || !destination) return false;
+    const relative = path.relative(targetRoot, destination).split(path.sep).join('/');
+    return spec.files.includes(relative);
+  });
+  if (!match) return { role: spec.role, state: 'NOT_RECORDED' };
+  const destination = match.destinationPath || match.destination || match.path;
+  const relative = path.relative(targetRoot, destination).split(path.sep).join('/');
+  const recorded = [match.contentSha256, match.sha256, match.digest]
+    .find((value) => typeof value === 'string' && value) || null;
+  const described = describeInstalledFile(path.join(eccRoot, relative));
+  let checkState = described.state;
+  if (described.state === 'file') {
+    if (!recorded) checkState = 'NOT_RECORDED';
+    else checkState = described.actual === recorded ? 'match' : 'drift';
+  }
+  return {
+    role: spec.role,
+    path: relative,
+    recorded,
+    actual: described.actual,
+    state: checkState,
+    ...(described.error ? { error: described.error } : {}),
+  };
+}
+
+function compatibilityTarget(state) {
+  const target = state.target && typeof state.target === 'object' && !Array.isArray(state.target)
+    ? state.target : {};
+  const targetRoot = [target.root, state.targetRoot]
+    .find((value) => typeof value === 'string' && value.trim()) || null;
+  const source = state.source && typeof state.source === 'object' && !Array.isArray(state.source)
+    ? state.source : {};
+  return { target, targetRoot, source };
+}
+
+function compatibilityReport(base, state, context) {
+  const { target, targetRoot, source, operations, eccRoot } = context;
+  const checks = COMPAT_CHECK_ROLES
+    .map((spec) => compatibilityCheck(spec, operations, targetRoot, eccRoot));
+  return {
+    ...base,
+    state: 'RECORDED',
+    target: [target.target, target.id, state.targetId]
+      .find((value) => typeof value === 'string' && value) || null,
+    eccVersion: (typeof source.repoVersion === 'string' && source.repoVersion) || base.eccVersion,
+    manifestVersion: typeof source.manifestVersion === 'number' ? source.manifestVersion : null,
+    repoCommit: (typeof source.repoCommit === 'string' && source.repoCommit) || null,
+    installedAt: (typeof state.installedAt === 'string' && state.installedAt) || null,
+    checks,
+    checked: checks.filter((check) => check.state !== 'NOT_RECORDED').length,
+    drift: checks.some((check) => ['drift', 'missing', 'unmanaged', 'unreadable'].includes(check.state)),
+  };
+}
+
+function readInstallCompatibility(pkg = readRootPackage()) {
+  const eccRoot = path.resolve(__dirname, '..', '..', '..');
+  const receipt = readInstallReceipt(eccRoot);
+  const base = {
+    state: receipt.state,
+    receipt: receipt.receipt,
+    target: null,
+    eccVersion: pkg && pkg.version ? String(pkg.version) : null,
+    manifestVersion: null,
+    repoCommit: null,
+    installedAt: null,
+    checks: [],
+    checked: 0,
+    drift: false,
+    ...(receipt.error ? { error: receipt.error } : {}),
+  };
+  if (receipt.state !== 'RECORDED') return base;
+  try {
+    const state = receipt.data;
+    const { target, targetRoot, source } = compatibilityTarget(state);
+    const operations = Array.isArray(state.operations) ? state.operations : [];
+    return compatibilityReport(base, state, {
+      target,
+      targetRoot: targetRoot || eccRoot,
+      source,
+      operations,
+      eccRoot,
+    });
+  } catch (error) {
+    return { ...base, state: 'UNREADABLE', error: error.message };
+  }
+}
+
+function nodeVersionSatisfies(required, actual) {
+  const match = /^>=\s*(\d+)(?:\.\d+)*$/.exec(String(required || '').trim());
+  if (!match) return null;
+  return Number(String(actual).split('.')[0]) >= Number(match[1]);
+}
+
+/** Advisory compatibility view: installer identity, drift, version, host history. */
+function readCompatibility(runtime) {
+  const pkg = readRootPackage();
+  const install = readInstallCompatibility(pkg);
+  const required = pkg && pkg.engines && typeof pkg.engines.node === 'string' && pkg.engines.node
+    ? pkg.engines.node : null;
+  const actual = process.versions.node;
+  return {
+    advisory: true,
+    readOnly: true,
+    runtimeHosts: runtime.sources.filter((source) => source.present).map((source) => source.host),
+    ambiguousRuntime: runtime.ambiguous,
+    install,
+    version: {
+      ecc: install.eccVersion || (pkg && pkg.version ? String(pkg.version) : null),
+      manifest: install.manifestVersion || null,
+      node: {
+        required,
+        actual,
+        satisfied: required ? nodeVersionSatisfies(required, actual) : null,
+      },
+    },
+    hostBehavior: { state: 'NOT_RECORDED' },
+  };
 }
 
 function writeManifestRaw(id, data) {
@@ -1328,6 +1559,7 @@ function buildItemSummary(id) {
   const last = events.length ? events[events.length - 1] : null;
   const runtime = readRuntimeState();
   runtime.relevant = Boolean(runtime.present && runtime.workItem === id);
+  const compatibility = readCompatibility(runtime);
   return {
     workItem: id,
     slug: manifest.slug,
@@ -1357,6 +1589,7 @@ function buildItemSummary(id) {
     amendments: progress.amendments,
     lineageIssues: progress.lineageIssues,
     runtime,
+    compatibility,
   };
 }
 
@@ -1497,6 +1730,7 @@ function workspaceSummary(flag) {
   }));
   const visibleDecisions = allDecisions.slice(0, decisionLimit);
   const runtime = readRuntimeState();
+  const compatibility = readCompatibility(runtime);
 
   return {
     scope: 'workspace',
@@ -1520,7 +1754,11 @@ function workspaceSummary(flag) {
       phase: runtime.phase || null,
       relevantToCurrent: Boolean(currentItem && runtime.workItem === currentItem.id),
       ...(runtime.error ? { error: runtime.error } : {}),
+      state: runtime.state,
+      ambiguous: runtime.ambiguous,
+      sources: runtime.sources,
     },
+    compatibility,
     items: visibleItems,
     decisions: visibleDecisions,
     nextActions: visibleDecisions.map((decision) => `${decision.workItem}: ${decision.text}`),

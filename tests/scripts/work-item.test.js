@@ -39,6 +39,66 @@ function withProject(fn) {
   try { return fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+function hashFile(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+/**
+ * Build a disposable installed ECC root plus a consumer project, so the
+ * compatibility view can be exercised against a real receipt instead of the
+ * source checkout (which deliberately has no install state).
+ */
+function withInstalledRoot(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-compat-'));
+  const eccRoot = path.join(dir, 'ecc-root');
+  const consumer = path.join(dir, 'consumer');
+  fs.mkdirSync(path.join(eccRoot, 'scripts', 'lib', 'work-item'), { recursive: true });
+  fs.mkdirSync(path.join(eccRoot, 'scripts', 'lib', 'state-store'), { recursive: true });
+  fs.mkdirSync(path.join(consumer, '.ecc-opl'), { recursive: true });
+  fs.copyFileSync(HELPER, path.join(eccRoot, 'scripts', 'lib', 'work-item', 'work-item.js'));
+  fs.copyFileSync(
+    path.join(__dirname, '..', '..', 'scripts', 'lib', 'state-store', 'file-lock.js'),
+    path.join(eccRoot, 'scripts', 'lib', 'state-store', 'file-lock.js'),
+  );
+  fs.writeFileSync(path.join(eccRoot, 'package.json'),
+    `${JSON.stringify({ name: 'ecc-test', version: '2.2.3', engines: { node: '>=18' } }, null, 2)}\n`);
+  fs.writeFileSync(path.join(eccRoot, 'scripts', 'package.json'), '{"type":"commonjs"}\n');
+  const runInstalled = (args, cwd = consumer) => {
+    const result = spawnSync(
+      process.execPath,
+      [path.join(eccRoot, 'scripts', 'lib', 'work-item', 'work-item.js'), ...args],
+      { cwd, encoding: 'utf8' },
+    );
+    return { code: result.status, out: (result.stdout || '').trim(), err: (result.stderr || '').trim() };
+  };
+  try { return fn({ dir, eccRoot, consumer, runInstalled }); }
+  finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+function writeInstallState(eccRoot) {
+  const roles = [
+    'scripts/lib/work-item/work-item.js',
+    'scripts/lib/state-store/file-lock.js',
+    'instructions/ECC-COMMON.md',
+    'scripts/package.json',
+  ];
+  const operations = roles.map((relative) => {
+    const destination = path.join(eccRoot, relative);
+    if (!fs.existsSync(destination)) {
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.writeFileSync(destination, `fixture ${relative}\n`);
+    }
+    return { kind: 'copy-file', destinationPath: destination, contentSha256: hashFile(destination) };
+  });
+  fs.writeFileSync(path.join(eccRoot, 'ecc-install-state.json'), `${JSON.stringify({
+    schemaVersion: 'ecc.install.v1',
+    installedAt: '2026-12-04T00:00:00.000Z',
+    target: { id: 'opencode-home', target: 'opencode', kind: 'home', root: eccRoot },
+    source: { repoVersion: '2.2.3', repoCommit: null, manifestVersion: 1 },
+    operations,
+  }, null, 2)}\n`);
+}
+
 function progress(dir, id) {
   return JSON.parse(fs.readFileSync(path.join(dir, '.ecc-opl', 'work-items', id, 'progress.json'), 'utf8'));
 }
@@ -752,6 +812,139 @@ test('runtime workflow state is session-only context, not lifecycle evidence', (
   const workspace = JSON.parse(run(dir, ['summary']).out);
   assert.strictEqual(workspace.runtime.relevantToCurrent, true);
   assert.strictEqual(workspace.runtime.authoritative, false);
+  assert.strictEqual(workspace.compatibility.install.state, 'NOT_RECORDED');
+}));
+
+test('compatibility reports a matching install receipt without inferring approval', () => withInstalledRoot(({ eccRoot, consumer, runInstalled }) => {
+  const id = runInstalled(['bind', '--slug', 'compat']).out;
+  runInstalled(['append', '--workflow', 'plan', '--artifact', 'plan',
+    '--path', 'plan/p.md', '--outcome', 'pending_approval']);
+  fs.mkdirSync(path.join(consumer, '.opencode', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.opencode', 'workflows', 'active.json'), JSON.stringify({
+    workflow: 'plan', phase: 'approval', workItem: id, gates: { approved: true },
+  }));
+  writeInstallState(eccRoot);
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.compatibility.advisory, true);
+  assert.strictEqual(summary.compatibility.install.state, 'RECORDED');
+  assert.strictEqual(summary.compatibility.install.target, 'opencode');
+  assert.strictEqual(summary.compatibility.install.eccVersion, '2.2.3');
+  assert.strictEqual(summary.compatibility.install.drift, false);
+  assert.strictEqual(summary.compatibility.install.checked, 4);
+  assert.strictEqual(
+    summary.compatibility.install.checks.filter((check) => check.state === 'match').length,
+    4,
+  );
+  const agyPolicy = summary.compatibility.install.checks.find((check) => check.role === 'policy-rules');
+  assert.strictEqual(agyPolicy.state, 'NOT_RECORDED');
+  assert.strictEqual(summary.compatibility.version.node.satisfied, true);
+  assert.strictEqual(summary.compatibility.hostBehavior.state, 'NOT_RECORDED');
+  assert.strictEqual(summary.decisions.filter((decision) => decision.kind === 'pending_approval').length, 1);
+  assert.strictEqual(summary.currentItem.lifecycle.plan, 'PENDING_APPROVAL');
+  const item = JSON.parse(runInstalled(['summary', '--id', id]).out);
+  assert.strictEqual(item.compatibility.install.state, 'RECORDED');
+  assert.strictEqual(item.runtime.gates.approved, true, 'runtime gates are reported as context only');
+  assert.strictEqual(item.current.pendingApprovals.length, 1);
+}));
+
+test('compatibility reports installed-file drift without failing the summary', () => withInstalledRoot(({ eccRoot, runInstalled }) => {
+  writeInstallState(eccRoot);
+  fs.appendFileSync(path.join(eccRoot, 'scripts', 'lib', 'work-item', 'work-item.js'), '\n// drift probe\n');
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.compatibility.install.state, 'RECORDED');
+  assert.strictEqual(summary.compatibility.install.drift, true);
+  const helper = summary.compatibility.install.checks.find((check) => check.role === 'helper');
+  assert.strictEqual(helper.state, 'drift');
+  assert.notStrictEqual(helper.recorded, helper.actual);
+}));
+
+test('compatibility isolates a malformed install receipt', () => withInstalledRoot(({ eccRoot, runInstalled }) => {
+  for (const bad of ['{not json', 'null', '[]', '"string"']) {
+    fs.writeFileSync(path.join(eccRoot, 'ecc-install-state.json'), bad);
+    const summary = JSON.parse(runInstalled(['summary']).out);
+    assert.strictEqual(summary.compatibility.install.state, 'UNREADABLE', `receipt ${bad}`);
+    assert.ok(summary.compatibility.install.error);
+  }
+  fs.writeFileSync(path.join(eccRoot, 'ecc-install-state.json'), JSON.stringify({
+    target: { root: 123 }, operations: [{ destinationPath: 123 }],
+  }));
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.compatibility.install.state, 'RECORDED');
+  assert.strictEqual(summary.compatibility.install.checked, 0);
+}));
+
+test('compatibility reports a symlinked managed file as unmanaged', () => withInstalledRoot(({ eccRoot, runInstalled }) => {
+  writeInstallState(eccRoot);
+  const policy = path.join(eccRoot, 'instructions', 'ECC-COMMON.md');
+  fs.rmSync(policy);
+  fs.symlinkSync(path.join(eccRoot, 'scripts', 'package.json'), policy);
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  const check = summary.compatibility.install.checks.find((entry) => entry.role === 'policy');
+  assert.strictEqual(check.state, 'unmanaged');
+  assert.strictEqual(summary.compatibility.install.drift, true);
+}));
+
+test('compatibility reports a missing managed file and still exits 0', () => withInstalledRoot(({ eccRoot, runInstalled }) => {
+  writeInstallState(eccRoot);
+  fs.rmSync(path.join(eccRoot, 'instructions', 'ECC-COMMON.md'));
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  const check = summary.compatibility.install.checks.find((entry) => entry.role === 'policy');
+  assert.strictEqual(check.state, 'missing');
+  assert.strictEqual(summary.compatibility.install.drift, true);
+}));
+
+test('compatibility does not flag identical OpenCode and AGY state as ambiguous', () => withInstalledRoot(({ consumer, runInstalled }) => {
+  const state = JSON.stringify({ workflow: 'tdd', phase: 'red', workItem: 'WI-20261204-001-alpha' });
+  fs.mkdirSync(path.join(consumer, '.opencode', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.opencode', 'workflows', 'active.json'), state);
+  fs.mkdirSync(path.join(consumer, '.agents', 'ecc-opl', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.agents', 'ecc-opl', 'workflows', 'active.json'), state);
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.runtime.state, 'RECORDED');
+  assert.strictEqual(summary.runtime.ambiguous, false);
+  assert.strictEqual(summary.compatibility.ambiguousRuntime, false);
+}));
+
+test('a usable runtime source survives a malformed other host', () => withInstalledRoot(({ consumer, runInstalled }) => {
+  fs.mkdirSync(path.join(consumer, '.opencode', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.opencode', 'workflows', 'active.json'), '{not json');
+  fs.mkdirSync(path.join(consumer, '.agents', 'ecc-opl', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.agents', 'ecc-opl', 'workflows', 'active.json'), JSON.stringify({
+    workflow: 'verify', phase: 'run', workItem: 'WI-20261204-002-beta',
+  }));
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.runtime.state, 'RECORDED');
+  assert.strictEqual(summary.runtime.workItem, 'WI-20261204-002-beta');
+  assert.ok(summary.runtime.sources.find((source) => source.host === 'opencode').error);
+  assert.strictEqual(summary.runtime.ambiguous, false);
+}));
+
+test('compatibility returns null for a compound Node range', () => withInstalledRoot(({ eccRoot, runInstalled }) => {
+  const pkgFile = path.join(eccRoot, 'package.json');
+  const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+  pkg.engines.node = '>=18 <21';
+  fs.writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.compatibility.version.node.satisfied, null);
+}));
+
+test('compatibility distinguishes OpenCode and AGY runtime state and flags ambiguity', () => withInstalledRoot(({ consumer, runInstalled }) => {
+  fs.mkdirSync(path.join(consumer, '.opencode', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.opencode', 'workflows', 'active.json'), JSON.stringify({
+    workflow: 'tdd', phase: 'red', workItem: 'WI-20261204-001-alpha',
+  }));
+  fs.mkdirSync(path.join(consumer, '.agents', 'ecc-opl', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(consumer, '.agents', 'ecc-opl', 'workflows', 'active.json'), JSON.stringify({
+    workflow: 'verify', phase: 'run', workItem: 'WI-20261204-002-beta',
+  }));
+  const summary = JSON.parse(runInstalled(['summary']).out);
+  assert.strictEqual(summary.runtime.state, 'AMBIGUOUS');
+  assert.strictEqual(summary.runtime.ambiguous, true);
+  assert.deepStrictEqual(summary.runtime.sources.map((source) => source.host), ['opencode', 'antigravity']);
+  assert.deepStrictEqual(summary.compatibility.runtimeHosts, ['opencode', 'antigravity']);
+  assert.strictEqual(summary.compatibility.ambiguousRuntime, true);
+  assert.strictEqual(summary.runtime.sources[0].present, true);
+  assert.strictEqual(summary.runtime.sources[1].present, true);
 }));
 
 test('declared resolved_by closes a failure but never a pending approval', () => withProject((dir) => {

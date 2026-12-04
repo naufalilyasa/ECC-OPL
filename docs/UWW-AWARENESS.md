@@ -43,6 +43,33 @@ the full arrays. Malformed legacy evidence is reported per item; one
 damaged item never hides the rest. A missing pointer, a closed item, or an empty workspace is a
 valid result, not an error. Reading the summary never binds, creates, repairs or writes anything.
 
+## Compatibility (advisory)
+
+`summary` also reports a read-only `compatibility` object. It is advisory context, not a gate and
+not approval evidence:
+
+- `runtime.sources` lists the known host state files — OpenCode
+  (`.opencode/workflows/active.json`) and AGY (`.agents/ecc-opl/workflows/active.json`) — separately;
+  `runtime.state` is `RECORDED`, `AMBIGUOUS`, `MALFORMED` or `NOT_RECORDED`. `AMBIGUOUS` means two
+  usable sources report different work items or workflows; `MALFORMED` means no source is usable and
+  at least one is damaged. A usable source plus a damaged other host stays `RECORDED`, with the
+  damaged source carrying its error. The top-level runtime fields keep the OpenCode-first view for
+  compatibility.
+- `compatibility.install` reads `ecc-install-state.json` beside the installed helper. It reports the
+  target, ECC version, manifest version and install time, then re-hashes only the identity-critical
+  managed files (helper, state-store lock, OpenCode policy, AGY policy, `scripts/package.json`).
+  `drift` is true when a recorded digest does not match, a file is missing, a path is a symlink, or
+  the file cannot be read. A matched managed operation with no recorded digest is `NOT_RECORDED`,
+  not drift.
+- `compatibility.version.node` compares a plain `>=N` `engines.node` from the installed root's
+  `package.json` with the running Node major; `null` means the root has no such requirement or the
+  range is compound (for example `>=18 <21`).
+- `compatibility.hostBehavior` is always `NOT_RECORDED`; no host-verification receipt is read.
+  Projection or install evidence is not live host consumption.
+- A missing receipt is `NOT_RECORDED`; damaged or unreadable evidence is `UNREADABLE`. Neither
+  changes lifecycle state. Runtime `gates` are never read as approval and never clear a pending
+  approval.
+
 ## Lifecycle statuses
 
 Status is derived from recorded events, the manifest and validated lineage — never from the mere
