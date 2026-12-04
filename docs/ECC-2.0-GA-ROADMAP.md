@@ -258,7 +258,8 @@ As of 2026-05-20:
 - GitHub discussions are current across those tracked repos:
   `affaan-m/ECC` has 60 total discussions and 0 without
   maintainer touch after the May 19 #2003 AURA integration proposal was routed
-  as an external-adapter proposal, not core wallet/escrow coupling, and the
+  as an external-adapter proposal, not core wallet/escrow coupling (later retired from the optional
+  integration surface), and the
   May 20 #2015 setup-location Q&A was answered and accepted; AgentShield,
   JARVIS, ECC Tools, and the ECC Tools website have discussions disabled or 0
   total discussions. `docs/architecture/discussion-response-playbook.md` now

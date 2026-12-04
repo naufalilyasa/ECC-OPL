@@ -303,7 +303,7 @@ Notable gaps vs us (missing today):
 | merge | PR #2246 | docs(commands): generate discoverable <name>/SKILL.md skills not inert flat files |
 | needs-work | PR #2154 | feat: add Kimi Code CLI support |
 | close | PR #2137 | feat: add ULTRA CODE self-evolving operator SOP |
-| needs-work | PR #2136 | Add opt-in AURA trust-check adapter (integrations/aura) |
+| retired | PR #2136 | Opt-in AURA trust-check adapter — retired from the optional integration surface |
 | merge | PR #2063 | fix(instinct-cli): pin file reads and stdout to UTF-8 on Windows |
 | merge | issue #2316 | plan-orchestrate: stale ECC install detection after marketplace rename to ecc@ecc |
 | triage-later | issue #2308 | feat: add dev-team, project-context, story-lifecycle community skills |
