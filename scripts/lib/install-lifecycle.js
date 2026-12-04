@@ -1162,11 +1162,20 @@ function collectOperationHealthIssues(record, context, state, issues) {
   }
 
   if (operationHealth.missingSource.length > 0) {
-    issues.push(
-      buildIssue('error', 'missing-source-files', `${operationHealth.missingSource.length} source file(s) referenced by install-state are missing`, {
-        paths: operationHealth.missingSource.map(entry => entry.sourcePath).filter(Boolean)
-      })
-    );
+    const { classifyMissingSource } = require('./retired-managed-sources');
+    const groups = new Map();
+    for (const entry of operationHealth.missingSource) {
+      const relative = entry.sourcePath ? path.relative(context.repoRoot, entry.sourcePath).split(path.sep).join('/') : '';
+      const code = classifyMissingSource(relative);
+      if (!groups.has(code)) groups.set(code, []);
+      groups.get(code).push(entry.sourcePath);
+    }
+    for (const [code, paths] of groups) {
+      issues.push(buildIssue(code === 'missing-source-files' ? 'error' : 'warning', code,
+        code === 'missing-source-files'
+          ? `${paths.length} genuine missing source file(s); restore the source package before repair`
+          : `${paths.length} ${code}; installed files and receipt retained; retirement requires exact approval`, { paths }));
+    }
   }
 
   if (operationHealth.unverified.length > 0) {
