@@ -35,8 +35,10 @@ conflict in the operator-facing error, including the archive path when bytes cha
 
 Archives under `.ecc-retired/` are retained indefinitely and are never pruned automatically.
 Remove an archive manually only after reviewing its bytes and confirming no rollback is needed.
-No whole-install transactional rewrite, arbitrary-editor CAS or universal crash consistency is
-claimed.
+Rollback of a recovered archive re-materializes the live path from the archive and removes the
+archive name; a later rerun re-archives the verified bytes. This is intentional and preserves
+bytes. No whole-install transactional rewrite, arbitrary-editor CAS or universal crash
+consistency is claimed.
 
 This source candidate implements bounded remediation policy, semantic evidence guidance,
 canonical configuration diagnostics and exact B6 missing-source classification. It does not

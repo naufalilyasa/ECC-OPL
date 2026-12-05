@@ -541,8 +541,28 @@ function resolvePartialArchive(pending, candidate, plan, tx, cause) {
   }
   let live = null;
   let archive = null;
-  try { live = inspectDestinationPath(candidate.destinationPath, plan.targetRoot); } catch (_error) { /* preserved below */ }
-  try { archive = inspectArchivePath(pending.archivePath, plan.targetRoot); } catch (_error) { /* preserved below */ }
+  let inspectionError = null;
+  try {
+    live = inspectDestinationPath(candidate.destinationPath, plan.targetRoot);
+  } catch (error) {
+    inspectionError = error;
+  }
+  if (!inspectionError) {
+    try {
+      archive = inspectArchivePath(pending.archivePath, plan.targetRoot);
+    } catch (error) {
+      inspectionError = error;
+    }
+  }
+  if (inspectionError) {
+    // A path that cannot be inspected (for example, a destination swapped for
+    // a symlink) is not the same as an absent path. Preserve both names and
+    // retain the receipt record instead of inferring recovery from an archive.
+    return {
+      disposition: 'preserved',
+      message: `${cause.message}; partial-state inspection failed (${inspectionError.message}); the destination, archive and receipt record were preserved`,
+    };
+  }
   if (live && archive && sameFile(live, archive)) {
     try {
       fs.unlinkSync(pending.archivePath);
@@ -600,6 +620,9 @@ function executeArchive(candidate, plan, inspected, tx, migration) {
   };
   tx.pending.push(pending);
   try {
+    // Re-assert containment before mkdir so a symlinked .ecc-retired cannot
+    // create empty directories outside the trusted root.
+    assertWithinTrustedRoot(path.dirname(archivePath), plan.targetRoot, 'archive retired managed file');
     fs.mkdirSync(path.dirname(archivePath), { recursive: true });
     assertWithinTrustedRoot(archivePath, plan.targetRoot, 'archive retired managed file');
     const liveBefore = inspectDestinationPath(candidate.destinationPath, plan.targetRoot);

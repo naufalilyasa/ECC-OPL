@@ -233,6 +233,36 @@ test('destination outside the install root is preserved', () => {
   }
 });
 
+test('symlink swap during the link-to-inspect window fails closed and retains the receipt', () => {
+  const f = makeFixture();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-retirement-outside-'));
+  const originalLink = fs.linkSync;
+  try {
+    const outsideFile = path.join(outside, 'victim.js');
+    fs.writeFileSync(outsideFile, 'old');
+    fs.linkSync = function linkForTest(target, linkPath, ...args) {
+      const result = originalLink.call(fs, target, linkPath, ...args);
+      if (path.resolve(target) === path.resolve(f.operation.destinationPath)) {
+        fs.unlinkSync(f.operation.destinationPath);
+        fs.symlinkSync(outsideFile, f.operation.destinationPath, 'file');
+      }
+      return result;
+    };
+
+    const tx = archiveRetiredOperations(f.migration, { targetRoot: f.root });
+    assert.equal(tx.effects[0].action, 'preserve');
+    assert.match(tx.warnings[0], /partial-state inspection failed|symlink/);
+    assert.equal(fs.lstatSync(f.operation.destinationPath).isSymbolicLink(), true);
+    assert.equal(fs.readFileSync(outsideFile, 'utf8'), 'old');
+    assert.equal(recordCount(f), 1);
+    assert.equal(fs.readFileSync(archivePathFor(f.root, f.operation, 'old'), 'utf8'), 'old');
+  } finally {
+    fs.linkSync = originalLink;
+    cleanup(f);
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
+
 test('partial link cleanup removes only the redundant recovery copy', () => {
   const f = makeFixture();
   const originalUnlink = fs.unlinkSync;
