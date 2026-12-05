@@ -13,6 +13,8 @@ const yaml = require('js-yaml');
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const {
   adaptAntigravityAgent,
+  adaptAntigravityPromptToAgent,
+  CANONICAL_CLI_AGENT_TOOLS,
   CLI_TOOL_NAMES,
   TOOL_NAMES,
   MODEL_NAMES,
@@ -480,9 +482,83 @@ test('prompt .txt projection keeps its transform and emits agent frontmatter', (
     assert.strictEqual(frontmatter.name, 'opl-code-reviewer');
     assert.match(frontmatter.description, /projected from the canonical prompt/);
     assert.ok(output.includes('You are a senior code reviewer.'));
+    assert.deepStrictEqual(
+      frontmatter.tools,
+      ['read_file', 'grep_search', 'find_by_name'],
+      'reviewer projection must stay read-only'
+    );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('prompt projection assigns canonical least-privilege tools to every role', () => {
+  const repoPromptDir = path.join(REPO_ROOT, '.opencode', 'prompts', 'agents');
+  const prompts = fs.readdirSync(repoPromptDir).filter(name => name.endsWith('.txt')).sort();
+  assert.strictEqual(prompts.length, 37, 'expected 37 projected prompt agents');
+
+  const reviewerRoles = new Set([
+    'code-reviewer', 'security-reviewer', 'plan-reviewer', 'cpp-reviewer',
+    'database-reviewer', 'go-reviewer', 'java-reviewer', 'kotlin-reviewer',
+    'php-reviewer', 'python-reviewer', 'ruby-reviewer', 'rust-reviewer',
+    'comment-analyzer', 'pr-test-analyzer', 'silent-failure-hunter',
+    'type-design-analyzer', 'multimodal-looker', 'security-verifier',
+  ]);
+  const mutatingRoles = new Set([
+    'build', 'build-error-resolver', 'cpp-build-resolver', 'go-build-resolver',
+    'java-build-resolver', 'kotlin-build-resolver', 'rust-build-resolver',
+    'tdd-guide', 'e2e-runner', 'refactor-cleaner',
+  ]);
+
+  for (const promptFile of prompts) {
+    const role = promptFile.replace(/\.txt$/, '');
+    const output = adaptAntigravityPromptToAgent(
+      'prompt body\n',
+      path.join('/tmp', 'agents', `opl-${role}`, 'agent.md')
+    );
+    const frontmatter = yaml.load(output.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+    assert.strictEqual(frontmatter.name, `opl-${role}`);
+    assert.ok(
+      Object.hasOwn(CANONICAL_CLI_AGENT_TOOLS, role),
+      `${role} must have an explicit canonical tool entry`
+    );
+    assert.deepStrictEqual(frontmatter.tools, CANONICAL_CLI_AGENT_TOOLS[role], `${role} tool drift`);
+
+    if (reviewerRoles.has(role)) {
+      for (const forbidden of ['write_file', 'edit_file', 'run_command', 'invoke_subagent']) {
+        assert.ok(!frontmatter.tools.includes(forbidden), `${role} must not receive ${forbidden}`);
+      }
+    }
+    if (mutatingRoles.has(role)) {
+      assert.ok(frontmatter.tools.includes('edit_file'), `${role} must be able to edit`);
+      assert.ok(frontmatter.tools.includes('write_file'), `${role} must be able to write`);
+      assert.ok(frontmatter.tools.includes('run_command'), `${role} must be able to run its build/tests`);
+    }
+  }
+});
+
+test('unknown prompt role falls back to read-only instead of widening access', () => {
+  const output = adaptAntigravityPromptToAgent(
+    'prompt body\n',
+    path.join('/tmp', 'agents', 'opl-not-a-canonical-role', 'agent.md')
+  );
+  const frontmatter = yaml.load(output.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+  assert.deepStrictEqual(frontmatter.tools, ['read_file', 'grep_search', 'find_by_name']);
+});
+
+test('implementation role projection receives its supported mutation and command tools', () => {
+  const build = yaml.load(
+    adaptAntigravityPromptToAgent('build prompt\n', '/tmp/agents/opl-build/agent.md')
+      .match(/^---\n([\s\S]*?)\n---\n/)[1]
+  );
+  assert.deepStrictEqual(build.tools, [
+    'read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command',
+  ]);
+  const tdd = yaml.load(
+    adaptAntigravityPromptToAgent('tdd prompt\n', '/tmp/agents/opl-tdd-guide/agent.md')
+      .match(/^---\n([\s\S]*?)\n---\n/)[1]
+  );
+  assert.deepStrictEqual(tdd.tools, ['read_file', 'edit_file', 'write_file', 'grep_search', 'run_command']);
 });
 
 test('non-Markdown binary projections still drop the transform', () => {
