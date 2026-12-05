@@ -314,7 +314,7 @@ test('published carrier schema validates outputs and rejects extra or capability
   assert.equal(validate({ ...carrier, files: [{ ...carrier.files[0], hooks: true }] }), false);
   assert.equal(validate({ ...carrier, files: [{ kind: 'generated', destinationPath: 'hooks/hooks.json',
     content: '{}', encoding: 'utf8', digest: sha256('{}'), bytes: 2 }] }), false);
-  const unsupported = plan({ repoRoot: root, target: 'gemini' });
+  const unsupported = plan({ repoRoot: root, target: 'zed' });
   assert.equal(validate(unsupported), true, JSON.stringify(validate.errors));
   assert.equal(validate({ ...unsupported, files: carrier.files }), false);
 }));

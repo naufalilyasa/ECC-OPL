@@ -33,12 +33,12 @@ function runTests() {
   let passed = 0;
   let failed = 0;
 
-  if (test('represents all 16 registered targets exactly once across 15 harnesses', () => {
+  if (test('represents all 10 registered targets exactly once across 9 harnesses', () => {
     const catalogTargetIds = HARNESS_CAPABILITIES.flatMap(harness => harness.targetIds);
     const adapterTargetIds = listInstallTargetAdapters().map(adapter => adapter.target);
 
-    assert.strictEqual(HARNESS_CAPABILITIES.length, 15);
-    assert.strictEqual(new Set(catalogTargetIds).size, 16);
+    assert.strictEqual(HARNESS_CAPABILITIES.length, 9);
+    assert.strictEqual(new Set(catalogTargetIds).size, 10);
     assert.deepStrictEqual([...catalogTargetIds].sort(), [...SUPPORTED_INSTALL_TARGETS].sort());
     assert.deepStrictEqual([...catalogTargetIds].sort(), [...adapterTargetIds].sort());
   })) passed++; else failed++;
@@ -94,15 +94,10 @@ function runTests() {
     const expected = {
       cursor: ['project', './.cursor'],
       antigravity: ['project', './.agents'],
-      gemini: ['project', './.gemini'],
+      'antigravity-cli': ['project', './.agents'],
       opencode: ['home', '~/.config/opencode'],
-      codebuddy: ['project', './.codebuddy'],
-      joycode: ['project', './.joycode'],
-      qwen: ['home', '~/.qwen'],
       zed: ['project', './.zed'],
-      adal: ['project', './.adal'],
       hermes: ['home', '~/.hermes'],
-      openclaw: ['home', '~/.openclaw'],
     };
 
     for (const [id, [scopeId, root]] of Object.entries(expected)) {
@@ -126,24 +121,6 @@ function runTests() {
     assert.match(kimiHooks.note, /ECC hooks are not configured/i);
     assert.strictEqual(kimiHooks.summary, kimiHooks.note);
     assert.doesNotMatch(kimiHooks.note, /provider.*unsupported|Kimi.*unsupported/i);
-  })) passed++; else failed++;
-
-  if (test('registers Copilot as an advanced project harness', () => {
-    const copilot = getHarnessCapability('copilot');
-    assert.ok(copilot);
-    assert.deepStrictEqual(copilot.targetIds, ['copilot']);
-    assert.strictEqual(copilot.installMode, 'managed-project');
-    assert.strictEqual(copilot.destination, './.github');
-    assert.strictEqual(copilot.guidedReady, false);
-    assert.strictEqual(copilot.availability, 'advanced');
-    assert.strictEqual(copilot.hooks.mode, 'not-configured');
-    assert.strictEqual(copilot.hooks.eccConfigured, false);
-    assert.match(copilot.hooks.note, /ECC hooks .*not installed for Copilot/i);
-    // Copilot stays out of the guided wizard, which is Claude/Codex/Kimi only.
-    assert.throws(
-      () => normalizeHarnessSelection('copilot'),
-      /Unknown guided harness selection|advanced/i
-    );
   })) passed++; else failed++;
 
   if (test('does not advertise unregistered Kiro or Pi harnesses', () => {
@@ -189,7 +166,7 @@ function runTests() {
 
     const first = listHarnessCapabilities();
     first.pop();
-    assert.strictEqual(listHarnessCapabilities().length, 15);
+    assert.strictEqual(listHarnessCapabilities().length, 9);
 
     const guided = listGuidedHarnesses();
     guided.reverse();

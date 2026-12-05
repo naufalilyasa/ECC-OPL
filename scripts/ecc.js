@@ -7,6 +7,10 @@ const { getComputeSponsorCopy } = require('./lib/compute-sponsor');
 const { createSafeItoInvocationEnvironment, getInvocationCommand } = require('./lib/ito-environment');
 
 const COMMANDS = {
+  config: {
+    script: 'config.js',
+    description: 'Validate canonical ECC routing configuration without native config mutation',
+  },
   setup: {
     script: 'setup.js',
     description: 'Install or update the Claude plugin with guided scope and hook choices',

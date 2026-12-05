@@ -12,7 +12,7 @@ The goal is to keep the durable parts of agentic work in one repo:
 - session and orchestration patterns
 - durable, harness-neutral memory documents
 
-Claude Code, Codex, OpenCode, Cursor, Gemini, and future harnesses should adapt those assets at the edge instead of requiring a new workflow model for every tool.
+Claude Code, Codex, OpenCode, Cursor, and future harnesses should adapt those assets at the edge instead of requiring a new workflow model for every tool.
 
 For the operator-facing support matrix and scorecard workflow, see
 [Harness Adapter Compliance Matrix](harness-adapter-compliance.md).
@@ -53,7 +53,6 @@ Each harness has different loading and enforcement behavior:
 - Codex reads `AGENTS.md`, plugin metadata, skills, and MCP config, but hook parity is instruction-driven.
 - OpenCode has a plugin/event system that can reuse ECC hook logic through an adapter layer.
 - Cursor uses its own rule and hook layout, so ECC maintains translated surfaces under `.cursor/`.
-- Gemini support is install/instruction oriented and should be treated as a compatibility surface, not as full hook parity.
 
 Adapters should stay thin. The shared behavior belongs in `skills/`, `rules/`, `hooks/`, `scripts/`, and `mcp-configs/`.
 

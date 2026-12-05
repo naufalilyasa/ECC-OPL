@@ -328,42 +328,6 @@ function runTests() {
     assert.ok(plan.operations.length > 0, 'Should include install operations');
   })) passed++; else failed++;
 
-  if (test('resolves Qwen minimal profile while leaving hooks out', () => {
-    const homeDir = '/Users/example';
-    const plan = resolveInstallPlan({
-      profileId: 'minimal',
-      target: 'qwen',
-      homeDir,
-    });
-
-    assert.deepStrictEqual(
-      plan.selectedModuleIds,
-      [
-        'rules-core',
-        'agents-core',
-        'commands-core',
-        'platform-configs',
-        'skill-unified-memory',
-        'workflow-quality',
-        'shared-script-utils'
-      ]
-    );
-    assert.deepStrictEqual(plan.skippedModuleIds, []);
-    assert.strictEqual(plan.targetAdapterId, 'qwen-home');
-    assert.strictEqual(plan.targetRoot, path.join(homeDir, '.qwen'));
-    // The tracked .qwen adapter directory was removed with the owner adapter
-    // cleanup (bc38a1df); the profile installs shared modules under the Qwen home.
-    assert.ok(
-      plan.operations.length > 0
-        && plan.operations.every(operation => operation.destinationPath.startsWith(`${plan.targetRoot}${path.sep}`)),
-      'Should install Qwen modules under the Qwen home root'
-    );
-    assert.ok(
-      !plan.operations.some(operation => operation.destinationPath.includes(`${path.sep}hooks`)),
-      'Qwen minimal profile should not install hook runtime files'
-    );
-  })) passed++; else failed++;
-
   if (test('resolves Zed minimal profile with project settings and without hooks', () => {
     const projectRoot = '/workspace/zed-app';
     const plan = resolveInstallPlan({
@@ -426,7 +390,7 @@ function runTests() {
   })) passed++; else failed++;
 
   if (test('resolves machine-learning component across native and shared harness targets', () => {
-    for (const target of ['joycode', 'qwen', 'codex', 'opencode']) {
+    for (const target of ['codex', 'opencode']) {
       const plan = resolveInstallPlan({
         includeComponentIds: ['capability:machine-learning'],
         target,

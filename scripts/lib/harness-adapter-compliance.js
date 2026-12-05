@@ -186,28 +186,6 @@ const ADAPTER_RECORDS = Object.freeze([
     ],
   },
   {
-    id: 'gemini',
-    harness: 'Gemini',
-    state: 'Instruction-backed',
-    supported_assets: [
-      'Gemini project-local instructions',
-      'shared skills',
-      'rules',
-      'compatibility docs',
-    ],
-    unsupported_surfaces: ['No full ECC hook parity; ecosystem ports must document drift from upstream ECC'],
-    install_or_onramp: ['`./install.sh --profile minimal --target gemini`'],
-    verification_commands: ['`node tests/lib/install-targets.test.js`'],
-    risk_notes: ['Treat Gemini ports as ecosystem adapters until validated end to end inside Gemini CLI.'],
-    last_verified_at: '2026-05-12',
-    owner: 'ECC maintainers',
-    source_docs: [
-      '.gemini/',
-      'scripts/lib/install-targets/gemini-project.js',
-      'tests/lib/install-targets.test.js',
-    ],
-  },
-  {
     id: 'zed',
     harness: 'Zed',
     state: 'Adapter-backed',

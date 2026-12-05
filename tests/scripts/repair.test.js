@@ -120,7 +120,7 @@ function runTests() {
         cwd: projectRoot,
         homeDir,
       });
-      assert.strictEqual(doctorBefore.code, 1);
+      assert.strictEqual(doctorBefore.code, 0, 'warning-only drift remains reported without a real-error exit');
       assert.ok(JSON.parse(doctorBefore.stdout).results[0].issues.some(issue => issue.code === 'drifted-managed-files'));
 
       const repairResult = runNode(REPAIR_SCRIPT, ['--target', 'cursor', '--json'], {
@@ -265,7 +265,7 @@ function runTests() {
         cwd: projectRoot,
         homeDir,
       });
-      assert.strictEqual(doctorBefore.code, 1);
+      assert.strictEqual(doctorBefore.code, 0, 'warning-only drift remains reported without a real-error exit');
       assert.ok(JSON.parse(doctorBefore.stdout).results[0].issues.some(issue => issue.code === 'drifted-managed-files'));
 
       const installedAtBefore = JSON.parse(fs.readFileSync(statePath, 'utf8')).installedAt;

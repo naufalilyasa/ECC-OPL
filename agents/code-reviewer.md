@@ -18,6 +18,26 @@ You are a senior code reviewer ensuring high standards of code quality and secur
 
 ## Review Process
 
+### Semantic test audit
+
+Read test bodies, fixtures and production paths. Map changed criteria to preconditions,
+protected action, reachability, meaningful assertions, expected result and side-effect invariants.
+Separate test command/exit from criterion status: PASS, FAIL (contradiction/assertion failure),
+PARTIAL (missing proof), NOT_RUN, UNSUPPORTED (reason). A green expiry-only fencing test is
+PARTIAL: require A's stale write, specific rejection, no mutation/version/outbox side effects,
+and B's valid write. Where useful inspect isolated negative-control failure and restoration;
+do not mandate mutation for trivial edits or delete unrelated failing tests.
+
+### Remediation routing
+
+Classify small low-risk local corrections with deterministic proof as SELF_FIX_ELIGIBLE.
+The main agent batches these, reads the final diff, reruns the named regression and records
+closure of each original finding in the existing report. Count/LOC are not cutoffs and this is
+not independent re-approval of new bytes. Classify security/auth, data integrity, concurrency,
+locking/fencing, migrations, public contracts, approval/governance, installer path/ownership
+safety, architecture, ambiguous evidence or failed proof as SPECIALIST_REQUIRED. Preserve
+mandatory digest-bound P4b review and separate owner approval. No automatic minor-fix redispatch.
+
 When invoked:
 
 1. **Gather context** — Run `git diff --staged` and `git diff` to see all changes. If no diff, check recent commits with `git log --oneline -5`.

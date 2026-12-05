@@ -1162,11 +1162,22 @@ function collectOperationHealthIssues(record, context, state, issues) {
   }
 
   if (operationHealth.missingSource.length > 0) {
-    issues.push(
-      buildIssue('error', 'missing-source-files', `${operationHealth.missingSource.length} source file(s) referenced by install-state are missing`, {
-        paths: operationHealth.missingSource.map(entry => entry.sourcePath).filter(Boolean)
-      })
-    );
+    const { classifyMissingSource } = require('./retired-managed-sources');
+    const groups = new Map();
+    for (const entry of operationHealth.missingSource) {
+      const relative = entry.sourcePath ? path.relative(context.repoRoot, entry.sourcePath).split(path.sep).join('/') : '';
+      const code = classifyMissingSource(relative);
+      if (!groups.has(code)) groups.set(code, []);
+      groups.get(code).push(entry.sourcePath);
+    }
+    for (const [code, paths] of groups) {
+      const message = code === 'missing-source-files'
+        ? `${paths.length} genuine missing source file(s); restore the source package before repair`
+        : code === 'packaging-only-metadata'
+          ? `${paths.length} packaging-only metadata file(s) are not delivered by npm; the installed copies are preserved and their managed records are dropped on the next apply`
+          : `${paths.length} ${code}; installed files and receipt retained; retirement requires exact approval`;
+      issues.push(buildIssue(code === 'missing-source-files' ? 'error' : 'warning', code, message, { paths }));
+    }
   }
 
   if (operationHealth.unverified.length > 0) {
@@ -1262,6 +1273,11 @@ function buildDoctorReport(options = {}) {
     packageVersion: readPackageVersion(repoRoot)
   };
   const results = records.map(record => analyzeRecord(record, context));
+  const configuration = require('./agent-config/doctor').diagnoseAgentConfig({
+    homeDir: context.homeDir, projectRoot: context.projectRoot, env: context.env,
+    currentRuntime: options.targets && options.targets.includes('antigravity-cli') ? 'antigravity-cli' : 'opencode',
+    runtimeCatalog: options.runtimeCatalog,
+  });
   const summary = results.reduce(
     (accumulator, result) => {
       const errorCount = result.issues.filter(issue => issue.severity === 'error').length;
@@ -1286,6 +1302,7 @@ function buildDoctorReport(options = {}) {
     generatedAt: new Date().toISOString(),
     packageVersion: context.packageVersion,
     manifestVersion: context.manifestVersion,
+    configuration,
     results,
     summary
   };

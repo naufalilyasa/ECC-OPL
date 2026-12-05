@@ -295,7 +295,7 @@ licences. The distribution test loads the installed copy and proves `ajv` resolv
 install root.
 
 `scripts/agent-routing/` is deliberately outside `scripts/lib/`: `hooks-runtime` claims that tree for
-`claude`, `claude-project`, `cursor`, `opencode`, and `codebuddy`, so an adapter placed there would
+`claude`, `claude-project`, `cursor`, and `opencode`, so an adapter placed there would
 leak to four targets that cannot load it. When `hooks-runtime` and `agent-routing-core` are both
 selected, the shared resolver and JSONC destinations collapse to one operation in favour of
 `agent-routing-core` with byte-identical content.

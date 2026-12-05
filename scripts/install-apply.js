@@ -39,17 +39,10 @@ Targets:
   cursor       - Install rules, hooks, and bundled Cursor configs to ./.cursor/
   antigravity  - Install rules, workflows, skills, and agents to ./.agents/
   codex        - Install shared agents/config into ~/.codex/
-  copilot      - Install skills and agents into ./.github/ for GitHub Copilot CLI (ECC hooks not configured)
-  gemini       - Install project-local Gemini config into ./.gemini/
   opencode     - Install into OPENCODE_CONFIG_DIR, XDG_CONFIG_HOME/opencode, or ~/.config/opencode/
-  codebuddy    - Install commands, agents, skills, and flattened rules into ./.codebuddy/
-  joycode      - Install commands, agents, skills, and flattened rules into ./.joycode/
-  qwen         - Install commands, agents, skills, rules, and Qwen config into ~/.qwen/
   zed          - Install project settings, commands, agents, skills, and flattened rules into ./.zed/
   hermes       - Install shared rules/skills/commands into ~/.hermes/
   kimi         - Install Kimi Code project instructions, skills, and MCP config into ./.kimi-code/ (ECC hooks not configured)
-  openclaw     - Install shared rules/skills/commands into ~/.openclaw/
-  adal         - Install shared rules/skills/commands into ./.adal/
 
 Options:
   --profile <name>    Resolve and install a manifest profile
@@ -140,6 +133,13 @@ function printHumanPlan(plan, dryRun) {
     }
   }
 
+  if (Array.isArray(plan.reconciledArchivedPaths) && plan.reconciledArchivedPaths.length > 0) {
+    console.log('\nArchived retired managed files:');
+    for (const archived of plan.reconciledArchivedPaths) {
+      console.log(`- archived ${archived.destinationPath} -> ${archived.archivePath}`);
+    }
+  }
+
   if (Array.isArray(plan.reconciledStalePaths) && plan.reconciledStalePaths.length > 0) {
     console.log('\nRemoved files no longer in the install plan:');
     for (const removedPath of plan.reconciledStalePaths) {
@@ -199,6 +199,12 @@ async function main() {
     }
 
     let result = applyInstallPlan(rawPlan);
+    const configuration = require('./lib/agent-config/doctor').diagnoseAgentConfig({
+      homeDir: process.env.HOME || os.homedir(), projectRoot: process.cwd(),
+      currentRuntime: rawPlan.target === 'antigravity-cli' ? 'antigravity-cli' : 'opencode',
+    });
+    result = { ...result, configuration, warnings: [...result.warnings,
+      ...configuration.diagnostics.map(d => sanitizeTerminalText(`${d.code}: ${d.message}`))] };
     const { projectCanonicalInstallState } = require('./lib/install-state-store-sync');
     const installStateProjection = await projectCanonicalInstallState(result.statePreview, {
       homeDir: process.env.HOME || os.homedir(),

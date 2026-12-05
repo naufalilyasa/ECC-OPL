@@ -242,7 +242,13 @@ function adaptAntigravityCommandToSkill(source, destinationPath) {
  * frontmatter, so one is synthesized from the destination name.
  */
 function adaptAntigravityPromptToAgent(source, destinationPath) {
-  const baseName = path.basename(destinationPath, '.md');
+  const leafName = path.basename(destinationPath, '.md');
+  // CLI agents live at `.agents/agents/<name>/agent.md`, so the leaf is
+  // literally "agent". Use the parent directory as the agent name there; flat
+  // destinations keep their own basename.
+  const baseName = leafName === 'agent'
+    ? path.basename(path.dirname(destinationPath))
+    : leafName;
   const description = `${baseName.replace(/^opl-/, '')} agent (projected from the canonical prompt).`;
   const frontmatter = {
     name: baseName,

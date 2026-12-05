@@ -139,7 +139,7 @@ Instead of rebuilding that process in every prompt, you install it once and make
 
 > Optimize the context window. Persist everything else.
 
-ECC is MIT-licensed open source. It works best with Claude Code today, has native Codex and Qoder plugin paths, and provides capability-limited adapters for Cursor, OpenCode, Gemini, Zed, GitHub Copilot, Antigravity, Qwen, and other harnesses. See the [support status matrix](#platform-support) before assuming feature parity.
+ECC is MIT-licensed open source. It works best with Claude Code today, has native Codex and Qoder plugin paths, and provides capability-limited adapters for Cursor, OpenCode, Zed, GitHub Copilot instructions, Antigravity, Antigravity CLI, Hermes, Kimi, and other harnesses. See the [support status matrix](#platform-support) before assuming feature parity.
 
 Access to 72 agents, 381 skills, and 7 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
 
@@ -262,7 +262,7 @@ npx ecc-universal@2.2.3 doctor --target kimi
 
 Do not use `npx ecc-install --profile minimal --target claude`: `ecc-install` is a binary name inside `ecc-universal`, not a separately published npm package.
 
-ECC also ships advanced managed adapters for `cursor`, `antigravity`, `gemini`, `opencode`, `codebuddy`, `joycode`, `qwen`, `zed`, `hermes`, and `openclaw`. Those targets still use their documented `ecc install --target ...` paths until each adapter has passed the guided collision, update, repair, and uninstall lifecycle matrix. Neither wizard silently installs into every detected harness.
+ECC also ships advanced managed adapters for `cursor`, `antigravity`, `antigravity-cli`, `opencode`, `zed`, and `hermes`. Those targets still use their documented `ecc install --target ...` paths until each adapter has passed the guided collision, update, repair, and uninstall lifecycle matrix. Neither wizard silently installs into every detected harness.
 
 ### Pick one path only (per harness)
 
@@ -412,7 +412,7 @@ the [.qoder-plugin notes](.qoder-plugin/README.md) for the exact boundary.
 ### Other agents and editors
 
 <details>
-<summary><strong>Cursor, OpenCode, Gemini, Zed, Antigravity, Qwen, Hermes, OpenClaw, Kimi, CodeBuddy, JoyCode, Copilot</strong></summary>
+<summary><strong>Cursor, OpenCode, Zed, Antigravity, Antigravity CLI, Hermes, Kimi</strong></summary>
 
 Clone ECC once, then choose the target that matches your harness:
 
@@ -425,16 +425,11 @@ cd ECC
 |---|---|---|
 | Cursor | `./install.sh --profile minimal --target cursor` | Project-local `.cursor/` adapter |
 | OpenCode | `npm install && npm run build:opencode && ./install.sh --profile full --target opencode --enable-hooks` | Builds the plugin payload before the full install |
-| Gemini CLI | `./install.sh --profile minimal --target gemini` | Project-local `.gemini/` config |
 | Zed | `./install.sh --profile minimal --target zed` | Project-local `.zed/` adapter |
 | Antigravity | `./install.sh --profile minimal --target antigravity` | See the [Antigravity guide](docs/ANTIGRAVITY-GUIDE.md) |
-| Qwen CLI | `./install.sh --profile minimal --target qwen` | See the [Qwen guide](docs/QWEN-GUIDE.md) |
+| Antigravity CLI | `./install.sh --profile minimal --target antigravity-cli` | Project-local `.agents/` install for the AGY CLI |
 | Hermes | `./install.sh --profile minimal --target hermes` | See the [Hermes setup guide](docs/HERMES-SETUP.md) |
-| OpenClaw | `./install.sh --profile minimal --target openclaw` | Managed home-directory install |
 | Kimi Code CLI | `./install.sh --profile minimal --target kimi` | Project-local `.kimi-code/` install · [Get Kimi Code](https://www.kimi.ai/code?aff=ecc) |
-| CodeBuddy | `./install.sh --profile minimal --target codebuddy` | Project-local `.codebuddy/` install |
-| JoyCode | `./install.sh --profile minimal --target joycode` | Project-local `.joycode/` install |
-| GitHub Copilot | `./install.sh --profile full --target copilot` | Installs skills to `.github/skills/` and agents to `.github/agents/` for Copilot CLI |
 
 GitHub Copilot support is already included in this repository. `.github/copilot-instructions.md` provides the instruction layer, `.github/prompts/` contains the reusable `/plan`, `/tdd`, `/security-review`, `/build-fix`, and `/refactor` prompts, and `.vscode/settings.json` enables `chat.promptFiles`. GitHub Copilot CLI additionally discovers the `.agents/skills/` subset from a plain clone with no setup; see [Platform Support](#platform-support) for the full catalog and agents.
 
@@ -536,7 +531,7 @@ mkdir -p ~/.claude/commands
 cp commands/*.md ~/.claude/commands/
 ```
 
-Retired shims live in `legacy-command-shims/`. Copy individual files from there only if you still need old names such as `/tdd`.
+Retired short-name shims were removed in the B1 lean-repository change. Use the maintained skill or command instead; the archive is not recreated.
 
 </details>
 
@@ -727,7 +722,7 @@ Skills are the canonical workflow surface; maintained slash entries stay availab
 <details>
 <summary><strong>Common workflows</strong></summary>
 
-Slash forms below are shown where they remain part of the maintained command surface. The `legacy-command-shims/` archive holds retired short-name shims and is opt-in only.
+Slash forms below are shown where they remain part of the maintained command surface. The retired short-name shim archive was removed in B1; use the maintained command surface.
 
 **Starting a new feature:**
 ```
@@ -844,7 +839,6 @@ ECC/
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
 |   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
-|-- legacy-command-shims/   # Opt-in archive for retired short-name shims
 |   |-- tdd.md              # /tdd - Prefer the tdd-workflow skill
 |   |-- e2e.md              # /e2e - Prefer the e2e-testing skill
 |   |-- eval.md             # /eval - Prefer the eval-harness skill
@@ -983,7 +977,6 @@ ECC/
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
 |   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
-|-- legacy-command-shims/   # Opt-in archive for retired short-name shims
 |   |-- tdd.md              # /tdd - Prefer the tdd-workflow skill
 |   |-- e2e.md              # /e2e - Prefer the e2e-testing skill
 |   |-- eval.md             # /eval - Prefer the eval-harness skill
@@ -1037,7 +1030,7 @@ You are a senior code reviewer...
 
 ### Skills
 
-Skills are the primary workflow surface. They can be invoked directly, suggested automatically, and reused by agents. ECC still ships maintained `commands/` during migration, while retired short-name shims live under `legacy-command-shims/` for explicit opt-in only. New workflow development should land in `skills/` first.
+Skills are the primary workflow surface. They can be invoked directly, suggested automatically, and reused by agents. ECC still ships maintained `commands/` during migration. The retired short-name shim archive was removed in B1. New workflow development should land in `skills/` first.
 
 ```markdown
 # TDD Workflow
@@ -1234,8 +1227,7 @@ Treat `stable`, `beta`, `experimental`, and `instruction-only` below as capabili
 | Cursor | Beta project adapter | Selective installer into `.cursor/` | Agent discovery varies by Cursor build; hook events use profile-gated dispatchers, but full Claude feature parity is not claimed. |
 | OpenCode | Beta built plugin | Build plugin, then selective installer | ECC ships a subset of the catalog; connect a provider and select a model in OpenCode ([#2617](https://github.com/affaan-m/ECC/issues/2617)). |
 | GitHub Copilot Chat | Instruction-only | Checked-in instructions and prompt files | ECC hooks are not adapted. |
-| GitHub Copilot CLI | Beta project adapter | `--target copilot` places skills, adapted agents, and converted rules in `.github/` | ECC hooks and command shims are not installed by this target. |
-| Gemini, Zed, Antigravity, Qwen, Hermes, OpenClaw, Kimi, CodeBuddy, JoyCode | Experimental/minimal adapters | Harness-specific selective target | File placement and instruction portability are tested; full Claude feature parity is not claimed. |
+| Zed, Antigravity, Hermes, Kimi | Experimental/minimal adapters | Harness-specific selective target | File placement and instruction portability are tested; full Claude feature parity is not claimed. |
 
 <details>
 <summary><strong>Package manager detection</strong></summary>
@@ -1595,7 +1587,7 @@ For the full ECC OpenCode setup, either:
 <details>
 <summary><strong>GitHub Copilot support in depth</strong></summary>
 
-ECC supports **GitHub Copilot** on two surfaces: Copilot Chat in VS Code, via its native instruction and prompt file system, and **GitHub Copilot CLI**, which discovers the shared skills already present in this repository. The optional `copilot` install target places canonical skills and adapted agents in the CLI's native project directories.
+ECC supports **GitHub Copilot** on two surfaces: Copilot Chat in VS Code, via its native instruction and prompt file system, and **GitHub Copilot CLI**, which discovers the shared skills already present in this repository. ECC does not ship a managed Copilot install target; the committed instruction, prompt, skill, and rule files are the supported surface.
 
 #### What's included for GitHub Copilot
 
@@ -1621,9 +1613,9 @@ To use the workflow prompts in Copilot Chat:
 GitHub Copilot CLI discovers `SKILL.md` skills from `.github/skills/`,
 `.agents/skills/`, `.claude/skills/`, `~/.copilot/skills/`, and
 `~/.agents/skills/`, and custom agents from `.github/agents/`. ECC's skill and
-skill frontmatter is compatible. The managed `copilot` target adapts agent
-frontmatter to `name` and `description`, removing Claude-specific model and
-tool keys. Raw manual agent copies can retain unsupported metadata.
+skill frontmatter is compatible. Remove or remap Claude-specific `model` and
+`tools` keys in manually copied agents; Copilot resolves the model from your
+own configuration.
 
 Because ECC ships a skill subset in `.agents/skills/`, a plain clone of this
 repository is picked up by Copilot CLI with no configuration at all:
@@ -1672,44 +1664,13 @@ its directory name, so catalog folders whose names differ from their frontmatter
 `name: pubmed-database`) still load — they are just listed under the frontmatter
 name.
 
-Agents work the same way:
-
-```bash
-./install.sh --profile full --target copilot
-copilot --agent architect -p "Review this module's boundaries"
-```
+Agents work the same way: copy the canonical `agents/` tree into
+`.github/agents/` if your CLI discovers that path, then run it with `--agent`.
 
 The contributor verified native discovery with Copilot CLI 1.0.83. Manually
 copied agent files that declare a Claude model
 name (`model: opus`, `model: sonnet`) emit a warning and fall back to the
 session's default model, so remove or remap `model:` if you want to pin one.
-
-#### Installing with the `copilot` target
-
-The steps above copy files by hand. The `copilot` install target does the same
-placement and additionally rewrites agent frontmatter so no warning is emitted:
-
-```bash
-./install.sh --profile full --target copilot
-# Windows: ./install.ps1 --profile full --target copilot
-```
-
-That writes skills to `.github/skills/`, agents to `.github/agents/`, and an
-install-state file to `.github/ecc-install-state.json`. Nothing is written
-outside `.github/`.
-
-The `full` profile selects the modules declared for Copilot. It can place fewer
-skills than a manual copy of the entire canonical catalog because modules
-that require another host's runtime are excluded. List the resulting native
-inventory to see what this checkout installs; a count is not a capability grant.
-
-Claude-only agent frontmatter (`model`, `tools`, `color`) is dropped during the
-copy: Copilot resolves the model from your own configuration, and it governs
-tool access per session through `--allow-tool`/`--deny-tool` rather than through
-agent frontmatter. Rules are installed under `.github/instructions/ecc/` as
-`.instructions.md` files, with the Claude-style `paths:` frontmatter converted
-to Copilot's `applyTo:` glob list (rules without `paths` become `applyTo:
-"**"`). ECC's commands and hooks are not installed by this target.
 
 #### Feature coverage
 
@@ -1736,9 +1697,9 @@ not ported to Copilot. Copilot CLI does expose a hook system through its plugin
 format, but ECC does not currently ship a Copilot plugin, so none of ECC's hooks
 run there.
 
-ECC also does not install rules, commands, or hooks for Copilot. The `copilot`
-target installs skills and agents only. Skills that shell out to bundled
-scripts assume the same interpreters as on Claude Code. Copilot Chat in VS Code
+ECC also does not install rules, commands, or hooks for Copilot, and no managed
+Copilot target exists. Skills that shell out to bundled scripts assume the same
+interpreters as on Claude Code. Copilot Chat in VS Code
 does not read `.github/skills/` or `.github/agents/`; those paths are Copilot
 CLI surfaces. The instruction and prompt layer is what carries ECC's coding
 philosophy into Copilot Chat sessions.

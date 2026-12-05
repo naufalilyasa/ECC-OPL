@@ -42,7 +42,6 @@ test('adapter compliance matrix covers the required harness surfaces', () => {
     'Codex',
     'OpenCode',
     'Cursor',
-    'Gemini',
     'Zed',
     'dmux',
     'Orca',

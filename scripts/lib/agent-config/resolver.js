@@ -95,9 +95,24 @@ function applyFields(target, fields, layer, file, sources, role = null) {
   }
 }
 
-function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd() } = {}) {
-  const globalPath = path.join(homeDir, '.config', 'ecc-opl', 'config.jsonc');
-  const projectPath = path.join(projectRoot, '.ecc-opl', 'config.jsonc');
+function agentConfigPaths({ homeDir = os.homedir(), projectRoot = process.cwd(), env = process.env } = {}) {
+  if (env.XDG_CONFIG_HOME && !path.isAbsolute(env.XDG_CONFIG_HOME)) {
+    throw new AgentConfigError('CONFIG_HOME_INVALID', 'XDG_CONFIG_HOME must be an absolute path.', { path: '/XDG_CONFIG_HOME' });
+  }
+  const globalRoot = path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'ecc-opl');
+  const projectDir = path.join(projectRoot, '.ecc-opl');
+  return {
+    globalRoot,
+    globalPath: path.join(globalRoot, 'config.jsonc'),
+    projectRoot: projectDir,
+    projectPath: path.join(projectDir, 'config.jsonc'),
+  };
+}
+
+function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd(), env = process.env } = {}) {
+  const paths = agentConfigPaths({ homeDir, projectRoot, env });
+  const globalPath = paths.globalPath;
+  const projectPath = paths.projectPath;
   const globalConfig = readConfigFile(globalPath);
   const projectConfig = readConfigFile(projectPath);
   const sources = FIELDS.map(field => ({ layer: 'builtin', path: null, field }));
@@ -115,8 +130,8 @@ function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd() }
   const roles = {};
   for (const role of roleNames) {
     const resolved = { ...BUILTIN_DEFAULTS };
-    const scratch = [];
-    applyFields(resolved, globalConfig && globalConfig.value.defaults, 'global-defaults', globalPath, scratch);
+    applyFields(resolved, globalConfig && globalConfig.value.defaults, 'global-defaults', globalPath, sources, role);
+    applyFields(resolved, projectConfig && projectConfig.value.defaults, 'project-defaults', projectPath, sources, role);
     applyFields(
       resolved,
       globalConfig && globalConfig.value.roles && globalConfig.value.roles[role],
@@ -125,7 +140,6 @@ function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd() }
       sources,
       role,
     );
-    applyFields(resolved, projectConfig && projectConfig.value.defaults, 'project-defaults', projectPath, scratch);
     applyFields(
       resolved,
       projectConfig && projectConfig.value.roles && projectConfig.value.roles[role],
@@ -150,6 +164,7 @@ function resolveAgentConfig({
   knownRoles = [],
   homeDir = os.homedir(),
   projectRoot = process.cwd(),
+  env = process.env,
 } = {}) {
   if (!RUNTIMES.includes(currentRuntime)) {
     throw new AgentConfigError(
@@ -160,7 +175,7 @@ function resolveAgentConfig({
   if (typeof role !== 'string' || !ROLE_PATTERN.test(role)) {
     throw new AgentConfigError('ROLE_UNKNOWN', `Invalid agent role id "${role}".`, { path: '/role' });
   }
-  const loaded = loadAgentConfig({ homeDir, projectRoot });
+  const loaded = loadAgentConfig({ homeDir, projectRoot, env });
   const declared = Object.hasOwn(loaded.config.roles, role);
   const known = Array.isArray(knownRoles) && knownRoles.includes(role);
   if (!declared && !known) {
@@ -184,7 +199,50 @@ function resolveAgentConfig({
 
 module.exports = {
   AgentConfigError,
+  RUNTIMES,
+  agentConfigPaths,
   loadAgentConfig,
   resolveAgentConfig,
   validateAgentConfig,
+  validateEffectiveConfig,
 };
+
+// Optional caller-owned catalogue: no native configuration/auth reads or dispatch authority.
+function validateEffectiveConfig({ config, sources = [], currentRuntime, runtimeCatalog = null } = {}) {
+  const syntax = validateAgentConfig(config);
+  const diagnostics = syntax.errors.map(error => ({ code: error.code, severity: 'error',
+    file: error.file, path: error.path, message: error.message }));
+  if (!syntax.valid) return { valid: false, diagnostics, authorizedToDispatch: false };
+  const entries = [['defaults', config.defaults || {}], ...Object.entries(config.roles || {})];
+  for (const [role, value] of entries) {
+    const runtime = value.runtime === 'current' || !value.runtime ? currentRuntime : value.runtime;
+    const location = role === 'defaults' ? '/defaults' : `/roles/${role}`;
+    const add = (code, severity, message) => diagnostics.push({ code, severity, path: location,
+      file: sources.filter(s => s.role === role || (!s.role && role === 'defaults')).at(-1)?.path || null, message });
+    if (!RUNTIMES.includes(runtime)) {
+      add('CONFIG_RUNTIME_UNKNOWN', 'error', 'Supply a supported current runtime.');
+      continue;
+    }
+    if (!value.model) continue; // null explicitly inherits the host model, not a lower ECC layer.
+    const catalog = runtimeCatalog && runtimeCatalog[runtime];
+    if (!catalog || !catalog.models) {
+      add('CONFIG_CATALOGUE_MISSING', 'warning', 'Model/provider availability is unverified; supply a runtime catalogue.');
+      continue;
+    }
+    const present = Array.isArray(catalog.models) ? catalog.models.includes(value.model) : Object.hasOwn(catalog.models, value.model);
+    if (!present) {
+      add('CONFIG_MODEL_UNKNOWN', 'error', 'Configured model is absent from the supplied runtime catalogue.');
+      continue;
+    }
+    const model = Array.isArray(catalog.models) ? { variants: catalog.variants } : catalog.models[value.model];
+    if (!model || typeof model !== 'object') {
+      add('CONFIG_CATALOGUE_INVALID', 'error', 'Supplied model catalogue metadata must be an object.');
+      continue;
+    }
+    if (model.available === false) add('CONFIG_PROVIDER_UNAVAILABLE', 'warning', 'Configured model provider is unavailable.');
+    if (value.variant && Array.isArray(model.variants) && !model.variants.includes(value.variant)) {
+      add('CONFIG_VARIANT_UNKNOWN', 'error', 'Configured variant is absent from the supplied model catalogue.');
+    }
+  }
+  return { valid: !diagnostics.some(d => d.severity === 'error'), diagnostics, authorizedToDispatch: false };
+}

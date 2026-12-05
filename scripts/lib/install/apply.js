@@ -52,6 +52,9 @@ const {
   prepareExcludedPathsReconciliation,
 } = require('./excluded-paths-reconciliation');
 const {
+  archiveRetiredOperations,
+  buildStaleOperationEffects,
+  rollbackRetiredOperations,
   completeStaleOperationsReconciliation,
   describeStaleOperationsPreview,
   prepareStaleOperationsReconciliation,
@@ -759,28 +762,21 @@ function prepareHookConsentMigration(plan, migration) {
   };
 }
 
-function preflightQwenAgentOperations(plan) {
-  for (const operation of plan.operations || []) {
-    if (operation.kind === 'copy-file' && operation.contentTransform === 'qwen-agent-frontmatter') {
-      assertSafeInstallOperation(plan, operation);
-      if (!fs.lstatSync(operation.sourcePath).isFile()) {
-        throw new Error('Refusing Qwen agent adaptation from a non-regular source file');
-      }
-      transformInstallContent(operation, fs.readFileSync(operation.sourcePath, 'utf8'));
-    }
-  }
-}
-
 function previewInstallPlan(rawPlan) {
   const plan = withMcpMergeExclusions(rawPlan, parseDisabledMcpServers(process.env.ECC_DISABLED_MCPS));
-  preflightQwenAgentOperations(plan);
   assertOpenCodeScriptBoundary(plan);
   assertOpenCodeHookDeactivationReady(plan);
-  const migration = prepareStaleOperationsReconciliation(
+  const migration = prepareHookConsentMigration(
     plan,
-    prepareHookConsentMigration(
+    prepareUserOwnedFileGuard(
       plan,
-      prepareUserOwnedFileGuard(plan, prepareClaudeSkillMigration(plan))
+      prepareStaleOperationsReconciliation(
+        plan,
+        prepareExcludedPathsReconciliation(
+          plan,
+          prepareClaudeSkillMigration(plan)
+        )
+      )
     )
   );
   const appliedPlan = {
@@ -797,11 +793,12 @@ function previewInstallPlan(rawPlan) {
     plannedOperations: [...plan.operations],
     operations: migration.appliedOperations,
     skippedOperations: migration.skippedOperations,
+    staleOperationsPreview: buildStaleOperationEffects(migration, plan),
     warnings: [
       ...(Array.isArray(plan.warnings) ? plan.warnings : []),
       ...migration.warnings,
       ...hookConsentWarnings,
-      ...describeStaleOperationsPreview(migration),
+      ...describeStaleOperationsPreview(migration, plan),
     ],
     applied: false,
   };
@@ -838,7 +835,6 @@ function applyInstallPlan(plan, dependencies = {}) {
 function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = false) {
   const disabledServers = parseDisabledMcpServers(process.env.ECC_DISABLED_MCPS);
   const plan = withMcpMergeExclusions(rawPlan, disabledServers);
-  preflightQwenAgentOperations(plan);
   const persistInstallState = dependencies.writeInstallState || writeInstallState;
   const beforeInstallStateRead = dependencies.beforeInstallStateRead;
   const beforeOperationWrite = dependencies.beforeOperationWrite;
@@ -850,13 +846,16 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
   assertOpenCodeLeaseCoverage(plan, dependencies.opencodeLease);
   const legacyActivation = inspectLegacyOpenCodeDeactivation(plan);
   const activationSnapshot = assertOpenCodeHookDeactivationReady(plan);
-  const migration = prepareStaleOperationsReconciliation(
+  const migration = prepareHookConsentMigration(
     plan,
-    prepareExcludedPathsReconciliation(
+    prepareUserOwnedFileGuard(
       plan,
-      prepareHookConsentMigration(
+      prepareStaleOperationsReconciliation(
         plan,
-        prepareUserOwnedFileGuard(plan, prepareClaudeSkillMigration(plan))
+        prepareExcludedPathsReconciliation(
+          plan,
+          prepareClaudeSkillMigration(plan)
+        )
       )
     )
   );
@@ -884,6 +883,7 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
     }
 
     let finalState;
+    let retirementTransaction;
     try {
       for (const operation of appliedPlan.operations) {
       assertSafeInstallOperation(appliedPlan, operation);
@@ -1019,6 +1019,7 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
       assertOpenCodeHookDeactivationReady(plan, { requireInactive: true });
       // Stale records leave only the successful final state; the bridge and
       // failure checkpoint above keep them so a failed install retains ownership.
+      retirementTransaction = archiveRetiredOperations(migration, appliedPlan, dependencies.retirementHooks);
       finalState = stateWithContentDigests(
         withoutStaleOperations(migration.finalState, migration),
         appliedPlan
@@ -1028,6 +1029,13 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
       }
       persistInstallState(plan.installStatePath, finalState);
     } catch (error) {
+      if (retirementTransaction) {
+        try { rollbackRetiredOperations(retirementTransaction, appliedPlan); }
+        catch (rollbackError) {
+          error.rollbackError = rollbackError;
+          error.message += ` Retirement rollback incomplete: ${rollbackError.message}`;
+        }
+      }
       if (migration.requiresBridgeState) {
         try {
           // The bridge was committed before any writes. Refresh it with hashes of
@@ -1112,10 +1120,14 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
   }
 
   let stalePathsRemoved = [];
+  let staleArchivedPaths = [];
+  let reconciliationEffects = [];
   let stalePathsWarnings = [];
   try {
     const staleReconciliation = completeStaleOperationsReconciliation(migration, appliedPlan);
     stalePathsRemoved = staleReconciliation.removedPaths;
+    staleArchivedPaths = staleReconciliation.archivedPaths;
+    reconciliationEffects = staleReconciliation.effects;
     stalePathsWarnings = staleReconciliation.warnings;
   } catch (error) {
     stalePathsWarnings = [
@@ -1131,6 +1143,8 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
       skippedOperations: migration.skippedOperations,
       reconciledExcludedPaths: excludedPathsRemoved,
       reconciledStalePaths: stalePathsRemoved,
+      reconciledArchivedPaths: staleArchivedPaths,
+      reconciliationEffects,
       warnings: [
         ...(Array.isArray(plan.warnings) ? plan.warnings : []),
         ...migration.warnings,

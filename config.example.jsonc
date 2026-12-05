@@ -1,0 +1,8 @@
+{
+  // Canonical global: ${XDG_CONFIG_HOME:-$HOME/.config}/ecc-opl/config.jsonc
+  // Canonical project: <project>/.ecc-opl/config.jsonc. Native auth stays native.
+  "$schema": "./schemas/agent-config.schema.json",
+  "version": 1,
+  "defaults": { "runtime": "current", "model": null, "variant": null, "delegation": "native" },
+  "roles": { "planner": { "model": null } }
+}

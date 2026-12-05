@@ -209,6 +209,7 @@ function resolveRoutingDecision({
   capability = null,
   homeDir,
   projectRoot,
+  env,
 } = {}) {
   // `mandatory-review` is an internal capability, never a configurable role.
   // Refuse it before P1 so a direct request gets the specific diagnostic rather
@@ -222,7 +223,7 @@ function resolveRoutingDecision({
   }
   // P1 is the only preference resolver. AgentConfigError propagates unchanged so
   // callers see one established error family for configuration problems.
-  const resolved = resolveAgentConfig({ role, currentRuntime, knownRoles, homeDir, projectRoot });
+  const resolved = resolveAgentConfig({ role, currentRuntime, knownRoles, homeDir, projectRoot, env });
 
   if (!RUNTIMES.includes(resolved.runtime)) {
     throw new RoutingError('ROUTING_RUNTIME_UNKNOWN', `Unsupported resolved runtime "${resolved.runtime}".`);
