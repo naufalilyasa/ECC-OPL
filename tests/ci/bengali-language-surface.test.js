@@ -9,24 +9,28 @@ const ROOT = path.join(__dirname, '..', '..');
 const { resolveInstallPlan } = require(path.join(ROOT, 'scripts', 'lib', 'install-manifests.js'));
 
 // Every file that carries a language selector linking to the Bengali README.
-// Root-level files link via `docs/bn/README.md`; translated docs link via `../bn/README.md`.
-const SELECTOR_FILES = [
+// Bengali docs were extracted to optional-packs/ecc-docs-locales, so core files
+// link there while the extracted locale files link to their sibling `../bn/`.
+const CORE_SELECTOR_FILES = [
   'README.md',
   'README.zh-CN.md',
-  'docs/de-DE/README.md',
   'docs/es/README.md',
-  'docs/ja-JP/README.md',
-  'docs/ko-KR/README.md',
-  'docs/pt-BR/README.md',
-  'docs/ru/README.md',
   'docs/th/README.md',
-  'docs/tr/README.md',
-  'docs/uk-UA/README.md',
   'docs/ur/README.md',
-  'docs/vi-VN/README.md',
   'docs/zh-CN/README.md',
-  'docs/zh-TW/README.md',
 ];
+const PACK_SELECTOR_FILES = [
+  'optional-packs/ecc-docs-locales/docs/de-DE/README.md',
+  'optional-packs/ecc-docs-locales/docs/ja-JP/README.md',
+  'optional-packs/ecc-docs-locales/docs/ko-KR/README.md',
+  'optional-packs/ecc-docs-locales/docs/pt-BR/README.md',
+  'optional-packs/ecc-docs-locales/docs/ru/README.md',
+  'optional-packs/ecc-docs-locales/docs/tr/README.md',
+  'optional-packs/ecc-docs-locales/docs/uk-UA/README.md',
+  'optional-packs/ecc-docs-locales/docs/vi-VN/README.md',
+  'optional-packs/ecc-docs-locales/docs/zh-TW/README.md',
+];
+const BN_PACK_README = 'optional-packs/ecc-docs-locales/docs/bn/README.md';
 
 function read(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
@@ -198,26 +202,40 @@ function run() {
     assert.ok(agentsModule?.paths.includes('agents'));
   });
 
-  test('Bengali documentation has an installable locale route', () => {
+  test('Bengali documentation is retired from core and installable from the optional pack', () => {
     const modules = readJson('manifests/install-modules.json').modules;
     const components = readJson('manifests/install-components.json').components;
     const packageFiles = readJson('package.json').files;
+    const pack = readJson('optional-packs/ecc-docs-locales/manifest.json');
     const docsModule = modules.find(module => module.id === 'docs-bn');
     const localeComponent = components.find(component => component.id === 'locale:bn');
+    const packModule = pack.modules.find(module => module.id === 'docs-bn');
 
-    assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'bn', 'README.md')));
-    assert.deepStrictEqual(docsModule?.paths, ['docs/bn']);
-    assert.ok(localeComponent?.modules.includes('docs-bn'));
-    assert.ok(packageFiles.includes('docs/bn/'));
+    assert.ok(!docsModule, 'docs-bn must be retired from core install modules');
+    assert.ok(!localeComponent, 'locale:bn must be retired from core components');
+    assert.ok(!packageFiles.includes('docs/bn/'), 'docs/bn/ must be excluded from the core tarball');
+    assert.ok(fs.existsSync(path.join(ROOT, BN_PACK_README)));
+    assert.deepStrictEqual(packModule?.paths, ['docs/bn']);
+    assert.strictEqual(packModule?.installTo, 'docs/bn');
   });
 
   test('Every language selector links to the Bengali README', () => {
-    SELECTOR_FILES.forEach(relativePath => {
+    CORE_SELECTOR_FILES.forEach(relativePath => {
       const contents = read(relativePath);
-      const route = relativePath.includes('/') ? '../bn/README.md' : 'docs/bn/README.md';
+      const route = relativePath.includes('/')
+        ? '../../optional-packs/ecc-docs-locales/docs/bn/README.md'
+        : 'optional-packs/ecc-docs-locales/docs/bn/README.md';
       assert.ok(
         contents.includes(`](${route})`) || contents.includes(`href="${route}"`),
         `${relativePath} is missing the Bengali language link (${route})`,
+      );
+      assert.ok(contents.includes('বাংলা'), `${relativePath} is missing the বাংলা label`);
+    });
+    PACK_SELECTOR_FILES.forEach(relativePath => {
+      const contents = read(relativePath);
+      assert.ok(
+        contents.includes('](../bn/README.md)') || contents.includes('href="../bn/README.md"'),
+        `${relativePath} is missing the sibling Bengali language link`,
       );
       assert.ok(contents.includes('বাংলা'), `${relativePath} is missing the বাংলা label`);
     });
@@ -225,13 +243,13 @@ function run() {
 
   test('Bengali README offers the same languages as the root README', () => {
     const rootLabels = [...read('README.md')
-      .matchAll(/<a href="(?:docs\/[\w-]+\/)?README(?:\.[\w-]+)?\.md">([^<]+)<\/a>/g)]
+      .matchAll(/<a href="(?:[\w./-]+\/)?README(?:\.[\w-]+)?\.md">([^<]+)<\/a>/g)]
       .map(match => match[1].trim());
     assert.ok(rootLabels.length > 5, 'Expected the root README language selector to be parsed');
 
-    const bengali = read('docs/bn/README.md');
+    const bengali = read(BN_PACK_README);
     rootLabels.forEach(label => {
-      assert.ok(bengali.includes(label), `docs/bn/README.md is missing the ${label} link`);
+      assert.ok(bengali.includes(label), `${BN_PACK_README} is missing the ${label} link`);
     });
   });
 

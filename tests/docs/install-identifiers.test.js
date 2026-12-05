@@ -24,10 +24,10 @@ function test(name, fn) {
 const publicInstallDocs = [
   'README.md',
   'README.zh-CN.md',
-  'docs/pt-BR/README.md',
+  'optional-packs/ecc-docs-locales/docs/pt-BR/README.md',
   'docs/zh-CN/README.md',
-  'docs/ar/README.md',
-  'docs/ja-JP/skills/configure-ecc/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/ar/README.md',
+  'optional-packs/ecc-docs-locales/docs/ja-JP/skills/configure-ecc/SKILL.md',
   'docs/zh-CN/skills/configure-ecc/SKILL.md',
 ];
 
@@ -54,18 +54,18 @@ const pluginAndManualInstallDocs = [
 const publicCommandNamespaceDocs = [
   'README.md',
   'README.zh-CN.md',
-  'docs/pt-BR/README.md',
-  'docs/tr/README.md',
-  'docs/ko-KR/README.md',
-  'docs/ja-JP/README.md',
+  'optional-packs/ecc-docs-locales/docs/pt-BR/README.md',
+  'optional-packs/ecc-docs-locales/docs/tr/README.md',
+  'optional-packs/ecc-docs-locales/docs/ko-KR/README.md',
+  'optional-packs/ecc-docs-locales/docs/ja-JP/README.md',
   'docs/zh-CN/README.md',
-  'docs/zh-TW/README.md',
+  'optional-packs/ecc-docs-locales/docs/zh-TW/README.md',
 ];
 
 const manualClaudeSkillInstallDocs = [
   'README.md',
-  'docs/de-DE/README.md',
-  'docs/ru/README.md',
+  'optional-packs/ecc-docs-locales/docs/de-DE/README.md',
+  'optional-packs/ecc-docs-locales/docs/ru/README.md',
 ];
 
 const rootReadme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
