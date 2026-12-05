@@ -99,7 +99,7 @@ function prepareStaleOperationsReconciliation(plan, migration) {
 }
 
 function withoutStaleOperations(state, migration) {
-  const staleDestinations = destinationKeys(migration && migration.staleOperationCandidates);
+  const staleDestinations = destinationKeys(migration && migration.archivedRetiredOperations);
   if (!state || !Array.isArray(state.operations) || staleDestinations.size === 0) {
     return state;
   }
@@ -121,7 +121,7 @@ function describeStaleOperationsPreview(migration) {
   }
   return [
     `${count} previously managed file(s) are no longer part of this install plan; `
-    + 'applying it removes their install-state records and deletes only unchanged copies.',
+    + 'only exact B6-retired unchanged managed copies are archived; unknown paths and conflicts retain their records.',
   ];
 }
 
@@ -261,7 +261,80 @@ function removeUnchangedStaleFile(candidate, targetRoot) {
   return true;
 }
 
-function completeStaleOperationsReconciliation(migration, plan) {
+function completeStaleOperationsReconciliation(migration, _plan) {
+  // Retirement is committed before the receipt by archiveRetiredOperations.
+  // Unknown stale paths and conflicts retain both bytes and ownership evidence.
+  return { removedPaths: (migration.archivedRetiredOperations || []).map(op => op.destinationPath),
+    warnings: migration.retirementWarnings || [] };
+}
+
+function archiveRetiredOperations(migration, plan, hooks = {}) {
+  const { classifyMissingSource } = require('../retired-managed-sources');
+  const tx = { archived: [], warnings: [] };
+  migration.archivedRetiredOperations = [];
+  try {
+    for (const candidate of migration.staleOperationCandidates || []) {
+      if (candidate.ownership !== 'managed' || classifyMissingSource(candidate.sourceRelativePath) !== 'retired-managed-source') continue;
+      try {
+        const relative = path.relative(plan.targetRoot, candidate.destinationPath);
+        if (relative.split(path.sep).join('/') !== candidate.sourceRelativePath) {
+          throw new PreservedStaleFile('destination does not match the exact retired source mapping');
+        }
+        const initial = inspectDestinationPath(candidate.destinationPath, plan.targetRoot);
+        if (!initial) continue;
+        const hashed = hashFileNoFollow(candidate.destinationPath);
+        if (!SHA256_PATTERN.test(candidate.contentSha256 || '') || hashed.digest !== candidate.contentSha256
+          || !sameFile(initial, hashed.stat)) throw new PreservedStaleFile('content changed or digest unavailable');
+        const archivePath = path.join(plan.targetRoot, '.ecc-retired', hashed.digest, relative + '.disabled');
+        assertWithinTrustedRoot(archivePath, plan.targetRoot, 'archive retired managed file');
+        fs.mkdirSync(path.dirname(archivePath), { recursive: true });
+        assertWithinTrustedRoot(archivePath, plan.targetRoot, 'archive retired managed file');
+        if (lstatOrNull(archivePath)) throw new PreservedStaleFile('archive destination already exists');
+        if (!sameFile(inspectDestinationPath(candidate.destinationPath, plan.targetRoot), hashed.stat)) {
+          throw new PreservedStaleFile('destination changed before archive');
+        }
+        // Exclusive hard link prevents overwrite of an existing archive. Recheck
+        // the pinned identity/hash before unlink; participating installers hold their lease.
+        fs.linkSync(candidate.destinationPath, archivePath);
+        const archived = hashFileNoFollow(archivePath);
+        const live = inspectDestinationPath(candidate.destinationPath, plan.targetRoot);
+        if (archived.digest !== hashed.digest || !sameFile(live, archived.stat)
+          || live.ino !== hashed.stat.ino || live.dev !== hashed.stat.dev
+          || live.size !== hashed.stat.size || live.mtimeNs !== hashed.stat.mtimeNs) {
+          throw new PreservedStaleFile('destination changed during archive; recovery copy preserved');
+        }
+        fs.unlinkSync(candidate.destinationPath);
+        tx.archived.push({ operation: candidate, archivePath });
+        migration.archivedRetiredOperations.push(candidate);
+      } catch (error) {
+        tx.warnings.push(`Preserved retired managed conflict ${candidate.destinationPath}: ${error.message}`);
+      }
+      if (hooks.afterArchive) hooks.afterArchive(tx);
+    }
+  } catch (error) {
+    try { rollbackRetiredOperations(tx, plan); } catch (rollbackError) { error.rollbackError = rollbackError; }
+    migration.archivedRetiredOperations = [];
+    throw error;
+  }
+  migration.retirementWarnings = tx.warnings;
+  return tx;
+}
+
+function rollbackRetiredOperations(tx, plan) {
+  for (const entry of [...tx.archived].reverse()) {
+    const candidate = entry.operation;
+    assertWithinTrustedRoot(entry.archivePath, plan.targetRoot, 'restore retired managed archive');
+    assertWithinTrustedRoot(candidate.destinationPath, plan.targetRoot, 'restore retired managed file');
+    if (lstatOrNull(candidate.destinationPath)) throw new Error(`Rollback conflict preserved at ${candidate.destinationPath}`);
+    if (hashFileNoFollow(entry.archivePath).digest !== candidate.contentSha256) throw new Error('Rollback archive changed; preserved');
+    fs.linkSync(entry.archivePath, candidate.destinationPath);
+    fs.unlinkSync(entry.archivePath);
+  }
+}
+
+/* Legacy deletion retained as an uncalled compatibility implementation until
+ * its separate source retirement is reviewed. */
+function completeLegacyStaleOperationsReconciliation(migration, plan) {
   const removedPaths = [];
   const warnings = [];
   for (const candidate of (migration && migration.staleOperationCandidates) || []) {
@@ -283,6 +356,9 @@ function completeStaleOperationsReconciliation(migration, plan) {
 }
 
 module.exports = {
+  completeLegacyStaleOperationsReconciliation,
+  archiveRetiredOperations,
+  rollbackRetiredOperations,
   completeStaleOperationsReconciliation,
   describeStaleOperationsPreview,
   prepareStaleOperationsReconciliation,

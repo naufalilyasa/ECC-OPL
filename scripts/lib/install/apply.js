@@ -52,6 +52,8 @@ const {
   prepareExcludedPathsReconciliation,
 } = require('./excluded-paths-reconciliation');
 const {
+  archiveRetiredOperations,
+  rollbackRetiredOperations,
   completeStaleOperationsReconciliation,
   describeStaleOperationsPreview,
   prepareStaleOperationsReconciliation,
@@ -763,11 +765,17 @@ function previewInstallPlan(rawPlan) {
   const plan = withMcpMergeExclusions(rawPlan, parseDisabledMcpServers(process.env.ECC_DISABLED_MCPS));
   assertOpenCodeScriptBoundary(plan);
   assertOpenCodeHookDeactivationReady(plan);
-  const migration = prepareStaleOperationsReconciliation(
+  const migration = prepareHookConsentMigration(
     plan,
-    prepareHookConsentMigration(
+    prepareUserOwnedFileGuard(
       plan,
-      prepareUserOwnedFileGuard(plan, prepareClaudeSkillMigration(plan))
+      prepareStaleOperationsReconciliation(
+        plan,
+        prepareExcludedPathsReconciliation(
+          plan,
+          prepareClaudeSkillMigration(plan)
+        )
+      )
     )
   );
   const appliedPlan = {
@@ -836,13 +844,16 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
   assertOpenCodeLeaseCoverage(plan, dependencies.opencodeLease);
   const legacyActivation = inspectLegacyOpenCodeDeactivation(plan);
   const activationSnapshot = assertOpenCodeHookDeactivationReady(plan);
-  const migration = prepareStaleOperationsReconciliation(
+  const migration = prepareHookConsentMigration(
     plan,
-    prepareExcludedPathsReconciliation(
+    prepareUserOwnedFileGuard(
       plan,
-      prepareHookConsentMigration(
+      prepareStaleOperationsReconciliation(
         plan,
-        prepareUserOwnedFileGuard(plan, prepareClaudeSkillMigration(plan))
+        prepareExcludedPathsReconciliation(
+          plan,
+          prepareClaudeSkillMigration(plan)
+        )
       )
     )
   );
@@ -870,6 +881,7 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
     }
 
     let finalState;
+    let retirementTransaction;
     try {
       for (const operation of appliedPlan.operations) {
       assertSafeInstallOperation(appliedPlan, operation);
@@ -1005,6 +1017,7 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
       assertOpenCodeHookDeactivationReady(plan, { requireInactive: true });
       // Stale records leave only the successful final state; the bridge and
       // failure checkpoint above keep them so a failed install retains ownership.
+      retirementTransaction = archiveRetiredOperations(migration, appliedPlan, dependencies.retirementHooks);
       finalState = stateWithContentDigests(
         withoutStaleOperations(migration.finalState, migration),
         appliedPlan
@@ -1014,6 +1027,10 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
       }
       persistInstallState(plan.installStatePath, finalState);
     } catch (error) {
+      if (retirementTransaction) {
+        try { rollbackRetiredOperations(retirementTransaction, appliedPlan); }
+        catch (rollbackError) { error.rollbackError = rollbackError; }
+      }
       if (migration.requiresBridgeState) {
         try {
           // The bridge was committed before any writes. Refresh it with hashes of
