@@ -5,8 +5,10 @@
 The existing installer archives only the nine exact B6 retired source/destination mappings
 when the selected module previously owned an unchanged regular file with a recorded digest.
 Archives live under `<target-root>/.ecc-retired/<old-sha256>/<relative-path>.disabled`, outside
-the active script/plugin paths. Unknown stale paths, owner drift, unsafe paths and historical
-runtime markers retain their files and receipt records. Preview does not authorize live writes.
+the active script/plugin paths. B6 owner conflicts and historical runtime markers retain their
+files and receipt records. Other stale paths keep the existing verify-then-delete reconciliation
+contract: unchanged managed copies are deleted, modified/unverifiable files are preserved with
+warnings and legacy records removed. Preview does not authorize live writes.
 
 Retirement occurs before the successful receipt update. A receipt-write failure restores the
 scoped archived paths only; rollback refuses to overwrite a concurrent owner file and retains

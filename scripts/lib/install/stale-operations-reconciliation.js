@@ -101,7 +101,7 @@ function prepareStaleOperationsReconciliation(plan, migration) {
 function withoutStaleOperations(state, migration) {
   const { classifyMissingSource } = require('../retired-managed-sources');
   const legacy = ((migration && migration.staleOperationCandidates) || []).filter(op =>
-    classifyMissingSource(op.sourceRelativePath) === 'missing-source-files');
+    op && classifyMissingSource(op.sourceRelativePath) === 'missing-source-files');
   const staleDestinations = destinationKeys([...legacy, ...((migration && migration.archivedRetiredOperations) || [])]);
   if (!state || !Array.isArray(state.operations) || staleDestinations.size === 0) {
     return state;
@@ -124,7 +124,7 @@ function describeStaleOperationsPreview(migration) {
   }
   return [
     `${count} previously managed file(s) are no longer part of this install plan; `
-    + 'only exact B6-retired unchanged managed copies are archived; unknown paths and conflicts retain their records.',
+    + 'exact B6-retired unchanged managed copies are archived; other unchanged stale copies use existing verify-then-delete reconciliation and their records are removed. Owner drift is preserved with warnings under the existing legacy contract. Runtime markers remain tracked.',
     ...((migration && migration.staleOperationCandidates) || []).filter(op =>
       require('../retired-managed-sources').classifyMissingSource(op.sourceRelativePath) === 'retired-managed-source')
       .map(op => `Retirement preview: ${op.destinationPath} -> .ecc-retired/${op.contentSha256}/${op.sourceRelativePath}.disabled; apply rechecks ownership, exact mapping and hash; conflicts retained.`),
@@ -338,7 +338,7 @@ function rollbackRetiredOperations(tx, plan) {
     assertWithinTrustedRoot(entry.archivePath, plan.targetRoot, 'restore retired managed archive');
     assertWithinTrustedRoot(candidate.destinationPath, plan.targetRoot, 'restore retired managed file');
     if (lstatOrNull(candidate.destinationPath)) throw new Error(`Rollback conflict preserved at ${candidate.destinationPath}`);
-    if (hashFileNoFollow(entry.archivePath).digest !== candidate.contentSha256) throw new Error('Rollback archive changed; preserved');
+    if (hashFileNoFollow(entry.archivePath).digest !== candidate.contentSha256) throw new Error(`Rollback archive changed; preserved at ${entry.archivePath}`);
     fs.linkSync(entry.archivePath, candidate.destinationPath);
     fs.unlinkSync(entry.archivePath);
     } catch (error) { conflicts.push(error.message); }

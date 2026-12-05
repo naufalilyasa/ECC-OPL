@@ -1029,7 +1029,10 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
     } catch (error) {
       if (retirementTransaction) {
         try { rollbackRetiredOperations(retirementTransaction, appliedPlan); }
-        catch (rollbackError) { error.rollbackError = rollbackError; }
+        catch (rollbackError) {
+          error.rollbackError = rollbackError;
+          error.message += ` Retirement rollback incomplete: ${rollbackError.message}`;
+        }
       }
       if (migration.requiresBridgeState) {
         try {
