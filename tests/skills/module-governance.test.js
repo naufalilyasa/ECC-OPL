@@ -84,10 +84,11 @@ test('Codex module workflow is the canonical implementation', () => {
   );
 });
 
-test('standalone Pi carries the workflow and its delegated knowledge owners', () => {
-  for (const owner of OWNERS) {
-    assert.ok(fs.existsSync(path.join(ROOT, `pi/core/skills/${owner}/SKILL.md`)), owner);
-  }
+test('standalone Pi profile is retired and stays absent', () => {
+  assert.ok(
+    !fs.existsSync(path.join(ROOT, 'pi/core')),
+    'pi/core was retired; a generated profile must not reappear'
+  );
 });
 
 console.log(`\nPassed: ${passed}\nFailed: ${failed}`);

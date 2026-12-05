@@ -566,17 +566,6 @@
     "sql.js": "1.14.2",
     "zod": "4.6.7"
   },
-  "pi": {
-    "extensions": [
-      "./.pi/extensions/index.ts"
-    ],
-    "skills": [
-      "./skills"
-    ],
-    "prompts": [
-      "./commands"
-    ]
-  },
   "devDependencies": {
     "@eslint/js": "9.39.2",
     "@opencode-ai/plugin": "1.4.3",

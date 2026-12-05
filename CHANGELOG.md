@@ -19,6 +19,10 @@
 - Sensitive targets (`.env*`, keys and certificates, `credentials*`, `secrets.*`, `auth`/`security`/`payment(s)`/`billing`/`migrations` path segments, `.github/workflows/`) and files with more than one hard link get none of these allowances, judged on the path as written and its real location, and are gated in subagents too. `GATEGUARD_EXEMPT_GLOBS` still takes precedence.
 - Newly denied: a subagent's first touch of a sensitive or hard-linked file, and the first NotebookEdit of each notebook. Every other rule only removes denials and never returns an `allow` decision. See `skills/gateguard/SKILL.md`.
 
+### Removed
+
+- Retire the Pi secondary coding-agent harness. The generated `pi/` profile (213 files), `manifests/pi-core.json`, `scripts/build-pi-core.js`, `scripts/ci/pi-core-load-test.js`, and their tests are deleted; `package.json` no longer declares a `pi` manifest key; the `pi-core` CI job and the `pi/core` release-freshness check are removed; and the Pi row is gone from the harness adapter compliance matrix. `skills/`, `commands/`, Herdr, OpenCode, AGY, and ECC2 are unchanged.
+
 ### Fixed
 
 - Context-size detection keeps a complete usage record at the start of the transcript tail, so a boundary-aligned record still triggers the strategic-compact reminder. Partial records remain excluded.

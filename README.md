@@ -816,7 +816,7 @@ The `ito-compute-cli` package is currently unpublished. Build it locally from th
 Current release: **2.2.3** (2026-10-01). Highlights of the 2.2 line:
 
 - Guided, manifest-driven setup across Claude Code, Codex, and Kimi Code, with install-state ownership, doctor, repair, and uninstall.
-- Native Antigravity install, a thin Pi adapter, and the packed-artifact release gate tested on Linux, macOS, and Windows.
+- Native Antigravity install and the packed-artifact release gate tested on Linux, macOS, and Windows.
 - Plan Canvas browser review, the unified memory vault (`ecc memory`), and the Itô compute skill family.
 
 Full history: [CHANGELOG.md](CHANGELOG.md). Per-release notes and evidence live under [docs/releases/](docs/releases/).

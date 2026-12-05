@@ -4,7 +4,7 @@
 
 A generic `/database-review` Lead Orchestrator command with 6 phases: fail-closed engine/ORM detection → change scoping → engine-specific review via dispatch to existing ECC skills → business naming & domain-fit review (the differentiator vs. plain SQL linters) → migration safety → structured report. The existing PostgreSQL-hardwired `database-reviewer` agent is generalized into a modular engine dispatcher, and two new skills (`mongodb-patterns`, `dynamodb-patterns`) close the verified NoSQL gap. Authoritative source: `docs/research/database-review-command.md`.
 
-Effort: Medium (1–2 days). Owner decisions taken (this session): defer prose translations of the agent's 7 locale copies; leave `manifests/pi-core.json` / `pi/core/` untouched; mirror the command + prompt into `~/.config/opencode/`.
+Effort: Medium (1–2 days). Owner decisions taken (this session): defer prose translations of the agent's 7 locale copies; leave `manifests/pi-core.json` / `pi/core/` untouched at the time (both were later removed with the Pi harness retirement); mirror the command + prompt into `~/.config/opencode/`.
 
 ## Requirements
 
@@ -57,7 +57,7 @@ docs/zh-CN/README.md, docs/zh-CN/AGENTS.md,
 ```
 
 ### Deliberately NOT touched (owner decision, this session)
-- `manifests/pi-core.json` and `pi/core/` — new command + skills are simply absent from the portable bundle. `scripts/build-pi-core.js` only validates that manifest-referenced files exist; unclassified is legal, so there is no CI drift. Upgrade path when portability is wanted: add to `commands.exclude` / `skills.include`, then `node scripts/build-pi-core.js` and commit the regenerated `pi/core`.
+- `manifests/pi-core.json` and `pi/core/` — new command + skills were simply absent from the portable bundle. `scripts/build-pi-core.js` only validated that manifest-referenced files exist; unclassified was legal, so there was no CI drift. Obsolete: the Pi harness, its manifest, and its generator were retired, so there is no portable bundle to update.
 - Prose of the 7 locale agent copies `docs/{es,ja-JP,ko-KR,pt-BR,tr,zh-CN,zh-TW}/agents/database-reviewer.md`. `tests/ci/locale-agent-frontmatter.test.js` compares only `name`/`model`/`tools`, which stay byte-identical (`database-reviewer` / `sonnet` / `Read, Grep, Glob, Bash`), so deferral is test-safe.
 - `skills/` translation mirrors, `.opencode/MIGRATION.md`, `.opencode/README.md`, `.opencode/instructions/INSTRUCTIONS.md` agent-table prose (cosmetic, follow-up).
 
@@ -146,7 +146,7 @@ Tool change rationale: canonical frontmatter is `Read, Grep, Glob, Bash`; resear
     - Verify: `npm run catalog:check`.
 18. **`npm run command-registry:write`** (`scripts/ci/generate-command-registry.js`) — regenerates `docs/COMMAND-REGISTRY.json` (totalCommands 99; new entry with `primaryAgents: ["database-reviewer"]` and the dispatched skills).
     - Verify: `npm run command-registry:check`; inspect the new entry.
-19. **Confirm no pi/core drift**: `git status --porcelain pi/core manifests/pi-core.json` must be empty (we deliberately did not touch them).
+19. ~~**Confirm no pi/core drift**~~: obsolete — the Pi profile, its manifest, and the generator were retired, so there is no portable bundle to keep in sync.
 
 ### Phase 7 — Docs rows
 20. **`COMMANDS-QUICK-REF.md`**: add a `/database-review` row in the Code Review section (next to `/code-review` / `/issue-review`). Do not "fix" the stale header count (out of scope).
@@ -187,7 +187,7 @@ Tool change rationale: canonical frontmatter is `Read, Grep, Glob, Bash`; resear
 - [ ] `agents/database-reviewer.md` is a multi-engine dispatcher with unchanged frontmatter; `.opencode/prompts/agents/database-reviewer.txt` mirrors it; the OpenCode agent entry has no `model` and read-only tools; `node tests/opencode-config.test.js` passes.
 - [ ] `skills/mongodb-patterns/` and `skills/dynamodb-patterns/` exist, validate (`validate-skills.js`), and have Codex copies passing `tests/ci/codex-skill-surface.test.js`; both are in `package.json` files[] and the `database` install module.
 - [ ] `npm run catalog:check` and `npm run command-registry:check` pass with counts 320 skills / 99 commands; `docs/COMMAND-REGISTRY.json` contains the new entry with `primaryAgents: ["database-reviewer"]`.
-- [ ] `git status --porcelain pi/core manifests/pi-core.json` is empty (portable bundle untouched, no CI drift).
+- [x] ~~`git status --porcelain pi/core manifests/pi-core.json` is empty~~ — obsolete: the Pi profile and generator were retired.
 - [ ] Fixture A produces a correct engine matrix with file:line evidence; fixture B asks the user instead of defaulting to Postgres; fixture C detects the ORM/config stack.
 - [ ] The naming fixture yields a sourced Rename Proposal Table, respects an already-consistent local convention, flags reserved words, and modifies no files.
 - [ ] Planted per-engine findings are reported with file:line and severity; unsupported findings are downgraded; Cassandra/Firestore/Neo4j appear only under `out_of_scope`.

@@ -38,7 +38,7 @@
 2. `.opencode/opencode.json`: entri `command` (template `{file:commands/database-review.md}\n\n$ARGUMENTS`) + modifikasi entri `agent` `database-reviewer` (prompt + tools)
 3. `.opencode/prompts/agents/database-reviewer.txt` (prompt aktif OpenCode)
 4. `agent.yaml` (commands array, alphabetical — ditegakkan `tests/ci/agent-yaml-surface.test.js`)
-5. `manifests/pi-core.json` (kategorisasi command aktif/excluded)
+5. ~~`manifests/pi-core.json` (kategorisasi command aktif/excluded)~~ — dihapus bersama pensiunnya harness Pi
 6. `npm run catalog:sync` + `npm run command-registry:write` (counts + registry)
 7. `COMMANDS-QUICK-REF.md` + `docs/COMMAND-AGENT-MAP.md`
 8. `.opencode/opencode.json` **tidak boleh** memuat field `model` (ditegakkan `tests/opencode-config.test.js`) — pin model hidup di `~/.config/opencode/opencode.jsonc`
