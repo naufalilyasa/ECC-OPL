@@ -98,7 +98,11 @@ const CANONICAL_CLI_AGENT_TOOLS = Object.freeze({
   'code-simplifier': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name'],
   'doc-updater': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name'],
   'e2e-runner': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
-  build: ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  // Build dispatches high-risk findings to a specialist (security-reviewer,
+  // code-reviewer, architect) before remediating, per the build prompt's
+  // risk-based routing contract, so it needs subagent delegation. It never
+  // publishes and keeps full edit/run for the fix itself.
+  build: ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command', 'invoke_subagent'],
   // Build/error resolvers must edit and run the failing build.
   'build-error-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
   'cpp-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],

@@ -553,6 +553,7 @@ test('implementation role projection receives its supported mutation and command
   );
   assert.deepStrictEqual(build.tools, [
     'read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command',
+    'invoke_subagent',
   ]);
   const tdd = yaml.load(
     adaptAntigravityPromptToAgent('tdd prompt\n', '/tmp/agents/opl-tdd-guide/agent.md')
