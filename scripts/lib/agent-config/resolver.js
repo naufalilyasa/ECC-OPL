@@ -95,12 +95,24 @@ function applyFields(target, fields, layer, file, sources, role = null) {
   }
 }
 
-function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd(), env = process.env } = {}) {
+function agentConfigPaths({ homeDir = os.homedir(), projectRoot = process.cwd(), env = process.env } = {}) {
   if (env.XDG_CONFIG_HOME && !path.isAbsolute(env.XDG_CONFIG_HOME)) {
     throw new AgentConfigError('CONFIG_HOME_INVALID', 'XDG_CONFIG_HOME must be an absolute path.', { path: '/XDG_CONFIG_HOME' });
   }
-  const globalPath = path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'ecc-opl', 'config.jsonc');
-  const projectPath = path.join(projectRoot, '.ecc-opl', 'config.jsonc');
+  const globalRoot = path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'ecc-opl');
+  const projectDir = path.join(projectRoot, '.ecc-opl');
+  return {
+    globalRoot,
+    globalPath: path.join(globalRoot, 'config.jsonc'),
+    projectRoot: projectDir,
+    projectPath: path.join(projectDir, 'config.jsonc'),
+  };
+}
+
+function loadAgentConfig({ homeDir = os.homedir(), projectRoot = process.cwd(), env = process.env } = {}) {
+  const paths = agentConfigPaths({ homeDir, projectRoot, env });
+  const globalPath = paths.globalPath;
+  const projectPath = paths.projectPath;
   const globalConfig = readConfigFile(globalPath);
   const projectConfig = readConfigFile(projectPath);
   const sources = FIELDS.map(field => ({ layer: 'builtin', path: null, field }));
@@ -187,6 +199,8 @@ function resolveAgentConfig({
 
 module.exports = {
   AgentConfigError,
+  RUNTIMES,
+  agentConfigPaths,
   loadAgentConfig,
   resolveAgentConfig,
   validateAgentConfig,
