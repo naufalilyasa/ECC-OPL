@@ -17,6 +17,27 @@ copy upgrades retain the existing installer checkpoint semantics; this is not a 
 transaction or a universal crash-recovery guarantee. Participating writers must respect existing
 locks; filesystem revalidation is not an atomic CAS against arbitrary nonparticipating editors.
 
+### Recovery, preview and archive retention
+
+Recovery is receipt-driven and never inferred from archive existence alone. A crash after the
+exclusive link but before unlink is recovered only when the destination and archive are the same
+inode with the recorded digest. A crash after unlink but before the receipt commit is recovered
+only when the existing archive matches the recorded digest and the exact retired source mapping.
+A recreated owner path, a conflicting archive, an unsafe/symlinked path or an unverifiable record
+fails closed: the live bytes, archive bytes and receipt record are retained. A successful
+retirement whose destination is already absent and unarchived removes only the stale record.
+
+The dry-run preview emits structured conditional effects with full destination/archive paths,
+validated digests, recheck assumptions and the predicted receipt disposition. `statePreview`
+remains conservative until apply verifies the effects. Human output separates archived retired
+paths from legacy removed paths. Rollback attempts every archived entry and reports every
+conflict in the operator-facing error, including the archive path when bytes changed.
+
+Archives under `.ecc-retired/` are retained indefinitely and are never pruned automatically.
+Remove an archive manually only after reviewing its bytes and confirming no rollback is needed.
+No whole-install transactional rewrite, arbitrary-editor CAS or universal crash consistency is
+claimed.
+
 This source candidate implements bounded remediation policy, semantic evidence guidance,
 canonical configuration diagnostics and exact B6 missing-source classification. It does not
 authorize installation to an owner root. File delivery is distinct from observed host adoption.

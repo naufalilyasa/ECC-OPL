@@ -53,6 +53,7 @@ const {
 } = require('./excluded-paths-reconciliation');
 const {
   archiveRetiredOperations,
+  buildStaleOperationEffects,
   rollbackRetiredOperations,
   completeStaleOperationsReconciliation,
   describeStaleOperationsPreview,
@@ -792,11 +793,12 @@ function previewInstallPlan(rawPlan) {
     plannedOperations: [...plan.operations],
     operations: migration.appliedOperations,
     skippedOperations: migration.skippedOperations,
+    staleOperationsPreview: buildStaleOperationEffects(migration, plan),
     warnings: [
       ...(Array.isArray(plan.warnings) ? plan.warnings : []),
       ...migration.warnings,
       ...hookConsentWarnings,
-      ...describeStaleOperationsPreview(migration),
+      ...describeStaleOperationsPreview(migration, plan),
     ],
     applied: false,
   };
@@ -1118,10 +1120,14 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
   }
 
   let stalePathsRemoved = [];
+  let staleArchivedPaths = [];
+  let reconciliationEffects = [];
   let stalePathsWarnings = [];
   try {
     const staleReconciliation = completeStaleOperationsReconciliation(migration, appliedPlan);
     stalePathsRemoved = staleReconciliation.removedPaths;
+    staleArchivedPaths = staleReconciliation.archivedPaths;
+    reconciliationEffects = staleReconciliation.effects;
     stalePathsWarnings = staleReconciliation.warnings;
   } catch (error) {
     stalePathsWarnings = [
@@ -1137,6 +1143,8 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
       skippedOperations: migration.skippedOperations,
       reconciledExcludedPaths: excludedPathsRemoved,
       reconciledStalePaths: stalePathsRemoved,
+      reconciledArchivedPaths: staleArchivedPaths,
+      reconciliationEffects,
       warnings: [
         ...(Array.isArray(plan.warnings) ? plan.warnings : []),
         ...migration.warnings,

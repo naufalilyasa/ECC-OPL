@@ -133,6 +133,13 @@ function printHumanPlan(plan, dryRun) {
     }
   }
 
+  if (Array.isArray(plan.reconciledArchivedPaths) && plan.reconciledArchivedPaths.length > 0) {
+    console.log('\nArchived retired managed files:');
+    for (const archived of plan.reconciledArchivedPaths) {
+      console.log(`- archived ${archived.destinationPath} -> ${archived.archivePath}`);
+    }
+  }
+
   if (Array.isArray(plan.reconciledStalePaths) && plan.reconciledStalePaths.length > 0) {
     console.log('\nRemoved files no longer in the install plan:');
     for (const removedPath of plan.reconciledStalePaths) {
