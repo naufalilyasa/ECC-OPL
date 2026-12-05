@@ -1,16 +1,24 @@
 /**
  * ECC Plugins for OpenCode
  *
- * This module exports all ECC plugins for OpenCode integration.
- * Plugins provide hook-based automation that mirrors Claude Code's hook system
- * while taking advantage of OpenCode's more sophisticated 20+ event types.
+ * RETIRED v1 hook surface. This module previously re-exported the OpenCode v1
+ * `ECCHooksPlugin` factory from `./ecc-hooks.ts`. OpenCode 2.x replaced the v1
+ * hook-function plugin API with the Plugin Events API, and the v1 shape is
+ * rejected at startup with
+ * `PluginModule.LoadError: Plugin must export a default definition with an id
+ * and an effect or setup function`.
  *
- * Note: this plugin targets the OpenCode v1 Plugin API. OpenCode v2 replaced
- * hooks with the Plugin Events API, so `"plugin": []` in opencode.json keeps it
- * unloaded at runtime; the module is retained for the v1 contract and build.
+ * The v1 implementation (`ecc-hooks.ts`) and the custom tools it registered
+ * (`../tools/*`, backed by `plugins/lib/changed-files-store.ts`) are retired and
+ * deleted. OpenCode auto-loads every `*.ts` under `.opencode/plugins/`, so this
+ * entry is kept as a V2-valid no-op definition rather than removed outright:
+ * that keeps the published `ecc-universal` package entry (`dist/index.js`,
+ * `./plugins` export) resolvable and keeps the installer's plugin-disable
+ * machinery (`scripts/lib/install/hook-consent.js`) working, while contributing
+ * zero hooks and zero tools at runtime.
+ *
+ * The retained, V2-native `workflow-gate.ts` plugin is unaffected and continues
+ * to load and enforce.
  */
 
-export { ECCHooksPlugin, default } from "./ecc-hooks.ts"
-
-// Re-export for named imports
-export * from "./ecc-hooks.ts"
+export default { id: "ecc-hooks", setup() {} }
