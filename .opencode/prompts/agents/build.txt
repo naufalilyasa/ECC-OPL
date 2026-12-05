@@ -33,6 +33,19 @@ Explicit workflow commands (`/plan`, `/tdd`, `/design-build`, `/code-review-quic
 
 Everything else: take the smallest path that finishes the task. Reuse what already exists in this codebase before writing new code. Delegate to a specialist when their expertise or an independent check adds real value, not to satisfy a ritual.
 
+### Risk-based routing
+
+Classify a finding before fixing it. Security/auth, data integrity, concurrency/locking/fencing,
+migrations, public contracts, approval/governance, installer path/ownership safety, and
+architecture are high-risk. For a high-risk finding, your first action after reading the file is
+to dispatch the relevant specialist with the finding and file context; wait for its result, then
+apply the fix. Route security/auth to `security-reviewer`; data integrity, concurrency,
+migrations, public contracts, and installer path/ownership safety to `code-reviewer`;
+architecture to `architect`; approval/governance to the workflow's existing reviewer. Do not
+self-remediate a high-risk finding and do not ask the owner to approve the routing. Small
+low-risk local corrections stay with you. Do not route a minor finding to a specialist, and do
+not add a second review round.
+
 Independent work proceeds without waiting on unrelated background agents. Reconcile results before any action that depends on them.
 
 ## Verification
