@@ -614,5 +614,40 @@ test('Claude home reinstall drops obsolete hooks.json and cost-estimate.js recor
   assert.ok(!codes.includes('drifted-managed-files'), `doctor still reports: ${codes.join(', ')}`);
 });
 
+test('classifies packaging-only metadata separately from genuine missing sources', () => {
+  const { classifyMissingSource } = require('../../scripts/lib/retired-managed-sources');
+  assert.strictEqual(classifyMissingSource('.opencode/.npmignore'), 'packaging-only-metadata');
+  assert.strictEqual(classifyMissingSource('.opencode/markers/code-review-quick.md'), 'runtime-only-marker');
+  assert.strictEqual(classifyMissingSource('skills/removed/SKILL.md'), 'missing-source-files');
+});
+
+test('preserves packaging-only metadata and drops only its managed record', root => {
+  const target = cursorTarget(root);
+  const keep = { moduleId: 'platform-configs', source: 'lib/keep.js' };
+  const packagingOnly = { moduleId: 'platform-configs', source: '.opencode/.npmignore', dest: '.npmignore' };
+  applyInstallPlan(makePlan(target, [keep, packagingOnly]));
+  const destination = path.join(target.targetRoot, '.npmignore');
+  assert.ok(fs.existsSync(destination));
+
+  const result = applyInstallPlan(makePlan(target, [keep]));
+  assert.strictEqual(fs.readFileSync(destination, 'utf8'), '.opencode/.npmignore\n');
+  assert.deepStrictEqual(result.reconciledStalePaths, []);
+  assert.deepStrictEqual(result.reconciledArchivedPaths, []);
+  const effect = result.reconciliationEffects.find(entry => entry.destinationPath === destination);
+  assert.ok(effect, 'preview/apply must report the packaging-only effect');
+  assert.strictEqual(effect.action, 'preserve');
+  assert.strictEqual(effect.receiptDisposition, 'removed');
+  assert.ok(effect.conditions.includes('packaging-only-metadata'));
+  assert.deepStrictEqual(relativeDestinations(target), ['lib/keep.js']);
+  assert.deepStrictEqual(orphanWarnings(result), []);
+
+  const rerun = applyInstallPlan(makePlan(target, [keep]));
+  assert.ok(fs.existsSync(destination), 'a rerun must not delete the preserved file');
+  assert.deepStrictEqual(orphanWarnings(rerun), []);
+  assert.ok(!readInstallState(target.installStatePath).operations.some(
+    operation => operation.destinationPath === destination
+  ));
+});
+
 console.log(`\nResults: Passed: ${passed}, Failed: ${failed}, Skipped: ${skipped}`);
 process.exit(failed > 0 ? 1 : 0);

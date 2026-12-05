@@ -9,6 +9,7 @@ const { getInstallTargetAdapter } = require('../install-targets/registry');
 const { resolveInvocationEnvironment } = require('../invocation-environment');
 const { disableUnselectedOpenCodeHooks } = require('./hook-consent');
 const { readHooksConfig } = require('../hooks-config');
+const { isPackagingOnlySource } = require('../packaging-only-sources');
 const {
   materializeManagedHooks,
 } = require('./claude-settings');
@@ -246,6 +247,10 @@ function isSelectedAntigravityLegacyRule(operation, ruleLanguages) {
   return namespace === 'common' || ruleLanguages.includes(namespace);
 }
 
+function isMaterializedInstallOperation(operation) {
+  return !isPackagingOnlySource(operation.sourceRelativePath);
+}
+
 function dedupeCopyFileOperations(operations) {
   // A `copy-file` operation fully overwrites its destination, so when several
   // of them target the same path (e.g. a generic `commands/<name>.md` shadowed
@@ -304,7 +309,7 @@ function createManifestInstallPlan(options = {}) {
   const adapter = getInstallTargetAdapter(target);
   const materializedOperations = plan.operations.flatMap(operation => (
     materializeScaffoldOperation(sourceRoot, operation)
-  )).map(operation => {
+  )).filter(isMaterializedInstallOperation).map(operation => {
     // Persist this projection so install, doctor and repair compare the same
     // native component names rather than restoring plugin-only references.
     if (['claude', 'claude-project'].includes(target)

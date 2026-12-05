@@ -134,6 +134,7 @@
     "scripts/observability-readiness.js",
     "scripts/operator-readiness-dashboard.js",
     "scripts/platform-audit.js",
+    "scripts/preflight-plan.js",
     "scripts/preview-pack-smoke.js",
     "scripts/release-approval-gate.js",
     "scripts/release-video-suite.js",
@@ -503,7 +504,12 @@
     "skills/conventional-commit-review/",
     "skills/brownfield-retrospective/",
     "skills/performance-audit/",
-    "skills/agent-runtime-gateway-smoke-test/"
+    "skills/agent-runtime-gateway-smoke-test/",
+    "skills/better-typography/",
+    "skills/design-build/",
+    "skills/typography-system/",
+    "skills/ux-typography/",
+    "skills/workflow-state/"
   ],
   "bin": {
     "ecc": "scripts/ecc.js",

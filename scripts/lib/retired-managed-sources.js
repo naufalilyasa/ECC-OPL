@@ -1,5 +1,7 @@
 'use strict';
 
+const { isPackagingOnlySource } = require('./packaging-only-sources');
+
 // Exact files removed by B6 commit 957b4fe6; not a prefix-based missing-file exemption.
 const RETIRED = new Set([
   'scripts/lib/install-targets/adal-project.js',
@@ -15,6 +17,7 @@ const RETIRED = new Set([
 
 function classifyMissingSource(relative) {
   if (RETIRED.has(relative)) return 'retired-managed-source';
+  if (isPackagingOnlySource(relative)) return 'packaging-only-metadata';
   if (relative === '.opencode/markers/code-review-quick.md') return 'runtime-only-marker';
   return 'missing-source-files';
 }

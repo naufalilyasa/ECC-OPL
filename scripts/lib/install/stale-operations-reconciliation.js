@@ -121,10 +121,14 @@ function prepareStaleOperationsReconciliation(plan, migration) {
 }
 
 function withoutStaleOperations(state, migration) {
-  const legacy = ((migration && migration.staleOperationCandidates) || []).filter(op =>
+  const candidates = (migration && migration.staleOperationCandidates) || [];
+  const legacy = candidates.filter(op =>
     op && classifyMissingSource(op.sourceRelativePath) === 'missing-source-files');
+  const packagingOnly = candidates.filter(op =>
+    op && classifyMissingSource(op.sourceRelativePath) === 'packaging-only-metadata');
   const staleDestinations = destinationKeys([
     ...legacy,
+    ...packagingOnly,
     ...((migration && migration.archivedRetiredOperations) || []),
   ]);
   if (!state || !Array.isArray(state.operations) || staleDestinations.size === 0) {
@@ -337,6 +341,19 @@ function describeRuntimeMarkerEffect(candidate) {
   });
 }
 
+// npm never packs `.npmignore`, so a package-based plan cannot carry it. The
+// installed copy is packaging metadata, not a capability: preserve the bytes
+// and drop only the managed record so doctor stays clean and no generic
+// verify-then-delete path can remove a file the package excluded.
+function describePackagingOnlyMetadataEffect(candidate) {
+  return baseEffect(candidate, 'preserve', {
+    receiptDisposition: 'removed',
+    conditions: ['packaging-only-metadata', 'installed-copy-preserved'],
+    recheck: 'Apply revalidates containment but does not delete the installed copy; the managed record is dropped.',
+    reason: 'packaging-only metadata is not delivered by npm; the installed copy is preserved',
+  });
+}
+
 function buildStaleOperationEffects(migration, plan) {
   const candidates = (migration && migration.staleOperationCandidates) || [];
   if (!plan || !plan.targetRoot) {
@@ -346,6 +363,9 @@ function buildStaleOperationEffects(migration, plan) {
     const classification = classifyMissingSource(candidate.sourceRelativePath);
     if (classification === 'retired-managed-source') {
       return inspectRetirementCandidate(candidate, plan).effect;
+    }
+    if (classification === 'packaging-only-metadata') {
+      return describePackagingOnlyMetadataEffect(candidate);
     }
     if (classification === 'runtime-only-marker') {
       return describeRuntimeMarkerEffect(candidate);
@@ -380,6 +400,8 @@ function describeStaleOperationsPreview(migration, plan) {
       lines.push(`Retirement preview: ${destination} is already absent; apply removes the record.`);
     } else if (effect.action === 'runtime-marker') {
       lines.push(`Runtime marker ${destination} remains tracked; no file or record is removed.`);
+    } else if (Array.isArray(effect.conditions) && effect.conditions.includes('packaging-only-metadata')) {
+      lines.push(`Packaging-only metadata ${destination} is preserved; its managed record is dropped because npm never delivers .npmignore bytes.`);
     } else if (effect.action === 'delete') {
       lines.push(`Stale preview: ${destination} is unchanged and will be deleted under the existing verify-then-delete contract; its record is removed.`);
     } else {
@@ -843,7 +865,8 @@ function orderEffectsForCandidates(effects, candidates) {
 
 function completeStaleOperationsReconciliation(migration, plan) {
   // Retirement is committed before the receipt by archiveRetiredOperations.
-  // Legacy deletion owns only non-B6 stale paths; runtime markers stay tracked.
+  // Legacy deletion owns only non-B6 stale paths; runtime markers stay tracked;
+  // packaging-only metadata keeps its bytes and drops only the record.
   const candidates = (migration && migration.staleOperationCandidates) || [];
   const legacyCandidates = candidates.filter(op =>
     op && classifyMissingSource(op.sourceRelativePath) === 'missing-source-files');
@@ -852,6 +875,9 @@ function completeStaleOperationsReconciliation(migration, plan) {
     plan
   );
   const retirementEffects = (migration && migration.retirementEffects) || [];
+  const packagingOnlyEffects = candidates
+    .filter(op => op && classifyMissingSource(op.sourceRelativePath) === 'packaging-only-metadata')
+    .map(op => describePackagingOnlyMetadataEffect(op));
   const markerEffects = candidates
     .filter(op => op && classifyMissingSource(op.sourceRelativePath) === 'runtime-only-marker')
     .map(op => describeRuntimeMarkerEffect(op));
@@ -866,7 +892,7 @@ function completeStaleOperationsReconciliation(migration, plan) {
     removedPaths: legacy.removedPaths,
     archivedPaths,
     effects: orderEffectsForCandidates(
-      [...retirementEffects, ...legacy.effects, ...markerEffects],
+      [...retirementEffects, ...packagingOnlyEffects, ...legacy.effects, ...markerEffects],
       candidates
     ),
     warnings: [...legacy.warnings, ...((migration && migration.retirementWarnings) || [])],

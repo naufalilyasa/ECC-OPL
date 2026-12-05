@@ -1171,10 +1171,12 @@ function collectOperationHealthIssues(record, context, state, issues) {
       groups.get(code).push(entry.sourcePath);
     }
     for (const [code, paths] of groups) {
-      issues.push(buildIssue(code === 'missing-source-files' ? 'error' : 'warning', code,
-        code === 'missing-source-files'
-          ? `${paths.length} genuine missing source file(s); restore the source package before repair`
-          : `${paths.length} ${code}; installed files and receipt retained; retirement requires exact approval`, { paths }));
+      const message = code === 'missing-source-files'
+        ? `${paths.length} genuine missing source file(s); restore the source package before repair`
+        : code === 'packaging-only-metadata'
+          ? `${paths.length} packaging-only metadata file(s) are not delivered by npm; the installed copies are preserved and their managed records are dropped on the next apply`
+          : `${paths.length} ${code}; installed files and receipt retained; retirement requires exact approval`;
+      issues.push(buildIssue(code === 'missing-source-files' ? 'error' : 'warning', code, message, { paths }));
     }
   }
 
