@@ -5,7 +5,6 @@ const fs = require('fs');
 const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const legacyShimsDir = path.join(repoRoot, 'legacy-command-shims', 'commands');
 
 let passed = 0;
 let failed = 0;
@@ -105,27 +104,14 @@ test('workspace legacy import rules block raw private context', () => {
   }
 });
 
-test('legacy command shims remain classified as an opt-in archive', () => {
+test('B1 legacy command shims are retired and cannot silently return', () => {
   const source = read('docs/legacy-artifact-inventory.md');
-  const readme = read('legacy-command-shims/README.md');
+  const shimDir = path.join(repoRoot, 'legacy-command-shims');
 
-  assert.ok(source.includes('legacy-command-shims/'));
-  assert.ok(source.includes('Archive/no-action'));
-  assert.ok(readme.includes('no longer loaded by the default plugin command surface'));
-  assert.ok(readme.includes('short-term migration compatibility'));
-});
-
-test('legacy command shim table tracks the current archive contents', () => {
-  const source = read('docs/legacy-artifact-inventory.md');
-  const shims = fs.readdirSync(legacyShimsDir)
-    .filter(fileName => fileName.endsWith('.md'))
-    .sort();
-
-  assert.strictEqual(shims.length, 12);
-
-  for (const shim of shims) {
-    assert.ok(source.includes(`\`${shim}\``), `Missing legacy shim ${shim}`);
-  }
+  assert.ok(!fs.existsSync(shimDir), 'legacy-command-shims/ must stay absent');
+  assert.ok(source.includes('Retired (B1)'));
+  assert.ok(source.includes('Do not recreate'));
+  assert.ok(source.includes('Retired command shims (B1)'));
 });
 
 test('stale salvage backlog records the remaining manual-review tail', () => {

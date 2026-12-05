@@ -531,7 +531,7 @@ mkdir -p ~/.claude/commands
 cp commands/*.md ~/.claude/commands/
 ```
 
-Retired shims live in `legacy-command-shims/`. Copy individual files from there only if you still need old names such as `/tdd`.
+Retired short-name shims were removed in the B1 lean-repository change. Use the maintained skill or command instead; the archive is not recreated.
 
 </details>
 
@@ -722,7 +722,7 @@ Skills are the canonical workflow surface; maintained slash entries stay availab
 <details>
 <summary><strong>Common workflows</strong></summary>
 
-Slash forms below are shown where they remain part of the maintained command surface. The `legacy-command-shims/` archive holds retired short-name shims and is opt-in only.
+Slash forms below are shown where they remain part of the maintained command surface. The retired short-name shim archive was removed in B1; use the maintained command surface.
 
 **Starting a new feature:**
 ```
@@ -839,7 +839,6 @@ ECC/
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
 |   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
-|-- legacy-command-shims/   # Opt-in archive for retired short-name shims
 |   |-- tdd.md              # /tdd - Prefer the tdd-workflow skill
 |   |-- e2e.md              # /e2e - Prefer the e2e-testing skill
 |   |-- eval.md             # /eval - Prefer the eval-harness skill
@@ -978,7 +977,6 @@ ECC/
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
 |   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
-|-- legacy-command-shims/   # Opt-in archive for retired short-name shims
 |   |-- tdd.md              # /tdd - Prefer the tdd-workflow skill
 |   |-- e2e.md              # /e2e - Prefer the e2e-testing skill
 |   |-- eval.md             # /eval - Prefer the eval-harness skill
@@ -1032,7 +1030,7 @@ You are a senior code reviewer...
 
 ### Skills
 
-Skills are the primary workflow surface. They can be invoked directly, suggested automatically, and reused by agents. ECC still ships maintained `commands/` during migration, while retired short-name shims live under `legacy-command-shims/` for explicit opt-in only. New workflow development should land in `skills/` first.
+Skills are the primary workflow surface. They can be invoked directly, suggested automatically, and reused by agents. ECC still ships maintained `commands/` during migration. The retired short-name shim archive was removed in B1. New workflow development should land in `skills/` first.
 
 ```markdown
 # TDD Workflow

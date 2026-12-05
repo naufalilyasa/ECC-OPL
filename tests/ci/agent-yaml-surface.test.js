@@ -12,7 +12,6 @@ const AGENT_YAML_PATH = path.join(REPO_ROOT, 'agent.yaml');
 const COMMANDS_DIR = path.join(REPO_ROOT, 'commands');
 const SKILLS_DIR = path.join(REPO_ROOT, 'skills');
 const CODEX_SKILLS_DIR = path.join(REPO_ROOT, '.agents', 'skills');
-const LEGACY_COMMANDS_DIR = path.join(REPO_ROOT, 'legacy-command-shims', 'commands');
 
 const RETIRED_LEGACY_SHIMS = [
   'agent-sort',
@@ -100,13 +99,9 @@ function run() {
     assert.deepStrictEqual(defaultShimCommands, []);
   })) passed++; else failed++;
 
-  if (test('retired legacy slash-entry shims remain available from the opt-in archive', () => {
-    const archivedCommands = fs.readdirSync(LEGACY_COMMANDS_DIR)
-      .filter(file => file.endsWith('.md'))
-      .map(file => path.basename(file, '.md'))
-      .sort();
-
-    assert.deepStrictEqual(archivedCommands, RETIRED_LEGACY_SHIMS);
+  if (test('retired legacy slash-entry shim archive is absent', () => {
+    assert.ok(!fs.existsSync(path.join(REPO_ROOT, 'legacy-command-shims')),
+      'the B1 shim archive must stay retired');
   })) passed++; else failed++;
 
   if (test('canonical Anthropic skills are not re-bundled in active ECC skill surfaces', () => {
