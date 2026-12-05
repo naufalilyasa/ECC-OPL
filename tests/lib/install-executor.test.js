@@ -23,7 +23,8 @@ const { applyInstallPlan: applyInstallPlanDirect } = require('../../scripts/lib/
 const { normalizeInstallRequest } = require('../../scripts/lib/install/request');
 const { createInstallPlanFromRequest } = require('../../scripts/lib/install/runtime');
 const { getDisabledOpenCodePluginContent, withHookConsent } = require('../../scripts/lib/install/hook-consent');
-const { repairInstalledStates, uninstallInstalledStates } = require('../../scripts/lib/install-lifecycle');
+const { createInstallState, writeInstallState } = require('../../scripts/lib/install-state');
+const { buildDoctorReport, repairInstalledStates, uninstallInstalledStates } = require('../../scripts/lib/install-lifecycle');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -54,7 +55,7 @@ function operationFor(plan, suffix) {
 }
 
 const INERT_OPENCODE_PLUGIN = getDisabledOpenCodePluginContent();
-const OPENCODE_ENTRYPOINTS = ['ecc-hooks.ts', 'index.ts'];
+const OPENCODE_ENTRYPOINTS = ['workflow-gate.ts', 'index.ts'];
 
 function snapshotFiles(root) {
   const entries = [];
@@ -841,109 +842,88 @@ function runTests() {
     }
   })) passed++; else failed++;
 
-  if (test('OpenCode pre-fix managed sources upgrade on repair and uninstall preserves user changes', () => {
-    const tempDir = createTempDir('install-executor-opencode-upgrade-');
+  if (test('OpenCode retired tool sources are classified and preserved instead of re-planned', () => {
+    const homeDir = createTempDir('install-executor-opencode-retired-tools-');
     try {
-      const sourceRoot = path.join(tempDir, 'source');
-      writeManifestSourceFixture(sourceRoot);
-      const modulesPath = path.join(sourceRoot, 'manifests', 'install-modules.json');
-      const manifest = JSON.parse(fs.readFileSync(modulesPath, 'utf8'));
-      writeJson(sourceRoot, 'manifests/install-modules.json', {
-        ...manifest,
-        modules: manifest.modules.map(module => ({
-          ...module,
-          paths: ['.opencode'],
-          targets: ['opencode'],
-        })),
+      const targetRoot = path.join(homeDir, '.config', 'opencode');
+      const installStatePath = path.join(targetRoot, 'ecc-install-state.json');
+      const retiredDestination = writeFile(
+        targetRoot,
+        path.join('tools', 'run-tests.ts'),
+        '// user modified retired tool\n'
+      );
+      const retiredBytes = fs.readFileSync(retiredDestination);
+      const packageVersion = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).version;
+      const manifestVersion = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, 'manifests', 'install-modules.json'), 'utf8')
+      ).version;
+      writeInstallState(installStatePath, createInstallState({
+        adapter: { id: 'opencode-home', target: 'opencode', kind: 'home' },
+        targetRoot,
+        installStatePath,
+        request: {
+          profile: 'core',
+          modules: [],
+          includeComponents: [],
+          excludeComponents: [],
+          legacyLanguages: [],
+          legacyMode: false,
+        },
+        resolution: { selectedModules: ['platform-configs'], skippedModules: [] },
+        operations: [{
+          kind: 'copy-file',
+          moduleId: 'platform-configs',
+          ownership: 'managed',
+          scaffoldOnly: false,
+          sourcePath: path.join(REPO_ROOT, '.opencode', 'tools', 'run-tests.ts'),
+          sourceRelativePath: '.opencode/tools/run-tests.ts',
+          destinationPath: retiredDestination,
+          strategy: 'preserve-relative-path',
+          contentSha256: crypto.createHash('sha256').update(retiredBytes).digest('hex'),
+        }],
+        source: {
+          repoVersion: packageVersion,
+          repoCommit: 'abc123',
+          manifestVersion,
+        },
+      }));
+
+      const plan = createManifestInstallPlan({
+        sourceRoot: REPO_ROOT,
+        projectRoot: homeDir,
+        homeDir,
+        target: 'opencode',
+        profileId: 'core',
+        exemptValidationCodes: ['opencode-plugin-not-built'],
       });
-      writeFile(sourceRoot, '.opencode/dist/index.js', 'export default () => ({});\n');
-      writeFile(sourceRoot, '.opencode/dist/plugins/index.js', 'export {};\n');
-      writeFile(sourceRoot, '.opencode/dist/tools/index.js', 'export {};\n');
-      writeJson(sourceRoot, '.opencode/opencode.json', { plugin: ['./plugins'] });
-      fs.cpSync(path.join(REPO_ROOT, '.opencode', 'tools'), path.join(sourceRoot, '.opencode', 'tools'), {
-        recursive: true,
+      assert.ok(
+        !plan.operations.some(operation => (
+          (operation.sourceRelativePath || '').split(path.sep).join('/').startsWith('.opencode/tools/')
+        )),
+        'Retired OpenCode v1 tool sources must not be planned'
+      );
+
+      const report = buildDoctorReport({
+        repoRoot: REPO_ROOT,
+        homeDir,
+        projectRoot: homeDir,
+        targets: ['opencode'],
       });
-      const currentContent = fs.readFileSync(path.join(REPO_ROOT, '.opencode', 'tools', 'index.ts'), 'utf8');
-      const legacyContent = [
-        'export { default as runTests } from "./run-tests.js"',
-        'export { default as checkCoverage } from "./check-coverage.js"',
-        'export { default as securityAudit } from "./security-audit.js"',
-        'export { default as formatCode } from "./format-code.js"',
-        'export { default as lintCheck } from "./lint-check.js"',
-        'export { default as gitSummary } from "./git-summary.js"',
-        'export { default as changedFiles } from "./changed-files.js"',
-        'export { default as dependencyAnalyzer } from "./dependency-analyzer.js"',
-        '',
-      ].join('\n');
-      const digest = content => crypto.createHash('sha256').update(content).digest('hex');
-
-      for (const upgrade of [false, true]) {
-        writeFile(sourceRoot, '.opencode/tools/index.ts', legacyContent);
-        const homeDir = path.join(tempDir, upgrade ? 'repair-home' : 'uninstall-home');
-        const projectRoot = path.join(tempDir, 'project');
-        const plan = createManifestInstallPlan({
-          sourceRoot, projectRoot, homeDir, target: 'opencode', moduleIds: ['fixture-core'],
-        });
-        applyInstallPlan(plan);
-        const barrelPath = path.join(plan.targetRoot, 'tools', 'index.ts');
-        const toolPath = path.join(plan.targetRoot, 'tools', 'run-tests.ts');
-        const userPath = writeFile(plan.targetRoot, 'tools/user-note.txt', 'Keep my settings.\n');
-        const installedState = JSON.parse(fs.readFileSync(plan.installStatePath, 'utf8'));
-        const recordedBarrel = installedState.operations.find(operation => operation.destinationPath === barrelPath);
-        assert.strictEqual(fs.readFileSync(barrelPath, 'utf8'), legacyContent);
-        assert.strictEqual(recordedBarrel.contentTransform, undefined, 'TypeScript imports are copied, not transformed');
-        assert.strictEqual(recordedBarrel.contentSha256, digest(legacyContent));
-        assert.ok(fs.existsSync(toolPath));
-        assert.ok(!fs.existsSync(path.join(plan.targetRoot, 'tools', 'run-tests.js')), 'legacy import has no adjacent JavaScript file');
-
-        // Upgrade the repository independently of the existing managed home.
-        writeFile(sourceRoot, '.opencode/tools/index.ts', currentContent);
-        const lifecycleOptions = { repoRoot: sourceRoot, projectRoot, homeDir, targets: ['opencode'] };
-        if (upgrade) {
-          const repaired = repairInstalledStates(lifecycleOptions);
-          assert.strictEqual(repaired.results.length, 1);
-          assert.strictEqual(repaired.results[0].status, 'repaired', JSON.stringify(repaired));
-          assert.ok(repaired.results[0].repairedPaths.includes(barrelPath));
-          const repairedContent = fs.readFileSync(barrelPath, 'utf8');
-          assert.strictEqual(repairedContent, currentContent);
-          assert.ok(repairedContent.includes('from "./run-tests.ts"'));
-          assert.ok(!repairedContent.includes('.js"'), 'repair replaces legacy JavaScript specifiers');
-          const repairedState = JSON.parse(fs.readFileSync(plan.installStatePath, 'utf8'));
-          const repairedBarrel = repairedState.operations.find(operation => operation.destinationPath === barrelPath);
-          assert.strictEqual(repairedBarrel.contentSha256, digest(currentContent));
-          assert.notStrictEqual(repairedBarrel.contentSha256, recordedBarrel.contentSha256);
-          assert.strictEqual(fs.readFileSync(userPath, 'utf8'), 'Keep my settings.\n');
-        }
-
-        const toolFd = fs.openSync(toolPath, fs.constants.O_RDWR | (fs.constants.O_NOFOLLOW || 0));
-        let modifiedContent;
-        try {
-          assert.ok(fs.fstatSync(toolFd).isFile());
-          modifiedContent = `${fs.readFileSync(toolFd, 'utf8')}\n// User test customisation.\n`;
-          const modifiedBytes = Buffer.from(modifiedContent);
-          assert.strictEqual(fs.writeSync(toolFd, modifiedBytes, 0, modifiedBytes.length, 0), modifiedBytes.length);
-          fs.ftruncateSync(toolFd, modifiedBytes.length);
-        } finally {
-          fs.closeSync(toolFd);
-        }
-        const uninstalled = uninstallInstalledStates(lifecycleOptions);
-        assert.strictEqual(uninstalled.results.length, 1);
-        assert.strictEqual(uninstalled.results[0].status, 'partial', JSON.stringify(uninstalled));
-        assert.ok(uninstalled.results[0].removedPaths.includes(barrelPath));
-        assert.ok(!fs.existsSync(barrelPath), 'both legacy and repaired managed barrels are recognised');
-        assert.deepStrictEqual(uninstalled.results[0].retainedPaths, [toolPath]);
-        const retainedFd = fs.openSync(toolPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-        try {
-          assert.ok(fs.fstatSync(retainedFd).isFile());
-          assert.strictEqual(fs.readFileSync(retainedFd, 'utf8'), modifiedContent);
-        } finally {
-          fs.closeSync(retainedFd);
-        }
-        assert.strictEqual(fs.readFileSync(userPath, 'utf8'), 'Keep my settings.\n');
-        assert.ok(fs.existsSync(plan.installStatePath), 'modified managed content retains its ownership record');
-      }
+      assert.ok(
+        report.results[0].issues.some(issue => issue.code === 'retired-managed-source'),
+        'Doctor must classify the absent tool source as retired, not as a genuine missing source'
+      );
+      assert.ok(
+        !report.results[0].issues.some(issue => issue.code === 'missing-source-files'),
+        'A retired tool source must not be reported as a missing source error'
+      );
+      assert.deepStrictEqual(
+        fs.readFileSync(retiredDestination),
+        retiredBytes,
+        'Retirement classification must not mutate the installed copy'
+      );
     } finally {
-      cleanup(tempDir);
+      cleanup(homeDir);
     }
   })) passed++; else failed++;
 
@@ -1115,8 +1095,8 @@ function runTests() {
       assert.strictEqual(defaultConfig.contentTransform, 'opencode-disable-ecc-hooks');
       assert.strictEqual(defaultStateConfig.contentTransform, 'opencode-disable-ecc-hooks');
       assert.ok(defaultPlan.operations.some(operation => (
-        operation.sourceRelativePath.split(path.sep).join('/') === '.opencode/plugins/ecc-hooks.ts'
-      )), 'Default plan should still copy dormant plugin source');
+        operation.sourceRelativePath.split(path.sep).join('/') === '.opencode/plugins/workflow-gate.ts'
+      )), 'Default plan should still copy dormant retained plugin source');
 
       for (const name of OPENCODE_ENTRYPOINTS) {
         for (const operations of [defaultPlan.operations, defaultPlan.statePreview.operations]) {
@@ -1219,7 +1199,7 @@ function runTests() {
   })) passed++; else failed++;
 
   if (test('OpenCode disabled install refuses user-owned activation files before any writes', () => {
-    for (const relativePath of ['opencode.json', path.join('plugins', 'ecc-hooks.ts'), path.join('plugins', 'index.ts')]) {
+    for (const relativePath of ['opencode.json', path.join('plugins', 'workflow-gate.ts'), path.join('plugins', 'index.ts')]) {
       const homeDir = createTempDir('install-opencode-user-owned-');
       try {
         const plan = createOpenCodePlan(homeDir, 'declined');
@@ -1243,7 +1223,7 @@ function runTests() {
         applyInstallPlanDirect(enabledPlan);
         const configPath = path.join(enabledPlan.targetRoot, 'opencode.json');
         const state = JSON.parse(fs.readFileSync(enabledPlan.installStatePath, 'utf8'));
-        const pluginPath = path.join(enabledPlan.targetRoot, 'plugins', 'ecc-hooks.ts');
+        const pluginPath = path.join(enabledPlan.targetRoot, 'plugins', 'workflow-gate.ts');
         if (scenario === 'modified-plugin') {
           fs.appendFileSync(pluginPath, '// user modification\n');
         } else if (scenario === 'modified-config') {
@@ -1285,7 +1265,7 @@ function runTests() {
     try {
       const enabledPlan = createOpenCodePlan(homeDir, 'enabled', true);
       applyInstallPlanDirect(enabledPlan);
-      const pluginPath = path.join(enabledPlan.targetRoot, 'plugins', 'ecc-hooks.ts');
+      const pluginPath = path.join(enabledPlan.targetRoot, 'plugins', 'workflow-gate.ts');
       const changedContent = 'globalThis.userChangedHook = true;\n';
       const stateBefore = fs.readFileSync(enabledPlan.installStatePath);
       let changed = false;
@@ -1297,7 +1277,7 @@ function runTests() {
             fs.writeFileSync(pluginPath, changedContent);
           }
         },
-      }), /OpenCode hook.*changed after preflight/i);
+      }), /OpenCode hook.*changed after preflight|user-modified managed file/i);
       assert.strictEqual(changed, true);
       assert.strictEqual(fs.readFileSync(pluginPath, 'utf8'), changedContent);
       const previousState = JSON.parse(stateBefore.toString('utf8'));

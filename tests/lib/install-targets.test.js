@@ -1053,14 +1053,18 @@ function runTests() {
       const distDir = path.join(repoRoot, '.opencode', 'dist');
       fs.mkdirSync(distDir, { recursive: true });
       fs.writeFileSync(path.join(distDir, 'index.js'), '// stub\n');
-      // Intentionally omit dist/plugins and dist/tools.
+      // Intentionally omit dist/plugins. dist/tools is no longer part of the
+      // compiled payload contract after the OpenCode v1 tool surface retirement.
 
       const issues = adapter.validate({ homeDir: '/Users/example', repoRoot });
       assert.strictEqual(issues.length, 1, 'Should surface a single validation issue for partial builds');
       assert.strictEqual(issues[0].code, 'opencode-plugin-not-built');
       const missing = issues[0].missingRelativePaths.map(p => p.replace(/\\/g, '/'));
-      assert.ok(missing.includes('.opencode/dist/plugins'), 'Missing list should include dist/plugins');
-      assert.ok(missing.includes('.opencode/dist/tools'), 'Missing list should include dist/tools');
+      assert.deepStrictEqual(
+        missing,
+        ['.opencode/dist/plugins'],
+        'Missing list should contain only the absent directory artefact'
+      );
       assert.ok(!missing.includes('.opencode/dist/index.js'), 'Missing list should not include the present entry');
     } finally {
       fs.rmSync(repoRoot, { recursive: true, force: true });
@@ -1074,16 +1078,18 @@ function runTests() {
       const distDir = path.join(repoRoot, '.opencode', 'dist');
       fs.mkdirSync(distDir, { recursive: true });
       fs.writeFileSync(path.join(distDir, 'index.js'), '// stub\n');
-      // Materialize plugins/tools as files instead of directories.
+      // Materialize plugins as a file instead of a directory.
       fs.writeFileSync(path.join(distDir, 'plugins'), 'not-a-dir');
-      fs.writeFileSync(path.join(distDir, 'tools'), 'not-a-dir');
 
       const issues = adapter.validate({ homeDir: '/Users/example', repoRoot });
       assert.strictEqual(issues.length, 1, 'Wrong-type artefacts should still surface a validation issue');
       assert.strictEqual(issues[0].code, 'opencode-plugin-not-built');
       const missing = issues[0].missingRelativePaths.map(p => p.replace(/\\/g, '/'));
-      assert.ok(missing.includes('.opencode/dist/plugins'), 'Should flag plugins file as wrong type');
-      assert.ok(missing.includes('.opencode/dist/tools'), 'Should flag tools file as wrong type');
+      assert.deepStrictEqual(
+        missing,
+        ['.opencode/dist/plugins'],
+        'Should flag the plugins file as the wrong type and expect no retired tools artefact'
+      );
       assert.ok(!missing.includes('.opencode/dist/index.js'), 'Should not flag index.js when it is correctly a file');
     } finally {
       fs.rmSync(repoRoot, { recursive: true, force: true });
@@ -1112,9 +1118,11 @@ function runTests() {
       assert.strictEqual(issues[0].severity, 'error');
       assert.strictEqual(issues[0].code, 'opencode-plugin-not-built');
       const missing = issues[0].missingRelativePaths.map(p => p.replace(/\\/g, '/'));
-      assert.ok(missing.includes('.opencode/dist/index.js'), 'ENOTDIR target should be reported as missing');
-      assert.ok(missing.includes('.opencode/dist/plugins'), 'Sibling artefacts under the bad path should be reported');
-      assert.ok(missing.includes('.opencode/dist/tools'), 'Sibling artefacts under the bad path should be reported');
+      assert.deepStrictEqual(
+        missing,
+        ['.opencode/dist/index.js', '.opencode/dist/plugins'],
+        'Both current artefacts under the bad path should be reported'
+      );
     } finally {
       fs.rmSync(repoRoot, { recursive: true, force: true });
     }
@@ -1126,7 +1134,6 @@ function runTests() {
     try {
       const distDir = path.join(repoRoot, '.opencode', 'dist');
       fs.mkdirSync(path.join(distDir, 'plugins'), { recursive: true });
-      fs.mkdirSync(path.join(distDir, 'tools'), { recursive: true });
       fs.writeFileSync(path.join(distDir, 'index.js'), '// stub\n');
 
       const issues = adapter.validate({ homeDir: '/Users/example', repoRoot });

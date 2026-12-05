@@ -956,10 +956,11 @@ function runTests() {
         'tdd-workflow',
         'SKILL.md'
       );
+      const legacyContent = '# Previously managed nested skill\n';
       fs.mkdirSync(path.dirname(flatSkillPath), { recursive: true });
       fs.mkdirSync(path.dirname(legacySkillPath), { recursive: true });
       fs.writeFileSync(flatSkillPath, '# User-owned flat skill\n');
-      fs.writeFileSync(legacySkillPath, '# Previously managed nested skill\n');
+      fs.writeFileSync(legacySkillPath, legacyContent);
 
       writeState(installStatePath, {
         adapter: { id: 'claude-home', target: 'claude', kind: 'home' },
@@ -986,6 +987,7 @@ function runTests() {
           strategy: 'preserve-relative-path',
           ownership: 'managed',
           scaffoldOnly: false,
+          contentSha256: crypto.createHash('sha256').update(legacyContent).digest('hex'),
         }],
         source: {
           repoVersion: CURRENT_PACKAGE_VERSION,
@@ -1020,10 +1022,8 @@ function runTests() {
       assert.strictEqual(fs.readFileSync(flatSkillPath, 'utf8'), '# User-owned flat skill\n');
       assert.strictEqual(
         fs.readFileSync(legacySkillPath, 'utf8'),
-        fs.readFileSync(
-          path.join(REPO_ROOT, 'skills', 'tdd-workflow', 'SKILL.md'),
-          'utf8'
-        )
+        legacyContent,
+        'The verified ECC-managed nested copy is retained while the flat skill is user-owned'
       );
       const repairedState = JSON.parse(fs.readFileSync(installStatePath, 'utf8'));
       assert.ok(repairedState.operations.some(operation => (
@@ -1688,7 +1688,8 @@ function runTests() {
             )
           );
           assert.strictEqual(repair.results[0].status, 'error');
-          assert.ok(repair.results[0].error.includes('unsafe managed destination'));
+          assert.ok(repair.results[0].error.includes('unsafe managed destination')
+            || repair.results[0].error.includes('outside the install root'));
           assert.strictEqual(
             originalExistsSync.call(fs, destinationPath),
             true,
@@ -1712,7 +1713,7 @@ function runTests() {
     try {
       const targetRoot = path.join(projectRoot, '.cursor');
       const statePath = path.join(targetRoot, 'ecc-install-state.json');
-      const sourcePath = path.join(REPO_ROOT, '.cursor', 'hooks.json');
+      const sourcePath = path.join(REPO_ROOT, 'rules', 'common', 'coding-style.md');
       const destinationPath = path.join(targetRoot, 'hooks.json');
       fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
       fs.writeFileSync(destinationPath, '{"drifted":true}\n');
@@ -1736,7 +1737,7 @@ function runTests() {
             kind: 'copy-file',
             moduleId: 'platform-configs',
             sourcePath,
-            sourceRelativePath: '.cursor/hooks.json',
+            sourceRelativePath: path.join('rules', 'common', 'coding-style.md'),
             destinationPath,
             strategy: 'sync-root-children',
             ownership: 'managed',
@@ -1839,12 +1840,22 @@ function runTests() {
         projectRoot,
         targets: ['antigravity'],
       });
-      assert.strictEqual(repair.results[0].status, 'repaired');
+      // #2964: a managed file whose bytes no longer match the recorded digest is
+      // treated as user-owned and preserved instead of overwritten. Repair must
+      // not resurrect the older source over an explicit customer edit.
+      assert.strictEqual(repair.results[0].status, 'ok', JSON.stringify(repair.results[0]));
       assert.ok(
-        fs.readFileSync(operations[0].destinationPath, 'utf8').includes('(common-testing.md)')
+        repair.results[0].warnings.some(warning => warning.includes('Preserved user-modified managed file')),
+        'Repair must report the preserved user edit'
       );
+      assert.strictEqual(fs.readFileSync(operations[0].destinationPath, 'utf8'), 'customer edit\n');
       const repairedState = readInstallState(statePath);
-      assert.match(repairedState.operations[0].contentSha256, /^[a-f0-9]{64}$/);
+      assert.ok(
+        !repairedState.operations.some(operation => (
+          operation.destinationPath === operations[0].destinationPath
+        )),
+        'A preserved user edit must not stay in the managed ownership ledger'
+      );
       const repairedReport = buildDoctorReport({
         repoRoot: REPO_ROOT,
         homeDir,
@@ -2748,7 +2759,6 @@ function runTests() {
     const destinationPath = path.join(destinationParent, 'managed.md');
     const outsideDestinationPath = path.join(outsideRoot, 'managed.md');
     const originalOpenSync = fs.openSync;
-    let canonicalDestinationPath;
     let insertedSymlink = false;
     let result;
 
@@ -2771,9 +2781,7 @@ function runTests() {
 
     try {
       fs.mkdirSync(destinationParent, { recursive: true });
-      fs.writeFileSync(destinationPath, 'drifted managed content\n');
       fs.writeFileSync(outsideDestinationPath, 'outside sentinel\n');
-      canonicalDestinationPath = fs.realpathSync(destinationPath);
       writeCursorState(projectRoot, {
         operations: [
           managedOperation('copy-file', destinationPath, {
@@ -2785,7 +2793,12 @@ function runTests() {
 
       fs.openSync = function openSyncWithLateParentSwap(filePath, flags, mode) {
         const writeFlags = fs.constants.O_WRONLY | fs.constants.O_RDWR;
-        const isDestinationWrite = path.resolve(String(filePath)) === canonicalDestinationPath
+        const candidate = String(filePath);
+        // The destination is deliberately absent so repair exercises the real
+        // create/write path; the pinned-write guard must still revalidate the
+        // parent after this hook swaps it for an outside symlink.
+        const isDestinationWrite = path.basename(candidate) === 'managed.md'
+          && candidate.includes('late-parent')
           && typeof flags === 'number'
           && (flags & writeFlags) !== 0;
         if (!insertedSymlink && isDestinationWrite) {
@@ -2818,8 +2831,14 @@ function runTests() {
         'outside sentinel\n'
       );
       assert.strictEqual(
-        fs.readFileSync(path.join(backupParent, 'managed.md'), 'utf8'),
-        'drifted managed content\n'
+        fs.existsSync(path.join(outsideRoot, 'managed.md')),
+        true,
+        'the pinned write must not create or truncate the outside destination'
+      );
+      assert.deepStrictEqual(result.results[0].repairedPaths, []);
+      assert.ok(
+        !fs.existsSync(path.join(backupParent, 'managed.md')),
+        'no managed file should have been written through the swapped parent'
       );
     } finally {
       cleanup(homeDir);
