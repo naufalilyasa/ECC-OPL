@@ -114,15 +114,18 @@ function buildCopyFileOperation({
 }) {
   // Textual Markdown projections apply only to .md files. Their directories may
   // also contain binary assets and executable helpers, which must keep their
-  // bytes intact, so the transform is dropped for non-Markdown sources.
+  // bytes intact, so the transform is dropped for non-Markdown sources. The
+  // prompt-to-agent projection is the exception: its canonical sources are
+  // `.opencode/prompts/agents/*.txt`, and dropping the transform would emit a
+  // bare prompt with no agent frontmatter, so `agy` would not discover it.
   const isTextualProjection = contentTransform === 'antigravity-agent-frontmatter'
     || contentTransform === 'antigravity-agent-frontmatter-cli'
     || contentTransform === 'antigravity-command-to-skill'
     || contentTransform === 'antigravity-prompt-to-agent'
     || contentTransform === 'antigravity-state-path-rewrite';
-  const applicableTransform = isTextualProjection && !/\.md$/i.test(sourceRelativePath)
-    ? undefined
-    : contentTransform;
+  const applicableTransform = contentTransform === 'antigravity-prompt-to-agent'
+    ? contentTransform
+    : (isTextualProjection && !/\.md$/i.test(sourceRelativePath) ? undefined : contentTransform);
   return {
     kind: 'copy-file',
     moduleId,

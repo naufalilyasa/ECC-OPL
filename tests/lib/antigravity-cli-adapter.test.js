@@ -5,6 +5,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const yaml = require('js-yaml');
 
@@ -16,6 +18,8 @@ const {
   MODEL_NAMES,
 } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install', 'antigravity-agent'));
 const { getInstallTargetAdapter } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install-targets', 'registry'));
+const { buildCopyFileOperation } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install', 'plan'));
+const { transformInstallContent } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install', 'content-transform'));
 
 let passed = 0;
 let failed = 0;
@@ -452,6 +456,45 @@ test('adaptAntigravityAgent narrows (never widens) canonical ECC-OPL agent tool 
     adaptAntigravityAgent(docUpdaterSource, 'agents/doc-updater.md', { runtime: 'cli' }).match(/^---\n([\s\S]*?)\n---\n/)[1]
   );
   assert.deepStrictEqual(docUpdaterAdapted.tools, ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name']);
+});
+
+test('prompt .txt projection keeps its transform and emits agent frontmatter', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-prompt-agent-'));
+  try {
+    const sourcePath = path.join(dir, 'code-reviewer.txt');
+    const destinationPath = path.join(dir, 'agents', 'opl-code-reviewer', 'agent.md');
+    fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
+    fs.writeFileSync(sourcePath, 'You are a senior code reviewer.\n', 'utf8');
+    const operation = buildCopyFileOperation({
+      moduleId: 'platform-configs',
+      sourcePath,
+      sourceRelativePath: '.opencode/prompts/agents/code-reviewer.txt',
+      destinationPath,
+      strategy: 'preserve-relative-path',
+      contentTransform: 'antigravity-prompt-to-agent',
+    });
+    assert.strictEqual(operation.contentTransform, 'antigravity-prompt-to-agent');
+    const output = transformInstallContent(operation, fs.readFileSync(sourcePath, 'utf8'));
+    assert.ok(output.startsWith('---\n'), 'projected agent must start with frontmatter');
+    const frontmatter = yaml.load(output.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+    assert.strictEqual(frontmatter.name, 'opl-code-reviewer');
+    assert.match(frontmatter.description, /projected from the canonical prompt/);
+    assert.ok(output.includes('You are a senior code reviewer.'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('non-Markdown binary projections still drop the transform', () => {
+  const operation = buildCopyFileOperation({
+    moduleId: 'platform-configs',
+    sourcePath: '/tmp/runner.js',
+    sourceRelativePath: 'skills/example/runner.js',
+    destinationPath: '/tmp/runner.js',
+    strategy: 'preserve-relative-path',
+    contentTransform: 'antigravity-command-to-skill',
+  });
+  assert.strictEqual(operation.contentTransform, undefined);
 });
 
 console.log(`\nResults: Passed: ${passed}, Failed: ${failed}\n`);
