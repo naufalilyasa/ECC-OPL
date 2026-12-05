@@ -210,7 +210,7 @@ function writeOpencodeState(homeDir, overrides = {}) {
 
 function writeRecordedOpenCodeActivation(homeDir, sourceRoot = REPO_ROOT) {
   const targetRoot = path.join(homeDir, '.config', 'opencode');
-  const operations = ['opencode.json', 'plugins/ecc-hooks.ts', 'plugins/index.ts'].map(relativePath => {
+  const operations = ['opencode.json', 'plugins/workflow-gate.ts', 'plugins/index.ts'].map(relativePath => {
     const sourceRelativePath = `.opencode/${relativePath}`;
     const content = fs.readFileSync(path.join(sourceRoot, sourceRelativePath));
     const destinationPath = path.join(targetRoot, relativePath);
@@ -247,7 +247,7 @@ function withPrivateOpenCodeSource(homeDir, callback) {
   for (const [relative, value] of Object.entries(files)) {
     fs.writeFileSync(path.join(sourceRoot, relative), formatJson(value));
   }
-  for (const relative of ['opencode.json', 'plugins/ecc-hooks.ts', 'plugins/index.ts']) {
+  for (const relative of ['opencode.json', 'plugins/workflow-gate.ts', 'plugins/index.ts']) {
     const destination = path.join(sourceRoot, '.opencode', relative);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(REPO_ROOT, '.opencode', relative), destination);
@@ -2053,7 +2053,7 @@ function runTests() {
           exemptValidationCodes: ['opencode-plugin-not-built'],
         });
         applyInstallPlan(plan);
-        const pluginPaths = ['ecc-hooks.ts', 'index.ts'].map(name => path.join(plan.targetRoot, 'plugins', name));
+        const pluginPaths = ['workflow-gate.ts', 'index.ts'].map(name => path.join(plan.targetRoot, 'plugins', name));
         for (const pluginPath of pluginPaths) {
           assert.strictEqual(fs.readFileSync(pluginPath, 'utf8'), getDisabledOpenCodePluginContent());
           fs.unlinkSync(pluginPath);
@@ -2107,7 +2107,7 @@ function runTests() {
           },
         });
         assert.strictEqual(result.results[0].status, 'repaired');
-        for (const name of ['ecc-hooks.ts', 'index.ts']) {
+        for (const name of ['workflow-gate.ts', 'index.ts']) {
           assert.strictEqual(fs.readFileSync(path.join(recorded.targetRoot, 'plugins', name), 'utf8'), getDisabledOpenCodePluginContent());
         }
         assert.ok(!JSON.parse(fs.readFileSync(path.join(recorded.targetRoot, 'opencode.json'), 'utf8')).plugin.includes('./plugins'));
@@ -2115,7 +2115,7 @@ function runTests() {
         assert.notStrictEqual(state.request.hookConsent, 'enabled');
         assert.ok(!state.resolution.selectedModules.includes('hooks-runtime'));
         for (const operation of state.operations.filter(operation => (
-          ['.opencode/plugins/ecc-hooks.ts', '.opencode/plugins/index.ts'].includes(operation.sourceRelativePath)
+          ['.opencode/plugins/workflow-gate.ts', '.opencode/plugins/index.ts'].includes(operation.sourceRelativePath)
         ))) {
           assert.strictEqual(operation.contentTransform, 'opencode-disable-plugin-entrypoint');
         }
@@ -2130,7 +2130,7 @@ function runTests() {
     try {
       withTemporarilyMovedPath(path.join(REPO_ROOT, '.opencode', 'dist'), () => {
         const recorded = writeRecordedOpenCodeActivation(homeDir);
-        const pluginPath = path.join(recorded.targetRoot, 'plugins', 'ecc-hooks.ts');
+        const pluginPath = path.join(recorded.targetRoot, 'plugins', 'workflow-gate.ts');
         const missingPath = path.join(recorded.targetRoot, 'plugins', 'index.ts');
         const configPath = path.join(recorded.targetRoot, 'opencode.json');
         fs.appendFileSync(pluginPath, '// user custom hook\n');
@@ -2206,7 +2206,7 @@ function runTests() {
     try {
       withPrivateOpenCodeSource(homeDir, sourceRoot => {
         const recorded = writeRecordedOpenCodeActivation(homeDir, sourceRoot);
-        const pluginPath = path.join(recorded.targetRoot, 'plugins', 'ecc-hooks.ts');
+        const pluginPath = path.join(recorded.targetRoot, 'plugins', 'workflow-gate.ts');
         const canonicalPluginPath = fs.realpathSync(pluginPath);
         const changedContent = 'globalThis.userChangedHook = true;\n';
         const stateBefore = fs.readFileSync(recorded.installStatePath);
