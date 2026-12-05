@@ -5,7 +5,7 @@ Canonical engineering rule surface for this repository. Only this file is loaded
 
 **Version:** 2.2.3
 
-This is a production-ready AI coding plugin providing 72 specialized agents, 381 skills, 7 commands, and automated hook workflows.
+This is a production-ready AI coding plugin providing 72 specialized agents, 326 skills, 7 commands, and automated hook workflows.
 
 ## Project structure
 
@@ -13,7 +13,7 @@ Machine-parsed by `scripts/ci/catalog.js`; keep these three lines in this exact 
 
 ```
 agents/          — 72 specialized subagents
-skills/          — 381+ workflow skills and domain knowledge
+skills/          — 326+ workflow skills and domain knowledge
 commands/        — 7 slash commands
 ```
 

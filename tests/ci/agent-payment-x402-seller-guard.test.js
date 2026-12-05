@@ -30,7 +30,7 @@ const { privateKeyToAccount, generatePrivateKey } = viemFromEvm('viem/accounts')
 const ROOT = path.resolve(__dirname, '../..');
 const DOCS = [
   'skills/agent-payment-x402/SKILL.md',
-  'docs/ja-JP/skills/agent-payment-x402/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/ja-JP/skills/agent-payment-x402/SKILL.md',
   'docs/zh-CN/skills/agent-payment-x402/SKILL.md',
 ];
 const NOW_S = 1_800_000_000; // fixed clock for the guard's expiry arithmetic

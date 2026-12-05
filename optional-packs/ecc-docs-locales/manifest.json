@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "pack": "ecc-docs-locales",
+  "description": "Optional translated documentation locales extracted from the core ECC package. Install target preserves docs/<locale>/ so in-pack relative links resolve.",
+  "modules": [
+    {
+      "id": "docs-ja-jp",
+      "kind": "docs",
+      "description": "Japanese (ja-JP) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/ja-JP"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/ja-JP"
+    },
+    {
+      "id": "docs-ko-kr",
+      "kind": "docs",
+      "description": "Korean (ko-KR) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/ko-KR"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/ko-KR"
+    },
+    {
+      "id": "docs-pt-br",
+      "kind": "docs",
+      "description": "Brazilian Portuguese (pt-BR) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/pt-BR"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/pt-BR"
+    },
+    {
+      "id": "docs-ru",
+      "kind": "docs",
+      "description": "Russian (ru) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/ru"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/ru"
+    },
+    {
+      "id": "docs-tr",
+      "kind": "docs",
+      "description": "Turkish (tr) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/tr"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/tr"
+    },
+    {
+      "id": "docs-vi-vn",
+      "kind": "docs",
+      "description": "Vietnamese (vi-VN) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/vi-VN"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/vi-VN"
+    },
+    {
+      "id": "docs-zh-tw",
+      "kind": "docs",
+      "description": "Traditional Chinese (zh-TW) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/zh-TW"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/zh-TW"
+    },
+    {
+      "id": "docs-bn",
+      "kind": "docs",
+      "description": "Bengali (bn) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/bn"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/bn"
+    },
+    {
+      "id": "docs-de-de",
+      "kind": "docs",
+      "description": "German (de-DE) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/de-DE"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/de-DE"
+    },
+    {
+      "id": "docs-uk-ua",
+      "kind": "docs",
+      "description": "Ukrainian (uk-UA) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/uk-UA"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/uk-UA"
+    },
+    {
+      "id": "docs-pl",
+      "kind": "docs",
+      "description": "Polish (pl) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/pl"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/pl"
+    },
+    {
+      "id": "docs-ar",
+      "kind": "docs",
+      "description": "Arabic (ar) translated reference docs for agents, commands, skills, and rules.",
+      "paths": [
+        "docs/ar"
+      ],
+      "targets": [
+        "claude",
+        "claude-project"
+      ],
+      "dependencies": [],
+      "defaultInstall": false,
+      "cost": "heavy",
+      "stability": "stable",
+      "optionalPack": "ecc-docs-locales",
+      "installTo": "docs/ar"
+    }
+  ]
+}

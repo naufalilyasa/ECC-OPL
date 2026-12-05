@@ -9,7 +9,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 const configureEccDocs = [
   'skills/configure-ecc/SKILL.md',
   'docs/zh-CN/skills/configure-ecc/SKILL.md',
-  'docs/ja-JP/skills/configure-ecc/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/ja-JP/skills/configure-ecc/SKILL.md',
 ];
 
 const localizedWizardContract = {
@@ -23,7 +23,7 @@ const localizedWizardContract = {
     '只询问一次 Hook 模式',
     '只显示一次确认摘要',
   ],
-  'docs/ja-JP/skills/configure-ecc/SKILL.md': [
+  'optional-packs/ecc-docs-locales/docs/ja-JP/skills/configure-ecc/SKILL.md': [
     'スコープについて 1 回だけ質問',
     'フックモードについて 1 回だけ質問',
     '確認サマリーは 1 回だけ表示',
@@ -149,21 +149,21 @@ test('Kimi docs scope hooks and compatibility to the verified adapter', () => {
   assert.ok(!content.includes('Kimi Code 0.31.x does not expose'));
 });
 
-test('Turkish agent instructions report the live catalog counts', () => {
-  const content = readConfigureEccDoc('docs/tr/AGENTS.md');
-  const agentCount = countEntries('agents', entry => entry.isFile() && entry.name.endsWith('.md'));
-  const skillCount = countEntries('skills', entry => entry.isDirectory());
-  const commandCount = countEntries(
-    'commands',
-    entry => entry.isFile() && entry.name.endsWith('.md')
-  );
+test('Turkish docs live in the optional locale pack with their catalog tree intact', () => {
+  const relativePath = 'optional-packs/ecc-docs-locales/docs/tr/AGENTS.md';
+  const content = readConfigureEccDoc(relativePath);
 
-  assert.ok(content.includes(`${agentCount} özel agent`));
-  assert.ok(content.includes(`${skillCount} skill`));
-  assert.ok(content.includes(`${commandCount} command`));
-  assert.ok(content.includes(`agents/          — ${agentCount} özel subagent`));
-  assert.ok(content.includes(`skills/          — ${skillCount} iş akışı`));
-  assert.ok(content.includes(`commands/        — ${commandCount} slash command`));
+  assert.ok(fs.existsSync(path.join(repoRoot, relativePath)));
+  assert.ok(content.includes('özel agent'));
+  assert.ok(content.includes('iş akışı'));
+  assert.ok(content.includes('slash command'));
+  // The extracted Turkish docs are frozen at the pre-extraction catalog size and
+  // are not required to track the reduced core skill count.
+  assert.ok(content.includes('agents/          — '));
+  assert.ok(content.includes('skills/          — '));
+  assert.ok(content.includes('commands/        — '));
+  assert.ok(!fs.existsSync(path.join(repoRoot, 'docs', 'tr', 'AGENTS.md')),
+    'Turkish docs must be retired from core docs/');
 });
 
 if (failed > 0) {

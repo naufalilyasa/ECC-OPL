@@ -24,10 +24,10 @@ function test(name, fn) {
 const skillDocs = [
   'skills/continuous-learning-v2/SKILL.md',
   'docs/zh-CN/skills/continuous-learning-v2/SKILL.md',
-  'docs/tr/skills/continuous-learning-v2/SKILL.md',
-  'docs/ko-KR/skills/continuous-learning-v2/SKILL.md',
-  'docs/ja-JP/skills/continuous-learning-v2/SKILL.md',
-  'docs/zh-TW/skills/continuous-learning-v2/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/tr/skills/continuous-learning-v2/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/ko-KR/skills/continuous-learning-v2/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/ja-JP/skills/continuous-learning-v2/SKILL.md',
+  'optional-packs/ecc-docs-locales/docs/zh-TW/skills/continuous-learning-v2/SKILL.md',
 ];
 
 console.log('\n=== Testing continuous-learning-v2 install docs ===\n');

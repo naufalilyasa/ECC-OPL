@@ -20,21 +20,21 @@
 <p align="center">
   <strong>Language:</strong>
   <a href="README.md">English</a> |
-  <a href="docs/ar/README.md">العربية</a> |
-  <a href="docs/pt-BR/README.md">Português (Brasil)</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/ar/README.md">العربية</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/pt-BR/README.md">Português (Brasil)</a> |
   <a href="README.zh-CN.md">简体中文</a> |
-  <a href="docs/zh-TW/README.md">繁體中文</a> |
-  <a href="docs/ja-JP/README.md">日本語</a> |
-  <a href="docs/ko-KR/README.md">한국어</a> |
-  <a href="docs/tr/README.md">Türkçe</a> |
-  <a href="docs/ru/README.md">Русский</a> |
-  <a href="docs/vi-VN/README.md">Tiếng Việt</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/zh-TW/README.md">繁體中文</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/ja-JP/README.md">日本語</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/ko-KR/README.md">한국어</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/tr/README.md">Türkçe</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/ru/README.md">Русский</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/vi-VN/README.md">Tiếng Việt</a> |
   <a href="docs/th/README.md">ไทย</a> |
-  <a href="docs/de-DE/README.md">Deutsch</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/de-DE/README.md">Deutsch</a> |
   <a href="docs/es/README.md">Español</a> |
-  <a href="docs/uk-UA/README.md">Українська</a> |
-  <a href="docs/pl/README.md">Polski</a> |
-  <a href="docs/bn/README.md">বাংলা</a>
+  <a href="optional-packs/ecc-docs-locales/docs/uk-UA/README.md">Українська</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/pl/README.md">Polski</a> |
+  <a href="optional-packs/ecc-docs-locales/docs/bn/README.md">বাংলা</a>
 </p>
 
 <p align="center">
@@ -141,12 +141,12 @@ Instead of rebuilding that process in every prompt, you install it once and make
 
 ECC is MIT-licensed open source. It works best with Claude Code today, has native Codex and Qoder plugin paths, and provides capability-limited adapters for Cursor, OpenCode, Zed, GitHub Copilot instructions, Antigravity, Antigravity CLI, Hermes, Kimi, and other harnesses. See the [support status matrix](#platform-support) before assuming feature parity.
 
-Access to 72 agents, 381 skills, and 7 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
+Access to 72 agents, 326 skills, and 7 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
 
 | Included         |       Count | What it gives you                                                                    |
 | ---------------- | ----------: | ------------------------------------------------------------------------------------ |
 | Agents           |   72 agents | Planning, review, build repair, security, architecture, and domain work              |
-| Skills           |  381 skills | TDD, research, security, docs, frontend, data, ML, operations, and more              |
+| Skills           |  326 skills | TDD, research, security, docs, frontend, data, ML, operations, and more              |
 | Commands         | 7 commands | Convenient entry points while ECC moves to a skills-first surface                    |
 | Hooks and memory |     Runtime | Enforcement, session summaries, continuous learning, instincts, and context controls |
 | Rules            |   Selective | Always-loaded standards you choose by language or project                            |
@@ -830,7 +830,7 @@ Stable graduation of the 2.0 line: control-pane substrate, worktree lifecycle se
 ```text
 ECC/
 |-- agents/           # 72 specialized subagents for delegation
-|-- skills/           # 381 reusable workflows loaded on demand
+|-- skills/           # 326 reusable workflows loaded on demand
 |-- commands/         # 7 maintained slash-command shims
 |   |-- plan.md             # /plan - Implementation planning
 |   |-- plan-prd.md         # /plan-prd - Lean PRD before planning

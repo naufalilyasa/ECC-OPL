@@ -23,10 +23,7 @@ const repoRoot = path.resolve(__dirname, '..');
 const packageJsonPath = path.join(repoRoot, 'package.json');
 const packageLockPath = path.join(repoRoot, 'package-lock.json');
 const rootAgentsPath = path.join(repoRoot, 'AGENTS.md');
-const trAgentsPath = path.join(repoRoot, 'docs', 'tr', 'AGENTS.md');
 const zhCnAgentsPath = path.join(repoRoot, 'docs', 'zh-CN', 'AGENTS.md');
-const ptBrReadmePath = path.join(repoRoot, 'docs', 'pt-BR', 'README.md');
-const trReadmePath = path.join(repoRoot, 'docs', 'tr', 'README.md');
 const rootZhCnReadmePath = path.join(repoRoot, 'README.zh-CN.md');
 const agentYamlPath = path.join(repoRoot, 'agent.yaml');
 const versionFilePath = path.join(repoRoot, 'VERSION');
@@ -132,11 +129,12 @@ test('AGENTS.md version line matches package.json', () => {
   assert.strictEqual(match[1], expectedVersion);
 });
 
-test('docs/tr/AGENTS.md version line matches package.json', () => {
-  const agentsSource = fs.readFileSync(trAgentsPath, 'utf8');
-  const match = agentsSource.match(new RegExp(`^\\*\\*Sürüm:\\*\\* (${semverPattern})$`, 'm'));
-  assert.ok(match, 'Expected docs/tr/AGENTS.md to declare a top-level version line');
-  assert.strictEqual(match[1], expectedVersion);
+test('extracted locale docs are retired from the core package', () => {
+  const packageFiles = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).files;
+  for (const locale of ['tr', 'pt-BR', 'ja-JP', 'bn', 'ar']) {
+    assert.ok(!packageFiles.includes(`docs/${locale}/`), `docs/${locale}/ must be excluded from the core tarball`);
+    assert.ok(!fs.existsSync(path.join(repoRoot, 'docs', locale)), `docs/${locale}/ must live in optional-packs/ecc-docs-locales`);
+  }
 });
 
 test('docs/zh-CN/AGENTS.md version line matches package.json', () => {
@@ -177,16 +175,6 @@ test('.opencode/plugins/ecc-hooks.ts active plugin banner matches package.json',
   const match = source.match(new RegExp(`## Active Plugin: ECC v(${semverPattern})`));
   assert.ok(match, 'Expected .opencode/plugins/ecc-hooks.ts to declare an active plugin banner');
   assert.strictEqual(match[1], expectedVersion);
-});
-
-test('docs/pt-BR/README.md latest release heading matches package.json', () => {
-  const source = fs.readFileSync(ptBrReadmePath, 'utf8');
-  assert.ok(source.includes(`### v${expectedVersion} `), 'Expected docs/pt-BR/README.md to advertise the current release heading');
-});
-
-test('docs/tr/README.md latest release heading matches package.json', () => {
-  const source = fs.readFileSync(trReadmePath, 'utf8');
-  assert.ok(source.includes(`### v${expectedVersion} `), 'Expected docs/tr/README.md to advertise the current release heading');
 });
 
 test('README.zh-CN.md latest release heading matches package.json', () => {
