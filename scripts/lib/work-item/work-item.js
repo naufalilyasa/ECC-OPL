@@ -43,7 +43,6 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { withStateStoreLock } = require(path.join(__dirname, '..', 'state-store', 'file-lock.js'));
-const { validateAcceptance } = require('./acceptance');
 
 const WS = '.ecc-opl';
 const ITEM_ID_RE = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
@@ -2044,6 +2043,9 @@ function cmdRequirements(flag) {
 }
 
 function cmdValidate(flag) {
+  // Loaded on demand: every other subcommand stays usable when only the
+  // work-item helper is present.
+  const { validateAcceptance } = require('./acceptance');
   const id = requireActiveId(flag);
   const eventId = value(flag, 'event-id');
   if (!eventId) throw new UsageError('validate requires --event-id <id>');

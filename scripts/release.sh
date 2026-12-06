@@ -140,8 +140,8 @@ update_readme_version_row() {
       (_, prefix, suffix) => `${prefix}${version}${suffix}`
     );
     if (updated === current) {
-      console.log(`note: no version row in ${file}; nothing to bump`);
-      process.exit(0);
+      console.error(`Error: could not update README version row in ${file}`);
+      process.exit(1);
     }
     fs.writeFileSync(file, updated);
   ' "$file" "$VERSION" "$label" "$first_col" "$second_col" "$third_col"
@@ -185,8 +185,8 @@ update_latest_release_heading() {
       `### v${version}$1`
     );
     if (updated === current) {
-      console.log(`note: no v${oldVersion} release heading in ${file}; nothing to bump`);
-      process.exit(0);
+      console.error(`Error: could not update release heading for v${oldVersion} in ${file}`);
+      process.exit(1);
     }
     fs.writeFileSync(file, updated);
   ' "$file" "$VERSION" "$old_version"
@@ -304,9 +304,17 @@ update_marketplace_plugin_version "$MARKETPLACE_JSON"
 update_version "$CODEX_MARKETPLACE_PLUGIN_JSON" "s|\"version\": *\"[^\"]*\"|\"version\": \"$VERSION\"|"
 update_version "$OPENCODE_PACKAGE_JSON" "s|\"version\": *\"[^\"]*\"|\"version\": \"$VERSION\"|"
 update_package_lock_version "$OPENCODE_PACKAGE_LOCK_JSON"
-update_readme_version_row "$README_FILE" "Version" "Plugin" "Plugin" "Reference config"
+if grep -q '^| \*\*Version\*\* |' "$README_FILE"; then
+  update_readme_version_row "$README_FILE" "Version" "Plugin" "Plugin" "Reference config"
+else
+  echo "note: no version row in $README_FILE; nothing to bump"
+fi
 update_readme_version_row "$ZH_CN_README_FILE" "版本" "插件" "插件" "参考配置"
-update_latest_release_heading "$README_FILE" "$OLD_VERSION"
+if grep -q "^### v${OLD_VERSION}" "$README_FILE"; then
+  update_latest_release_heading "$README_FILE" "$OLD_VERSION"
+else
+  echo "note: no v$OLD_VERSION release heading in $README_FILE; nothing to bump"
+fi
 update_latest_release_heading "$ROOT_ZH_CN_README_FILE" "$OLD_VERSION"
 # docs/zh-CN/README.md got its version row bumped but never its release
 # heading, so plugin-manifest.test.js failed on it every time.
