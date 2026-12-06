@@ -3,7 +3,7 @@
 Canonical engineering rule surface for this repository. Only this file is loaded from the
 `instructions` array; everything else is on demand (see *Progressive disclosure*).
 
-**Version:** 2.2.3
+**Version:** 2.2.5
 
 This is a production-ready AI coding plugin providing 72 specialized agents, 326 skills, 7 commands, and automated hook workflows.
 

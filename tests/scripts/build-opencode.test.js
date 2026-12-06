@@ -304,12 +304,8 @@ function main() {
         "npm pack should include .claude-plugin/plugin.json"
       )
       assert.ok(
-        packagedPaths.has(".codex-plugin/plugin.json"),
-        "npm pack should include .codex-plugin/plugin.json"
-      )
-      assert.ok(
-        packagedPaths.has(".agents/plugins/marketplace.json"),
-        "npm pack should include .agents/plugins/marketplace.json"
+        packagedPaths.has("plugins/ecc/.codex-plugin/plugin.json"),
+        "npm pack should include plugins/ecc/.codex-plugin/plugin.json"
       )
       assert.ok(
         packagedPaths.has(".opencode/package.json"),
