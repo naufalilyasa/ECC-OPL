@@ -956,7 +956,6 @@ ECC/
 |   |-- sessions.md         # /sessions - セッション履歴管理
 |   |-- test-coverage.md    # /test-coverage - テストカバレッジ分析
 |   |-- update-docs.md      # /update-docs - ドキュメントの更新
-|   |-- update-codemaps.md  # /update-codemaps - codemaps の更新
 |   |-- python-review.md    # /python-review - Python コードレビュー
 |-- legacy-command-shims/   # /tdd や /eval などの廃止シムのオプトインアーカイブ
 |   |-- tdd.md              # /tdd - tdd-workflow skill を推奨

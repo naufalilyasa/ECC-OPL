@@ -98,7 +98,7 @@ test('adaptAntigravityAgent with runtime: "cli" maps tools to native CLI names',
   const parsed = yaml.load(adapted.match(/^---\n([\s\S]*?)\n---\n/)[1]);
 
   assert.strictEqual(parsed.name, 'opl-generic-mapper');
-  assert.strictEqual(parsed.model, 'opus');
+  assert.strictEqual(Object.hasOwn(parsed, 'model'), false, 'agy drops a subagent that declares model');
   assert.strictEqual(Object.hasOwn(parsed, 'color'), false);
   assert.strictEqual(Object.hasOwn(parsed, 'hooks'), false);
   assert.deepStrictEqual(parsed.tools, [
@@ -116,7 +116,7 @@ test('adaptAntigravityAgent with runtime: "cli" maps tools to native CLI names',
 });
 
 // 4. Model tier mapping in CLI mode
-test('adaptAntigravityAgent passes model through unchanged (no unapproved tier translation)', () => {
+test('adaptAntigravityAgent omits model in CLI mode and keeps the tier for the editor runtime', () => {
   const sourceHaiku = [
     '---',
     'name: quick-helper',
@@ -129,7 +129,12 @@ test('adaptAntigravityAgent passes model through unchanged (no unapproved tier t
 
   const adapted = adaptAntigravityAgent(sourceHaiku, 'agents/quick-helper.md', { runtime: 'cli' });
   const parsed = yaml.load(adapted.match(/^---\n([\s\S]*?)\n---\n/)[1]);
-  assert.strictEqual(parsed.model, 'haiku');
+  assert.strictEqual(Object.hasOwn(parsed, 'model'), false, 'agy lists only subagents without a model key');
+
+  // The editor runtime still passes the tier through untouched.
+  const editor = adaptAntigravityAgent(sourceHaiku, 'agents/quick-helper.md');
+  const editorParsed = yaml.load(editor.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+  assert.strictEqual(editorParsed.model, 'haiku');
 });
 
 // 5. Restricted Reviewer Tool Stripping

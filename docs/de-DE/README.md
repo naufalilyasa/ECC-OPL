@@ -630,7 +630,6 @@ ECC/
 |   |-- sessions.md         # /sessions - Verwaltung des Session-Verlaufs
 |   |-- test-coverage.md    # /test-coverage - Analyse der Testabdeckung
 |   |-- update-docs.md      # /update-docs - Dokumentation aktualisieren
-|   |-- update-codemaps.md  # /update-codemaps - Codemaps aktualisieren
 |   |-- python-review.md    # /python-review - Python-Code-Review (NEU)
 |-- legacy-command-shims/   # Opt-in-Archiv für ausgemusterte Shims wie /tdd und /eval
 |   |-- tdd.md              # /tdd - Bevorzuge den tdd-workflow-Skill
@@ -1459,7 +1458,6 @@ Das Plugin-System von OpenCode ist AUSGEFEILTER als das von Claude Code mit 20+ 
 | `/checkpoint` | Verifikationsstatus speichern |
 | `/quality-gate` | Das gepflegte Verifikations-Gate ausführen |
 | `/update-docs` | Dokumentation aktualisieren |
-| `/update-codemaps` | Codemaps aktualisieren |
 | `/test-coverage` | Coverage analysieren |
 | `/go-review` | Go-Code-Review |
 | `/go-test` | Go-TDD-Workflow |

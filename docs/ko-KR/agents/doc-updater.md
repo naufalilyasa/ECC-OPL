@@ -1,6 +1,6 @@
 ---
 name: doc-updater
-description: 문서 및 코드맵 전문가. 코드맵과 문서 업데이트 시 자동으로 사용합니다. /update-codemaps와 /update-docs를 실행하고, docs/CODEMAPS/*를 생성하며, README와 가이드를 업데이트합니다.
+description: 문서 전문가. 기존 문서를 확정된 소스 변경에 맞춰 정합화하며, 작성된 본문과 생성 영역의 경계를 존중합니다.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: haiku
 ---

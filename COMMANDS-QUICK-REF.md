@@ -204,8 +204,7 @@ through deliberate falsification and visual verification.
 | Command | What it does |
 |---------|-------------|
 | `/ecc-guide` | Navigate ECC's current agents, skills, commands, hooks, install profiles, and docs from the live repository surface |
-| `/update-docs` | Sync documentation from source-of-truth files such as scripts, schemas, routes, and exports |
-| `/update-codemaps` | Regenerate codemaps for the codebase |
+| `/update-docs` | Reconcile documentation with the actual source delta; worktree-aware baseline, impact-scoped edits, one consolidated report |
 
 ---
 

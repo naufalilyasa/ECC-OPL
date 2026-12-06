@@ -451,7 +451,6 @@ ECC/
 |   |-- sessions.md         # /sessions - 会话历史管理
 |   |-- test-coverage.md    # /test-coverage - 测试覆盖率分析
 |   |-- update-docs.md      # /update-docs - 更新文档
-|   |-- update-codemaps.md  # /update-codemaps - 更新代码映射
 |   |-- python-review.md    # /python-review - Python 代码审查（新增）
 |-- legacy-command-shims/   # 已退役短命令的按需归档，例如 /tdd 和 /eval
 |   |-- tdd.md              # /tdd - 优先使用 tdd-workflow 技能
@@ -1210,7 +1209,6 @@ OpenCode 的插件系统比 Claude Code 更复杂，有 20 多种事件类型：
 | `/checkpoint` | 保存验证状态 |
 | `/quality-gate` | 运行维护中的验证门禁 |
 | `/update-docs` | 更新文档 |
-| `/update-codemaps` | 更新代码地图 |
 | `/test-coverage` | 分析覆盖率 |
 | `/go-review` | Go 代码审查 |
 | `/go-test` | Go TDD 工作流 |

@@ -1,6 +1,6 @@
 ---
 name: doc-updater
-description: Dokümantasyon ve codemap specialisti. Codemap'leri ve dokümantasyonu güncellemek için PROAKTİF olarak kullanın. /update-codemaps ve /update-docs çalıştırır, docs/CODEMAPS/* oluşturur, README'leri ve kılavuzları günceller.
+description: Dokümantasyon uzmanı. Mevcut dokümantasyonu belirlenmiş bir kaynak değişikliğiyle uzlaştırır; yazılmış metne ve üretilen bölge sınırlarına saygı gösterir.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: haiku
 ---

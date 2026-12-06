@@ -1,6 +1,6 @@
 ---
 name: doc-updater
-description: ドキュメントとコードマップのスペシャリスト。コードマップとドキュメントの更新に積極的に使用してください。/update-codemapsと/update-docsを実行し、docs/CODEMAPS/*を生成し、READMEとガイドを更新します。
+description: ドキュメントのスペシャリスト。既存のドキュメントを、確定したソース変更に合わせて整合させます。執筆済みの文章と生成領域の境界を尊重します。
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: haiku
 ---

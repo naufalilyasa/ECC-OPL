@@ -843,7 +843,7 @@ ECC/
 |   |-- design-build.md     # /design-build - Section-by-section build with an owner approval loop
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
-|   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
+|   |-- update-docs.md      # /update-docs - Documentation sync and finalization
 |-- legacy-command-shims/   # Opt-in archive for retired short-name shims
 |   |-- tdd.md              # /tdd - Prefer the tdd-workflow skill
 |   |-- e2e.md              # /e2e - Prefer the e2e-testing skill
@@ -852,7 +852,7 @@ ECC/
 |   |-- design-build.md     # /design-build - Section-by-section build with an owner approval loop
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
-|   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
+|   |-- update-docs.md      # /update-docs - Documentation sync and finalization
 |   |-- orchestrate.md      # /orchestrate - Prefer dmux-workflows or multi-workflow
 ```
 
@@ -982,7 +982,7 @@ ECC/
 |   |-- design-build.md     # /design-build - Section-by-section build with an owner approval loop
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
-|   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
+|   |-- update-docs.md      # /update-docs - Documentation sync and finalization
 |-- legacy-command-shims/   # Opt-in archive for retired short-name shims
 |   |-- tdd.md              # /tdd - Prefer the tdd-workflow skill
 |   |-- e2e.md              # /e2e - Prefer the e2e-testing skill
@@ -991,7 +991,7 @@ ECC/
 |   |-- design-build.md     # /design-build - Section-by-section build with an owner approval loop
 |   |-- typography.md       # /typography - Type contract for design-build
 |   |-- refactor-clean.md   # /refactor-clean - Dead code removal
-|   |-- update-docs.md      # /update-docs - Documentation sync and codemaps
+|   |-- update-docs.md      # /update-docs - Documentation sync and finalization
 |   |-- orchestrate.md      # /orchestrate - Prefer dmux-workflows or multi-workflow
 ```
 </details>

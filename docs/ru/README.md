@@ -570,7 +570,6 @@ ECC/
 |   |-- sessions.md         # /sessions - Управление историей сессий
 |   |-- test-coverage.md    # /test-coverage - Анализ покрытия тестами
 |   |-- update-docs.md      # /update-docs - Обновление документации
-|   |-- update-codemaps.md  # /update-codemaps - Обновление codemaps
 |   |-- python-review.md    # /python-review - Ревью Python-кода (НОВОЕ)
 |-- legacy-command-shims/   # Opt-in архив retired shims вроде /tdd и /eval
 |   |-- tdd.md              # /tdd - Предпочитайте skill tdd-workflow
@@ -1371,7 +1370,6 @@ opencode
 | `/checkpoint` | Сохранить состояние верификации |
 | `/quality-gate` | Запустить поддерживаемый verification gate |
 | `/update-docs` | Обновить документацию |
-| `/update-codemaps` | Обновить codemaps |
 | `/test-coverage` | Проанализировать покрытие |
 | `/go-review` | Ревью Go-кода |
 | `/go-test` | Go TDD workflow |

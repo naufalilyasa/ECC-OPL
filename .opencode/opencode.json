@@ -104,7 +104,7 @@
       }
     },
     "doc-updater": {
-      "description": "Documentation and codemap specialist. Use for updating codemaps and documentation.",
+      "description": "Documentation specialist. Reconciles existing documentation with an established source change; respects written prose and generated-region boundaries.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/doc-updater.txt}",
       "tools": {
@@ -476,7 +476,7 @@
       "template": "{file:commands/deep-research.md}\n\n$ARGUMENTS"
     },
     "update-docs": {
-      "description": "Update documentation by dispatching explore to analyze codebase evolution, then doc-updater to stamp commit markers",
+      "description": "Reconcile documentation with the actual source delta — worktree-aware baseline, impact-scoped edits, honest validation, one consolidated work-item report",
       "template": "{file:commands/update-docs.md}\n\n$ARGUMENTS"
     },
     "security-audit": {

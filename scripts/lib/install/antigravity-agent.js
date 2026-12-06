@@ -97,9 +97,11 @@ const CANONICAL_CLI_AGENT_TOOLS = Object.freeze({
   build: ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
 });
 
-// Agent frontmatter `model:` is passed through unchanged. Tier names
-// (haiku/sonnet/opus) are host-relative and must not be translated into
-// concrete model IDs the owner has not approved; the host selects the model.
+// agy 1.5.18 silently drops any subagent that declares `model:` — measured with
+// tier names and with valid Gemini IDs alike (`agy agents` lists only the
+// files without the key). CLI projection therefore omits the field and the
+// host selects the model. Per-run choice lives on the CLI: `--model` and
+// `--effort`.
 
 function splitFrontmatter(source, label) {
   const raw = String(source || '');
@@ -184,9 +186,9 @@ function adaptAntigravityAgent(source, label = '<unknown>', options = {}) {
     }
     adapted.tools = tools;
   }
-  if (Object.hasOwn(frontmatter, 'model')) {
-    // Pass through unchanged; see note above.
-    adapted.model = frontmatter.model;
+  if (isCli) {
+    // See note above: a declared model makes agy drop the whole agent.
+    delete adapted.model;
   }
   const serialized = require('js-yaml')
     .dump(adapted, { lineWidth: -1, noRefs: true })
