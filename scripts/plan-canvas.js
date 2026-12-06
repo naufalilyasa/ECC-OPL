@@ -76,6 +76,8 @@ function usage() {
     'Options:',
     '  open:  --no-open      Do not launch a browser window',
     '         --reopen       Reopen a session the user ended from the browser',
+    '         --run-id <id>  Bind the Canvas to one design-build run (one Canvas for every section)',
+    '         --work-item <id>  Bind the Canvas to a work item',
     '         --target <id>  Session target (e.g. antigravity-cli enables strict verdict binding)',
     '         --workspace <path>  Bound workspace for strict verdicts',
     '         --session-dir <path>  Canvas V2 attachment/session storage dir',
@@ -321,6 +323,11 @@ async function cmdOpen(file, args, { stateDir, port }) {
     previewMode: previewMode || undefined,
     previewUrl: previewUrl || undefined,
     editMode: args.includes('--edit-mode') || undefined,
+    owner: (valueAfter(args, '--run-id') || valueAfter(args, '--work-item'))
+      ? { runId: valueAfter(args, '--run-id') || undefined,
+        workItemId: valueAfter(args, '--work-item') || undefined,
+        workspace: workspace || path.resolve(file) }
+      : undefined,
     previewMeta: Object.keys(meta).length > 0 ? meta : undefined
   });
   if (res.statusCode === 409) return res.body;

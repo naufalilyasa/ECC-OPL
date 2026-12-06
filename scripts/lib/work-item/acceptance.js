@@ -32,6 +32,37 @@ function sha256(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
+function canonicalPath(target) {
+  const resolved = path.resolve(target);
+  try {
+    return fs.realpathSync(resolved);
+  } catch {
+    return resolved;
+  }
+}
+
+function isInside(root, target) {
+  if (!root) return true;
+  const relative = path.relative(canonicalPath(root), canonicalPath(target));
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+}
+
+/**
+ * A requirements identity file is JSON with a `requirements` array. When one is
+ * supplied, the recorded requirement digest is compared to the entry named by
+ * the event's requirement id, and the entry's source artifact is re-hashed: the
+ * content identity and the plan it came from are both part of applicability.
+ */
+function requirementIdentity(bytes) {
+  let parsed;
+  try {
+    parsed = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    return null;
+  }
+  return parsed && Array.isArray(parsed.requirements) ? parsed : null;
+}
+
 function validateAcceptance({ event, sources = {}, root } = {}) {
   if (!event || typeof event !== 'object') {
     return { execution: null, acceptance: 'UNVERIFIABLE', stale: [{ kind: 'event', reason: 'no event supplied' }] };
@@ -49,19 +80,53 @@ function validateAcceptance({ event, sources = {}, root } = {}) {
       continue;
     }
     const absolute = path.resolve(file);
-    if (root) {
-      const relative = path.relative(path.resolve(root), absolute);
-      if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
-        stale.push({ kind, path: absolute, reason: 'source is outside the repository root' });
-        continue;
-      }
+    if (!isInside(root, absolute)) {
+      stale.push({ kind, path: absolute, reason: 'source is outside the repository root', unverifiable: true });
+      continue;
     }
     let bytes;
     try {
       bytes = fs.readFileSync(absolute);
     } catch {
-      stale.push({ kind, path: absolute, reason: 'source no longer exists' });
+      stale.push({ kind, path: absolute, reason: 'source no longer exists', unverifiable: true });
       continue;
+    }
+    if (kind === 'requirement') {
+      const identity = requirementIdentity(bytes);
+      if (identity) {
+        const id = typeof event.requirement_id === 'string' ? event.requirement_id : null;
+        const entry = id ? identity.requirements.find(item => item && item.id === id) : null;
+        if (!entry) {
+          stale.push({ kind, path: absolute, reason: `requirement ${id || '(none)'} is not present in the identity file`, unverifiable: true });
+          continue;
+        }
+        const actual = typeof entry.contentSha256 === 'string' ? entry.contentSha256 : null;
+        checked.push({ kind, path: absolute, recorded, actual });
+        if (actual !== recorded) {
+          stale.push({ kind, path: absolute, recorded, actual, reason: 'requirement content changed under the same id' });
+          continue;
+        }
+        const sourcePath = entry.source && entry.source.path;
+        const sourceSha = entry.source && entry.source.sha256;
+        if (sourcePath && sourceSha) {
+          if (!isInside(root, sourcePath)) {
+            stale.push({ kind, path: sourcePath, reason: 'source is outside the repository root', unverifiable: true });
+            continue;
+          }
+          let sourceBytes;
+          try {
+            sourceBytes = fs.readFileSync(path.resolve(sourcePath));
+          } catch {
+            stale.push({ kind, path: sourcePath, reason: 'requirement source artifact no longer exists', unverifiable: true });
+            continue;
+          }
+          const actualSource = sha256(sourceBytes);
+          if (actualSource !== sourceSha) {
+            stale.push({ kind, path: sourcePath, recorded: sourceSha, actual: actualSource, reason: 'requirement source artifact changed since the identity was generated' });
+          }
+        }
+        continue;
+      }
     }
     const actual = sha256(bytes);
     checked.push({ kind, path: absolute, recorded, actual });
@@ -81,7 +146,7 @@ function validateAcceptance({ event, sources = {}, root } = {}) {
   }
 
   let acceptance;
-  if (stale.some(entry => entry.reason.includes('no ') && entry.reason.includes('digest'))) {
+  if (stale.some(entry => entry.unverifiable || (entry.reason.includes('no ') && entry.reason.includes('digest')))) {
     acceptance = 'UNVERIFIABLE';
   } else if (stale.some(entry => entry.reason === 'source no longer exists'
     || entry.reason === 'source is outside the repository root')) {

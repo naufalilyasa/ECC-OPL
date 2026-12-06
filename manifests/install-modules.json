@@ -1137,6 +1137,7 @@
         "scripts/lib/native-confirmation.js",
         "scripts/lib/state-store/package.json",
         "scripts/lib/work-item/work-item.js",
+        "scripts/lib/work-item/acceptance.js",
         "scripts/lib/work-item/package.json"
       ],
       "targets": [
@@ -1228,6 +1229,8 @@
         "scripts/agent-routing",
         "scripts/lib/agent-config/resolver.js",
         "scripts/lib/agent-config/doctor.js",
+        "scripts/lib/agent-config/native-projection.js",
+        "scripts/lib/agent-config/jsonc-model-edit.js",
         "scripts/lib/jsonc.js",
         "schemas/agent-config.schema.json",
         "vendor/agent-routing"

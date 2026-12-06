@@ -42,6 +42,25 @@ function resolve(options) {
   });
 }
 
+test('a role without an explicit override resolves through the defaults layer', () => {
+  const f = fixture({
+    global: JSON.stringify({
+      version: 1,
+      defaults: { runtime: 'antigravity-cli', delegation: 'herdr' },
+      roles: {},
+    }),
+  });
+  const result = resolve({
+    homeDir: f.home,
+    projectRoot: f.projectRoot,
+    capability: 'mandatory-review',
+  });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.mode, 'external');
+  assert.equal(result.runtime, 'antigravity-cli');
+  assert.equal(result.delegation, 'herdr');
+});
+
 test('the runtime catalogue reads the actual OpenCode config precedence, including JSONC and V2 agents', () => {
   const home = tempDir('ecc-catalog-home-');
   const project = tempDir('ecc-catalog-project-');

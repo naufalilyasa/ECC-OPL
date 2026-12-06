@@ -21,6 +21,8 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { loadAgentConfig } = require('./resolver');
+const { setModelInJsonc } = require('./jsonc-model-edit');
+const { stripJsonc } = require('../jsonc');
 
 const STATE_VERSION = 1;
 const AGENTS_KEY_V2 = 'agents';
@@ -39,8 +41,8 @@ function nativeConfigHome({ homeDir, env }) {
 }
 
 /**
- * Pick the native config file for one scope. An existing JSONC-only file is
- * refused because rewriting it would destroy owner comments and formatting.
+ * Pick the native config file for one scope. A JSONC file is supported through
+ * a comment-preserving span edit: it is never reformatted.
  */
 function nativeTarget({ scope, homeDir, projectRoot, env }) {
   const root = scope === 'project'
@@ -61,7 +63,14 @@ function nativeTarget({ scope, homeDir, projectRoot, env }) {
 function readNative(target) {
   if (!target.exists) return { config: null, text: null };
   const text = fs.readFileSync(target.path, 'utf8');
-  if (target.jsonc) return { config: null, text };
+  if (target.jsonc) {
+    try {
+      const config = JSON.parse(stripJsonc(text));
+      return { config: isPlainObject(config) ? config : null, text, jsonc: true };
+    } catch {
+      return { config: null, text, jsonc: true, invalid: true };
+    }
+  }
   try {
     const config = JSON.parse(text);
     return { config: isPlainObject(config) ? config : null, text };
@@ -138,10 +147,6 @@ function planNativeProjection({ homeDir = os.homedir(), projectRoot = process.cw
       byScope.set(scope, { target, native: readNative(target) });
     }
     const { target, native } = byScope.get(scope);
-    if (target.jsonc) {
-      changes.push({ role, scope, action: 'skip', reason: 'jsonc-target', file: target.path });
-      continue;
-    }
     if (native.invalid) {
       changes.push({ role, scope, action: 'skip', reason: 'unparseable-native-config', file: target.path });
       continue;
@@ -169,9 +174,6 @@ function planNativeProjection({ homeDir = os.homedir(), projectRoot = process.cw
     }
   }
 
-  const jsonc = targets.find(target => target.jsonc);
-  if (jsonc) return { ok: false, code: 'NATIVE_CONFIG_JSONC', message: `Cannot rewrite JSONC native config: ${jsonc.path}`, targets, changes };
-
   return { ok: true, dryRun: true, stateFile, targets, changes };
 }
 
@@ -179,6 +181,13 @@ function writeJsonAtomic(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp-${process.pid}`;
   fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
+  fs.renameSync(tmp, file);
+}
+
+function writeTextAtomic(file, text) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
 }
 
@@ -197,6 +206,19 @@ function applyNativeProjection(options = {}) {
     byFile.get(change.file).push(change);
   }
   for (const [file, changes] of byFile) {
+    const isJsonc = file.endsWith('.jsonc');
+    if (isJsonc) {
+      let text = fs.readFileSync(file, 'utf8');
+      for (const change of changes) {
+        const edited = setModelInJsonc(text, change.role, change.to);
+        if (!edited.ok) throw new Error(`Cannot project ${change.role} into ${file}: ${edited.code}`);
+        text = edited.text;
+        state.entries[file] = state.entries[file] || {};
+        state.entries[file][change.role] = { value: change.to, field: 'model' };
+      }
+      writeTextAtomic(file, text);
+      continue;
+    }
     const config = JSON.parse(fs.readFileSync(file, 'utf8'));
     const { key, v2 } = agentsMapOf(config);
     if (!isPlainObject(config[key])) config[key] = {};

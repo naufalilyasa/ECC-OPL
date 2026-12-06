@@ -123,3 +123,45 @@ test('an event without digests cannot claim acceptance', () => {
   assert.equal(result.acceptance, 'UNVERIFIABLE');
   assert.match(result.stale.find(s => s.kind === 'test').reason, /no test digest/);
 });
+
+test('a requirements identity file is resolved by id and its source artifact is checked', () => {
+  const dir = tempDir();
+  const plan = path.join(dir, 'x.plan.md');
+  fs.writeFileSync(plan, '# plan\n');
+  const identityFile = path.join(dir, 'requirements.json');
+  const content = 'the stale session is rejected.';
+  const planSha = sha('# plan\n');
+  const identity = {
+    version: 1,
+    planSha256: planSha,
+    source: { path: plan, sha256: planSha },
+    requirements: [{
+      id: 'AUTH-7',
+      kind: 'acceptance',
+      content,
+      contentSha256: sha(content),
+      source: { path: plan, sha256: planSha },
+    }],
+  };
+  fs.writeFileSync(identityFile, JSON.stringify(identity));
+  const event = { workflow: 'tdd', artifact: 'green', outcome: 'pass', requirement_id: 'AUTH-7', requirement_sha256: sha(content) };
+
+  const ok = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(ok.acceptance, 'PASS', JSON.stringify(ok.stale));
+
+  fs.writeFileSync(plan, '# plan changed\n');
+  const staleSource = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(staleSource.acceptance, 'STALE');
+  assert.match(staleSource.stale[0].reason, /source artifact changed/);
+
+  fs.writeFileSync(identityFile, JSON.stringify({
+    ...identity,
+    requirements: [{ ...identity.requirements[0], content: 'changed', contentSha256: sha('changed') }],
+  }));
+  const staleContent = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(staleContent.acceptance, 'STALE');
+  assert.match(staleContent.stale[0].reason, /under the same id/);
+
+  const unknownId = validateAcceptance({ event: { ...event, requirement_id: 'NOPE' }, sources: { requirement: identityFile }, root: dir });
+  assert.equal(unknownId.acceptance, 'UNVERIFIABLE');
+});

@@ -676,7 +676,7 @@ function createPlanCanvasServer({
           return sendJson(res, 400, { error: 'framework-native requires previewMeta.section, .revision and 64-hex revisionDigest/designDigest' });
         }
       }
-      const { session, refused, reused } = store.open(body.file, {
+      const { session, refused, reused, ownedByOther } = store.open(body.file, {
         reopen: Boolean(body.reopen),
         target: typeof body.target === 'string' ? body.target : null,
         sessionDir: typeof body.sessionDir === 'string' ? body.sessionDir : null,
@@ -684,8 +684,17 @@ function createPlanCanvasServer({
         previewMode: typeof body.previewMode === 'string' ? body.previewMode : null,
         previewUrl: typeof body.previewUrl === 'string' ? body.previewUrl : null,
         previewMeta: body.previewMeta && typeof body.previewMeta === 'object' ? body.previewMeta : null,
-        editMode: body.editMode === true
+        editMode: body.editMode === true,
+        owner: body.owner && typeof body.owner === 'object' ? body.owner : null
       });
+      if (ownedByOther) {
+        return sendJson(res, 409, {
+          status: 'owned-by-other',
+          key: session.key,
+          owner: session.owner,
+          next_step: 'Another design-build run owns this Canvas. Do not take it over; use --reopen only if the owner asks.',
+        });
+      }
       if (refused) {
         return sendJson(res, 409, {
           status: 'user-ended',

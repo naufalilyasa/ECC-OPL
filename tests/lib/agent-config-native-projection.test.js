@@ -79,12 +79,21 @@ test('a previously projected value is updated when the configuration changes', (
   assert.equal(plan.changes.find(c => c.role === 'code-reviewer').action, 'update');
 });
 
-test('a JSONC native config is refused rather than reformatted', () => {
+test('a JSONC native config is edited without reformatting owner comments', () => {
   const f = fixture({ ecc: ECC_ROLE, native: null });
-  fs.writeFileSync(path.join(f.home, '.config', 'opencode', 'opencode.jsonc'), '{ "agents": {} }');
+  const jsonc = `// owner header\n{\n  "agents": {\n    "code-reviewer": {\n      // keep this prompt\n      "system": "review"\n    }\n  }\n}\n`;
+  fs.writeFileSync(path.join(f.home, '.config', 'opencode', 'opencode.jsonc'), jsonc);
   const plan = planNativeProjection({ homeDir: f.home, projectRoot: f.project, env: {} });
-  assert.equal(plan.ok, false);
-  assert.equal(plan.code, 'NATIVE_CONFIG_JSONC');
+  assert.equal(plan.ok, true);
+  assert.equal(plan.changes.find(c => c.role === 'code-reviewer').action, 'set');
+  const applied = applyNativeProjection({ homeDir: f.home, projectRoot: f.project, env: {} });
+  assert.equal(applied.ok, true);
+  const after = fs.readFileSync(path.join(f.home, '.config', 'opencode', 'opencode.jsonc'), 'utf8');
+  assert.ok(after.includes('// owner header'));
+  assert.ok(after.includes('// keep this prompt'));
+  const { stripJsonc } = require('../../scripts/lib/jsonc');
+  assert.equal(JSON.parse(stripJsonc(after)).agents['code-reviewer'].model, 'anthropic/claude-sonnet-4-5#high');
+  assert.equal(JSON.parse(stripJsonc(after)).agents['code-reviewer'].system, 'review');
 });
 
 test('a dry run never writes', () => {

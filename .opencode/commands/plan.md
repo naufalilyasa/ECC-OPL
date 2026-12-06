@@ -73,6 +73,27 @@ Gather the working context from the active session:
 - **Key Decisions & Agreements**: Summarize recent architectural choices, tech stack decisions, or constraints agreed upon with the user.
 - **Relevant Files & Paths**: List specific files modified, inspected, or referenced in recent turns.
 
+### 1.5 Resolve managed routing (canonical configuration)
+
+Resolve the managed root, then the route for the `planner` role before dispatching:
+
+```bash
+AR=""
+for R in "$CLAUDE_PLUGIN_ROOT" \
+         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
+  [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
+done
+node "$AR" resolve --command plan --role planner --current-runtime <runtime> --repository "$PWD" --json
+```
+
+`<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
+
+- `mode: "native"` → continue with the native dispatch in section 2.
+- `mode: "external"` → `/plan` has no authorized external role for the planner; print `code: reason` and stop.
+- `mode: "none"` → report that delegation is `none` and stop.
+- `ok: false` → print `code: reason` and stop. Never silently dispatch native when the configuration selects another route.
+
 ### 2. Dispatch Planner Subagent
 Invoke the `planner` subagent with the synthesized brief:
 
@@ -240,7 +261,9 @@ Once the `planner` subagent returns:
        on `BLOCKED` or a failed delivery, stop and ask the owner. No silent fallback or
        resubmission.
 
-3. Owner implementation confirmation is a separate native interaction, not a chat acknowledgement. After the independent review is `APPROVE` with zero blockers bound to the exact plan digest, print exactly:
+3. Owner implementation confirmation is a separate native interaction, not a chat acknowledgement. When bound, first generate the requirement identity from the exact plan bytes being approved:
+   `node "$WI" requirements --plan <plan path> --write`
+   Require its `planSha256` to equal the plan digest in the token below; if it differs, stop and report the stale plan. Present the requirement ids with their `contentSha256` so the owner sees which executable criteria the approval covers. After the independent review is `APPROVE` with zero blockers bound to the exact plan digest, print exactly:
    - bound: `CONFIRM IMPLEMENTATION <plan sha256> FOR <workItemId>`
    - unbound: `CONFIRM IMPLEMENTATION <plan sha256>`
 

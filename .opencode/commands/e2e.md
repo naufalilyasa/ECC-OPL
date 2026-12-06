@@ -134,6 +134,25 @@ Confirm the target environment is authorized (DEC-07), the spec path is inside t
 fixtures the block's `Boundary` needs exist. Any missing dependency → `BLOCKED_DEPENDENCY`, stop,
 and report the gap. Nothing is executed from an unverified path.
 
+### 3.2b Resolve managed routing (canonical configuration)
+
+Resolve the managed root, then the route for `e2e-runner`:
+
+```bash
+AR=""
+for R in "$CLAUDE_PLUGIN_ROOT" \
+         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
+  [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
+done
+node "$AR" resolve --command e2e --role e2e-runner --current-runtime <runtime> --repository "$PWD" --json
+```
+
+- `mode: "native"` → continue with the native dispatch in 3.3.
+- `mode: "external"` → `/e2e` is class B and permits only evidence-only roles; the runner is not one: print `code: reason` and stop.
+- `mode: "none"` → report delegation `none` and stop.
+- `ok: false` → print `code: reason` and stop; never silently dispatch native.
+
 ### 3.3 Dispatch the runner
 
 ```

@@ -118,7 +118,11 @@ PASS (demonstrated), FAIL (contradiction/assertion failure), PARTIAL (missing pr
 NOT_RUN (no execution), UNSUPPORTED (environmental reason).
 For fencing, an expiry-only test is PARTIAL: A must actually attempt the protected write,
 be rejected for the stale-owner reason, and its protected state must be unchanged; confirm B's
-valid write too. Flag: reused requirement ID with changed content, stale source or approval
+valid write too. When bound and `requirements.json` exists, re-validate the reviewed TDD evidence
+with `node "$WI" validate --event-id <green event id> --requirement <requirements.json> --test <test file> --implementation <implementation file>`
+and report the disposition per criterion: only `acceptance: PASS` demonstrates the criterion;
+`STALE` preserves the historical execution but forbids inheritance; `UNVERIFIABLE` is reported as-is.
+Flag: reused requirement ID with changed content, stale source or approval
 binding, test names that do not match the exercised behavior, tautological assertions,
 protected operations never attempted, missing protected-side-effect assertions, incorrect
 negative controls, and evidence reused for an unrelated source snapshot. A passing test is not

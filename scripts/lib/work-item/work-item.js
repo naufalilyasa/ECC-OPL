@@ -20,6 +20,9 @@
  *          [--implementation-sha256 <hex64>]
  *          [--resolved-by <id>] [--scope <label>]
  *   progress [--id <id>]             rebuild progress.json from timeline.jsonl
+ *   requirements --plan <p> [--write]  deterministic requirement identity for a plan
+ *   validate --event-id <id> [--requirement <p>] [--test <p>] [--implementation <p>]
+ *                                    re-validate recorded evidence against current bytes
  *   summary [--id <id>] [--limit <n>] [--decision-limit <n>]
  *                                    read-only workspace summary, or one item with --id
  *   close [--id <id>] [--abandon]    mark closed, clear the pointer, keep the directory
@@ -40,6 +43,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { withStateStoreLock } = require(path.join(__dirname, '..', 'state-store', 'file-lock.js'));
+const { validateAcceptance } = require('./acceptance');
 
 const WS = '.ecc-opl';
 const ITEM_ID_RE = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
@@ -1924,6 +1928,138 @@ function cmdArchive(flag) {
   });
 }
 
+/**
+ * R5.1 requirement generation.
+ *
+ * Decompose a plan into requirement identities that are bound to content, not
+ * just to a marker: each executable criterion carries a stable id, the digest
+ * of its canonical text, and the source artifact identity and digest. The same
+ * bytes always produce the same identity; changed content under the same id
+ * produces a different digest, so no consumer can silently inherit the earlier
+ * acceptance.
+ *
+ * Recognised rows: IS-<n> / GAP-<n> table rows, and per-task `Acceptance:` /
+ * `QA:` bullets (T<n>-A<m>, T<n>-Q<m>). `[REQ:<id>]` overrides the derived id.
+ */
+const REQUIREMENT_MARKER_RE = /\[REQ:([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})\]/;
+const ROW_RE = /^\|\s*(IS|GAP)-(\d+)\s*\|([^|]*)\|/;
+const TASK_RE = /^#{2,4}\s+Task\s+(\d+)\b/i;
+const CRITERION_RE = /^\s*[-*]\s*\*\*(Acceptance|QA)\*\*\s*:\s*(.*)$/i;
+const QA_SCENARIO_RE = /^(happy|failure)\s*(?:-|:)\s*([\s\S]*)$/i;
+
+function canonicalRequirementText(value) {
+  return String(value)
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map(line => line.replace(/\s+$/u, ''))
+    .join('\n')
+    .replace(/[ \t]+/gu, ' ')
+    .trim();
+}
+
+function requirementDigest(content) {
+  return crypto.createHash('sha256').update(canonicalRequirementText(content), 'utf8').digest('hex');
+}
+
+function parsePlanRequirements(planText) {
+  const requirements = [];
+  let taskNumber = 0;
+  let counters = {};
+  const add = (derivedId, kind, rawContent, extra = {}) => {
+    const marker = REQUIREMENT_MARKER_RE.exec(rawContent);
+    const content = canonicalRequirementText(marker ? rawContent.replace(marker[0], '') : rawContent);
+    if (!content) return;
+    const id = marker ? marker[1] : derivedId;
+    requirements.push({
+      id,
+      kind,
+      content,
+      contentSha256: requirementDigest(content),
+      scenarios: extra.scenarios || null,
+    });
+  };
+  for (const line of String(planText).split(/\r?\n/)) {
+    const row = ROW_RE.exec(line);
+    if (row) {
+      add(`${row[1]}-${row[2]}`, row[1] === 'IS' ? 'ideal-state' : 'gap', row[3]);
+      continue;
+    }
+    const task = TASK_RE.exec(line);
+    if (task) {
+      taskNumber = Number(task[1]);
+      counters = {};
+      continue;
+    }
+    const criterion = CRITERION_RE.exec(line);
+    if (!criterion || taskNumber === 0) continue;
+    const label = criterion[1].toLowerCase() === 'qa' ? 'Q' : 'A';
+    counters[label] = (counters[label] || 0) + 1;
+    const id = `T${taskNumber}-${label}${counters[label]}`;
+    const scenario = label === 'Q' ? QA_SCENARIO_RE.exec(criterion[2].trim()) : null;
+    add(id, label === 'Q' ? 'qa' : 'acceptance', criterion[2], scenario
+      ? { scenarios: { [scenario[1].toLowerCase()]: canonicalRequirementText(scenario[2]) } }
+      : {});
+  }
+  return requirements;
+}
+
+function buildRequirementIdentity(planPath) {
+  const absolute = path.resolve(planPath);
+  let bytes;
+  try {
+    bytes = fs.readFileSync(absolute);
+  } catch {
+    throw new UsageError(`cannot read plan: ${absolute}`);
+  }
+  const planSha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+  const requirements = parsePlanRequirements(bytes.toString('utf8'));
+  // No wall-clock field: the identity is a pure function of the plan bytes, so
+  // two runs over the same plan are byte-identical and comparable.
+  return {
+    version: 1,
+    planSha256,
+    source: { path: absolute, sha256: planSha256 },
+    canonicalization: 'CRLF/CR -> LF; trailing whitespace removed; runs of spaces/tabs collapsed; trimmed',
+    requirements: requirements.map(requirement => ({
+      ...requirement,
+      source: { path: absolute, sha256: planSha256 },
+    })),
+  };
+}
+
+function cmdRequirements(flag) {
+  const plan = value(flag, 'plan');
+  if (!plan) throw new UsageError('requirements requires --plan <path>');
+  const identity = buildRequirementIdentity(plan);
+  if (flag.write) {
+    const id = requireActiveId(flag);
+    const dir = path.join(itemDir(id), 'plan');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'requirements.json');
+    fs.writeFileSync(file, `${JSON.stringify(identity, null, 2)}\n`);
+    identity.storedAt = file;
+    identity.workItem = id;
+  }
+  return JSON.stringify(identity, null, 2);
+}
+
+function cmdValidate(flag) {
+  const id = requireActiveId(flag);
+  const eventId = value(flag, 'event-id');
+  if (!eventId) throw new UsageError('validate requires --event-id <id>');
+  const events = readTimeline(id);
+  const event = events.find(entry => entry.event_id === eventId);
+  if (!event) throw new UsageError(`unknown event id: ${eventId}`);
+  const sources = {};
+  for (const kind of ['requirement', 'test', 'implementation']) {
+    const file = value(flag, kind);
+    if (file) sources[kind] = path.resolve(file);
+  }
+  // Containment is against the project root, not the caller's cwd: evidence
+  // recorded for one project can never be accepted from another directory.
+  return JSON.stringify(validateAcceptance({ event, sources, root: root() }), null, 2);
+}
+
 function main() {
   const command = process.argv[2];
   const flag = argv();
@@ -1934,13 +2070,15 @@ function main() {
       case 'ensure': console.log(cmdBind(flag)); break;
       case 'append': console.log(cmdAppend(flag)); break;
       case 'progress': console.log(cmdProgress(flag)); break;
+      case 'requirements': console.log(cmdRequirements(flag)); break;
+      case 'validate': console.log(cmdValidate(flag)); break;
       case 'summary': console.log(cmdSummary(flag)); break;
       case 'close': console.log(cmdClose(flag)); break;
       case 'defer': console.log(cmdDefer(flag)); break;
       case 'reopen': console.log(cmdReopen(flag)); break;
       case 'archive': console.log(cmdArchive(flag)); break;
       default:
-        throw new UsageError(`unknown subcommand: ${command || '(none)'} — expected bind|resolve|append|progress|summary|close|defer|reopen|archive`);
+        throw new UsageError(`unknown subcommand: ${command || '(none)'} — expected bind|resolve|append|progress|requirements|validate|summary|close|defer|reopen|archive`);
     }
     return 0;
   } catch (error) {

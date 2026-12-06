@@ -236,6 +236,13 @@ function sessionKeyFor(canonicalPath) {
   return crypto.createHash('sha256').update(canonicalPath).digest('hex').slice(0, 12);
 }
 
+// A design-build run keeps one Canvas for every section: the run identity is
+// the session identity, scoped by workspace so concurrent projects never meet.
+function sessionKeyForRun({ runId, workspace }) {
+  const seed = ['run', String(workspace || ''), String(runId || '')].join('\u0000');
+  return crypto.createHash('sha256').update(seed).digest('hex').slice(0, 12);
+}
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -399,13 +406,31 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     previewMode = null,
     previewUrl = null,
     previewMeta = null,
-    editMode = false
+    editMode = false,
+    owner = null
   } = {}) {
     const canonical = canonicalizeArtifactPath(filePath);
-    const key = sessionKeyFor(canonical);
+    const ownerRecord = owner && typeof owner === 'object'
+      ? {
+        ...(typeof owner.runId === 'string' && owner.runId ? { runId: owner.runId.slice(0, 200) } : {}),
+        ...(typeof owner.workItemId === 'string' && owner.workItemId ? { workItemId: owner.workItemId.slice(0, 200) } : {}),
+        ...(typeof owner.workspace === 'string' && owner.workspace ? { workspace: owner.workspace.slice(0, 1000) } : {}),
+      }
+      : null;
+    // A design-build run owns one Canvas across all of its section artifacts:
+    // the run identity, not the section file, is the session identity.
+    const key = ownerRecord && ownerRecord.runId
+      ? sessionKeyForRun({ runId: ownerRecord.runId, workspace: ownerRecord.workspace || path.dirname(canonical) })
+      : sessionKeyFor(canonical);
     const existing = state.sessions[key];
     if (existing && existing.status === 'ended' && existing.endedBy === 'user' && !reopen) {
       return { session: existing, refused: true, reused: true };
+    }
+    if (existing && ownerRecord && existing.owner
+      && existing.owner.runId && existing.owner.runId !== ownerRecord.runId
+      && existing.status !== 'ended' && !reopen) {
+      // Two runs must never share one Canvas: the later one is told who holds it.
+      return { session: existing, refused: false, reused: true, ownedByOther: true };
     }
     const reused = Boolean(existing);
     const session = existing || {
@@ -415,6 +440,9 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
       pendingFeedback: [],
       createdAt: nowIso()
     };
+    if (ownerRecord) session.owner = ownerRecord;
+    // The active section follows the run, so the framed artifact moves with it.
+    session.file = canonical;
     session.status = 'open';
     delete session.endedBy;
     if (target) session.target = target;
@@ -688,7 +716,12 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
       pending: session.pendingFeedback.length,
       updatedAt: session.updatedAt,
       previewMode: session.previewMode,
-      previewMeta: session.previewMeta || null
+      previewMeta: session.previewMeta || null,
+      owner: session.owner || null,
+      sdkReady: session.sdkReady === true,
+      sdkReadyAt: session.sdkReadyAt || null,
+      visualEdits: session.visualEdits || null,
+      approvals: Array.isArray(session.approvals) ? session.approvals.length : 0
     }));
   }
 
@@ -759,5 +792,6 @@ module.exports = {
   createSessionStore,
   normalizeFeedbackItem,
   resolveStateDir,
-  sessionKeyFor
+  sessionKeyFor,
+  sessionKeyForRun
 };

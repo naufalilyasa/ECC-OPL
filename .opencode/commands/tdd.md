@@ -68,7 +68,30 @@ Gather the target specification from the active session:
 - **Target Feature/Function**: If `$ARGUMENTS` is provided, that is your target. If `$ARGUMENTS` is empty, extract the function, component, or bug just discussed in this session.
 - **Interfaces & Types**: Include any schemas, types, or data models established in recent turns.
 - **Plan Artifact**: resolve the plan in this order and stop at the first hit: explicit path in `$ARGUMENTS` → `plan_ref.path` in `.opencode/workflows/active.json` (read it; do not guess) → `.ecc-opl/work-items/<ITEM>/plan/*.plan.md` when bound → `docs/plans/<slug>.plan.md` (legacy). If it exists, read it. Take each task's Acceptance and its happy + failure QA scenarios as the required test list, and its GAP rows as the behavior to prove. Do not invent a test list the plan already specifies.
+- **Requirement Identity**: when bound, consume `.ecc-opl/work-items/<ITEM>/plan/requirements.json` next to the plan:
+  - Missing: generate it from the resolved plan (`node "$WI" requirements --plan <plan path> --write`) and report the generated ids.
+  - `planSha256` not equal to the sha256 of the current plan file: STOP. The plan changed after approval; do not silently re-bind the new content. Report the stale identity and ask the owner to re-approve.
+  - Map every Acceptance/QA criterion you implement to its id (`T<n>-A<m>` / `T<n>-Q<m>`; an explicit `[REQ:<id>]` marker wins). A criterion with no identity entry is an unfinished mapping, not an optional extra.
 - **Test Runner Context**: Detect the project test runner (npm, Bun, pnpm, Vitest, Jest, pytest, cargo test) and note it.
+
+### 1.5 Resolve managed routing (canonical configuration)
+
+Resolve the managed root, then the route for `tdd-guide`:
+
+```bash
+AR=""
+for R in "$CLAUDE_PLUGIN_ROOT" \
+         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
+  [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
+done
+node "$AR" resolve --command tdd --role tdd-guide --current-runtime <runtime> --repository "$PWD" --json
+```
+
+- `mode: "native"` → continue with the native dispatch in section 2.
+- `mode: "external"` → `/tdd` has no authorized external role; print `code: reason` and stop.
+- `mode: "none"` → report delegation `none` and stop.
+- `ok: false` → print `code: reason` and stop; never silently dispatch native.
 
 ### 2. Dispatch TDD-Guide Subagent
 Invoke the `tdd-guide` subagent with the synthesized brief:
@@ -85,6 +108,8 @@ subagent(agent="tdd-guide", description="TDD: <feature-or-function>")
 
 ## Plan Context
 Plan file: <path, or "none">
+Requirement identity (planSha256: <digest, or "none">):
+- <id> [<contentSha256>]: <criterion text>
 Required tests from the plan's Acceptance + QA:
 - <task>: happy - <scenario>; failure - <scenario>
 
@@ -123,6 +148,13 @@ When bound, persist the TDD record instead of leaving it in chat:
 - When a later corrective run deliberately retires an earlier recorded red/green key on the same
   scope, it may add `--event-id <id> --supersedes <earlier-event-id>`. That is advisory lineage, not
   an approval transfer; never use it to clear a pending approval.
+- When `requirements.json` exists, `--requirement-id` and `--requirement-sha256` are required on
+  every red/green/refactor event, with `--test-sha256` and `--implementation-sha256` on green. Omit
+  them only when the criterion genuinely has no identity entry, and say so in one line.
+- Before closing, re-validate the final green event against the current bytes:
+  `node "$WI" validate --event-id <green event id> --requirement <requirements.json> --test <test file> --implementation <implementation file>`.
+  `acceptance: PASS` is required to report the requirement complete; `STALE` keeps the historical
+  execution result but forbids inheritance, and `UNVERIFIABLE` must be reported, not worked around.
 - If the helper or the work item is unavailable, continue with the legacy paths and say so in one line — never block the chain.
 
 ### 4. Close the Workflow State

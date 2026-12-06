@@ -129,6 +129,46 @@ function runTests() {
     assert.strictEqual(reopened.session.previewMeta, undefined);
   })) passed++; else failed++;
 
+  if (test('a design-build run binds one Canvas across its section artifacts', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const sections = ['01-hero.html', '02-features.html', '03-footer.html'].map(name => {
+      const file = path.join(fx.dir, name);
+      fs.writeFileSync(file, `# ${name}\n`);
+      return file;
+    });
+    const owner = { runId: 'run-20261206-a', workItemId: 'WI-20261206-001-x', workspace: fx.dir };
+    const opened = sections.map(file => fx.store.open(file, { owner }));
+    assert.strictEqual(opened[0].session.key, opened[1].session.key);
+    assert.strictEqual(opened[1].session.key, opened[2].session.key, 'one Canvas for the whole run');
+    assert.strictEqual(opened[2].session.file, canonicalizeArtifactPath(sections[2]), 'the active section follows the run');
+    assert.strictEqual(opened[2].reused, true);
+    assert.strictEqual(opened[2].session.owner.runId, owner.runId);
+    assert.strictEqual(opened[2].session.owner.workItemId, owner.workItemId);
+  })) passed++; else failed++;
+
+  if (test('a second run is isolated from a live Canvas instead of taking it over', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const first = fx.store.open(fx.artifact, { owner: { runId: 'run-a', workspace: fx.dir } });
+    fx.store.queueFeedback(first.session.key, [{ kind: 'chat', text: 'for run a' }]);
+    const second = fx.store.open(fx.artifact, { owner: { runId: 'run-b', workspace: fx.dir } });
+    assert.notStrictEqual(second.session.key, first.session.key, 'each run keeps its own Canvas');
+    assert.strictEqual(fx.store.get(first.session.key).pendingFeedback.length, 1, 'run a keeps its queue');
+    const forced = fx.store.open(fx.artifact, { owner: { runId: 'run-a', workspace: fx.dir }, reopen: true });
+    assert.strictEqual(forced.session.key, first.session.key);
+    assert.strictEqual(forced.session.owner.runId, 'run-a');
+  })) passed++; else failed++;
+
+  if (test('the same run id in another workspace is isolated', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const other = fs.mkdtempSync(path.join(fx.dir, 'other-workspace-'));
+    const a = fx.store.open(fx.artifact, { owner: { runId: 'run-a', workspace: fx.dir } });
+    const b = fx.store.open(path.join(other, 'x.html'), { owner: { runId: 'run-a', workspace: other } });
+    assert.notStrictEqual(a.session.key, b.session.key);
+  })) passed++; else failed++;
+
   if (test('the browser-observed SDK handshake is recorded durably', () => {
     const fx = makeFixture();
     fixtures.push(fx);
