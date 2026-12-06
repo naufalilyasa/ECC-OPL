@@ -363,7 +363,8 @@ function createManifestInstallPlan(options = {}) {
     adapter: {
       id: adapter.id,
       target: adapter.target,
-      kind: adapter.kind
+      kind: adapter.kind,
+      nativeRootRelativePath: adapter.nativeRootRelativePath
     },
     homeDir: plan.homeDir,
     targetRoot: plan.targetRoot,

@@ -168,6 +168,22 @@ function candidateDestinationRelative(candidate, plan) {
   ));
 }
 
+// The destination-relative path a managed operation for this source path would
+// have. Home targets sync the native root's children directly into the target
+// root, so a source under the native root maps without that segment
+// (e.g. opencode-home: `.opencode/tools/index.ts` -> `<root>/tools/index.ts`).
+// Adapters without a native root keep the exact source-relative mapping.
+function expectedManagedDestinationRelative(candidate, plan) {
+  const source = normalizeRelative(candidate.sourceRelativePath);
+  const nativeRoot = plan && plan.adapter && plan.adapter.nativeRootRelativePath
+    ? normalizeRelative(plan.adapter.nativeRootRelativePath)
+    : null;
+  if (nativeRoot && source.startsWith(`${nativeRoot}/`)) {
+    return source.slice(nativeRoot.length + 1);
+  }
+  return source;
+}
+
 function retirementArchivePath(candidate, plan, digest) {
   return path.join(
     path.resolve(plan.targetRoot),
@@ -203,8 +219,8 @@ function inspectRetirementCandidate(candidate, plan) {
   } catch (error) {
     return { effect: { ...base, reason: error.message } };
   }
-  if (relative !== normalizeRelative(candidate.sourceRelativePath)) {
-    return { effect: { ...base, reason: 'its destination does not match the exact retired source mapping' } };
+  if (relative !== expectedManagedDestinationRelative(candidate, plan)) {
+    return { effect: { ...base, reason: 'its destination does not match the adapter-aware retired source mapping' } };
   }
   const archivePath = retirementArchivePath(candidate, plan, base.contentSha256);
   base.archivePath = archivePath;
