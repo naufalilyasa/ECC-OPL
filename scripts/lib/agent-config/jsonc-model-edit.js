@@ -84,7 +84,10 @@ function scan(text) {
     }
     if (char === '"') return parseString();
     const start = index;
-    while (index < text.length && !/[\s,}\]]/.test(text[index])) index += 1;
+    // A comment opener is trivia, never part of the literal: consuming it
+    // swallowed the comment and made valid JSONC unparseable.
+    while (index < text.length && !/[\s,}\]]/.test(text[index])
+      && !text.startsWith('//', index) && !text.startsWith('/*', index)) index += 1;
     if (index === start) fail('expected value');
     return { type: 'literal', start, end: index, value: text.slice(start, index) };
   };
@@ -123,21 +126,62 @@ function memberIndentOf(text, objectNode, unit) {
   return `${lineIndent(text, objectNode.start)}${unit}`;
 }
 
+function skipTriviaAt(text, from) {
+  let index = from;
+  for (;;) {
+    while (index < text.length && /\s/.test(text[index])) index += 1;
+    if (text.startsWith('//', index)) {
+      while (index < text.length && text[index] !== '\n') index += 1;
+      continue;
+    }
+    if (text.startsWith('/*', index)) {
+      const close = text.indexOf('*/', index + 2);
+      index = close === -1 ? text.length : close + 2;
+      continue;
+    }
+    return index;
+  }
+}
+
 function insertMember(text, objectNode, key, valueLiteral) {
   const unit = detectIndentUnit(text);
   const memberIndent = memberIndentOf(text, objectNode, unit);
-  const body = text.slice(objectNode.start + 1, objectNode.end - 1);
-  if (body.trim() === '') {
-    const closingIndent = lineIndent(text, objectNode.start);
-    const insertion = `\n${memberIndent}${JSON.stringify(key)}: ${valueLiteral}\n${closingIndent}`;
-    return text.slice(0, objectNode.start + 1) + insertion + text.slice(objectNode.end - 1);
+  const members = objectNode.members || [];
+  const last = members.length > 0 ? members[members.length - 1] : null;
+
+  // The insertion point is structural: after the last member value, its comma
+  // and all trailing trivia. Comments are owner bytes; the new member is never
+  // written inside one.
+  let cursor = last ? last.value.end : objectNode.start + 1;
+  let commaAt = null;
+  cursor = skipTriviaAt(text, cursor);
+  if (text[cursor] === ',') {
+    commaAt = cursor;
+    cursor = skipTriviaAt(text, cursor + 1);
   }
-  // Insert before the closing brace, keeping existing trailing whitespace.
-  let last = objectNode.end - 1;
-  while (last > objectNode.start && /\s/.test(text[last - 1])) last -= 1;
-  const needsComma = text.slice(objectNode.start + 1, last).trimEnd().slice(-1) !== ',';
-  const insertion = `${needsComma ? ',' : ''}\n${memberIndent}${JSON.stringify(key)}: ${valueLiteral}`;
-  return text.slice(0, last) + insertion + text.slice(last);
+
+  const lineStart = text.lastIndexOf('\n', cursor - 1) + 1;
+  const linePrefix = text.slice(lineStart, cursor);
+  const atLineStart = /^[ \t]*$/.test(linePrefix);
+  const memberLine = `${memberIndent}${JSON.stringify(key)}: ${valueLiteral}`;
+
+  let insertAt;
+  let insertion;
+  if (atLineStart) {
+    // The closing brace already owns its line: reuse that indentation.
+    insertAt = lineStart;
+    insertion = `${memberLine}\n`;
+  } else {
+    insertAt = cursor;
+    insertion = `\n${memberLine}\n${lineIndent(text, objectNode.start)}`;
+  }
+
+  if (last && commaAt === null) {
+    // The comma must sit right after the value, before any trailing comment.
+    return text.slice(0, last.value.end) + ',' + text.slice(last.value.end, insertAt)
+      + insertion + text.slice(insertAt);
+  }
+  return text.slice(0, insertAt) + insertion + text.slice(insertAt);
 }
 
 /**
@@ -162,7 +206,7 @@ function setModelInJsonc(text, role, model) {
   if (map && map.value.type !== 'object') return { ok: false, code: 'JSONC_INVALID', text };
   if (!map) {
     const edited = insertMember(text, root, mapKey, `{\n${detectIndentUnit(text)}${JSON.stringify(role)}: { "model": ${JSON.stringify(model)} }\n}`);
-    return verified(text, edited) ? { ok: true, text: edited, changed: true } : { ok: false, code: 'EDIT_UNVERIFIED', text };
+    return verified(text, edited, { mapKey, role, model }) ? { ok: true, text: edited, changed: true } : { ok: false, code: 'EDIT_UNVERIFIED', text };
   }
   const roleEntry = member(map.value, role);
   if (roleEntry && roleEntry.value.type !== 'object') return { ok: false, code: 'JSONC_INVALID', text };
@@ -189,6 +233,12 @@ function setModelInJsonc(text, role, model) {
   return { ok: true, text: edited, changed: edited !== text };
 }
 
+function setOwn(target, key, value) {
+  // Plain assignment to "__proto__" invokes the prototype setter; a review of
+  // an owner document must never mutate Object.prototype.
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+}
+
 function verified(before, after, expected = null) {
   let parsed;
   try {
@@ -206,13 +256,17 @@ function verified(before, after, expected = null) {
   // Reconstruct the intended result from the original document and compare:
   // the edit must change exactly the expected model reference.
   const intended = JSON.parse(JSON.stringify(beforeParsed));
-  if (!intended[expected.mapKey] || typeof intended[expected.mapKey] !== 'object') {
-    intended[expected.mapKey] = {};
-  }
-  if (!intended[expected.mapKey][expected.role] || typeof intended[expected.mapKey][expected.role] !== 'object') {
-    intended[expected.mapKey][expected.role] = {};
-  }
-  intended[expected.mapKey][expected.role].model = expected.model;
+  const map = Object.hasOwn(intended, expected.mapKey)
+    && intended[expected.mapKey] !== null && typeof intended[expected.mapKey] === 'object'
+    ? intended[expected.mapKey] : null;
+  const mapTarget = map || {};
+  if (!map) setOwn(intended, expected.mapKey, mapTarget);
+  const roleEntry = Object.hasOwn(mapTarget, expected.role)
+    && mapTarget[expected.role] !== null && typeof mapTarget[expected.role] === 'object'
+    ? mapTarget[expected.role] : null;
+  const roleTarget = roleEntry || {};
+  if (!roleEntry) setOwn(mapTarget, expected.role, roleTarget);
+  setOwn(roleTarget, 'model', expected.model);
   return JSON.stringify(intended) === JSON.stringify(parsed);
 }
 

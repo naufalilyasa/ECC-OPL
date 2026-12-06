@@ -118,3 +118,74 @@ test('an unchanged model is not reported ok on an invalid document', () => {
   const result = setModelInJsonc(text, 'code-reviewer', 'same/model');
   assert.equal(result.ok, false, 'the scanner accepted a literal JSON.parse rejects');
 });
+
+// --- AGY review blockers (WI-20261206-002) ----------------------------------
+
+test('BLOCKER 1a: insertion after a trailing line comment keeps the comment intact', () => {
+  const text = '{\n  "agents": {\n    "a": { "model": "a/m" } // owner note\n  }\n}\n';
+  const result = setModelInJsonc(text, 'b', 'b/m');
+  assert.equal(result.ok, true);
+  assert.ok(result.text.includes('// owner note\n'), 'the owner comment is not swallowed or rewritten');
+  assert.equal(parse(result.text).agents.a.model, 'a/m');
+  assert.equal(parse(result.text).agents.b.model, 'b/m');
+});
+
+test('BLOCKER 1b: insertion after a trailing block comment keeps it intact', () => {
+  const text = '{ "agents": { "a": {} /* keep */ } }';
+  const result = setModelInJsonc(text, 'b', 'b/m');
+  assert.equal(result.ok, true);
+  assert.ok(result.text.includes('/* keep */'));
+  assert.equal(parse(result.text).agents.b.model, 'b/m');
+});
+
+test('BLOCKER 1c: a comment-only object receives a member without touching the comment', () => {
+  const text = '{\n  "agents": {\n    // reserved\n  }\n}\n';
+  const result = setModelInJsonc(text, 'b', 'b/m');
+  assert.equal(result.ok, true);
+  assert.ok(result.text.includes('// reserved\n'), 'the comment line is byte-identical');
+  assert.equal(parse(result.text).agents.b.model, 'b/m');
+});
+
+test('BLOCKER 2a: a line comment directly after a literal is not consumed into it', () => {
+  const text = '{\n  "agents": {\n    "a": { "temperature": 0.2// cold\n    }\n  }\n}\n';
+  const result = setModelInJsonc(text, 'a', 'a/m');
+  assert.equal(result.ok, true);
+  assert.ok(result.text.includes('// cold'));
+  assert.equal(parse(result.text).agents.a.model, 'a/m');
+});
+
+test('BLOCKER 2b: a block comment directly after a literal is not consumed into it', () => {
+  const text = '{ "agents": { "a": { "flag": true/* keep */ } } }';
+  const result = setModelInJsonc(text, 'a', 'a/m');
+  assert.equal(result.ok, true);
+  assert.ok(result.text.includes('/* keep */'));
+  assert.equal(parse(result.text).agents.a.model, 'a/m');
+});
+
+test('BLOCKER 3: a __proto__ role is an own property and never pollutes Object.prototype', () => {
+  try {
+    const text = '{\n  "agents": { "other": {} }\n}\n';
+    const result = setModelInJsonc(text, '__proto__', 'x/model');
+    assert.equal(Object.prototype.model, undefined, 'Object.prototype must not be polluted');
+    assert.equal(result.ok, true);
+    const parsed = parse(result.text);
+    assert.ok(Object.hasOwn(parsed.agents, '__proto__'));
+    assert.equal(Object.getOwnPropertyDescriptor(parsed.agents, '__proto__').value.model, 'x/model');
+  } finally {
+    delete Object.prototype.model;
+  }
+});
+
+test('BLOCKER 3 (characterization): the missing-agents insertion produces an own __proto__ member', () => {
+  try {
+    const text = '{\n  "provider": {}\n}\n';
+    const result = setModelInJsonc(text, '__proto__', 'x/model');
+    assert.equal(Object.prototype.model, undefined);
+    assert.equal(result.ok, true);
+    const parsed = parse(result.text);
+    assert.ok(Object.hasOwn(parsed.agents, '__proto__'));
+    assert.equal(Object.getOwnPropertyDescriptor(parsed.agents, '__proto__').value.model, 'x/model');
+  } finally {
+    delete Object.prototype.model;
+  }
+});
