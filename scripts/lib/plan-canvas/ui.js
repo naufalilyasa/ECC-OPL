@@ -477,18 +477,22 @@ function canvasClientJs() {
       // connectivity instead of inferring it from a script tag. The generation
       // binds the acknowledgment to the preview that handshook: a late message
       // from a replaced document is refused and does not mark this one ready.
-      const generation = boot.sdkGeneration || null;
       fetch('/api/session/' + key + '/sdk-ready', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ generation })
+        body: JSON.stringify({ generation: boot.sdkGeneration || null })
       }).then(res => res.ok ? res.json() : null).then(body => {
-        if (body && body.sdkReady === true && body.generation === generation) {
+        // Compare against the live binding: an in-flight acknowledgment for a
+        // previous generation must not mark the current preview ready.
+        if (body && body.sdkReady === true && body.generation === (boot.sdkGeneration || null)) {
           if (!sdkReady) { sdkReady = true; renderAnnotate(); }
+          // Only arm the SDK after the server accepted this generation: the
+          // SDK stops announcing once it sees set-mode, so an early answer
+          // would silence the retry while the server still says not ready.
+          postToFrame({ type: 'pc:set-mode', mode });
+          postToFrame({ type: 'pc:restore-scroll', x: lastScroll.x, y: lastScroll.y });
         }
       }).catch(() => {});
-      postToFrame({ type: 'pc:set-mode', mode });
-      postToFrame({ type: 'pc:restore-scroll', x: lastScroll.x, y: lastScroll.y });
     }
   });
 
@@ -711,9 +715,8 @@ function canvasClientJs() {
   });
   async function reloadArtifact() {
     const base = frame.getAttribute('data-artifact-src');
-    frame.src = base + '?t=' + Date.now();
-    // Refresh the binding too: reloading only the frame leaves boot.previewMeta
-    // stale, so every later verdict is rejected as STALE_REVISION.
+    // Refresh the binding before the frame reloads: the new document's
+    // handshake must already see the generation it belongs to.
     try {
       const res = await fetch('/api/sessions');
       const body = await res.json();
@@ -734,7 +737,8 @@ function canvasClientJs() {
         checkStaleRevision((current.previewMeta || {}).revision);
         if (typeof window.__pcRefreshShotOptions === 'function') window.__pcRefreshShotOptions();
       }
-    } catch { /* server gone; the iframe reload already happened */ }
+    } catch { /* server gone; reload the frame anyway */ }
+    frame.src = base + '?t=' + Date.now();
   }
   function markEnded(endedBy) {
     ended = true;

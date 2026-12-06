@@ -165,3 +165,23 @@ test('recorded evidence is re-validated against current source bytes', () => {
     assert.equal(outside.acceptance, 'UNVERIFIABLE');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('the CLI can validate against a stored identity without a module cycle', () => {
+  const dir = tempDir('ecc-req-');
+  try {
+    const plan = path.join(dir, 'x.plan.md');
+    fs.writeFileSync(plan, PLAN);
+    const id = run(dir, ['bind', '--slug', 'requirement-identity']).out.trim();
+    run(dir, ['requirements', '--plan', plan, '--write', '--json']);
+    const stored = path.join(dir, '.ecc-opl', 'work-items', id, 'plan', 'requirements.json');
+    const identity = JSON.parse(fs.readFileSync(stored, 'utf8'));
+    const entry = identity.requirements.find(r => r.id === 'T1-A1');
+    const append = run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'x.tdd.md',
+      '--outcome', 'pass', '--event-id', 'green-T1', '--requirement-id', entry.id, '--requirement-sha256', entry.contentSha256]);
+    assert.equal(append.code, 0, append.err);
+    const validated = run(dir, ['validate', '--event-id', 'green-T1', '--requirement', stored]);
+    assert.equal(validated.code, 0, validated.err);
+    assert.equal(validated.json.acceptance, 'PASS');
+    assert.doesNotMatch(validated.err, /circular dependency/, 'the shared identity module never cycles through the CLI entry');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

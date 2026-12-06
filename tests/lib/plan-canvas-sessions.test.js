@@ -229,6 +229,18 @@ function runTests() {
     assert.strictEqual(again.generation, generation);
   })) passed++; else failed++;
 
+  if (test('a preview URL change alone invalidates SDK readiness', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const meta = { section: 'login', revision: 'r1', revisionDigest: 'a'.repeat(64) };
+    const first = fx.store.open(fx.artifact, { previewMode: 'framework-native', previewUrl: 'http://127.0.0.1:8000/login', previewMeta: meta });
+    const generation = fx.store.get(first.session.key).sdkGeneration;
+    fx.store.markSdkReady(first.session.key, { generation });
+    const moved = fx.store.open(fx.artifact, { previewMode: 'framework-native', previewUrl: 'http://127.0.0.1:8000/login?state=empty', previewMeta: meta });
+    assert.strictEqual(moved.session.sdkReady, undefined, 'the URL is part of the document identity');
+    assert.notStrictEqual(moved.session.sdkGeneration, generation);
+  })) passed++; else failed++;
+
   if (test('reopening the same preview keeps the recorded SDK readiness', () => {
     const fx = makeFixture();
     fixtures.push(fx);

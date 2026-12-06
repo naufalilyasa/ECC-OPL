@@ -88,10 +88,12 @@ function runTests() {
   })) passed++; else failed++;
 
   if (test('the SDK handshake reports the active preview generation', () => {
-    assert.ok(js.includes('const generation = boot.sdkGeneration || null;'), 'handshake carries the generation');
-    assert.ok(js.includes('body: JSON.stringify({ generation })'), 'handshake posts the generation');
+    assert.ok(js.includes('body: JSON.stringify({ generation: boot.sdkGeneration || null })'), 'handshake posts the live generation');
     assert.ok(js.includes("headers: { 'content-type': 'application/json' }"), 'handshake posts a JSON body');
-    assert.ok(js.includes('body.sdkReady === true && body.generation === generation'), 'readiness follows the server ack, not the message alone');
+    assert.ok(js.includes('body.sdkReady === true && body.generation === (boot.sdkGeneration || null)'), 'readiness follows the live server ack, not the message alone');
+    const handshake = js.slice(js.indexOf("msg.type === 'pc:ready'"), js.indexOf('// --- queue'));
+    assert.ok(handshake.indexOf('body.sdkReady === true') < handshake.indexOf("postToFrame({ type: 'pc:set-mode', mode });"), 'set-mode is armed only after the ack');
+    assert.ok(js.indexOf("await fetch('/api/sessions')") < js.indexOf('frame.src = base'), 'the binding is refreshed before the frame reloads');
     assert.ok(js.includes('boot.sdkGeneration = current.sdkGeneration || null;'), 'reload rebinds the generation');
     assert.ok(js.includes('if (boot.sdkGeneration !== previousGeneration) {'), 'a changed preview resets local readiness');
   })) passed++; else failed++;

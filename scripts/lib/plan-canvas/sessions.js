@@ -470,6 +470,7 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     // legacy session shape, so old sessions and old agents keep working.
     const mode = PREVIEW_MODES.has(previewMode) ? previewMode : null;
     const beforePreview = previewIdentity(session);
+    const beforeSdkGeneration = sdkGenerationOf(session);
     if (mode) {
       // A queued verdict names exactly one preview. Any change to the mode,
       // section, revision label or either digest makes it stale, so it is
@@ -489,7 +490,6 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
         delete session.previewMeta;
       }
       if (previewIdentity(session) !== before) {
-        invalidateSdkReadiness(session);
         if (Array.isArray(session.pendingFeedback)) {
           session.pendingFeedback = session.pendingFeedback.filter(item => item.kind !== 'verdict');
         }
@@ -509,8 +509,11 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
       delete session.previewMode;
       delete session.previewUrl;
       delete session.previewMeta;
-      if (previewIdentity(session) !== beforePreview) invalidateSdkReadiness(session);
     }
+    // A readiness flag belongs to the generation it acknowledged. The gate is
+    // the generation itself, not just the meta identity: a URL rotation with
+    // unchanged meta is still a different document.
+    if (sdkGenerationOf(session) !== beforeSdkGeneration) invalidateSdkReadiness(session);
     // The generation is derived, never approved: it only says which document a
     // handshake would be about.
     session.sdkGeneration = sdkGenerationOf(session);
