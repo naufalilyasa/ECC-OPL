@@ -2092,4 +2092,4 @@ function main() {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { main };
+module.exports = { main, canonicalRequirementText, requirementDigest, parsePlanRequirements };

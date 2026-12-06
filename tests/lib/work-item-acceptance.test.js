@@ -127,10 +127,13 @@ test('an event without digests cannot claim acceptance', () => {
 test('a requirements identity file is resolved by id and its source artifact is checked', () => {
   const dir = tempDir();
   const plan = path.join(dir, 'x.plan.md');
-  fs.writeFileSync(plan, '# plan\n');
+  // The identity is generated from a plan, so the source plan must actually
+  // carry the requirement it names: a synthetic entry over an empty plan is not
+  // a valid legacy identity.
+  fs.writeFileSync(plan, '| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | [REQ:AUTH-7] the stale session is rejected. | safety |\n');
   const identityFile = path.join(dir, 'requirements.json');
   const content = 'the stale session is rejected.';
-  const planSha = sha('# plan\n');
+  const planSha = sha(fs.readFileSync(plan));
   const identity = {
     version: 1,
     planSha256: planSha,
@@ -164,4 +167,121 @@ test('a requirements identity file is resolved by id and its source artifact is 
 
   const unknownId = validateAcceptance({ event: { ...event, requirement_id: 'NOPE' }, sources: { requirement: identityFile }, root: dir });
   assert.equal(unknownId.acceptance, 'UNVERIFIABLE');
+});
+
+// RI-01: recorded digests without their sources are incomplete evidence, never
+// an acceptance PASS. A legacy event that records no digests keeps its
+// execution-only disposition.
+test('RI-01: an event with recorded digests but no sources is not accepted', () => {
+  const f = fixture({ requirement: 'r\n', testSource: 'assert(true)\n', implementation: 'export {}\n' });
+  const result = validateAcceptance({ event: f.event, root: f.dir });
+  assert.equal(result.execution, 'pass');
+  assert.notEqual(result.acceptance, 'PASS');
+  assert.equal(result.acceptance, 'UNVERIFIABLE');
+  assert.deepEqual(result.checked, []);
+  assert.deepEqual(result.stale.map(entry => entry.kind).sort(), ['implementation', 'requirement', 'test']);
+});
+
+test('RI-01: a legacy event without digests keeps the execution-only disposition', () => {
+  const result = validateAcceptance({ event: { workflow: 'tdd', artifact: 'green', outcome: 'pass' } });
+  assert.equal(result.execution, 'pass');
+  assert.equal(result.acceptance, 'PASS');
+});
+
+// RI-02: the declared identity digest is not trusted. The entry content is
+// re-hashed, the source requirement is regenerated from the source plan, and
+// the entry must match both.
+test('RI-02: an identity entry whose content changed under a retained digest is not accepted', () => {
+  const dir = tempDir();
+  const plan = path.join(dir, 'x.plan.md');
+  fs.writeFileSync(plan, '| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | new criterion | x |\n');
+  const planSha = sha(fs.readFileSync(plan));
+  const identityFile = path.join(dir, 'requirements.json');
+  const oldDigest = sha('old criterion');
+  fs.writeFileSync(identityFile, JSON.stringify({
+    version: 1,
+    planSha256: planSha,
+    source: { path: plan, sha256: planSha },
+    requirements: [{ id: 'IS-1', kind: 'ideal-state', content: 'new criterion', contentSha256: oldDigest, source: { path: plan, sha256: planSha } }],
+  }));
+  const event = { workflow: 'tdd', artifact: 'green', outcome: 'pass', requirement_id: 'IS-1', requirement_sha256: oldDigest };
+  const result = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.notEqual(result.acceptance, 'PASS');
+  assert.equal(result.acceptance, 'STALE');
+  assert.match(result.stale[0].reason, /declared digest/);
+});
+
+test('RI-02: an identity entry that no longer represents the source requirement is not accepted', () => {
+  const dir = tempDir();
+  const plan = path.join(dir, 'x.plan.md');
+  fs.writeFileSync(plan, '| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | old criterion | x |\n');
+  const oldPlanSha = sha(fs.readFileSync(plan));
+  const oldContent = 'old criterion';
+  fs.writeFileSync(plan, '| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | new criterion | x |\n');
+  const newPlanSha = sha(fs.readFileSync(plan));
+  const identityFile = path.join(dir, 'requirements.json');
+  fs.writeFileSync(identityFile, JSON.stringify({
+    version: 1,
+    planSha256: newPlanSha,
+    source: { path: plan, sha256: newPlanSha },
+    requirements: [{ id: 'IS-1', kind: 'ideal-state', content: oldContent, contentSha256: sha(oldContent), source: { path: plan, sha256: newPlanSha } }],
+  }));
+  const event = { workflow: 'tdd', artifact: 'green', outcome: 'pass', requirement_id: 'IS-1', requirement_sha256: sha(oldContent) };
+  const result = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(result.acceptance, 'STALE');
+  assert.match(result.stale[0].reason, /source requirement/);
+  assert.ok(oldPlanSha !== newPlanSha);
+});
+
+test('RI-02: a missing source path or digest is unverifiable, not accepted', () => {
+  const dir = tempDir();
+  const plan = path.join(dir, 'x.plan.md');
+  fs.writeFileSync(plan, '| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | criterion | x |\n');
+  const content = 'criterion';
+  const identityFile = path.join(dir, 'requirements.json');
+  fs.writeFileSync(identityFile, JSON.stringify({
+    version: 1,
+    requirements: [{ id: 'IS-1', kind: 'ideal-state', content, contentSha256: sha(content) }],
+  }));
+  const event = { workflow: 'tdd', artifact: 'green', outcome: 'pass', requirement_id: 'IS-1', requirement_sha256: sha(content) };
+  const result = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(result.acceptance, 'UNVERIFIABLE');
+  assert.match(result.stale[0].reason, /source path or digest/);
+});
+
+test('RI-02: an ambiguous requirement id is unverifiable', () => {
+  const dir = tempDir();
+  const plan = path.join(dir, 'x.plan.md');
+  fs.writeFileSync(plan, '| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | criterion | x |\n');
+  const planSha = sha(fs.readFileSync(plan));
+  const content = 'criterion';
+  const entry = { id: 'IS-1', kind: 'ideal-state', content, contentSha256: sha(content), source: { path: plan, sha256: planSha } };
+  const identityFile = path.join(dir, 'requirements.json');
+  fs.writeFileSync(identityFile, JSON.stringify({ version: 1, planSha256: planSha, source: { path: plan, sha256: planSha }, requirements: [entry, { ...entry }] }));
+  const event = { workflow: 'tdd', artifact: 'green', outcome: 'pass', requirement_id: 'IS-1', requirement_sha256: sha(content) };
+  const result = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(result.acceptance, 'UNVERIFIABLE');
+  assert.match(result.stale[0].reason, /ambiguous/);
+});
+
+test('RI-02: an unrelated plan change does not invalidate an unchanged requirement once the identity is regenerated', () => {
+  const dir = tempDir();
+  const plan = path.join(dir, 'x.plan.md');
+  const writePlan = (second) => fs.writeFileSync(plan, `| Row | Statement | Reason |\n|---|---|---|\n| IS-1 | stable criterion | x |\n| IS-2 | ${second} | y |\n`);
+  writePlan('untouched');
+  const firstSha = sha(fs.readFileSync(plan));
+  const content = 'stable criterion';
+  const identityFile = path.join(dir, 'requirements.json');
+  writePlan('edited elsewhere');
+  const secondSha = sha(fs.readFileSync(plan));
+  fs.writeFileSync(identityFile, JSON.stringify({
+    version: 1,
+    planSha256: secondSha,
+    source: { path: plan, sha256: secondSha },
+    requirements: [{ id: 'IS-1', kind: 'ideal-state', content, contentSha256: sha(content), source: { path: plan, sha256: secondSha } }],
+  }));
+  const event = { workflow: 'tdd', artifact: 'green', outcome: 'pass', requirement_id: 'IS-1', requirement_sha256: sha(content) };
+  const result = validateAcceptance({ event, sources: { requirement: identityFile }, root: dir });
+  assert.equal(result.acceptance, 'PASS', JSON.stringify(result.stale));
+  assert.ok(firstSha !== secondSha);
 });
