@@ -469,7 +469,6 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     // Preview fields are opt-in: a caller that passes none gets exactly the
     // legacy session shape, so old sessions and old agents keep working.
     const mode = PREVIEW_MODES.has(previewMode) ? previewMode : null;
-    const beforePreview = previewIdentity(session);
     const beforeSdkGeneration = sdkGenerationOf(session);
     if (mode) {
       // A queued verdict names exactly one preview. Any change to the mode,
@@ -820,6 +819,7 @@ function chatLineFor(item) {
 
 module.exports = {
   PREVIEW_MODES,
+  sdkGenerationOf,
   canonicalizeArtifactPath,
   createSessionStore,
   normalizeFeedbackItem,

@@ -15,6 +15,7 @@ const { escapeHtml } = require('./markdown');
 const { computePlanDigest } = require('./verdict-binding');
 const { editModeClientJs } = require('./edit-mode');
 const { VIEWPORTS } = require('./capture');
+const { sdkGenerationOf } = require('./sessions');
 
 // Pinned Mermaid ESM build, loaded in the browser only when an artifact
 // actually contains a diagram. Override with a local/vendored URL (e.g. an
@@ -1140,7 +1141,10 @@ function renderCanvasHtml(session, { clientPath = '/client.js', cssPath = '/canv
     ...(session.previewMode ? { previewMode: session.previewMode } : {}),
     ...(session.previewUrl ? { previewUrl: session.previewUrl } : {}),
     ...(session.previewMeta ? { previewMeta: session.previewMeta } : {}),
-    ...(session.sdkGeneration ? { sdkGeneration: session.sdkGeneration } : {}),
+    // Always derived: a session persisted before the field existed still gets
+    // the generation its handshake will be judged against, so the chrome can
+    // match the server ack instead of posting null forever.
+    sdkGeneration: session.sdkGeneration || sdkGenerationOf(session),
     ...(session.editMode ? { editMode: true } : {}),
     // Where the submitted change set stands; the inspector renders it as a
     // lifecycle line instead of inferring it from the local pending list.
