@@ -230,7 +230,7 @@ function sponsorRosterFixture(spanish = false) {
 function sponsorDocsTests() {
   const tests = [
     ['English README keeps former sponsors out of both current regions', () => assertReadmeSponsorStatus(read('README.md'), 'en')],
-    ['Ukrainian README keeps former sponsors out of both current regions', () => assertReadmeSponsorStatus(read('docs/uk-UA/README.md'), 'uk')],
+    ['Ukrainian README keeps former sponsors out of both current regions', () => assertReadmeSponsorStatus(read('optional-packs/ecc-docs-locales/docs/uk-UA/README.md'), 'uk')],
     ['canonical roster separates past entries from every current tier', () => assertSponsorRoster(read('SPONSORS.md'))],
     ['Spanish roster moves only inactive Mike out of current tiers', () => assertSponsorRoster(read('docs/es/SPONSORS.md'), true)],
     ['Atlas status note immediately follows the guide heading', () => assertAtlasStatusPlacement(read('docs/ATLAS-CLOUD-GUIDE.md'))],

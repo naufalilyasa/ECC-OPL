@@ -175,7 +175,7 @@ function runGuidedPtyFixture(exchanges) {
     const terminal = fakeTerminal(['all', '1', '3', '2']);
     const options = await collectInteractiveOptions(parseArgs([]), { output, terminal });
     assert.deepStrictEqual(options.harnesses, ['claude', 'codex', 'kimi']);
-    assert.match(output.read(), /Advanced adapters[^\n]+\.\n\n\nWhere should Claude/);
+    assert.match(output.read(), /Advanced adapters \(use ecc install --target\): Cursor, Antigravity, Antigravity CLI, OpenCode, Zed, Hermes, and Kimi\.\n\n\nWhere should Claude/);
     assert.deepStrictEqual(terminal.prompts, [
       'Choose one or more (for example 1,3 or all): ',
       'Choose [Recommended: user] (one option only): ',

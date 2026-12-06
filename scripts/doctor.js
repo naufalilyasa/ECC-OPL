@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 const os = require('os');
+const { stripAnsi } = require('./lib/utils');
+const terminalText = value => stripAnsi(String(value || '')).replace(/[^\x20-\x7E]/g, '?');
 const { buildDoctorReport } = require('./lib/install-lifecycle');
 const { SUPPORTED_INSTALL_TARGETS } = require('./lib/install-manifests');
 const { problemReportLines } = require('./lib/feedback-links');
@@ -57,6 +59,9 @@ function statusLabel(status) {
 }
 
 function printHuman(report) {
+  for (const diagnostic of report.configuration.diagnostics) {
+    console.log(terminalText(`[${diagnostic.severity}] ${diagnostic.code} ${diagnostic.file || ''}${diagnostic.path}: ${diagnostic.message}`));
+  }
   if (report.results.length === 0) {
     console.log('No ECC install-state files found for the current home/project context.');
     console.log(`\n${problemReportLines().join('\n')}`);
@@ -100,7 +105,7 @@ function main() {
       projectRoot: process.cwd(),
       targets: options.targets,
     });
-    const hasIssues = report.summary.errorCount > 0 || report.summary.warningCount > 0;
+    const hasIssues = report.summary.errorCount > 0 || !report.configuration.valid;
 
     if (options.json) {
       console.log(JSON.stringify(report, null, 2));

@@ -205,9 +205,11 @@ function runTests() {
     assert.ok(
       readme.includes(`npx ecc-universal@${version} install --profile core --target kimi --dry-run`)
     );
-    for (const target of ['cursor', 'gemini', 'opencode', 'codebuddy', 'joycode', 'qwen', 'zed', 'hermes', 'openclaw']) {
+    for (const target of ['cursor', 'opencode', 'zed', 'hermes']) {
       assert.ok(readme.includes(`\`${target}\``), `README should name the ${target} target`);
     }
+    assert.doesNotMatch(readme, /<summary><strong>[^<]*\b(Gemini|Qwen|OpenClaw|CodeBuddy|JoyCode)\b/);
+    assert.doesNotMatch(readme, /--target (?:copilot|gemini|codebuddy|joycode|qwen|openclaw|adal)\b/);
   })) passed++; else failed++;
 
   if (test('README describes the post-release universal install contract', () => {

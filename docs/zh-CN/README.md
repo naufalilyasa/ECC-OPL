@@ -1,4 +1,4 @@
-**语言：** [English](../../README.md) | [Português (Brasil)](../pt-BR/README.md) | [简体中文](../../README.zh-CN.md) | [繁體中文](../zh-TW/README.md) | [日本語](../ja-JP/README.md) | [한국어](../ko-KR/README.md) | [Türkçe](../tr/README.md) | [Русский](../ru/README.md) | [Tiếng Việt](../vi-VN/README.md) | [ไทย](../th/README.md) | [Українська](../uk-UA/README.md) | [Polski](../pl/README.md) | [বাংলা](../bn/README.md) | [العربية](../ar/README.md)
+**语言：** [English](../../README.md) | [Português (Brasil)](../../optional-packs/ecc-docs-locales/docs/pt-BR/README.md) | [简体中文](../../README.zh-CN.md) | [繁體中文](../../optional-packs/ecc-docs-locales/docs/zh-TW/README.md) | [日本語](../../optional-packs/ecc-docs-locales/docs/ja-JP/README.md) | [한국어](../../optional-packs/ecc-docs-locales/docs/ko-KR/README.md) | [Türkçe](../../optional-packs/ecc-docs-locales/docs/tr/README.md) | [Русский](../../optional-packs/ecc-docs-locales/docs/ru/README.md) | [Tiếng Việt](../../optional-packs/ecc-docs-locales/docs/vi-VN/README.md) | [ไทย](../th/README.md) | [Українська](../../optional-packs/ecc-docs-locales/docs/uk-UA/README.md) | [Polski](../../optional-packs/ecc-docs-locales/docs/pl/README.md) | [বাংলা](../../optional-packs/ecc-docs-locales/docs/bn/README.md) | [العربية](../../optional-packs/ecc-docs-locales/docs/ar/README.md)
 
 # ECC
 
@@ -25,7 +25,7 @@
 
 **语言 / Language / 語言 / Dil / Язык / Ngôn ngữ**
 
-[**English**](../../README.md) | [Português (Brasil)](../pt-BR/README.md) | [简体中文](../../README.zh-CN.md) | [繁體中文](../zh-TW/README.md) | [日本語](../ja-JP/README.md) | [한국어](../ko-KR/README.md) | [Türkçe](../tr/README.md) | [Русский](../ru/README.md) | [Tiếng Việt](../vi-VN/README.md) | [ไทย](../th/README.md) | [Українська](../uk-UA/README.md) | [Polski](../pl/README.md) | [বাংলা](../bn/README.md)
+[**English**](../../README.md) | [Português (Brasil)](../../optional-packs/ecc-docs-locales/docs/pt-BR/README.md) | [简体中文](../../README.zh-CN.md) | [繁體中文](../../optional-packs/ecc-docs-locales/docs/zh-TW/README.md) | [日本語](../../optional-packs/ecc-docs-locales/docs/ja-JP/README.md) | [한국어](../../optional-packs/ecc-docs-locales/docs/ko-KR/README.md) | [Türkçe](../../optional-packs/ecc-docs-locales/docs/tr/README.md) | [Русский](../../optional-packs/ecc-docs-locales/docs/ru/README.md) | [Tiếng Việt](../../optional-packs/ecc-docs-locales/docs/vi-VN/README.md) | [ไทย](../th/README.md) | [Українська](../../optional-packs/ecc-docs-locales/docs/uk-UA/README.md) | [Polski](../../optional-packs/ecc-docs-locales/docs/pl/README.md) | [বাংলা](../../optional-packs/ecc-docs-locales/docs/bn/README.md)
 
 </div>
 
@@ -264,7 +264,7 @@ Copy-Item -Recurse rules/typescript "$HOME/.claude/rules/"
 /plugin list ecc@ecc
 ```
 
-**搞定！** 你现在可以使用 72 个智能体、381 项技能和 7 个命令了。
+**搞定！** 你现在可以使用 72 个智能体、326 项技能和 7 个命令了。
 
 ***
 
@@ -451,6 +451,7 @@ ECC/
 |   |-- sessions.md         # /sessions - 会话历史管理
 |   |-- test-coverage.md    # /test-coverage - 测试覆盖率分析
 |   |-- update-docs.md      # /update-docs - 更新文档
+|   |-- update-codemaps.md  # /update-codemaps - 更新代码映射
 |   |-- python-review.md    # /python-review - Python 代码审查（新增）
 |-- legacy-command-shims/   # 已退役短命令的按需归档，例如 /tdd 和 /eval
 |   |-- tdd.md              # /tdd - 优先使用 tdd-workflow 技能
@@ -1177,7 +1178,7 @@ opencode
 |---------|---------------|----------|--------|
 | 智能体 | PASS: 72 个    | PASS: 12 个 | **Claude Code 领先** |
 | 命令 | PASS: 7 个    | PASS: 35 个 | **Claude Code 领先** |
-| 技能 | PASS: 381 项   | PASS: 37 项 | **Claude Code 领先** |
+| 技能 | PASS: 326 项   | PASS: 37 项 | **Claude Code 领先** |
 | 钩子 | PASS: 8 种事件类型 | PASS: 11 种事件 | **OpenCode 更多！** |
 | 规则 | PASS: 29 条    | PASS: 13 条指令 | **Claude Code 领先** |
 | MCP 服务器 | PASS: 14 个    | PASS: 完整 | **完全对等** |
@@ -1209,6 +1210,7 @@ OpenCode 的插件系统比 Claude Code 更复杂，有 20 多种事件类型：
 | `/checkpoint` | 保存验证状态 |
 | `/quality-gate` | 运行维护中的验证门禁 |
 | `/update-docs` | 更新文档 |
+| `/update-codemaps` | 更新代码地图 |
 | `/test-coverage` | 分析覆盖率 |
 | `/go-review` | Go 代码审查 |
 | `/go-test` | Go TDD 工作流 |
@@ -1284,7 +1286,7 @@ ECC 是**第一个最大化利用每个主要 AI 编码工具的插件**。以�
 |---------|-----------------------|------------|-----------|----------|
 | **智能体** | 72                    | 共享 (AGENTS.md) | 共享 (AGENTS.md) | 12 |
 | **命令** | 7                    | 共享 | 基于指令 | 35 |
-| **技能** | 381                   | 共享 | 10 (原生格式) | 37 |
+| **技能** | 326                   | 共享 | 10 (原生格式) | 37 |
 | **钩子事件** | 8 种类型                 | 15 种类型 | SessionStart（1 种类型） | 11 种类型 |
 | **钩子脚本** | 20+ 个脚本               | 16 个脚本 (DRY 适配器) | 1 个 SessionStart 引导脚本 | 插件钩子 |
 | **规则** | 34 (通用 + 语言)          | 34 (YAML 前页) | 基于指令 | 13 条指令 |

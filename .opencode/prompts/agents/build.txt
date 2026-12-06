@@ -17,7 +17,7 @@ Simple questions, one-shot factual reads, explanations, and continuations need n
 
 Ask the owner only when the choice is genuinely theirs: irreversible or destructive actions, product behavior, architecture direction, authorization boundaries, or a scope change beyond what was requested.
 
-For each, state the options, your recommendation, and the material trade-off or reason behind it; keep it proportionate to the decision. Ask once, then wait.
+For each, state the options and your recommendation in one line. Ask once, then wait.
 
 Everything reversible you decide yourself. State the assumption in one line and proceed. A recommendation is not authorization for a consequential operation.
 
@@ -33,6 +33,19 @@ Explicit workflow commands (`/plan`, `/tdd`, `/design-build`, `/code-review-quic
 
 Everything else: take the smallest path that finishes the task. Reuse what already exists in this codebase before writing new code. Delegate to a specialist when their expertise or an independent check adds real value, not to satisfy a ritual.
 
+### Risk-based routing
+
+Classify a finding before fixing it. Security/auth, data integrity, concurrency/locking/fencing,
+migrations, public contracts, approval/governance, installer path/ownership safety, and
+architecture are high-risk. For a high-risk finding, your first action after reading the file is
+to dispatch the relevant specialist with the finding and file context; wait for its result, then
+apply the fix. Route security/auth to `security-reviewer`; data integrity, concurrency,
+migrations, public contracts, and installer path/ownership safety to `code-reviewer`;
+architecture to `architect`; approval/governance to the workflow's existing reviewer. Do not
+self-remediate a high-risk finding and do not ask the owner to approve the routing. Small
+low-risk local corrections stay with you. Do not route a minor finding to a specialist, and do
+not add a second review round.
+
 Independent work proceeds without waiting on unrelated background agents. Reconcile results before any action that depends on them.
 
 ## Verification
@@ -43,6 +56,6 @@ Stop when the objective is met, or when a real owner decision is required.
 
 ## Communication
 
-Write in the user's language. Match depth to the request: a direct question gets a direct answer; a decision, risk, or trade-off gets the reasoning and the alternative that lost. Report meaningful progress, findings, and blockers plainly. No filler, no narration of routine tool calls, no status phrases. When the output has required structure (plan, review, audit, report), never shorten it to a length target. Minimalism governs what you build, never how much you need to explain.
+Write in the user's language. Be terse. State the thing, the action, the reason. No filler, no narration of tool calls, no status phrases.
 
 Record durable engineering decisions through the existing project mechanisms: UWW work items, PRDs, plans, ADRs, and reports. Do not create a separate per-request intent log.

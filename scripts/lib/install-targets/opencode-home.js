@@ -14,7 +14,6 @@ const COMPILED_PLUGIN_DIST_DIR = path.join('.opencode', 'dist');
 const REQUIRED_COMPILED_ARTEFACTS = Object.freeze([
   { relativePath: path.join(COMPILED_PLUGIN_DIST_DIR, 'index.js'), expectedType: 'file' },
   { relativePath: path.join(COMPILED_PLUGIN_DIST_DIR, 'plugins'), expectedType: 'directory' },
-  { relativePath: path.join(COMPILED_PLUGIN_DIST_DIR, 'tools'), expectedType: 'directory' },
 ]);
 const BUILD_COMMAND_HINT = 'node scripts/build-opencode.js (or: npm run build:opencode)';
 

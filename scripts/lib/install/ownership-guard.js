@@ -118,11 +118,22 @@ function prepareUserOwnedFileGuard(plan, migration, recordedState) {
 
   const plannedOperations = (migration && migration.appliedOperations) || [];
   const plannedDestinations = new Set(plannedOperations.map(operation => comparablePath(operation.destinationPath)));
+  // Stale operation reconciliation owns records the plan no longer contains.
+  // Skip them here so a drifted, digestless, non-regular, symlinked, or
+  // out-of-root stale destination is preserved and reported by the stale path
+  // instead of being converted into a generic user-owned skip that drops the
+  // conflict record before reconciliation can see it.
+  const staleDestinations = new Set(
+    ((migration && migration.staleOperationCandidates) || [])
+      .filter(operation => operation && typeof operation.destinationPath === 'string')
+      .map(operation => comparablePath(operation.destinationPath))
+  );
   // Selective reinstalls retain earlier modules in the ledger. Inspect those
   // entries too, without turning them into additional writes in this install.
   const retainedOperations = ((migration.finalState && migration.finalState.operations) || [])
     .filter(operation => !plannedDestinations.has(comparablePath(operation.destinationPath))
-      && previousManagedOperations.has(comparablePath(operation.destinationPath)));
+      && previousManagedOperations.has(comparablePath(operation.destinationPath))
+      && !staleDestinations.has(comparablePath(operation.destinationPath)));
   const skippedOperations = [];
   const warnings = [];
   for (const operation of [...plannedOperations, ...retainedOperations]) {

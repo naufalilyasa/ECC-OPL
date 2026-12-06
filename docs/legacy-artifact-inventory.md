@@ -26,8 +26,8 @@ find . -type d -name '_legacy-documents-*' -print
 
 Expected result: no output.
 
-The only tracked legacy directory currently found by filename scan is
-`legacy-command-shims/`.
+The B1 lean-repository change removed the last tracked legacy directory,
+`legacy-command-shims/`; the archive must stay absent.
 
 The umbrella ECC workspace also contains sibling legacy git repositories outside
 this tracked checkout. These are intentionally inventoried separately because
@@ -52,7 +52,7 @@ Expected result:
 | Artifact | State | Evidence | Action |
 | --- | --- | --- | --- |
 | `_legacy-documents-*` directories | Archive/no-action | No matching directories exist in the tracked checkout as of 2026-05-12. | Re-run the scan before release. If any appear, add each directory to this table before publishing. |
-| `legacy-command-shims/` | Archive/no-action | `legacy-command-shims/README.md` states these retired short-name shims are opt-in and no longer loaded by the default plugin command surface. | Keep as an explicit compatibility archive. Do not move these back into the default plugin surface without a migration decision. |
+| `legacy-command-shims/` | Retired (B1) | The directory was removed in the B1 lean-repository change; the 12 shims were opt-in and are no longer part of the default plugin command surface. | Do not recreate. Use the maintained command or skill named in the retirement table below. |
 | Closed-stale PR salvage ledger | Landed | `docs/stale-pr-salvage-ledger.md` records useful stale work recovered through maintainer PRs. | Continue using the ledger pattern for future stale closures. |
 | #1687 zh-CN localization tail | Translator/manual review | Large safe subsets landed in #1746-#1752; remaining pieces are attached to Linear ITO-55 for language-owner review. | Do not blindly cherry-pick. Split by docs, commands, agents, and skills if a translator review lane opens; no automatic import remains release-blocking. |
 | #1609 Persian README translation | Translator/manual review | Recorded in the stale salvage ledger and attached to Linear ITO-55 for language-owner review. | Do not import stale README/version/count text without a Persian reviewer and a current catalog refresh. |
@@ -82,9 +82,9 @@ When mining workspace-level legacy repos:
 4. Attribute the source legacy repo, branch, commit, or stale PR in the new PR.
 5. Validate the result with the same tests and release checks as native work.
 
-## Legacy Command Shim Contents
+## Retired command shims (B1)
 
-The compatibility archive currently contains 12 retired command shims:
+The archive was retired in B1. The table is the migration record; the directory must stay absent:
 
 | Shim | Preferred current direction |
 | --- | --- |

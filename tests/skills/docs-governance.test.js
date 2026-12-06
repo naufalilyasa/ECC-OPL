@@ -11,7 +11,6 @@ const { resolveInstallPlan } = require('../../scripts/lib/install-manifests');
 const ROOT = path.resolve(__dirname, '../..');
 const CANONICAL = path.join(ROOT, 'skills', 'docs-governance');
 const CODEX_MIRROR = path.join(ROOT, '.agents', 'skills', 'docs-governance');
-const PI_CORE = path.join(ROOT, 'pi', 'core', 'skills', 'docs-governance', 'SKILL.md');
 const MIRRORED_FILES = [
   'SKILL.md',
   'references/artifact-role-contract.md',
@@ -43,13 +42,11 @@ function test(name, fn) {
 
 console.log('\n=== Documentation governance surface tests ===\n');
 
-test('Codex and Pi distribution files match the canonical skill', () => {
-  for (const mirrorRoot of [CODEX_MIRROR, path.dirname(PI_CORE)]) {
-    for (const relativePath of MIRRORED_FILES) {
-      const canonical = fs.readFileSync(path.join(CANONICAL, relativePath), 'utf8');
-      const mirror = fs.readFileSync(path.join(mirrorRoot, relativePath), 'utf8');
-      assert.strictEqual(mirror, canonical, `${mirrorRoot}/${relativePath} mirror is stale`);
-    }
+test('Codex distribution files match the canonical skill', () => {
+  for (const relativePath of MIRRORED_FILES) {
+    const canonical = fs.readFileSync(path.join(CANONICAL, relativePath), 'utf8');
+    const mirror = fs.readFileSync(path.join(CODEX_MIRROR, relativePath), 'utf8');
+    assert.strictEqual(mirror, canonical, `${CODEX_MIRROR}/${relativePath} mirror is stale`);
   }
 });
 
@@ -62,10 +59,13 @@ test('router destinations exist on current main', () => {
   }
 });
 
-test('Pi router labels destinations excluded from standalone Pi core', () => {
-  const piSkill = fs.readFileSync(PI_CORE, 'utf8');
-  assert.match(piSkill, /ai-regression-testing` \(install separately in standalone Pi core\)/);
-  assert.match(piSkill, /loop-design-check` \(install separately in standalone Pi core\)/);
+test('standalone Pi profile is retired and the router no longer labels it', () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, 'pi', 'core')), 'pi/core must not be regenerated');
+  const canonicalSkill = fs.readFileSync(path.join(CANONICAL, 'SKILL.md'), 'utf8');
+  assert.ok(
+    !canonicalSkill.includes('standalone Pi core'),
+    'the canonical router must not describe a retired Pi core exclusion'
+  );
 });
 
 test('focused surface excludes mutating archive and pre-commit tools', () => {

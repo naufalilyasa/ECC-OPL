@@ -23,7 +23,7 @@
 
 **Language / 语言 / 語言 / Dil / Язык / Ngôn ngữ**
 
-[**English**](README.md) | [Português (Brasil)](docs/pt-BR/README.md) | [简体中文](README.zh-CN.md) | [繁體中文](docs/zh-TW/README.md) | [日本語](docs/ja-JP/README.md) | [한국어](docs/ko-KR/README.md) | [Türkçe](docs/tr/README.md) | [Русский](docs/ru/README.md) | [Tiếng Việt](docs/vi-VN/README.md) | [ไทย](docs/th/README.md) | [Deutsch](docs/de-DE/README.md) | [Polski](docs/pl/README.md) | [বাংলা](docs/bn/README.md) | [العربية](docs/ar/README.md)
+[**English**](README.md) | [Português (Brasil)](optional-packs/ecc-docs-locales/docs/pt-BR/README.md) | [简体中文](README.zh-CN.md) | [繁體中文](optional-packs/ecc-docs-locales/docs/zh-TW/README.md) | [日本語](optional-packs/ecc-docs-locales/docs/ja-JP/README.md) | [한국어](optional-packs/ecc-docs-locales/docs/ko-KR/README.md) | [Türkçe](optional-packs/ecc-docs-locales/docs/tr/README.md) | [Русский](optional-packs/ecc-docs-locales/docs/ru/README.md) | [Tiếng Việt](optional-packs/ecc-docs-locales/docs/vi-VN/README.md) | [ไทย](docs/th/README.md) | [Deutsch](optional-packs/ecc-docs-locales/docs/de-DE/README.md) | [Polski](optional-packs/ecc-docs-locales/docs/pl/README.md) | [বাংলা](optional-packs/ecc-docs-locales/docs/bn/README.md) | [العربية](optional-packs/ecc-docs-locales/docs/ar/README.md)
 
 </div>
 
@@ -200,7 +200,7 @@ Copy-Item -Recurse rules/typescript "$HOME/.claude/rules/"
 /plugin list ecc@ecc
 ```
 
-**完成！** 你现在可以使用 72 个代理、381 个技能和 7 个命令。
+**完成！** 你现在可以使用 72 个代理、326 个技能和 7 个命令。
 
 ### multi-* 命令需要额外配置
 
@@ -402,6 +402,7 @@ ECC/
 |   |-- sessions.md         # /sessions - 会话历史管理
 |   |-- test-coverage.md    # /test-coverage - 测试覆盖率分析
 |   |-- update-docs.md      # /update-docs - 更新文档
+|   |-- update-codemaps.md  # /update-codemaps - 更新代码映射
 |   |-- python-review.md    # /python-review - Python 代码审查（新增）
 |-- legacy-command-shims/   # 已退役短命令的按需归档，例如 /tdd 和 /eval
 |   |-- tdd.md              # /tdd - 优先使用 tdd-workflow 技能

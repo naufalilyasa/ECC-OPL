@@ -36,10 +36,10 @@ function readState(plan) {
 
 for (const adapter of listInstallTargetAdapters()) {
   test(`${adapter.target}: preserve user files through preview, install, reinstall and uninstall`, context => {
-    const nativeTarget = ['codex', 'gemini', 'opencode'].includes(adapter.target);
+    const nativeTarget = ['codex', 'opencode'].includes(adapter.target);
     const resolved = createManifestInstallPlan({
       ...context, target: adapter.target,
-      moduleIds: [adapter.target === 'copilot' ? 'agents-core' : nativeTarget ? 'platform-configs' : 'rules-core'],
+      moduleIds: [nativeTarget ? 'platform-configs' : 'rules-core'],
       // This test exercises ownership of source files, not plugin compilation.
       exemptValidationCodes: ['opencode-plugin-not-built'],
     });

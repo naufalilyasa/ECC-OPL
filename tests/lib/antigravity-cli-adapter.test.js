@@ -5,17 +5,23 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const yaml = require('js-yaml');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const {
   adaptAntigravityAgent,
+  adaptAntigravityPromptToAgent,
+  CANONICAL_CLI_AGENT_TOOLS,
   CLI_TOOL_NAMES,
   TOOL_NAMES,
   MODEL_NAMES,
 } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install', 'antigravity-agent'));
 const { getInstallTargetAdapter } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install-targets', 'registry'));
+const { buildCopyFileOperation } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install', 'plan'));
+const { transformInstallContent } = require(path.join(REPO_ROOT, 'scripts', 'lib', 'install', 'content-transform'));
 
 let passed = 0;
 let failed = 0;
@@ -98,7 +104,7 @@ test('adaptAntigravityAgent with runtime: "cli" maps tools to native CLI names',
   const parsed = yaml.load(adapted.match(/^---\n([\s\S]*?)\n---\n/)[1]);
 
   assert.strictEqual(parsed.name, 'opl-generic-mapper');
-  assert.strictEqual(Object.hasOwn(parsed, 'model'), false, 'agy drops a subagent that declares model');
+  assert.strictEqual(parsed.model, 'opus');
   assert.strictEqual(Object.hasOwn(parsed, 'color'), false);
   assert.strictEqual(Object.hasOwn(parsed, 'hooks'), false);
   assert.deepStrictEqual(parsed.tools, [
@@ -116,7 +122,7 @@ test('adaptAntigravityAgent with runtime: "cli" maps tools to native CLI names',
 });
 
 // 4. Model tier mapping in CLI mode
-test('adaptAntigravityAgent omits model in CLI mode and keeps the tier for the editor runtime', () => {
+test('adaptAntigravityAgent passes model through unchanged (no unapproved tier translation)', () => {
   const sourceHaiku = [
     '---',
     'name: quick-helper',
@@ -129,12 +135,7 @@ test('adaptAntigravityAgent omits model in CLI mode and keeps the tier for the e
 
   const adapted = adaptAntigravityAgent(sourceHaiku, 'agents/quick-helper.md', { runtime: 'cli' });
   const parsed = yaml.load(adapted.match(/^---\n([\s\S]*?)\n---\n/)[1]);
-  assert.strictEqual(Object.hasOwn(parsed, 'model'), false, 'agy lists only subagents without a model key');
-
-  // The editor runtime still passes the tier through untouched.
-  const editor = adaptAntigravityAgent(sourceHaiku, 'agents/quick-helper.md');
-  const editorParsed = yaml.load(editor.match(/^---\n([\s\S]*?)\n---\n/)[1]);
-  assert.strictEqual(editorParsed.model, 'haiku');
+  assert.strictEqual(parsed.model, 'haiku');
 });
 
 // 5. Restricted Reviewer Tool Stripping
@@ -457,6 +458,120 @@ test('adaptAntigravityAgent narrows (never widens) canonical ECC-OPL agent tool 
     adaptAntigravityAgent(docUpdaterSource, 'agents/doc-updater.md', { runtime: 'cli' }).match(/^---\n([\s\S]*?)\n---\n/)[1]
   );
   assert.deepStrictEqual(docUpdaterAdapted.tools, ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name']);
+});
+
+test('prompt .txt projection keeps its transform and emits agent frontmatter', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-prompt-agent-'));
+  try {
+    const sourcePath = path.join(dir, 'code-reviewer.txt');
+    const destinationPath = path.join(dir, 'agents', 'opl-code-reviewer', 'agent.md');
+    fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
+    fs.writeFileSync(sourcePath, 'You are a senior code reviewer.\n', 'utf8');
+    const operation = buildCopyFileOperation({
+      moduleId: 'platform-configs',
+      sourcePath,
+      sourceRelativePath: '.opencode/prompts/agents/code-reviewer.txt',
+      destinationPath,
+      strategy: 'preserve-relative-path',
+      contentTransform: 'antigravity-prompt-to-agent',
+    });
+    assert.strictEqual(operation.contentTransform, 'antigravity-prompt-to-agent');
+    const output = transformInstallContent(operation, fs.readFileSync(sourcePath, 'utf8'));
+    assert.ok(output.startsWith('---\n'), 'projected agent must start with frontmatter');
+    const frontmatter = yaml.load(output.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+    assert.strictEqual(frontmatter.name, 'opl-code-reviewer');
+    assert.match(frontmatter.description, /projected from the canonical prompt/);
+    assert.ok(output.includes('You are a senior code reviewer.'));
+    assert.deepStrictEqual(
+      frontmatter.tools,
+      ['read_file', 'grep_search', 'find_by_name'],
+      'reviewer projection must stay read-only'
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('prompt projection assigns canonical least-privilege tools to every role', () => {
+  const repoPromptDir = path.join(REPO_ROOT, '.opencode', 'prompts', 'agents');
+  const prompts = fs.readdirSync(repoPromptDir).filter(name => name.endsWith('.txt')).sort();
+  assert.strictEqual(prompts.length, 37, 'expected 37 projected prompt agents');
+
+  const reviewerRoles = new Set([
+    'code-reviewer', 'security-reviewer', 'plan-reviewer', 'cpp-reviewer',
+    'database-reviewer', 'go-reviewer', 'java-reviewer', 'kotlin-reviewer',
+    'php-reviewer', 'python-reviewer', 'ruby-reviewer', 'rust-reviewer',
+    'comment-analyzer', 'pr-test-analyzer', 'silent-failure-hunter',
+    'type-design-analyzer', 'multimodal-looker', 'security-verifier',
+  ]);
+  const mutatingRoles = new Set([
+    'build', 'build-error-resolver', 'cpp-build-resolver', 'go-build-resolver',
+    'java-build-resolver', 'kotlin-build-resolver', 'rust-build-resolver',
+    'tdd-guide', 'e2e-runner', 'refactor-cleaner',
+  ]);
+
+  for (const promptFile of prompts) {
+    const role = promptFile.replace(/\.txt$/, '');
+    const output = adaptAntigravityPromptToAgent(
+      'prompt body\n',
+      path.join('/tmp', 'agents', `opl-${role}`, 'agent.md')
+    );
+    const frontmatter = yaml.load(output.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+    assert.strictEqual(frontmatter.name, `opl-${role}`);
+    assert.ok(
+      Object.hasOwn(CANONICAL_CLI_AGENT_TOOLS, role),
+      `${role} must have an explicit canonical tool entry`
+    );
+    assert.deepStrictEqual(frontmatter.tools, CANONICAL_CLI_AGENT_TOOLS[role], `${role} tool drift`);
+
+    if (reviewerRoles.has(role)) {
+      for (const forbidden of ['write_file', 'edit_file', 'run_command', 'invoke_subagent']) {
+        assert.ok(!frontmatter.tools.includes(forbidden), `${role} must not receive ${forbidden}`);
+      }
+    }
+    if (mutatingRoles.has(role)) {
+      assert.ok(frontmatter.tools.includes('edit_file'), `${role} must be able to edit`);
+      assert.ok(frontmatter.tools.includes('write_file'), `${role} must be able to write`);
+      assert.ok(frontmatter.tools.includes('run_command'), `${role} must be able to run its build/tests`);
+    }
+  }
+});
+
+test('unknown prompt role falls back to read-only instead of widening access', () => {
+  const output = adaptAntigravityPromptToAgent(
+    'prompt body\n',
+    path.join('/tmp', 'agents', 'opl-not-a-canonical-role', 'agent.md')
+  );
+  const frontmatter = yaml.load(output.match(/^---\n([\s\S]*?)\n---\n/)[1]);
+  assert.deepStrictEqual(frontmatter.tools, ['read_file', 'grep_search', 'find_by_name']);
+});
+
+test('implementation role projection receives its supported mutation and command tools', () => {
+  const build = yaml.load(
+    adaptAntigravityPromptToAgent('build prompt\n', '/tmp/agents/opl-build/agent.md')
+      .match(/^---\n([\s\S]*?)\n---\n/)[1]
+  );
+  assert.deepStrictEqual(build.tools, [
+    'read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command',
+    'invoke_subagent',
+  ]);
+  const tdd = yaml.load(
+    adaptAntigravityPromptToAgent('tdd prompt\n', '/tmp/agents/opl-tdd-guide/agent.md')
+      .match(/^---\n([\s\S]*?)\n---\n/)[1]
+  );
+  assert.deepStrictEqual(tdd.tools, ['read_file', 'edit_file', 'write_file', 'grep_search', 'run_command']);
+});
+
+test('non-Markdown binary projections still drop the transform', () => {
+  const operation = buildCopyFileOperation({
+    moduleId: 'platform-configs',
+    sourcePath: '/tmp/runner.js',
+    sourceRelativePath: 'skills/example/runner.js',
+    destinationPath: '/tmp/runner.js',
+    strategy: 'preserve-relative-path',
+    contentTransform: 'antigravity-command-to-skill',
+  });
+  assert.strictEqual(operation.contentTransform, undefined);
 });
 
 console.log(`\nResults: Passed: ${passed}, Failed: ${failed}\n`);

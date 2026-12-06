@@ -6,10 +6,8 @@ const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 const skillPath = path.join(repoRoot, 'skills', 'context-budget', 'SKILL.md');
-const legacyShimPath = path.join(repoRoot, 'legacy-command-shims', 'commands', 'context-budget.md');
 
 const skill = fs.readFileSync(skillPath, 'utf8');
-const legacyShim = fs.readFileSync(legacyShimPath, 'utf8');
 
 let passed = 0;
 let failed = 0;
@@ -59,10 +57,8 @@ test('keeps estimated static overhead distinct from live provider usage', () => 
   assert.match(skill, /do not claim/i);
 });
 
-test('keeps the legacy slash shim on the same safe default', () => {
-  assert.match(legacyShim, /native live-context command/i);
-  assert.match(legacyShim, /explicit.*`--audit`/i);
-  assert.doesNotMatch(legacyShim, /Assume a 200K context window/i);
+test('B1 legacy context-budget shim is absent', () => {
+  assert.ok(!fs.existsSync(path.join(repoRoot, 'legacy-command-shims', 'commands', 'context-budget.md')));
 });
 
 console.log(`\nPassed: ${passed}`);

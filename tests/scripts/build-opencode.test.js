@@ -22,42 +22,20 @@ function checkRuntime(runtimeRoot, extension, loader, installedHome = false) {
     const load = (name) => import(pathToFileURL(path.join(root, name + extension)).href)
 
     async function main() {
-      const tools = await load("tools/index")
-      assert.deepEqual(Object.keys(tools).sort(), [
-        "changedFiles", "checkCoverage", "dependencyAnalyzer", "formatCode",
-        "gitSummary", "lintCheck", "runTests", "securityAudit",
-      ])
-      for (const tool of Object.values(tools)) {
-        assert.equal(typeof tool.description, "string")
-        assert.equal(typeof tool.execute, "function")
-      }
-
+      // The v1 hook surface (ecc-hooks.ts, ../tools/*, changed-files-store.ts)
+      // is retired. The published entry and the auto-discovered home barrel are
+      // both the same V2-valid no-op definition, so nothing loads a factory and
+      // no v1 tool is reachable.
       const plugins = await load("plugins/index")
       const entry = await load("index")
       assert.deepEqual(Object.keys(entry), ["default"])
       assert.equal(entry.default, plugins.default)
-      const logs = []
-      // Home installs are auto-discovered. Their barrel must stay inert so
-      // the hooks module is initialized exactly once; published package entry
-      // imports continue to expose the actual plugin.
-      const active = installedHome === "true" ? await load("plugins/ecc-hooks") : entry
-      // The inert stub is a V2 definition object (id + setup), not a factory.
-      if (installedHome === "true") {
-        assert.equal(entry.default.id, "ecc-hooks")
-        assert.equal(typeof entry.default.setup, "function")
-      }
-      const plugin = await active.default({
-        client: { app: { log: (event) => logs.push(event.body) } },
-        $: () => { throw new Error("Unexpected shell execution") },
-        directory: process.cwd(),
-        worktree: process.cwd(),
-      })
-      assert.equal(typeof plugin["session.created"], "function")
-      await plugin["file.edited"]({ path: path.join(process.cwd(), "example.txt") })
-      const changed = JSON.parse(await tools.changedFiles.execute({ format: "json" }, {}))
-      assert.equal(changed.changed, true)
-      assert.deepEqual(changed.files, [{ path: "example.txt", changeType: "modified" }])
-      assert.ok(!logs.some((log) => log.message.includes("tracking disabled")))
+      assert.equal(entry.default.id, "ecc-hooks")
+      assert.equal(typeof entry.default.setup, "function")
+      // The retired v1 artifacts must not be present in the compiled payload.
+      const fs = require("node:fs")
+      assert.equal(fs.existsSync(path.join(root, "tools")), false, "retired tools barrel should not be compiled")
+      assert.equal(fs.existsSync(path.join(root, "plugins", "ecc-hooks" + extension)), false, "retired v1 hook factory should not be compiled")
     }
     main().catch((error) => { console.error(error); process.exit(1) })
   `
@@ -147,7 +125,9 @@ function main() {
         }
       }
       walk(distDir)
-      assert.ok(imported.size > 0, "expected the OpenCode bundle to import at least one package")
+      // The retired v1 tools were the only runtime-package import (zod). With
+      // them gone the compiled bundle is dependency-free, so we only assert that
+      // nothing imports an undeclared package.
       const undeclared = [...imported].filter((name) => !runtimeDeps.has(name)).sort()
       assert.deepStrictEqual(undeclared, [], `undeclared runtime imports: ${undeclared.join(", ")}`)
     }],
@@ -175,8 +155,11 @@ function main() {
             throw new Error("unexpected entry resolution: " + resolved)
           }
           const mod = await import("ecc-universal")
-          if (Object.keys(mod).join(",") !== "default" || typeof mod.default !== "function") {
-            throw new Error("root module must export exactly the plugin function")
+          if (Object.keys(mod).join(",") !== "default" || typeof mod.default !== "object" || mod.default === null) {
+            throw new Error("root module must export exactly the V2 plugin definition object")
+          }
+          if (mod.default.id !== "ecc-hooks" || typeof mod.default.setup !== "function") {
+            throw new Error("root module default export must be a V2 definition (id + setup)")
           }
         `
         const probePath = path.join(tempDir, "probe.mjs")
@@ -217,7 +200,7 @@ function main() {
       }
       assert.deepStrictEqual(unresolved, [])
     }],
-    ["built OpenCode entry exports only the plugin function", () => {
+    ["built OpenCode entry exports only the retired V2 stub definition", () => {
       const check = `
         const assert = require("assert")
         const { pathToFileURL } = require("url")
@@ -230,50 +213,15 @@ function main() {
             console.error(error)
             process.exit(1)
           }
+          // The published entry exports exactly one default: the retired v1
+          // hook surface, now a V2-valid no-op definition (id + setup). It must
+          // not be a factory function and must expose no v1 hooks or tools.
           assert.deepStrictEqual(Object.keys(mod).sort(), ["default"])
-          assert.strictEqual(typeof mod.default, "function")
-
-          let shellCalls = 0
-          const plugin = await mod.default({
-            client: { app: { log: () => {} } },
-            $: async () => {
-              shellCalls += 1
-              throw new Error("$ must not be called during plugin init")
-            },
-            directory: process.cwd(),
-            worktree: process.cwd(),
-          })
-          assert.strictEqual(shellCalls, 0, "$ must not be called during plugin init")
-          assert.ok(plugin && typeof plugin === "object", "default export must return a plugin record")
-          const expectedHooks = [
-            "file.edited",
-            "tool.execute.after",
-            "tool.execute.before",
-            "session.created",
-            "session.idle",
-            "session.deleted",
-            "file.watcher.updated",
-            "todo.updated",
-            "shell.env",
-            "experimental.session.compacting",
-            "permission.ask",
-          ]
-          for (const hook of expectedHooks) {
-            assert.strictEqual(typeof plugin[hook], "function", "missing hook: " + hook)
-          }
-          assert.ok(plugin.tool && typeof plugin.tool === "object", "plugin record must expose a tool object")
-          assert.deepStrictEqual(
-            Object.keys(plugin.tool).sort(),
-            ["changed-files", "dependency-analyzer"],
-            "plugin.tool must expose exactly the custom tools"
-          )
-          for (const toolName of ["changed-files", "dependency-analyzer"]) {
-            const toolDefinition = plugin.tool[toolName]
-            assert.ok(toolDefinition && typeof toolDefinition === "object", "missing tool: " + toolName)
-            assert.strictEqual(typeof toolDefinition.description, "string", toolName + " must declare a description")
-            assert.ok(toolDefinition.args && typeof toolDefinition.args === "object", toolName + " must declare args")
-            assert.strictEqual(typeof toolDefinition.execute, "function", toolName + " must declare an execute function")
-          }
+          assert.strictEqual(typeof mod.default, "object")
+          assert.ok(mod.default !== null, "default export must be a definition object")
+          assert.strictEqual(mod.default.id, "ecc-hooks")
+          assert.strictEqual(typeof mod.default.setup, "function")
+          assert.deepStrictEqual(Object.keys(mod.default).sort(), ["id", "setup"])
         }
 
         main().catch((error) => {
@@ -344,8 +292,8 @@ function main() {
         "npm pack should include compiled OpenCode plugin output"
       )
       assert.ok(
-        packagedPaths.has(".opencode/dist/tools/index.js"),
-        "npm pack should include compiled OpenCode tool output"
+        !packagedPaths.has(".opencode/dist/tools/index.js"),
+        "npm pack should not include the retired OpenCode tool output"
       )
       assert.ok(
         packagedPaths.has(".claude-plugin/marketplace.json"),

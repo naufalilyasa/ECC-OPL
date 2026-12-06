@@ -82,6 +82,10 @@ function isReviewRole(name, label) {
   ));
 }
 
+// Least-privilege tool set per canonical role, in Antigravity CLI tool names.
+// This table is authoritative for prompt-only agents (which carry no YAML
+// frontmatter) and narrows the declared permissions of frontmatter agents: it
+// can remove a tool an agent declared, never add one it did not.
 const CANONICAL_CLI_AGENT_TOOLS = Object.freeze({
   planner: ['read_file', 'grep_search', 'find_by_name', 'invoke_subagent'],
   'plan-reviewer': ['read_file', 'grep_search', 'find_by_name'],
@@ -94,14 +98,51 @@ const CANONICAL_CLI_AGENT_TOOLS = Object.freeze({
   'code-simplifier': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name'],
   'doc-updater': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name'],
   'e2e-runner': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
-  build: ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  // Build dispatches high-risk findings to a specialist (security-reviewer,
+  // code-reviewer, architect) before remediating, per the build prompt's
+  // risk-based routing contract, so it needs subagent delegation. It never
+  // publishes and keeps full edit/run for the fix itself.
+  build: ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command', 'invoke_subagent'],
+  // Build/error resolvers must edit and run the failing build.
+  'build-error-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  'cpp-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  'go-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  'java-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  'kotlin-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  'rust-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  // Refactorers and harness operators edit and verify, but never publish.
+  'refactor-cleaner': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
+  'harness-optimizer': ['read_file', 'edit_file', 'grep_search', 'find_by_name', 'run_command'],
+  'loop-operator': ['read_file', 'edit_file', 'grep_search', 'find_by_name', 'run_command'],
+  // Reviewers and analyzers stay read-only. The reviewer filter below is a
+  // second boundary if a role is ever added here with a mutating tool.
+  'cpp-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'database-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'go-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'java-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'kotlin-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'php-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'python-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'ruby-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'rust-reviewer': ['read_file', 'grep_search', 'find_by_name'],
+  'comment-analyzer': ['read_file', 'grep_search', 'find_by_name'],
+  'pr-test-analyzer': ['read_file', 'grep_search', 'find_by_name'],
+  'silent-failure-hunter': ['read_file', 'grep_search', 'find_by_name'],
+  'type-design-analyzer': ['read_file', 'grep_search', 'find_by_name'],
+  'multimodal-looker': ['read_file', 'grep_search', 'find_by_name'],
+  'security-verifier': ['read_file', 'grep_search', 'find_by_name'],
+  // The hunter executes proof-of-concept probes inside its sandbox, but never
+  // writes the repository it is auditing.
+  'security-hunter': ['read_file', 'grep_search', 'find_by_name', 'run_command'],
 });
 
-// agy 1.5.18 silently drops any subagent that declares `model:` — measured with
-// tier names and with valid Gemini IDs alike (`agy agents` lists only the
-// files without the key). CLI projection therefore omits the field and the
-// host selects the model. Per-run choice lives on the CLI: `--model` and
-// `--effort`.
+// A prompt-only agent with no canonical entry gets the read-only floor. The
+// projection must never widen an unknown role to mutation or command access.
+const PROMPT_AGENT_FALLBACK_TOOLS = Object.freeze(['read_file', 'grep_search', 'find_by_name']);
+
+// Agent frontmatter `model:` is passed through unchanged. Tier names
+// (haiku/sonnet/opus) are host-relative and must not be translated into
+// concrete model IDs the owner has not approved; the host selects the model.
 
 function splitFrontmatter(source, label) {
   const raw = String(source || '');
@@ -186,9 +227,9 @@ function adaptAntigravityAgent(source, label = '<unknown>', options = {}) {
     }
     adapted.tools = tools;
   }
-  if (isCli) {
-    // See note above: a declared model makes agy drop the whole agent.
-    delete adapted.model;
+  if (Object.hasOwn(frontmatter, 'model')) {
+    // Pass through unchanged; see note above.
+    adapted.model = frontmatter.model;
   }
   const serialized = require('js-yaml')
     .dump(adapted, { lineWidth: -1, noRefs: true })
@@ -244,12 +285,24 @@ function adaptAntigravityCommandToSkill(source, destinationPath) {
  * frontmatter, so one is synthesized from the destination name.
  */
 function adaptAntigravityPromptToAgent(source, destinationPath) {
-  const baseName = path.basename(destinationPath, '.md');
-  const description = `${baseName.replace(/^opl-/, '')} agent (projected from the canonical prompt).`;
+  const leafName = path.basename(destinationPath, '.md');
+  // CLI agents live at `.agents/agents/<name>/agent.md`, so the leaf is
+  // literally "agent". Use the parent directory as the agent name there; flat
+  // destinations keep their own basename.
+  const baseName = leafName === 'agent'
+    ? path.basename(path.dirname(destinationPath))
+    : leafName;
+  const roleName = baseName.replace(/^opl-/, '');
+  const canonicalTools = CANONICAL_CLI_AGENT_TOOLS[roleName] || PROMPT_AGENT_FALLBACK_TOOLS;
+  let tools = [...canonicalTools];
+  if (isReviewRole(baseName, destinationPath)) {
+    tools = tools.filter(tool => !REVIEWER_DISALLOWED_CLI_TOOLS.has(tool));
+  }
+  const description = `${roleName} agent (projected from the canonical prompt).`;
   const frontmatter = {
     name: baseName,
     description,
-    tools: ['read_file', 'grep_search', 'find_by_name'],
+    tools,
   };
   const headerEol = '\n';
   const serialized = require('js-yaml')

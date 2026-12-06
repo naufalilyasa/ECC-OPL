@@ -204,7 +204,8 @@ through deliberate falsification and visual verification.
 | Command | What it does |
 |---------|-------------|
 | `/ecc-guide` | Navigate ECC's current agents, skills, commands, hooks, install profiles, and docs from the live repository surface |
-| `/update-docs` | Reconcile documentation with the actual source delta; worktree-aware baseline, impact-scoped edits, one consolidated report |
+| `/update-docs` | Sync documentation from source-of-truth files such as scripts, schemas, routes, and exports |
+| `/update-codemaps` | Regenerate codemaps for the codebase |
 
 ---
 
@@ -252,7 +253,7 @@ through deliberate falsification and visual verification.
 
 ## Retired Commands
 
-These slash commands were retired in favor of skills. The command files still exist under `legacy-command-shims/commands/` for backward compatibility (not part of the default installed surface), but the maintained workflow now lives in the listed skill — invoke the skill directly instead:
+These slash commands were retired in favor of skills. The B1 lean-repository change removed the `legacy-command-shims/` archive; the maintained workflow now lives in the listed skill — invoke the skill directly instead:
 
 | Retired command | Use this skill instead |
 |---|---|

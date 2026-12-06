@@ -253,7 +253,7 @@ for (const [label, spellings] of [
 }
 
 test('unsupported carriers cannot create a staged fixture', () => withFixture(repoRoot => {
-  const options = request(repoRoot, { target: 'gemini' });
+  const options = request(repoRoot, { target: 'zed' });
   assert.equal(options.artifact.status, 'unsupported');
   assert.throws(() => withCarrierFixture(options, () => assert.fail('unsupported target accepted')), /unsupported/i);
 }));

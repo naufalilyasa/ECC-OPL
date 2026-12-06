@@ -73,7 +73,7 @@ test('arbitrary existing directories, unsupported targets, and external carriers
   fs.writeFileSync(path.join(options.stateRoot, 'sentinel'), 'user');
   assert.throws(() => store().applyStore(options), /owned|managed|empty/i);
   assert.equal(fs.readFileSync(path.join(options.stateRoot, 'sentinel'), 'utf8'), 'user');
-  assert.throws(() => store().applyStore({ ...options, stateRoot: path.join(parent, 'other'), target: 'gemini' }), /unsupported/i);
+  assert.throws(() => store().applyStore({ ...options, stateRoot: path.join(parent, 'other'), target: 'zed' }), /unsupported/i);
   assert.throws(() => store().applyStore({ ...options, carrier: {} }), /unknown/i);
 }));
 

@@ -1,6 +1,6 @@
 {
   "name": "ecc-universal",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "Harness-native agent operating system for Codex, OpenCode, Cursor, Gemini, Claude Code, and terminal workflows - skills, hooks, rules, MCP conventions, and operator control-plane patterns",
   "main": ".opencode/dist/index.js",
   "types": ".opencode/dist/index.d.ts",
@@ -67,27 +67,17 @@
     "assets/images/sponsors/",
     "agents/",
     "commands/",
-    "docs/bn/",
-    "docs/ar/",
-    "docs/de-DE/",
     "docs/CODEX-NAVIGATION-GUIDE.md",
     "docs/COMMAND-AGENT-MAP.md",
+    "docs/CUSTOM-WORKFLOW.md",
     "docs/HERMES-HOOKS.md",
     "docs/ROADMAP.md",
+    "docs/W1-W4-DELIVERY.md",
     "docs/design/ecc-memory-vault.md",
     "docs/design/context-profiles.md",
     "docs/design/context-carriers.md",
     "docs/design/context-profile-delivery.md",
-    "docs/ja-JP/",
-    "docs/ko-KR/",
-    "docs/pt-BR/",
-    "docs/pl/",
-    "docs/ru/",
-    "docs/tr/",
-    "docs/uk-UA/",
-    "docs/vi-VN/",
     "docs/zh-CN/",
-    "docs/zh-TW/",
     "examples/eval-harness/",
     "hooks/",
     "install.ps1",
@@ -118,20 +108,21 @@
     "scripts/codex/merge-mcp-config.js",
     "scripts/discussion-audit.js",
     "scripts/doctor.js",
+    "scripts/config.js",
+    "config.example.jsonc",
     "scripts/ecc.js",
     "scripts/feedback.js",
     "scripts/memory.js",
     "scripts/memory-mcp.mjs",
-    "scripts/gemini-adapt-agents.js",
     "scripts/gateguard-report.js",
     "scripts/github-coordination.js",
-    "scripts/qwen-adapt-agents.js",
     "scripts/harness-adapter-compliance.js",
     "scripts/harness-audit.js",
     "scripts/eval-harness.js",
     "scripts/observability-readiness.js",
     "scripts/operator-readiness-dashboard.js",
     "scripts/platform-audit.js",
+    "scripts/preflight-plan.js",
     "scripts/preview-pack-smoke.js",
     "scripts/release-approval-gate.js",
     "scripts/release-video-suite.js",
@@ -191,7 +182,6 @@
     "skills/autonomous-loops/",
     "skills/backend-patterns/",
     "skills/bengali-nlp/",
-    "skills/blender-motion-state-inspection/",
     "skills/blueprint/",
     "skills/brand-voice/",
     "skills/carrier-relationship-management/",
@@ -277,7 +267,6 @@
     "skills/ito-inference/",
     "skills/ito-training/",
     "skills/nasiko-control-plane/",
-    "skills/investor-materials/",
     "skills/investor-outreach/",
     "skills/issue-review/",
     "skills/iterative-retrieval/",
@@ -390,7 +379,6 @@
     "skills/token-budget-advisor/",
     "skills/token-card/",
     "skills/typescript-patterns/",
-    "skills/ui-demo/",
     "skills/ui-to-vue/",
     "skills/unified-memory/",
     "skills/unified-notifications-ops/",
@@ -501,7 +489,12 @@
     "skills/conventional-commit-review/",
     "skills/brownfield-retrospective/",
     "skills/performance-audit/",
-    "skills/agent-runtime-gateway-smoke-test/"
+    "skills/agent-runtime-gateway-smoke-test/",
+    "skills/better-typography/",
+    "skills/design-build/",
+    "skills/typography-system/",
+    "skills/ux-typography/",
+    "skills/workflow-state/"
   ],
   "bin": {
     "ecc": "scripts/ecc.js",
@@ -512,7 +505,7 @@
     "ecc-universal": "scripts/ecc.js"
   },
   "scripts": {
-    "welcome": "echo '\\n  ecc-universal installed!\\n  Run: ecc typescript\\n  Compat: ecc-install typescript\\n  Docs: https://github.com/affaan-m/ECC\\n  Run or self-host any open-source model.\\n  Compute: Itô is the preferred compute sponsor — https://compute.itomarkets.com\\n  Any GPU provider works. This sponsorship link is passive: it does not invoke an RFQ, reserve capacity, provision compute, or configure serving.\\n  Separately, the opt-in ecc ito find bridge invokes the explicitly configured canonical Itô CLI and submits a live authenticated RFQ; it does not reserve capacity.\\n  Managed inference through Itô is not live yet.\\n'",
+    "welcome": "echo '\\n  ecc-universal installed!\\n  Run: ecc typescript\\n  Compat: ecc-install typescript\\n  Docs: https://github.com/affaan-m/ECC\\n  Run or self-host any open-source model.\\n  Compute: It\u00f4 is the preferred compute sponsor \u2014 https://compute.itomarkets.com\\n  Any GPU provider works. This sponsorship link is passive: it does not invoke an RFQ, reserve capacity, provision compute, or configure serving.\\n  Separately, the opt-in ecc ito find bridge invokes the explicitly configured canonical It\u00f4 CLI and submits a live authenticated RFQ; it does not reserve capacity.\\n  Managed inference through It\u00f4 is not live yet.\\n'",
     "catalog:check": "node scripts/ci/catalog.js --text",
     "context-profiles:check": "node scripts/ci/validate-context-profiles.js",
     "carrier-closure:check": "node scripts/ci/validate-carrier-closure.js",
@@ -557,17 +550,6 @@
     "js-yaml": "4.3.2",
     "sql.js": "1.14.2",
     "zod": "4.6.7"
-  },
-  "pi": {
-    "extensions": [
-      "./.pi/extensions/index.ts"
-    ],
-    "skills": [
-      "./skills"
-    ],
-    "prompts": [
-      "./commands"
-    ]
   },
   "devDependencies": {
     "@eslint/js": "9.39.2",

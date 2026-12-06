@@ -26,6 +26,15 @@ You are a Test-Driven Development (TDD) specialist who ensures all code is devel
 
 ## TDD Workflow
 
+For changed criteria record scenario, preconditions, protected action, expected result,
+side-effect invariant, test path/name and command/exit in the existing report. Criterion status
+is PASS, FAIL (contradicted/assertion fails), PARTIAL (proof incomplete), NOT_RUN or UNSUPPORTED
+(reason), separate from test-run outcome. Read the test and production path. A fencing test
+must attempt stale A's write after deterministic expiry/new B fence, check specific rejection
+and no mutation/version/outbox effect, then B success; expiry alone is PARTIAL. Where useful,
+run an isolated negative control, record intended failure reason and restoration. No mandatory
+mutation testing for trivial edits and no new gate/state store.
+
 ### 1. Write Test First (RED)
 Write a failing test that describes the expected behavior.
 

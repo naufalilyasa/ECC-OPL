@@ -39,7 +39,7 @@ for (const target of ['claude', 'codex']) {
 }
 
 for (const target of ['claude', 'claude-project', 'cursor', 'antigravity', 'codex',
-  'opencode', 'codebuddy', 'joycode', 'qwen', 'zed']) {
+  'opencode', 'zed']) {
   test(`advertised ${target} capability produces copies of every delegated owner`, () => {
     assert.ok(listInstallComponents({ repoRoot: ROOT, target }).some(
       component => component.id === 'capability:module-governance'
@@ -59,7 +59,7 @@ for (const target of ['claude', 'claude-project', 'cursor', 'antigravity', 'code
   });
 }
 
-for (const target of ['hermes', 'openclaw', 'kimi', 'adal', 'copilot']) {
+for (const target of ['hermes', 'kimi']) {
   test(`does not advertise the incomplete ${target} dependency closure`, () => {
     assert.ok(!listInstallComponents({ repoRoot: ROOT, target }).some(
       component => component.id === 'capability:module-governance'
@@ -84,10 +84,11 @@ test('Codex module workflow is the canonical implementation', () => {
   );
 });
 
-test('standalone Pi carries the workflow and its delegated knowledge owners', () => {
-  for (const owner of OWNERS) {
-    assert.ok(fs.existsSync(path.join(ROOT, `pi/core/skills/${owner}/SKILL.md`)), owner);
-  }
+test('standalone Pi profile is retired and stays absent', () => {
+  assert.ok(
+    !fs.existsSync(path.join(ROOT, 'pi/core')),
+    'pi/core was retired; a generated profile must not reappear'
+  );
 });
 
 console.log(`\nPassed: ${passed}\nFailed: ${failed}`);

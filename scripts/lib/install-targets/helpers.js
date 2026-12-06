@@ -62,20 +62,14 @@ const PLATFORM_SOURCE_PATH_OWNERS = Object.freeze({
   '.claude-plugin': 'claude',
   '.codex': 'codex',
   '.cursor': 'cursor',
-  '.gemini': 'gemini',
   '.hermes': 'hermes',
   '.kimi': 'kimi',
   '.kimi-code': 'kimi',
-  '.joycode': 'joycode',
   '.opencode': 'opencode',
-  '.openclaw': 'openclaw',
   // Pi loads ECC through `pi install`, not install-apply, so `.pi` is
   // foreign to every install target.
   '.pi': 'pi',
-  '.codebuddy': 'codebuddy',
-  '.qwen': 'qwen',
   '.zed': 'zed',
-  '.adal': 'adal',
 });
 
 // Source paths that home installs must never copy into a harness home

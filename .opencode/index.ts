@@ -2,8 +2,7 @@
  * ECC Plugin for OpenCode
  *
  * This package provides the published ECC OpenCode plugin module:
- * - Plugin hooks (auto-format, TypeScript check, console.log warning, env injection, etc.)
- * - Custom tools (run-tests, check-coverage, security-audit, format-code, lint-check, git-summary)
+ * - Plugin entry (retired v1 hooks, now a V2-valid no-op definition)
  * - Bundled reference config/assets for the wider ECC OpenCode setup
  *
  * Usage:
@@ -34,7 +33,7 @@
  * @packageDocumentation
  */
 
-// Export the main plugin
-// opencode's legacy plugin loader iterates every module export and throws if
-// any is not a plugin function, so only the plugin function may be exported.
+// Export the published plugin entry. This is the retired v1 hook surface, now a
+// V2-valid no-op definition (`{ id, setup }`) so OpenCode 2.x loads it cleanly
+// while the package entry stays resolvable. See plugins/index.ts.
 export { default } from "./plugins/index.ts"

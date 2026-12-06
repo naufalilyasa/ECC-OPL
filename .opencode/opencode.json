@@ -104,7 +104,7 @@
       }
     },
     "doc-updater": {
-      "description": "Documentation specialist. Reconciles existing documentation with an established source change; respects written prose and generated-region boundaries.",
+      "description": "Documentation and codemap specialist. Use for updating codemaps and documentation.",
       "mode": "subagent",
       "prompt": "{file:prompts/agents/doc-updater.txt}",
       "tools": {
@@ -440,60 +440,6 @@
         "write": false,
         "edit": false
       }
-    }
-  },
-  "command": {
-    "plan": {
-      "description": "Create a detailed implementation plan for complex features",
-      "template": "{file:commands/plan.md}\n\n$ARGUMENTS"
-    },
-    "design-build": {
-      "description": "Build a frontend section by section with an interactive canvas review loop: material, taste deal, frozen contract, per-section approve, purpose-driven assets, scaffold, and anti-slop gate",
-      "template": "{file:commands/design-build.md}\n\n$ARGUMENTS"
-    },
-    "typography": {
-      "description": "Design, systematize, and polish typography across brand selection (ux-typography), token scaling (typography-system), and craft rendering (better-typography)",
-      "template": "{file:commands/typography.md}\n\n$ARGUMENTS"
-    },
-    "tdd": {
-      "description": "Enforce TDD workflow with 80%+ test coverage",
-      "template": "{file:commands/tdd.md}\n\n$ARGUMENTS"
-    },
-    "e2e": {
-      "description": "Generate and run E2E tests with Playwright",
-      "template": "{file:commands/e2e.md}\n\n$ARGUMENTS"
-    },
-    "refactor-clean": {
-      "description": "Remove dead code and consolidate duplicates",
-      "template": "{file:commands/refactor-clean.md}\n\n$ARGUMENTS"
-    },
-    "verify": {
-      "description": "Run verification loop",
-      "template": "{file:commands/verify.md}\n\n$ARGUMENTS"
-    },
-    "deep-research": {
-      "description": "Disciplined multi-source deep research with parallel codebase exploration and source triangulation",
-      "template": "{file:commands/deep-research.md}\n\n$ARGUMENTS"
-    },
-    "update-docs": {
-      "description": "Reconcile documentation with the actual source delta — worktree-aware baseline, impact-scoped edits, honest validation, one consolidated work-item report",
-      "template": "{file:commands/update-docs.md}\n\n$ARGUMENTS"
-    },
-    "security-audit": {
-      "description": "Full codebase penetration test / vulnerability discovery (Cloudflare 6-phase harness with Lima sandbox PoC execution). Distinct from /security (diff review) and /security-scan (config scan).",
-      "template": "{file:commands/security-audit.md}\n\n$ARGUMENTS"
-    },
-    "code-review-quick": {
-      "description": "Fast, focused code review with git marker tracking and scope negotiation",
-      "template": "{file:commands/code-review-quick.md}\n\n$ARGUMENTS"
-    },
-    "plan-prd": {
-      "description": "Write a lean PRD before planning",
-      "template": "{file:commands/plan-prd.md}\n\n$ARGUMENTS"
-    },
-    "performance-audit": {
-      "description": "Evidence-driven performance audit across source, endpoints, database, runtime, browser and controlled load — measures with recorded commands, declares an evidence level per finding, keeps execution, budget and comparison verdicts separate, and stops at findings",
-      "template": "{file:commands/performance-audit.md}\n\n$ARGUMENTS"
     }
   },
   "permission": {
