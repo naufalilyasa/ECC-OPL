@@ -85,6 +85,20 @@ function previewIdentity(session) {
   ].join('\u0000');
 }
 
+// The handshake generation names the framed document, not just the session:
+// a ready acknowledgment is only meaningful for the preview that produced it.
+// HMR reloads keep the identity (and the generation); a different preview,
+// section, revision or URL gets a new one.
+function sdkGenerationOf(session) {
+  const identity = [previewIdentity(session), (session && session.previewUrl) || ''].join('\u0000');
+  return crypto.createHash('sha256').update(identity).digest('hex');
+}
+
+function invalidateSdkReadiness(session) {
+  delete session.sdkReady;
+  delete session.sdkReadyAt;
+}
+
 // Where the submitted source change stands, in the same vocabulary the inspector
 // shows. `preview-only` is the default: overrides exist only in the browser.
 // `ready` means the preview was re-opened on a different revision, so the
@@ -455,6 +469,7 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     // Preview fields are opt-in: a caller that passes none gets exactly the
     // legacy session shape, so old sessions and old agents keep working.
     const mode = PREVIEW_MODES.has(previewMode) ? previewMode : null;
+    const beforePreview = previewIdentity(session);
     if (mode) {
       // A queued verdict names exactly one preview. Any change to the mode,
       // section, revision label or either digest makes it stale, so it is
@@ -474,6 +489,7 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
         delete session.previewMeta;
       }
       if (previewIdentity(session) !== before) {
+        invalidateSdkReadiness(session);
         if (Array.isArray(session.pendingFeedback)) {
           session.pendingFeedback = session.pendingFeedback.filter(item => item.kind !== 'verdict');
         }
@@ -493,7 +509,11 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
       delete session.previewMode;
       delete session.previewUrl;
       delete session.previewMeta;
+      if (previewIdentity(session) !== beforePreview) invalidateSdkReadiness(session);
     }
+    // The generation is derived, never approved: it only says which document a
+    // handshake would be about.
+    session.sdkGeneration = sdkGenerationOf(session);
     session.updatedAt = nowIso();
     state.sessions[key] = session;
     persist();
@@ -720,22 +740,31 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
       owner: session.owner || null,
       sdkReady: session.sdkReady === true,
       sdkReadyAt: session.sdkReadyAt || null,
+      sdkGeneration: session.sdkGeneration || sdkGenerationOf(session),
       visualEdits: session.visualEdits || null,
       approvals: Array.isArray(session.approvals) ? session.approvals.length : 0
     }));
   }
 
-  function markSdkReady(key) {
+  function markSdkReady(key, { generation = null } = {}) {
     const session = get(key);
     if (!session) return null;
     // The browser chrome is the only place that observes the iframe handshake,
     // so it reports the connection here. Recording it turns "the script tag is
     // present" into "the SDK actually connected".
+    const current = sdkGenerationOf(session);
+    // A native preview is only ready for the document that handshook. A late
+    // acknowledgment from a replaced preview must not mark the new one ready;
+    // legacy (non-preview) sessions keep their old unconditional behavior.
+    if (session.previewMode === 'framework-native' && generation !== current) {
+      return { stale: true, sdkReady: false, generation: current };
+    }
     session.sdkReady = true;
     session.sdkReadyAt = nowIso();
+    session.sdkGeneration = current;
     session.updatedAt = nowIso();
     persist();
-    return { key, sdkReady: true, at: session.sdkReadyAt };
+    return { key, sdkReady: true, at: session.sdkReadyAt, generation: current };
   }
 
   function hasOpenSessions() {

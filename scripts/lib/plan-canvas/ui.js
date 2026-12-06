@@ -473,10 +473,20 @@ function canvasClientJs() {
     else if (msg.type === 'pc:scroll') lastScroll = { x: msg.x || 0, y: msg.y || 0 };
     else if (msg.type === 'pc:toggle-mode') setMode(mode === 'annotate' ? 'interact' : 'annotate');
     else if (msg.type === 'pc:ready') {
-      if (!sdkReady) { sdkReady = true; renderAnnotate(); }
       // The server records the actual handshake so the workflow can require
-      // connectivity instead of inferring it from a script tag.
-      fetch('/api/session/' + key + '/sdk-ready', { method: 'POST' }).catch(() => {});
+      // connectivity instead of inferring it from a script tag. The generation
+      // binds the acknowledgment to the preview that handshook: a late message
+      // from a replaced document is refused and does not mark this one ready.
+      const generation = boot.sdkGeneration || null;
+      fetch('/api/session/' + key + '/sdk-ready', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ generation })
+      }).then(res => res.ok ? res.json() : null).then(body => {
+        if (body && body.sdkReady === true && body.generation === generation) {
+          if (!sdkReady) { sdkReady = true; renderAnnotate(); }
+        }
+      }).catch(() => {});
       postToFrame({ type: 'pc:set-mode', mode });
       postToFrame({ type: 'pc:restore-scroll', x: lastScroll.x, y: lastScroll.y });
     }
@@ -711,8 +721,16 @@ function canvasClientJs() {
       if (current) {
         // The mode can change too (native preview replaced by standalone HTML),
         // and a stale mode makes later verdicts carry the wrong digest.
+        const previousGeneration = boot.sdkGeneration || null;
         boot.previewMode = current.previewMode || null;
         boot.previewMeta = current.previewMeta || null;
+        boot.sdkGeneration = current.sdkGeneration || null;
+        if (boot.sdkGeneration !== previousGeneration) {
+          // The framed document changed: the previous handshake no longer
+          // describes it, so annotate waits for the new one.
+          sdkReady = boot.previewMode !== 'framework-native';
+          renderAnnotate();
+        }
         checkStaleRevision((current.previewMeta || {}).revision);
         if (typeof window.__pcRefreshShotOptions === 'function') window.__pcRefreshShotOptions();
       }
@@ -1118,6 +1136,7 @@ function renderCanvasHtml(session, { clientPath = '/client.js', cssPath = '/canv
     ...(session.previewMode ? { previewMode: session.previewMode } : {}),
     ...(session.previewUrl ? { previewUrl: session.previewUrl } : {}),
     ...(session.previewMeta ? { previewMeta: session.previewMeta } : {}),
+    ...(session.sdkGeneration ? { sdkGeneration: session.sdkGeneration } : {}),
     ...(session.editMode ? { editMode: true } : {}),
     // Where the submitted change set stands; the inspector renders it as a
     // lifecycle line instead of inferring it from the local pending list.

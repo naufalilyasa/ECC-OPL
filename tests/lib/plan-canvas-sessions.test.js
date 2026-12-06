@@ -182,6 +182,66 @@ function runTests() {
     assert.strictEqual(fx.store.markSdkReady('000000000000'), null);
   })) passed++; else failed++;
 
+  if (test('SDK readiness is bound to the active preview generation', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const metaA = { section: 'login', revision: 'r1', revisionDigest: 'a'.repeat(64), designDigest: 'b'.repeat(64) };
+    const first = fx.store.open(fx.artifact, {
+      previewMode: 'framework-native',
+      previewUrl: 'http://127.0.0.1:8000/login',
+      previewMeta: metaA
+    });
+    const generationA = fx.store.get(first.session.key).sdkGeneration;
+    assert.match(generationA, /^[a-f0-9]{64}$/);
+    assert.strictEqual(fx.store.markSdkReady(first.session.key, { generation: generationA }).sdkReady, true);
+
+    // A different preview must not inherit the previous readiness.
+    const second = fx.store.open(fx.artifact, {
+      previewMode: 'framework-native',
+      previewUrl: 'http://127.0.0.1:8000/returns',
+      previewMeta: { ...metaA, section: 'returns', revisionDigest: 'c'.repeat(64) }
+    });
+    assert.strictEqual(second.session.sdkReady, undefined, 'a new preview starts unready');
+    assert.strictEqual(second.session.sdkReadyAt, undefined);
+    // A late acknowledgment from the old preview is rejected.
+    const stale = fx.store.markSdkReady(first.session.key, { generation: generationA });
+    assert.strictEqual(stale.stale, true);
+    assert.strictEqual(stale.sdkReady, false);
+    // A fresh handshake for the current preview restores readiness (HMR path).
+    const current = fx.store.get(first.session.key).sdkGeneration;
+    assert.notStrictEqual(current, generationA);
+    const fresh = fx.store.markSdkReady(first.session.key, { generation: current });
+    assert.strictEqual(fresh.sdkReady, true);
+    assert.strictEqual(fresh.stale, undefined);
+  })) passed++; else failed++;
+
+  if (test('a re-handshake on the same document restores readiness (HMR/navigation)', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const meta = { section: 'login', revision: 'r1', revisionDigest: 'a'.repeat(64) };
+    const { session } = fx.store.open(fx.artifact, { previewMode: 'framework-native', previewUrl: 'http://127.0.0.1:8000/login', previewMeta: meta });
+    const generation = fx.store.get(session.key).sdkGeneration;
+    assert.strictEqual(fx.store.markSdkReady(session.key, { generation }).sdkReady, true);
+    // The document navigated inside the same preview: the SDK handshakes again
+    // with the same generation and readiness is reaffirmed, not invalidated.
+    const again = fx.store.markSdkReady(session.key, { generation });
+    assert.strictEqual(again.sdkReady, true);
+    assert.strictEqual(again.generation, generation);
+  })) passed++; else failed++;
+
+  if (test('reopening the same preview keeps the recorded SDK readiness', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const meta = { section: 'login', revision: 'r1', revisionDigest: 'a'.repeat(64) };
+    const first = fx.store.open(fx.artifact, { previewMode: 'framework-native', previewUrl: 'http://127.0.0.1:8000/login', previewMeta: meta });
+    const generation = fx.store.get(first.session.key).sdkGeneration;
+    fx.store.markSdkReady(first.session.key, { generation });
+    const reopened = fx.store.open(fx.artifact, { previewMode: 'framework-native', previewUrl: 'http://127.0.0.1:8000/login', previewMeta: meta });
+    assert.strictEqual(reopened.reused, true);
+    assert.strictEqual(reopened.session.sdkReady, true);
+    assert.strictEqual(reopened.session.sdkGeneration, generation);
+  })) passed++; else failed++;
+
   if (test('a drained verdict keeps its binding in the durable approval record', () => {
     const fx = makeFixture();
     fixtures.push(fx);

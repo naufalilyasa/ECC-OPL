@@ -87,6 +87,15 @@ function runTests() {
     assert.ok(js.includes('add the canvas dev-server adapter'), 'toggle explains how to enable it');
   })) passed++; else failed++;
 
+  if (test('the SDK handshake reports the active preview generation', () => {
+    assert.ok(js.includes('const generation = boot.sdkGeneration || null;'), 'handshake carries the generation');
+    assert.ok(js.includes('body: JSON.stringify({ generation })'), 'handshake posts the generation');
+    assert.ok(js.includes("headers: { 'content-type': 'application/json' }"), 'handshake posts a JSON body');
+    assert.ok(js.includes('body.sdkReady === true && body.generation === generation'), 'readiness follows the server ack, not the message alone');
+    assert.ok(js.includes('boot.sdkGeneration = current.sdkGeneration || null;'), 'reload rebinds the generation');
+    assert.ok(js.includes('if (boot.sdkGeneration !== previousGeneration) {'), 'a changed preview resets local readiness');
+  })) passed++; else failed++;
+
   console.log('\nthree-mode control:');
 
   if (test('ordinary sessions keep the annotate switch and no edit mode', () => {

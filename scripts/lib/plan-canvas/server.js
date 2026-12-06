@@ -958,10 +958,18 @@ function createPlanCanvasServer({
 
       if (action === 'sdk-ready') {
         // Reported by the chrome after the framed app's SDK handshake. It is
-        // observability of a real connection, never an approval.
-        const marked = store.markSdkReady(key);
-        broadcast(key, 'sdk-ready', { at: marked.at });
-        return sendJson(res, 200, { status: 'ok', sdkReady: true, at: marked.at });
+        // observability of a real connection, never an approval. The chrome
+        // names the preview generation it observed; a stale acknowledgment is
+        // refused instead of marking the current document ready.
+        const body = await readJsonBody(req);
+        const marked = store.markSdkReady(key, {
+          generation: body && typeof body.generation === 'string' ? body.generation : null
+        });
+        if (marked.stale) {
+          return sendJson(res, 409, { error: 'stale sdk handshake', sdkReady: false, generation: marked.generation });
+        }
+        broadcast(key, 'sdk-ready', { at: marked.at, generation: marked.generation });
+        return sendJson(res, 200, { status: 'ok', sdkReady: true, at: marked.at, generation: marked.generation });
       }
 
       if (action === 'feedback') {
