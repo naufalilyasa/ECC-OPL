@@ -100,3 +100,21 @@ test('the quoted model string is escaped correctly', () => {
   assert.equal(result.ok, true);
   assert.equal(parse(result.text).agents['code-reviewer'].model, 'p/m#"odd"');
 });
+
+test('duplicate keys follow JSON.parse last-wins semantics', () => {
+  const text = `{
+  "agents": { "code-reviewer": { "model": "first/model" } },
+  "agents": { "code-reviewer": { "model": "second/model" } }
+}
+`;
+  const result = setModelInJsonc(text, 'code-reviewer', 'new/model');
+  assert.equal(result.ok, true);
+  assert.equal(parse(result.text).agents['code-reviewer'].model, 'new/model');
+  assert.ok(result.text.includes('"model": "first/model"'), 'the shadowed member is untouched');
+});
+
+test('an unchanged model is not reported ok on an invalid document', () => {
+  const text = '{ "agents": { "code-reviewer": { "model": "same/model", "n": 01 } } }\n';
+  const result = setModelInJsonc(text, 'code-reviewer', 'same/model');
+  assert.equal(result.ok, false, 'the scanner accepted a literal JSON.parse rejects');
+});

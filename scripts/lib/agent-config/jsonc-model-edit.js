@@ -96,7 +96,12 @@ function scan(text) {
 
 function member(objectNode, key) {
   if (!objectNode || objectNode.type !== 'object') return null;
-  return objectNode.members.find(entry => entry.key === key) || null;
+  // JSON.parse keeps the last duplicate key, so the scanner must too; a
+  // first-wins lookup would edit a member that the effective document ignores.
+  for (let i = objectNode.members.length - 1; i >= 0; i -= 1) {
+    if (objectNode.members[i].key === key) return objectNode.members[i];
+  }
+  return null;
 }
 
 function lineIndent(text, position) {
@@ -168,7 +173,13 @@ function setModelInJsonc(text, role, model) {
     const modelMember = member(roleEntry.value, 'model');
     if (modelMember) {
       if (modelMember.value.type !== 'string') return { ok: false, code: 'MODEL_NOT_STRING', text };
-      if (modelMember.value.value === model) return { ok: true, text, changed: false };
+      // "Nothing to change" still has to be a document JSON.parse accepts: the
+      // scanner tolerates literals (01, foo) that the real parser rejects.
+      if (modelMember.value.value === model) {
+        return verified(text, text)
+          ? { ok: true, text, changed: false }
+          : { ok: false, code: 'JSONC_INVALID', text };
+      }
       edited = text.slice(0, modelMember.value.start) + JSON.stringify(model) + text.slice(modelMember.value.end);
     } else {
       edited = insertMember(text, roleEntry.value, 'model', JSON.stringify(model));
