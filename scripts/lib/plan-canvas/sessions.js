@@ -115,12 +115,16 @@ function planDigestOrNull(file) {
 // absolute http(s) URL is accepted: anything else (data:, javascript:, file:)
 // would be a way to smuggle content past the artifact CSP. Credentials are
 // dropped because the URL is rendered as visible text as well as used as a
-// frame src.
-function sanitizePreviewUrl(value) {
+// frame src. `host` is the host the CLI itself talks to (loopback by default),
+// so a preview can never point the framed browser at another machine.
+function sanitizePreviewUrl(value, host = '127.0.0.1') {
   if (typeof value !== 'string') return null;
+  const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+  const allowed = new Set([...LOOPBACK_HOSTS, String(host).toLowerCase()]);
   try {
     const url = new URL(value);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (!allowed.has(url.hostname.toLowerCase())) return null;
     url.username = '';
     url.password = '';
     return url.href;
@@ -401,8 +405,9 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     const key = sessionKeyFor(canonical);
     const existing = state.sessions[key];
     if (existing && existing.status === 'ended' && existing.endedBy === 'user' && !reopen) {
-      return { session: existing, refused: true };
+      return { session: existing, refused: true, reused: true };
     }
+    const reused = Boolean(existing);
     const session = existing || {
       key,
       file: canonical,
@@ -453,11 +458,18 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
           setVisualEdit(session, 'ready', { changeSetId: visual.changeSetId || null });
         }
       }
+    } else {
+      // A plain reopen carries no preview identity. Keeping the old native
+      // fields would frame a stale live URL for a session the owner switched
+      // back to a static artifact, so normalize them away.
+      delete session.previewMode;
+      delete session.previewUrl;
+      delete session.previewMeta;
     }
     session.updatedAt = nowIso();
     state.sessions[key] = session;
     persist();
-    return { session, refused: false };
+    return { session, refused: false, reused };
   }
 
   // One item through the same policy: validate a verdict, then normalize.
@@ -588,6 +600,22 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
         return false;
       });
       session.pendingFeedback = [];
+      // A drained verdict is the durable record of what the owner approved.
+      // Chat text alone loses the binding once the queue is empty.
+      for (const item of items) {
+        if (item.kind !== 'verdict') continue;
+        session.approvals = session.approvals || [];
+        session.approvals.push({
+          verdict: item.verdict,
+          at: item.at || nowIso(),
+          ...(item.section ? { section: item.section } : {}),
+          ...(item.revision ? { revision: item.revision } : {}),
+          ...(item.revisionDigest ? { revisionDigest: item.revisionDigest } : {}),
+          ...(item.designDigest ? { designDigest: item.designDigest } : {}),
+          ...(item.planDigest ? { planDigest: item.planDigest } : {}),
+        });
+        if (session.approvals.length > 200) session.approvals.shift();
+      }
       if (items.some(item => item.kind === 'edits') && session.visualEdits) {
         // An agent drained the change set: it is working on source now.
         setVisualEdit(session, 'applying', { changeSetId: session.visualEdits.changeSetId || null });
@@ -664,6 +692,19 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     }));
   }
 
+  function markSdkReady(key) {
+    const session = get(key);
+    if (!session) return null;
+    // The browser chrome is the only place that observes the iframe handshake,
+    // so it reports the connection here. Recording it turns "the script tag is
+    // present" into "the SDK actually connected".
+    session.sdkReady = true;
+    session.sdkReadyAt = nowIso();
+    session.updatedAt = nowIso();
+    persist();
+    return { key, sdkReady: true, at: session.sdkReadyAt };
+  }
+
   function hasOpenSessions() {
     return Object.values(state.sessions).some(session => session.status !== 'ended');
   }
@@ -677,6 +718,7 @@ function createSessionStore({ stateDir = resolveStateDir() } = {}) {
     findByFile,
     queueFeedback,
     takeFeedback,
+    markSdkReady,
     addAgentReply,
     markVisualEdit(key, state, extra) {
       const session = get(key);

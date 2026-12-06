@@ -127,6 +127,32 @@ async function main() {
       assert.strictEqual(info.port, port);
     });
 
+    await test('a live canvas is reused instead of opening a second browser tab', async () => {
+      const binDir = path.join(tmp, 'bin');
+      fs.mkdirSync(binDir);
+      const counter = path.join(tmp, 'browser-opens.txt');
+      const script = `#!/bin/sh\necho "$@" >> "${counter}"\n`;
+      for (const name of ['open', 'xdg-open']) {
+        fs.writeFileSync(path.join(binDir, name), script, { mode: 0o755 });
+      }
+      const secondPlan = path.join(plansDir, 'reuse.plan.md');
+      fs.writeFileSync(secondPlan, '# Reuse plan\n\nOne canvas per live session.\n');
+      const launchEnv = { ...env, PATH: `${binDir}${path.delimiter}${process.env.PATH}` };
+      const first = cli(launchEnv, ['open', secondPlan]);
+      assert.strictEqual(first.status, 0, first.stderr);
+      assert.strictEqual(first.parsed.browser, 'launch requested');
+      const second = cli(launchEnv, ['open', secondPlan]);
+      assert.strictEqual(second.status, 0, second.stderr);
+      assert.strictEqual(second.parsed.browser, 'not opened');
+      assert.strictEqual(second.parsed.browserReason, 'existing-canvas-reused');
+      // The launcher is a detached child, so give it a bounded moment to write.
+      for (let attempt = 0; attempt < 40 && !fs.existsSync(counter); attempt += 1) {
+        spawnSync('sleep', ['0.05']);
+      }
+      const launches = fs.readFileSync(counter, 'utf8').trim().split('\n').filter(Boolean);
+      assert.strictEqual(launches.length, 1, 'one tab for one live canvas');
+    });
+
     await test('browser loads the canvas chrome and the rendered plan', async () => {
       const chrome = await request(port, 'GET', `/canvas/${key}`);
       assert.strictEqual(chrome.statusCode, 200);
@@ -136,6 +162,17 @@ async function main() {
       assert.ok(doc.body.includes('<h1 id="plan-real-time-notifications">'));
       assert.ok(doc.body.includes('lib/notify.ts'));
       assert.ok(doc.body.includes('/sdk.js'));
+    });
+
+    await test('the actual SDK handshake is recorded, not inferred from the script tag', async () => {
+      const before = cli(env, ['sdk-status', plan]);
+      assert.strictEqual(before.parsed.sdkReady, false);
+      const marked = await request(port, 'POST', `/api/session/${key}/sdk-ready`);
+      assert.strictEqual(marked.statusCode, 200);
+      assert.strictEqual(JSON.parse(marked.body).sdkReady, true);
+      const after = cli(env, ['sdk-status', plan]);
+      assert.strictEqual(after.parsed.sdkReady, true);
+      assert.ok(after.parsed.sdkReadyAt);
     });
 
     await test('SessionStart hook surfaces the open review', async () => {

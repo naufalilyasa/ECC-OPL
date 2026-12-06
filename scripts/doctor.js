@@ -62,6 +62,33 @@ function printHuman(report) {
   for (const diagnostic of report.configuration.diagnostics) {
     console.log(terminalText(`[${diagnostic.severity}] ${diagnostic.code} ${diagnostic.file || ''}${diagnostic.path}: ${diagnostic.message}`));
   }
+  const configuration = report.configuration;
+  if (configuration.effective) {
+    console.log('Effective configuration:');
+    for (const [role, value] of Object.entries(configuration.roles || {})) {
+      const line = value.error
+        ? `${role}: ${value.error} - ${value.message}`
+        : `${role}: runtime=${value.runtime} model=${value.model || 'inherited'} variant=${value.variant || 'inherited'} delegation=${value.delegation}`;
+      console.log(terminalText(`  ${line}`));
+    }
+    console.log('Managed routing:');
+    for (const decision of (configuration.routing && configuration.routing.decisions) || []) {
+      const outcome = decision.ok
+        ? `${decision.mode} ${decision.runtime}${decision.model ? ` model=${decision.model}` : ''}`
+        : decision.code;
+      console.log(terminalText(`  ${decision.command}/${decision.role}: ${outcome}${decision.dispatchBypass ? ' (native dispatch bypass)' : ''}`));
+    }
+    console.log(terminalText(`  Herdr: ${configuration.availability.herdr || 'unavailable'}  AGY: ${configuration.availability.agy || 'unavailable'}`));
+    for (const override of configuration.ownerOverrides || []) {
+      console.log(terminalText(`  Native override: ${override.role} ${override.action}${override.reason ? ` (${override.reason})` : ''}`));
+    }
+    if (configuration.canvas) {
+      console.log(terminalText(`  Canvas: ${configuration.canvas.previewOrigin || 'unavailable'} SDK handshake: ${configuration.canvas.sdkHandshake.status}`));
+    }
+    if (configuration.versions && !configuration.versions.consistent) {
+      console.log(terminalText(`  Version surfaces disagree: ${configuration.versions.values.map(entry => `${entry.file}=${entry.version}`).join(', ')}`));
+    }
+  }
   if (report.results.length === 0) {
     console.log('No ECC install-state files found for the current home/project context.');
     console.log(`\n${problemReportLines().join('\n')}`);

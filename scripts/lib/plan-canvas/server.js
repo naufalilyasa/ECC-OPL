@@ -676,7 +676,7 @@ function createPlanCanvasServer({
           return sendJson(res, 400, { error: 'framework-native requires previewMeta.section, .revision and 64-hex revisionDigest/designDigest' });
         }
       }
-      const { session, refused } = store.open(body.file, {
+      const { session, refused, reused } = store.open(body.file, {
         reopen: Boolean(body.reopen),
         target: typeof body.target === 'string' ? body.target : null,
         sessionDir: typeof body.sessionDir === 'string' ? body.sessionDir : null,
@@ -699,7 +699,8 @@ function createPlanCanvasServer({
         status: 'open',
         key: session.key,
         file: session.file,
-        url: `/canvas/${session.key}`
+        url: `/canvas/${session.key}`,
+        reused: Boolean(reused)
       });
     }
 
@@ -940,11 +941,19 @@ function createPlanCanvasServer({
       }
     }
 
-    const sessionMatch = pathname.match(/^\/api\/session\/([a-f0-9]{12})\/(feedback|end|reply|typing)$/);
+    const sessionMatch = pathname.match(/^\/api\/session\/([a-f0-9]{12})\/(feedback|end|reply|typing|sdk-ready)$/);
     if (sessionMatch && req.method === 'POST') {
       const [, key, action] = sessionMatch;
       const session = store.get(key);
       if (!session) return sendJson(res, 404, { error: 'unknown session' });
+
+      if (action === 'sdk-ready') {
+        // Reported by the chrome after the framed app's SDK handshake. It is
+        // observability of a real connection, never an approval.
+        const marked = store.markSdkReady(key);
+        broadcast(key, 'sdk-ready', { at: marked.at });
+        return sendJson(res, 200, { status: 'ok', sdkReady: true, at: marked.at });
+      }
 
       if (action === 'feedback') {
         const body = await readJsonBody(req);

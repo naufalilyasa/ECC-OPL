@@ -474,6 +474,9 @@ function canvasClientJs() {
     else if (msg.type === 'pc:toggle-mode') setMode(mode === 'annotate' ? 'interact' : 'annotate');
     else if (msg.type === 'pc:ready') {
       if (!sdkReady) { sdkReady = true; renderAnnotate(); }
+      // The server records the actual handshake so the workflow can require
+      // connectivity instead of inferring it from a script tag.
+      fetch('/api/session/' + key + '/sdk-ready', { method: 'POST' }).catch(() => {});
       postToFrame({ type: 'pc:set-mode', mode });
       postToFrame({ type: 'pc:restore-scroll', x: lastScroll.x, y: lastScroll.y });
     }

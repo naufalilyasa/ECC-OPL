@@ -78,38 +78,98 @@ function addModels(target, value) {
 }
 
 /**
+ * Record one model reference in either supported OpenCode shape: the compact
+ * `provider/model#variant` string or the expanded `{ providerID, model,
+ * variant }` object. Only identifiers are collected.
+ */
+function addModelReference(target, value) {
+  if (typeof value === 'string') {
+    const reference = value.trim();
+    if (reference === '') return;
+    const separator = reference.indexOf('#');
+    const model = separator === -1 ? reference : reference.slice(0, separator);
+    const variant = separator === -1 ? '' : reference.slice(separator + 1);
+    addModels(target.models, model);
+    addModels(target.variants, variant);
+    return;
+  }
+  if (!isPlainObject(value)) return;
+  const model = typeof value.model === 'string' ? value.model.trim() : '';
+  const provider = typeof value.providerID === 'string' ? value.providerID.trim() : '';
+  if (model !== '') addModels(target.models, provider !== '' && !model.includes('/') ? `${provider}/${model}` : model);
+  addModels(target.variants, value.variant);
+}
+
+/**
+ * The OpenCode configuration files that actually apply, in the documented
+ * lowest-to-highest precedence order. Both `opencode.json` and `opencode.jsonc`
+ * are real config files at every location.
+ */
+function opencodeConfigFiles({ repositoryRoot, homeDir, env } = {}) {
+  const home = path.resolve(homeDir || os.homedir());
+  const project = path.resolve(repositoryRoot || process.cwd());
+  const configHome = env && typeof env.XDG_CONFIG_HOME === 'string' && path.isAbsolute(env.XDG_CONFIG_HOME)
+    ? env.XDG_CONFIG_HOME
+    : path.join(home, '.config');
+  const systemDirs = process.platform === 'darwin'
+    ? ['/Library/Application Support/opencode', '/etc/opencode']
+    : process.platform === 'win32'
+      ? [path.join(process.env.ProgramData || 'C:\\ProgramData', 'opencode')]
+      : ['/etc/opencode'];
+  const dirs = [
+    path.join(configHome, 'opencode'),
+    project,
+    path.join(project, '.opencode'),
+    ...systemDirs,
+  ];
+  return dirs.flatMap(dir => [path.join(dir, 'opencode.json'), path.join(dir, 'opencode.jsonc')]);
+}
+
+/**
  * Derive a catalogue from runtime-native configuration. Only identifiers are
  * copied: provider options, tokens and authentication data are never read into
  * the catalogue or printed.
  *
- * - OpenCode: provider model ids, top-level model/variant, per-agent model/variant.
+ * - OpenCode: every applying config file (JSON and JSONC), the V1 `agent` and
+ *   V2 `agents` maps, compact and expanded model references, provider models
+ *   and declared variants.
  * - Antigravity CLI: roles exist, but no structured configured model list does.
  *   Prompt filenames are recorded as sources only, never as proof of an agent.
  */
-function buildRuntimeCatalog({ currentRuntime, repositoryRoot, homeDir } = {}) {
+function buildRuntimeCatalog({ repositoryRoot, homeDir, env } = {}) {
   const project = path.resolve(repositoryRoot || process.cwd());
   const home = path.resolve(homeDir || os.homedir());
   const models = new Set();
   const variants = new Set();
   const sources = [];
+  const target = { models, variants };
 
-  for (const file of [
-    path.join(home, '.config', 'opencode', 'opencode.json'),
-    path.join(project, '.opencode', 'opencode.json'),
-  ]) {
+  for (const file of opencodeConfigFiles({ repositoryRoot: project, homeDir: home, env })) {
     const config = readJsoncIfPresent(file);
     if (!config) continue;
     sources.push(file);
-    addModels(models, config.model);
+    addModelReference(target, config.model);
     addModels(variants, config.variant);
-    for (const agent of Object.values(isPlainObject(config.agent) ? config.agent : {})) {
-      if (!isPlainObject(agent)) continue;
-      addModels(models, agent.model);
-      addModels(variants, agent.variant);
+    for (const agents of [config.agent, config.agents]) {
+      if (!isPlainObject(agents)) continue;
+      for (const agent of Object.values(agents)) {
+        if (!isPlainObject(agent)) continue;
+        addModelReference(target, agent.model);
+        addModels(variants, agent.variant);
+      }
     }
-    for (const provider of Object.values(isPlainObject(config.provider) ? config.provider : {})) {
+    for (const provider of [
+      ...Object.values(isPlainObject(config.provider) ? config.provider : {}),
+      ...Object.values(isPlainObject(config.providers) ? config.providers : {}),
+    ]) {
       if (!isPlainObject(provider) || !isPlainObject(provider.models)) continue;
-      for (const id of Object.keys(provider.models)) addModels(models, id);
+      for (const [id, model] of Object.entries(provider.models)) {
+        addModels(models, id);
+        if (!isPlainObject(model) || !Array.isArray(model.variants)) continue;
+        for (const variant of model.variants) {
+          addModels(variants, typeof variant === 'string' ? variant : isPlainObject(variant) ? variant.id : '');
+        }
+      }
     }
   }
 
@@ -125,6 +185,88 @@ function buildRuntimeCatalog({ currentRuntime, repositoryRoot, homeDir } = {}) {
     opencode,
     'antigravity-cli': { roles: [...EXTERNAL_ROLES], sources: agySources },
   };
+}
+
+/**
+ * R1 unified managed dispatch resolution.
+ *
+ * One read-only decision for a managed role: it reuses the single canonical
+ * resolver and the runtime catalogue, and returns the resolved runtime, model,
+ * variant, delegation and route. It never dispatches, authorizes, writes state,
+ * or contacts a peer. Every managed workflow can call this before selecting a
+ * runtime instead of hardcoding a native dispatch.
+ */
+function resolveManagedDispatch({
+  command,
+  role,
+  capability = null,
+  currentRuntime,
+  repositoryRoot,
+  homeDir,
+  projectRoot,
+  env,
+  knownRoles,
+  runtimeCatalog,
+} = {}) {
+  if (typeof command !== 'string' || command.trim() === '') {
+    return { ok: false, ...unavailable('ROUTING_COMMAND_REQUIRED', 'A governing command is required to resolve a managed role.') };
+  }
+  if (typeof role !== 'string' || role.trim() === '') {
+    return { ok: false, ...unavailable('ROUTING_ROLE_NOT_ELIGIBLE', 'A managed role is required.') };
+  }
+  if (typeof currentRuntime !== 'string' || currentRuntime.trim() === '') {
+    return { ok: false, ...unavailable('ROUTING_RUNTIME_UNKNOWN', 'The current runtime is required.') };
+  }
+  const repository = typeof repositoryRoot === 'string' && repositoryRoot.trim() !== ''
+    ? path.resolve(repositoryRoot)
+    : process.cwd();
+  const effectiveKnownRoles = Array.isArray(knownRoles) && knownRoles.length > 0
+    ? knownRoles
+    : capability === MANDATORY_ROLE ? MANDATORY_KNOWN_ROLES : EXTERNAL_ROLES;
+  try {
+    const decision = resolveRoutingDecision({
+      role,
+      capability,
+      currentRuntime,
+      knownRoles: effectiveKnownRoles,
+      runtimeCatalog: runtimeCatalog || buildRuntimeCatalog({ currentRuntime, repositoryRoot: repository, homeDir }),
+      command,
+      homeDir,
+      projectRoot: projectRoot || repository,
+      env,
+    });
+    return {
+      ok: true,
+      available: true,
+      command: decision.command,
+      role: decision.role,
+      mode: decision.mode,
+      transport: decision.transport,
+      runtime: decision.runtime,
+      peerKind: decision.peerKind,
+      delegation: decision.resolver.delegation,
+      model: decision.requested.model,
+      variant: decision.requested.variant,
+      commandClass: decision.commandClass,
+      externalRole: decision.externalRole,
+      mandatory: decision.mandatory,
+      capability: decision.capability,
+      specialistRole: decision.specialistRole,
+      authorizationRequired: decision.authorizationRequired,
+      authorizationKind: decision.authorizationKind,
+      requiresOwnerOptIn: decision.resolver.requiresOwnerOptIn,
+      sources: decision.sources,
+      warnings: decision.warnings,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      ...unavailable(
+        error && typeof error.code === 'string' ? error.code : 'ROUTING_DECISION_FAILED',
+        error && error.message ? error.message : String(error),
+      ),
+    };
+  }
 }
 
 /**
@@ -1813,6 +1955,30 @@ function print(value, flags) {
   }
 }
 
+function resolveFromCli(flags) {
+  for (const key of ['command', 'role', 'current-runtime', 'repository']) {
+    if (typeof flags[key] !== 'string' || flags[key].trim() === '') {
+      print({ ok: false, code: 'CLI_USAGE', reason: `--${key} is required` }, flags);
+      return 1;
+    }
+  }
+  const knownRoles = flags['known-role'] === undefined
+    ? undefined
+    : Array.isArray(flags['known-role']) ? flags['known-role'] : [flags['known-role']];
+  const result = resolveManagedDispatch({
+    command: flags.command,
+    role: flags.role,
+    capability: flags.capability === MANDATORY_ROLE ? MANDATORY_ROLE : null,
+    currentRuntime: flags['current-runtime'],
+    repositoryRoot: flags.repository,
+    homeDir: flags.home,
+    projectRoot: flags.project,
+    knownRoles,
+  });
+  print(result, flags);
+  return result.ok ? 0 : 2;
+}
+
 function prepareFromCli(flags) {
   const required = ['command', 'current-runtime', 'repository', 'run-id', 'assignment-id', 'objective'];
   for (const key of required) {
@@ -1952,6 +2118,7 @@ function scopeFromCli(flags) {
 function main(argv) {
   const flags = parseFlags(argv);
   const command = flags._[0];
+  if (command === 'resolve') return resolveFromCli(flags);
   if (command === 'prepare') return prepareFromCli(flags);
   if (command === 'dispatch') return dispatchFromCli(flags);
   if (command === 'record') return recordFromCli(flags);
@@ -1959,7 +2126,7 @@ function main(argv) {
   print({
     ok: false,
     code: 'CLI_USAGE',
-    message: 'usage: workflow-bridge.js <prepare|dispatch|record|scope> [flags]',
+    message: 'usage: workflow-bridge.js <resolve|prepare|dispatch|record|scope> [flags]',
   }, flags);
   return 1;
 }
@@ -1977,6 +2144,7 @@ module.exports = {
   recordEvidence,
   recordMandatoryEvidence,
   resolveArtifact,
+  resolveManagedDispatch,
   resolveReviewScope,
   resolveWorkItemHelper,
   verifyReviewScopeSnapshot,

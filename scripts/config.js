@@ -3,14 +3,17 @@
 
 const { diagnoseAgentConfig } = require('./lib/agent-config/doctor');
 const { initializeAgentConfig, SCOPES, INIT_RUNTIMES } = require('./lib/agent-config/init');
+const { applyNativeProjection, planNativeProjection } = require('./lib/agent-config/native-projection');
 const { RUNTIMES } = require('./lib/agent-config/resolver');
 
 const USAGE = 'Usage:\n'
   + '  ecc config validate [--runtime <opencode|antigravity-cli>] [--json]\n'
   + '  ecc config init --scope <global|project> [--runtime <current|opencode|antigravity-cli>]'
-  + ' [--dry-run] [--json]\n\n'
+  + ' [--dry-run] [--json]\n'
+  + '  ecc config project [--apply] [--json]\n\n'
   + 'Canonical version is 1; no migration is required. Existing owner configuration is preserved.'
-  + ' Native configuration is never imported.';
+  + ' Native configuration is never imported. `config project` is a dry run unless --apply is given;'
+  + ' it never overwrites an owner-set model.';
 
 function fail(message) {
   console.error(message);
@@ -65,6 +68,32 @@ function parseInitArgs(args) {
   return options;
 }
 
+function parseProjectArgs(args) {
+  const options = { apply: false, json: false };
+  for (const arg of args) {
+    if (arg === '--apply') options.apply = true;
+    else if (arg === '--json') options.json = true;
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return options;
+}
+
+function printProjection(result) {
+  if (!result.ok) {
+    console.log(`${result.code}: ${result.message}`);
+    return;
+  }
+  console.log(result.dryRun ? 'Native model projection (dry run):' : 'Native model projection (applied):');
+  for (const change of result.changes) {
+    const detail = change.action === 'skip' || change.action === 'conflict'
+      ? `${change.role}: ${change.action} (${change.reason})`
+      : `${change.role}: ${change.action}${change.to ? ` -> ${change.to}` : ''}`;
+    console.log(`- ${detail}${change.file ? ` [${change.file}]` : ''}`);
+  }
+  if (result.changes.length === 0) console.log('- nothing to project');
+  if (result.dryRun) console.log('Re-run with --apply to write the ECC-owned values.');
+}
+
 function printInit(result) {
   const state = result.status === 'created'
     ? `Created ${result.configPath}`
@@ -100,6 +129,16 @@ if (command === 'validate') {
     if (options.json) console.log(JSON.stringify(result, null, 2));
     else printInit(result);
     process.exitCode = 0;
+  } catch (error) {
+    fail(error.message);
+  }
+} else if (command === 'project') {
+  try {
+    const options = parseProjectArgs(args.slice(1));
+    const result = options.apply ? applyNativeProjection({}) : planNativeProjection({});
+    if (options.json) console.log(JSON.stringify(result, null, 2));
+    else printProjection(result);
+    process.exitCode = result.ok ? 0 : 1;
   } catch (error) {
     fail(error.message);
   }

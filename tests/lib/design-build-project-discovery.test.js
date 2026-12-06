@@ -72,6 +72,7 @@ function makeTree(files) {
     assert.equal(profile.appRoot, path.join(dir, 'apps/web'));
     assert.equal(profile.appSource, 'workspace');
     assert.equal(profile.variant, 'vue-vite');
+    assert.equal(profile.adapter, 'vite');
     assert.equal(profile.language, 'vue-sfc');
     assert.equal(profile.packageManager, 'pnpm');
   });
@@ -88,6 +89,7 @@ function makeTree(files) {
     const profile = detectProject(dir);
     assert.equal(profile.status, 'detected');
     assert.equal(profile.variant, 'laravel-inertia-react');
+    assert.equal(profile.adapter, 'blade');
     assert.equal(profile.previewMode, 'framework-native');
     assert.equal(profile.stylingSystem, 'tailwind');
     assert.equal(profile.dependencies.inertia, true);
@@ -105,6 +107,7 @@ function makeTree(files) {
     assert.equal(profile.status, 'detected');
     assert.equal(profile.framework, 'laravel');
     assert.equal(profile.runner, 'generic');
+    assert.equal(profile.adapter, 'none');
     assert.equal(profile.previewMode, null);
   });
 

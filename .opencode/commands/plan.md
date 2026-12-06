@@ -106,6 +106,17 @@ Once the `planner` subagent returns:
    do not silently reclassify a bound plan as legacy/unbound.
 1. Present the plan overview, intent announcement, and the path to the written `.plan.md` file to the user.
 2. Obtain independent `plan-reviewer` review for executable plan-linked work. Cap automatic review convergence at 3 rounds, then stop. Each explicit owner recovery authorization permits one bounded corrective attempt and one independent review of its exact digest; preserve cumulative history, counters, artifact identities, digests, and previous verdicts. A rename or new work item grants no eligibility; further recovery is never automatic. Recovery authorization is not implementation approval: a fresh independent APPROVE bound to the corrected digest, separate owner implementation approval, and applicable TDD preflight remain mandatory.
+2.1 Resolve managed routing for the review role before choosing a mechanism. Resolve `$AR` as in
+    2a, then run
+    `node "$AR" resolve --command plan --role plan-reviewer --capability mandatory-review
+    --current-runtime <runtime> --repository "$PWD" --json`.
+    - `mode: "native"` → use the native `plan-reviewer` subagent.
+    - `mode: "external"` → run 2b; pass `--opt-in-external-mandatory` because the configured route
+      is the owner's standing opt-in. The per-run binding-digest confirmation, the independence
+      attestation and every existing authorization check remain mandatory. Route selection is not
+      authorization.
+    - `mode: "none"` → report that delegation is `none` and stop the review; no silent native run.
+    - `ok: false` → print `code: reason` and stop; the owner may explicitly choose native.
 2a. Optional supplemental external review (advisory evidence only) — only when the governing command
     permits it, this run's owner explicitly opts in, and Herdr is available with `HERDR_ENV=1`.
     Resolve the managed root and the bridge once, then use the one executable procedure below. Do
@@ -166,10 +177,10 @@ Once the `planner` subagent returns:
     6. Report the verdict as supplemental evidence only. It never replaces or reorders the mandatory
        `plan-reviewer` review, never changes the three-round cap or the recovery rules, never flips
        `gates.*`, and never answers the owner confirmation prompt. Steps 3–6 below are unchanged.
-2b. Mandatory external review (P4b, owner opt-in only) — run only when `$ARGUMENTS` contains the
-    literal token `--external-mandatory-review`. Strip the token from the planning objective before
-    planning. Native `plan-reviewer` remains the default; a typo or a bare configuration role is
-    not consent.
+2b. Mandatory external review (P4b) — run when 2.1 resolved `mode: external`, or when
+    `$ARGUMENTS` contains the literal token `--external-mandatory-review`. Strip the token from the
+    planning objective before planning. On a native route without the token, the native
+    `plan-reviewer` remains the review; a typo or a bare configuration role is not consent.
 
     Resolve `$AR` exactly as item 2a. Set `--current-runtime` to the runtime this command is
     executing in. Determine the evidence mode from the binding: `bound` when `MODE=bound`,

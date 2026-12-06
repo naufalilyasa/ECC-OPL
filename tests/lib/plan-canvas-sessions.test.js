@@ -108,6 +108,54 @@ function runTests() {
     assert.strictEqual(fx.store.open(fx.artifact).refused, false);
   })) passed++; else failed++;
 
+  if (test('a plain reopen clears a stale native preview identity', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const { session } = fx.store.open(fx.artifact, {
+      previewMode: 'framework-native',
+      previewUrl: 'http://127.0.0.1:8000/login',
+      previewMeta: {
+        section: 'login',
+        revision: 'r1',
+        revisionDigest: 'a'.repeat(64),
+        designDigest: 'b'.repeat(64)
+      }
+    });
+    assert.strictEqual(session.previewMode, 'framework-native');
+    const reopened = fx.store.open(fx.artifact);
+    assert.strictEqual(reopened.reused, true);
+    assert.strictEqual(reopened.session.previewMode, undefined);
+    assert.strictEqual(reopened.session.previewUrl, undefined);
+    assert.strictEqual(reopened.session.previewMeta, undefined);
+  })) passed++; else failed++;
+
+  if (test('the browser-observed SDK handshake is recorded durably', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const { session } = fx.store.open(fx.artifact);
+    assert.strictEqual(session.sdkReady, undefined);
+    const marked = fx.store.markSdkReady(session.key);
+    assert.strictEqual(marked.sdkReady, true);
+    assert.ok(marked.at);
+    const reopened = fx.store.open(fx.artifact);
+    assert.strictEqual(reopened.session.sdkReady, true);
+    assert.strictEqual(fx.store.markSdkReady('000000000000'), null);
+  })) passed++; else failed++;
+
+  if (test('a drained verdict keeps its binding in the durable approval record', () => {
+    const fx = makeFixture();
+    fixtures.push(fx);
+    const { session } = fx.store.open(fx.artifact);
+    fx.store.queueFeedback(session.key, [{ kind: 'verdict', verdict: 'approve' }]);
+    const drained = fx.store.takeFeedback(session.key);
+    assert.strictEqual(drained.status, 'feedback');
+    const stored = fx.store.get(session.key);
+    assert.strictEqual(stored.approvals.length, 1);
+    assert.strictEqual(stored.approvals[0].verdict, 'approve');
+    assert.ok(stored.approvals[0].at);
+    assert.strictEqual(stored.pendingFeedback.length, 0);
+  })) passed++; else failed++;
+
   console.log('\nFeedback queue / deliver-and-drain:');
 
   if (test('queueFeedback filters bad items and mirrors chat', () => {

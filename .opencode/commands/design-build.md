@@ -161,10 +161,19 @@ visual inputs. Pass them through unchanged.
 
 The Canvas serves a wrapper that frames the project dev server. The preview URL is
 stored only for `framework-native`; `standalone-html` never stores one. In-frame
-annotation in native mode needs the canvas dev-server adapter (Vite plugin
-`planCanvasAnnotations()` or the Blade include `vendor.ecc-plan-canvas.sdk`), added
-temporarily and reported; without it the toggle stays disabled and feedback is chat
-+ verdict. If the dev server is down, report the real error — do not produce an HTML
+annotation in native mode needs the canvas dev-server adapter selected by the
+detection profile (`adapter`: `vite` for react-vite/vue-vite, `blade` for
+laravel-inertia-*; Vite plugin `planCanvasAnnotations()` or the Blade include
+`vendor.ecc-plan-canvas.sdk`), added temporarily and reported. After the owner loads
+the preview, prove the SDK actually connected before presenting it as interactive:
+
+```bash
+node ~/ECC/scripts/plan-canvas.js sdk-status <section-path>
+```
+
+`sdkReady: true` is the handshake; a script tag on disk is not. If it stays false,
+say which adapter is missing and continue only in explicit chat + verdict mode.
+If the dev server is down, report the real error — do not produce an HTML
 substitute.
 
 The approval arrives as a verdict naming the reviewed identity:

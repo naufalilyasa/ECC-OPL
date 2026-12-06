@@ -1,13 +1,205 @@
 'use strict';
 
-const { loadAgentConfig, validateEffectiveConfig } = require('./resolver');
+/**
+ * R6.1 doctor diagnostics for the canonical agent configuration.
+ *
+ * Read-only by construction: it resolves configuration, consults the routing
+ * decision layer (which never dispatches), probes binary availability on PATH,
+ * computes the native model projection without writing it, and reads version
+ * surfaces. It never prints credentials, provider options or session content.
+ */
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const { loadAgentConfig, resolveAgentConfig, validateEffectiveConfig } = require('./resolver');
+const { planNativeProjection } = require('./native-projection');
+
+// Every managed workflow that delegates a specialist today.
+const MANAGED_DELEGATIONS = Object.freeze([
+  { command: 'plan', role: 'planner', capability: null },
+  { command: 'plan', role: 'plan-reviewer', capability: 'mandatory-review' },
+  { command: 'code-review-quick', role: 'code-reviewer', capability: 'mandatory-review' },
+  { command: 'tdd', role: 'tdd-guide', capability: null },
+  { command: 'e2e', role: 'e2e-runner', capability: null },
+  { command: 'update-docs', role: 'doc-updater', capability: null },
+]);
+
+const VERSION_SURFACES = Object.freeze([
+  'VERSION',
+  'package.json',
+  'package-lock.json',
+  '.opencode/package.json',
+  '.claude-plugin/plugin.json',
+  'plugins/ecc/.codex-plugin/plugin.json',
+]);
+
+function binaryOnPath(name, env = process.env) {
+  const raw = typeof env.PATH === 'string' ? env.PATH : '';
+  for (const dir of raw.split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, name);
+    try {
+      fs.accessSync(candidate, fs.constants.X_OK);
+      if (fs.statSync(candidate).isFile()) return candidate;
+    } catch {
+      // not here; keep looking
+    }
+  }
+  return null;
+}
+
+function dispatchBypassCandidates(repoRoot) {
+  const dir = path.join(repoRoot, '.opencode', 'commands');
+  if (!fs.existsSync(dir)) return [];
+  const candidates = [];
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (!name.endsWith('.md')) continue;
+    const file = path.join(dir, name);
+    const text = fs.readFileSync(file, 'utf8');
+    if (!/subagent(?:\(|\(\s*"|\s+agent=)/.test(text)) continue;
+    const consultsResolver = text.includes('workflow-bridge.js')
+      && /resolve\s+--command/.test(text);
+    if (!consultsResolver) candidates.push({ command: name.replace(/\.md$/, ''), file: path.relative(repoRoot, file) });
+  }
+  return candidates;
+}
+
+function routingDecisions({ currentRuntime, homeDir, projectRoot, env, repoRoot }) {
+  let resolveManagedDispatch = null;
+  try {
+    ({ resolveManagedDispatch } = require('../../agent-routing/workflow-bridge'));
+  } catch {
+    return { available: false, reason: 'agent-routing is not installed in this target', decisions: [] };
+  }
+  const bypass = dispatchBypassCandidates(repoRoot);
+  const bypassCommands = new Set(bypass.map(entry => entry.command));
+  const decisions = [];
+  for (const entry of MANAGED_DELEGATIONS) {
+    const result = resolveManagedDispatch({
+      command: entry.command,
+      role: entry.role,
+      capability: entry.capability,
+      currentRuntime,
+      repositoryRoot: projectRoot,
+      homeDir,
+      projectRoot,
+      env,
+      knownRoles: [entry.role],
+    });
+    decisions.push({
+      command: entry.command,
+      role: entry.role,
+      ...(result.ok
+        ? {
+          ok: true,
+          mode: result.mode,
+          runtime: result.runtime,
+          model: result.model,
+          variant: result.variant,
+          delegation: result.delegation,
+          authorizationRequired: result.authorizationRequired,
+          dispatchBypass: bypassCommands.has(entry.command),
+        }
+        : { ok: false, code: result.code, reason: result.reason, dispatchBypass: bypassCommands.has(entry.command) }),
+    });
+  }
+  return { available: true, bypassCandidates: bypass, decisions };
+}
+
+function resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env }) {
+  const roles = {};
+  for (const role of Object.keys(loaded.config.roles)) {
+    try {
+      const resolved = resolveAgentConfig({ role, currentRuntime, knownRoles: [role], homeDir, projectRoot, env });
+      roles[role] = {
+        runtime: resolved.runtime,
+        model: resolved.model,
+        variant: resolved.variant,
+        delegation: resolved.delegation,
+        requiresOwnerOptIn: resolved.requiresOwnerOptIn,
+      };
+    } catch (error) {
+      roles[role] = { error: error.code || 'ROLE_RESOLUTION_FAILED', message: error.message };
+    }
+  }
+  return roles;
+}
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function versionSurfaces(repoRoot) {
+  const values = [];
+  for (const relative of VERSION_SURFACES) {
+    const file = path.join(repoRoot, relative);
+    if (!fs.existsSync(file)) continue;
+    if (relative === 'VERSION') {
+      values.push({ file: relative, version: fs.readFileSync(file, 'utf8').trim() });
+      continue;
+    }
+    const parsed = readJson(file);
+    if (parsed && typeof parsed.version === 'string') values.push({ file: relative, version: parsed.version });
+  }
+  const distinct = [...new Set(values.map(entry => entry.version))];
+  return { values, consistent: distinct.length <= 1, distinct };
+}
+
+function canvasSurface() {
+  try {
+    const { DEFAULT_HOST, DEFAULT_PORT } = require('../plan-canvas/server');
+    return {
+      previewOrigin: `http://${DEFAULT_HOST}:${DEFAULT_PORT}`,
+      sdkAdapter: 'vite (transformIndexHtml) or blade partial (published include)',
+      sdkHandshake: {
+        status: 'NOT_RUN',
+        reason: 'A handshake needs a live Canvas browser session; static diagnostics cannot prove it.',
+      },
+    };
+  } catch {
+    return { previewOrigin: null, sdkAdapter: null, sdkHandshake: { status: 'UNAVAILABLE' } };
+  }
+}
 
 function diagnoseAgentConfig(options = {}) {
+  const homeDir = options.homeDir || os.homedir();
+  const projectRoot = options.projectRoot || process.cwd();
+  const env = options.env || process.env;
+  const currentRuntime = options.currentRuntime || 'opencode';
   try {
-    const loaded = loadAgentConfig(options);
+    const loaded = loadAgentConfig({ homeDir, projectRoot, env });
     const validation = validateEffectiveConfig({ ...loaded,
-      currentRuntime: options.currentRuntime || 'opencode', runtimeCatalog: options.runtimeCatalog });
-    return { ...validation, sources: loaded.sources, warnings: loaded.warnings };
+      currentRuntime, runtimeCatalog: options.runtimeCatalog });
+    const repoRoot = options.repoRoot || path.join(__dirname, '..', '..', '..');
+    const projection = planNativeProjection({ homeDir, projectRoot, env });
+    const overrides = projection.ok
+      ? projection.changes.filter(change => ['conflict', 'update', 'skip'].includes(change.action))
+      : [];
+    return {
+      ...validation,
+      effective: loaded.config,
+      roles: resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env }),
+      routing: routingDecisions({ currentRuntime, homeDir, projectRoot, env, repoRoot }),
+      availability: {
+        herdr: binaryOnPath('herdr', env),
+        agy: binaryOnPath('agy', env),
+        opencode: binaryOnPath('opencode', env),
+      },
+      nativeProjection: projection.ok
+        ? { ok: true, stateFile: projection.stateFile, changes: projection.changes }
+        : { ok: false, code: projection.code, message: projection.message },
+      ownerOverrides: overrides,
+      canvas: canvasSurface(),
+      versions: versionSurfaces(repoRoot),
+      sources: loaded.sources,
+      warnings: loaded.warnings,
+    };
   } catch (error) {
     return { valid: false, authorizedToDispatch: false, diagnostics: [{
       severity: 'error', code: error.code || 'CONFIG_IO_ERROR', file: error.file || null,
@@ -16,4 +208,4 @@ function diagnoseAgentConfig(options = {}) {
   }
 }
 
-module.exports = { diagnoseAgentConfig };
+module.exports = { diagnoseAgentConfig, binaryOnPath, versionSurfaces };

@@ -35,7 +35,30 @@ one when none matches. If you cannot name this task in one slug, ask the owner i
 node that happens to be active. Legacy paths survive only through the two explicit opt-outs above.
 Bound runs additionally persist the review report; the marker stays in `.opencode/markers/` untouched. Legacy paths apply only under the explicit opt-outs.
 
-## Step 0 — Scope Negotiation
+## Step 0a — Resolve managed routing (canonical configuration)
+
+Resolve the configured route for the `code-reviewer` role before choosing a dispatch mechanism.
+Resolve `$AR` exactly as `## Step 1a` does, then run:
+
+```bash
+node "$AR" resolve --command code-review-quick --role code-reviewer \
+  --capability mandatory-review --current-runtime <runtime> --repository "$PWD" --json
+```
+
+`<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
+
+- `mode: "native"` → continue with `## Step 1` (native `code-reviewer` subagent).
+- `mode: "external"` → the canonical configuration selects the external route. Continue with
+  `## Step 1b` and pass `--opt-in-external-mandatory` when preparing: the configured route is the
+  owner's standing opt-in, so the owner does not repeat a routing flag. The per-run binding-digest
+  confirmation, the independence attestation and every existing authorization check remain
+  mandatory. Route selection is not authorization.
+- `mode: "none"` → report that the configured delegation is `none` and stop; a mandatory review
+  was not dispatched.
+- `ok: false` → print `code: reason` and stop. Never silently dispatch native when the
+  configuration selects a route that is unavailable; the owner may explicitly choose native.
+
+## Step 0b — Scope Negotiation
 
 Determine the review scope before dispatching the review:
 
@@ -62,9 +85,10 @@ Determine the review scope before dispatching the review:
 
 ## Step 1 — Dispatch Code-Reviewer Subagent
 
-> **P4b token:** when `$ARGUMENTS` contains the literal `--external-mandatory-review`, do **not**
-> dispatch the native `code-reviewer` here. `## Step 1b` replaces this step for that run. Without
-> the token, this step is unchanged.
+> **P4b token / configured route:** when `$ARGUMENTS` contains the literal
+> `--external-mandatory-review`, or when Step 0a resolved `mode: external`, do **not** dispatch the
+> native `code-reviewer` here. `## Step 1b` replaces this step for that run. When Step 0a resolved
+> `mode: native` and the token is absent, this step is unchanged.
 
 Synthesize recent session context (files recently modified, features touched, bugs discussed) and dispatch `code-reviewer`:
 
@@ -84,6 +108,21 @@ Files to review: <list of files from git diff or session changed files>
 2. Code Quality (HIGH): Large functions (>50 lines), deep nesting (>4 levels), missing error handling, console.logs
 3. Best Practices (MEDIUM): Mutation patterns, missing tests, accessibility
 4. Style (LOW): Naming, formatting, missing types
+
+## Semantic acceptance (MEDIUM, report even when tests are green)
+Read the test bodies, fixtures and the production path - not just names or a green summary.
+Map each changed acceptance criterion to: preconditions, the actual protected action,
+branch reachability, meaningful assertions, expected result, and no unauthorized side effect.
+Record command/exit independently of criterion status:
+PASS (demonstrated), FAIL (contradiction/assertion failure), PARTIAL (missing proof),
+NOT_RUN (no execution), UNSUPPORTED (environmental reason).
+For fencing, an expiry-only test is PARTIAL: A must actually attempt the protected write,
+be rejected for the stale-owner reason, and its protected state must be unchanged; confirm B's
+valid write too. Flag: reused requirement ID with changed content, stale source or approval
+binding, test names that do not match the exercised behavior, tautological assertions,
+protected operations never attempted, missing protected-side-effect assertions, incorrect
+negative controls, and evidence reused for an unrelated source snapshot. A passing test is not
+an acceptance by itself.
 
 Report findings with exact file:line citations and severity levels."
 ```
@@ -151,10 +190,10 @@ Worker step (before `prepare`): when `$AR` is non-empty, set
 
 ## Step 1b — Mandatory external review (P4b, owner opt-in only)
 
-Run only when `$ARGUMENTS` contains the literal token `--external-mandatory-review`. Strip the
-token before scope negotiation. With the token, `## Step 1` does **not** dispatch the native
-`code-reviewer`; this step replaces it. Without the token, `## Step 1` is unchanged. Resolve `$AR`
-exactly as `## Step 1a`.
+Run when Step 0a resolved `mode: external`, or when `$ARGUMENTS` contains the literal token
+`--external-mandatory-review`. Strip the token before scope negotiation. With an external route,
+`## Step 1` does **not** dispatch the native `code-reviewer`; this step replaces it. On a native
+route without the token, `## Step 1` is unchanged. Resolve `$AR` exactly as `## Step 1a`.
 
 - **`MODE=standalone`:** do not prepare or dispatch. Print
   `ROUTING_STANDALONE_EVIDENCE_UNSUPPORTED: standalone mandatory external code review has no
@@ -255,4 +294,4 @@ Once the `code-reviewer` subagent returns:
        - <file2>
      ```
 3. If CRITICAL or HIGH issues were found, advise resolving them before merge.
-4. If bound (`MODE=bound`), also persist the report: write it to `.ecc-opl/work-items/<ITEM>/review/<date>-<slug>-run<N>.md` and append `node "$WI" append --id "$ITEM" --workflow code-review-quick --artifact review --path <report>`. The marker above is still written in both modes (it is the incremental baseline, not a gate). If the write fails, say so in one line and keep the chat report. A supplemental external result from Step 1a is recorded separately and is never this mandatory review report. A deliberate re-review may declare `--event-id <id> --supersedes <earlier-review-id>`; that retires the earlier review as advisory history, never as an approval.
+4. If bound (`MODE=bound`), also persist the report: write it to `.ecc-opl/work-items/<ITEM>/review/<date>-<slug>-run<N>.md` and append `node "$WI" append --id "$ITEM" --workflow code-review-quick --artifact review --path <report> [--requirement-sha256 <digest>] [--test-sha256 <digest>]`. The requirement and test digests are the ones the reviewed evidence was bound to; never record a digest you did not compute from the reviewed bytes. The marker above is still written in both modes (it is the incremental baseline, not a gate). If the write fails, say so in one line and keep the chat report. A supplemental external result from Step 1a is recorded separately and is never this mandatory review report. A deliberate re-review may declare `--event-id <id> --supersedes <earlier-review-id>`; that retires the earlier review as advisory history, never as an approval.

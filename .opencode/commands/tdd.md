@@ -114,7 +114,12 @@ Present the test results, created test files, implementation summary, and covera
 When bound, persist the TDD record instead of leaving it in chat:
 - Record path: `.ecc-opl/work-items/<ITEM>/implementation/<name>.tdd.md` (standalone keeps the legacy record locations from the `tdd-workflow` skill).
 - Append a timeline event at each checkpoint:
-  `node "$WI" append --workflow tdd --artifact red|green|refactor --path <record> [--note "<command + result>"]`.
+  `node "$WI" append --workflow tdd --artifact red|green|refactor --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.
+- Bind the evidence to the actual content: `--requirement-sha256` is the digest of the canonical
+  requirement text, `--test-sha256` the digest of the test source that was executed, and
+  `--implementation-sha256` the digest of the changed implementation files. A changed requirement
+  or test digest is a new identity and never inherits the earlier execution result; an unchanged
+  digest keeps the evidence applicable across unrelated plan revisions.
 - When a later corrective run deliberately retires an earlier recorded red/green key on the same
   scope, it may add `--event-id <id> --supersedes <earlier-event-id>`. That is advisory lineage, not
   an approval transfer; never use it to clear a pending approval.

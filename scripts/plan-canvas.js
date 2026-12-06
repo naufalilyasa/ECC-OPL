@@ -67,6 +67,7 @@ function usage() {
     '  node scripts/plan-canvas.js await <file>         Block until the human sends feedback',
     '  node scripts/plan-canvas.js pending              Show feedback queued for no listener',
     '  node scripts/plan-canvas.js typing <file>        Show a thinking/typing indicator in chat',
+    '  node scripts/plan-canvas.js sdk-status <file>    Show whether the preview SDK actually connected',
     '  node scripts/plan-canvas.js end <file>           End a session as the agent',
 '  node scripts/plan-canvas.js vendor <app-dir>    Publish the Laravel/Inertia Blade partial',
     '  node scripts/plan-canvas.js stop                 Shut down the canvas server',
@@ -233,6 +234,24 @@ async function cmdStatus({ stateDir, port }) {
   return { server: `http://${DEFAULT_HOST}:${port}`, version: health.version, sessions: sessions.body.sessions };
 }
 
+// The runtime handshake, not the script tag: true only after the framed app's
+// SDK announced itself and the chrome reported it to the server.
+function cmdSdkStatus(file, { stateDir }) {
+  if (!file) throw new Error('sdk-status requires a file path');
+  const store = createSessionStore({ stateDir });
+  const session = store.findByFile(path.resolve(file));
+  if (!session) {
+    return { file: path.resolve(file), session: null, sdkReady: false, reason: 'no session for this artifact' };
+  }
+  return {
+    file: session.file,
+    key: session.key,
+    previewMode: session.previewMode || null,
+    sdkReady: session.sdkReady === true,
+    sdkReadyAt: session.sdkReadyAt || null,
+  };
+}
+
 async function cmdOpen(file, args, { stateDir, port }) {
   if (!file) throw new Error('open requires a file path');
   if (!fs.existsSync(path.resolve(file))) throw new Error(`artifact not found: ${file}`);
@@ -307,7 +326,14 @@ async function cmdOpen(file, args, { stateDir, port }) {
   if (res.statusCode === 409) return res.body;
   if (res.statusCode !== 200) throw new Error(res.body.error || `open failed (HTTP ${res.statusCode})`);
   const url = `http://${DEFAULT_HOST}:${port}${res.body.url}`;
-  const launchResult = args.includes('--no-open') ? { opened: false, reason: 'no-open-flag' } : openBrowser(url);
+  // One tab per live canvas: the page watches the artifact file, so a revision
+  // does not need a second navigation. --reopen and --force-open are explicit
+  // owner intent to launch again.
+  const existingCanvas = res.body.reused === true
+    && !args.includes('--reopen') && !args.includes('--force-open');
+  const launchResult = args.includes('--no-open')
+    ? { opened: false, reason: 'no-open-flag' }
+    : existingCanvas ? { opened: false, reason: 'existing-canvas-reused' } : openBrowser(url);
   const launched = launchResult.opened;
   return {
     status: 'open',
@@ -477,6 +503,7 @@ async function main(argv = process.argv.slice(2)) {
     else if (command === 'await') output(await cmdAwait(args[0], args, context));
     else if (command === 'pending') output(cmdPending(context));
     else if (command === 'typing') output(await cmdTyping(args[0], args, context));
+    else if (command === 'sdk-status') output(cmdSdkStatus(args[0], context));
     else if (command === 'end') output(await cmdEnd(args[0], context));
     else if (command === 'vendor') output(cmdVendor(args[0]));
     else if (command === 'stop') output(await cmdStop(context));

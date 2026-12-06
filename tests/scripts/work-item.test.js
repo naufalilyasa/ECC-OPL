@@ -1123,6 +1123,70 @@ test('an unrelated workflow cannot supersede a pending approval', () => withProj
   assert.strictEqual(progress(dir, id).pendingApprovals.length, 1);
 }));
 
+test('a changed requirement digest does not inherit the earlier execution result', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const reqA = 'a'.repeat(64);
+  const reqB = 'b'.repeat(64);
+  const testSha = 'c'.repeat(64);
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'tests/t.test.js',
+    '--outcome', 'pass', '--requirement-id', 'IS-1', '--requirement-sha256', reqA, '--test-sha256', testSha]);
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'tests/t.test.js',
+    '--outcome', 'fail', '--requirement-id', 'IS-1', '--requirement-sha256', reqB, '--test-sha256', testSha]);
+  assert.strictEqual(run(dir, ['progress']).code, 0);
+  const p = progress(dir, id);
+  const states = p.workflows.tdd.states;
+  assert.strictEqual(states.length, 2, 'changed requirement content is a new identity');
+  const failed = states.find((s) => s.current.outcome === 'fail');
+  assert.strictEqual(failed.resolvedAt, null, 'the earlier pass must not resolve the new content');
+}));
+
+test('a changed test digest does not inherit the earlier execution result', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const req = 'd'.repeat(64);
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'tests/t.test.js',
+    '--outcome', 'pass', '--requirement-sha256', req, '--test-sha256', '1'.repeat(64)]);
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'tests/t.test.js',
+    '--outcome', 'fail', '--requirement-sha256', req, '--test-sha256', '2'.repeat(64)]);
+  assert.strictEqual(run(dir, ['progress']).code, 0);
+  const states = progress(dir, id).workflows.tdd.states;
+  assert.strictEqual(states.length, 2, 'modified test source is a new identity');
+  assert.strictEqual(states.find((s) => s.current.outcome === 'fail').resolvedAt, null);
+}));
+
+test('the same requirement and test digests keep one identity across later runs', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  const req = 'e'.repeat(64);
+  const testSha = 'f'.repeat(64);
+  for (const note of ['first run', 'after an unrelated plan revision']) {
+    run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'tests/t.test.js',
+      '--outcome', 'pass', '--requirement-sha256', req, '--test-sha256', testSha, '--note', note]);
+  }
+  assert.strictEqual(run(dir, ['progress']).code, 0);
+  const states = progress(dir, id).workflows.tdd.states;
+  assert.strictEqual(states.length, 1, 'unchanged requirement content keeps its identity');
+  assert.strictEqual(states[0].history.length, 2);
+}));
+
+test('semantic dispositions are recorded and summarized', () => withProject((dir) => {
+  const id = run(dir, ['bind', '--slug', 'x']).out;
+  run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'tests/t.test.js',
+    '--outcome', 'partial', '--requirement-sha256', 'a'.repeat(64), '--test-sha256', 'b'.repeat(64)]);
+  assert.strictEqual(run(dir, ['progress']).code, 0);
+  const p = progress(dir, id);
+  assert.strictEqual(p.currentOutcomes.partial, 1);
+  assert.strictEqual(p.workflows.tdd.states[0].current.outcome, 'partial');
+}));
+
+test('an invalid requirement or test digest is rejected', () => withProject((dir) => {
+  run(dir, ['bind', '--slug', 'x']);
+  for (const flagName of ['requirement-sha256', 'test-sha256', 'implementation-sha256']) {
+    const rejected = run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green',
+      '--path', 'tests/t.test.js', '--outcome', 'pass', `--${flagName}`, 'not-a-digest']);
+    assert.strictEqual(rejected.code, 1, `${flagName} must be validated`);
+    assert.match(rejected.err, new RegExp(`--${flagName} must be 64 hex`));
+  }
+}));
+
 let passed = 0;
 let failed = 0;
 for (const t of tests) {

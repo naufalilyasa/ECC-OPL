@@ -167,6 +167,15 @@ function variantFor(framework, tool, hasInertiaReact, hasInertiaVue) {
   return null
 }
 
+// The adapter that can actually deliver the annotation SDK for this profile.
+// Selection is derived here, not left to the agent's reading of the command.
+function adapterFor(variant, previewMode) {
+  if (previewMode !== 'framework-native') return 'none'
+  if (variant === 'react-vite' || variant === 'vue-vite') return 'vite'
+  if (variant === 'laravel-inertia-react' || variant === 'laravel-inertia-vue') return 'blade'
+  return 'none'
+}
+
 function profileFor(appRoot, root, sourceLabel) {
   const pkg = readJson(join(appRoot, 'package.json'))
   const composer = readJson(join(appRoot, 'composer.json'))
@@ -222,6 +231,7 @@ function profileFor(appRoot, root, sourceLabel) {
   const runner = previewMode ? 'native'
     : framework || laravel ? 'generic'
     : null
+  const adapter = adapterFor(variant, previewMode)
 
   return {
     status: 'detected',
@@ -230,6 +240,12 @@ function profileFor(appRoot, root, sourceLabel) {
     appSource: sourceLabel,
     framework,
     variant,
+    adapter,
+    adapterEvidence: adapter === 'vite'
+      ? 'vite transformIndexHtml serves the SDK in the app document'
+      : adapter === 'blade'
+        ? 'Inertia root document is Blade; publish the SDK partial into the root layout'
+        : 'no native annotation adapter for this profile',
     language: languageFor(appRoot, pkg, framework, entry.entrypoint),
     packageManager,
     devCommand,

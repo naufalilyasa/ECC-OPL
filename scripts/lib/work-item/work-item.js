@@ -16,6 +16,8 @@
  *   append --workflow <n> --artifact <k> --path <p>
  *          [--run <id>] [--revision <rev>] [--outcome <state>] [--evidence <p>] [--note <n>]
  *          [--event-id <id>] [--plan-sha256 <hex64>] [--supersedes <id>] [--amends <digest>]
+ *          [--requirement-id <id>] [--requirement-sha256 <hex64>] [--test-sha256 <hex64>]
+ *          [--implementation-sha256 <hex64>]
  *          [--resolved-by <id>] [--scope <label>]
  *   progress [--id <id>]             rebuild progress.json from timeline.jsonl
  *   summary [--id <id>] [--limit <n>] [--decision-limit <n>]
@@ -47,7 +49,7 @@ const ARTIFACT_DIRS = [
   'research', 'prd', 'plan', 'implementation', 'review',
   'design', 'e2e', 'audit', 'documentation', 'evidence', 'canvas',
 ];
-const OUTCOMES = ['pass', 'fail', 'blocked', 'pending_approval', 'skipped', 'incomplete'];
+const OUTCOMES = ['pass', 'fail', 'blocked', 'pending_approval', 'skipped', 'incomplete', 'partial', 'not_run', 'unsupported'];
 const CANONICAL_WORKFLOWS = [
   'plan', 'plan-prd', 'tdd', 'code-review-quick', 'verify', 'e2e', 'security-audit',
   'performance-audit', 'refactor-clean', 'update-docs', 'design-build', 'typography',
@@ -780,6 +782,28 @@ function validateAdditive(flag) {
     }
     fields.plan_sha256 = String(planSha);
   }
+  const requirementId = flag['requirement-id'];
+  if (requirementId !== undefined) {
+    if (requirementId === true || !String(requirementId).trim()) {
+      throw new UsageError('--requirement-id must not be empty');
+    }
+    if (/[\r\n]/.test(String(requirementId)) || String(requirementId).length > 128) {
+      throw new UsageError('--requirement-id must be one line of at most 128 characters');
+    }
+    fields.requirement_id = String(requirementId).trim();
+  }
+  for (const [flagName, fieldName] of [
+    ['requirement-sha256', 'requirement_sha256'],
+    ['test-sha256', 'test_sha256'],
+    ['implementation-sha256', 'implementation_sha256'],
+  ]) {
+    const digest = flag[flagName];
+    if (digest === undefined) continue;
+    if (digest === true || !/^[0-9a-fA-F]{64}$/.test(String(digest))) {
+      throw new UsageError(`--${flagName} must be 64 hex characters`);
+    }
+    fields[fieldName] = String(digest).toLowerCase();
+  }
   for (const [flagName, fieldName] of [
     ['supersedes', 'supersedes'],
     ['amends', 'amends'],
@@ -904,6 +928,9 @@ function eventKey(event) {
   return [
     event.workflow, event.artifact, event.path || '',
     event.run || '', event.revision || '', event.scope || '', event.plan_sha256 || '',
+    // Requirement content and test source are part of the identity: a changed
+    // requirement or test cannot silently inherit an earlier execution result.
+    event.requirement_sha256 || '', event.test_sha256 || '',
   ].join('\u0000');
 }
 
@@ -914,6 +941,9 @@ function newEventState(event) {
     ...(event.revision ? { revision: event.revision } : {}),
     ...(event.scope ? { scope: event.scope } : {}),
     ...(event.plan_sha256 ? { planSha256: event.plan_sha256 } : {}),
+    ...(event.requirement_id ? { requirementId: event.requirement_id } : {}),
+    ...(event.requirement_sha256 ? { requirementSha256: event.requirement_sha256 } : {}),
+    ...(event.test_sha256 ? { testSha256: event.test_sha256 } : {}),
     history: [], current: null, resolvedAt: null, resolvedBy: null,
   };
 }
@@ -927,6 +957,9 @@ function historyEntry(event, index) {
     ...(event.scope ? { scope: event.scope } : {}),
     ...(event.event_id ? { eventId: event.event_id } : {}),
     ...(event.plan_sha256 ? { planSha256: event.plan_sha256 } : {}),
+    ...(event.requirement_id ? { requirementId: event.requirement_id } : {}),
+    ...(event.requirement_sha256 ? { requirementSha256: event.requirement_sha256 } : {}),
+    ...(event.test_sha256 ? { testSha256: event.test_sha256 } : {}),
   };
 }
 
@@ -1179,6 +1212,9 @@ function summarizeStates(states) {
   if (current.includes('fail')) return 'FAILED';
   if (current.includes('incomplete')) return 'INCOMPLETE';
   if (current.includes('pending_approval')) return 'PENDING_APPROVAL';
+  if (current.includes('partial')) return 'PARTIAL';
+  if (current.includes('not_run')) return 'NOT_RUN';
+  if (current.includes('unsupported')) return 'UNSUPPORTED';
   if (pool.some((state) => (state.current && state.current.outcome === 'pass') || state.resolvedAt)) return 'PASSED';
   return 'RECORDED';
 }

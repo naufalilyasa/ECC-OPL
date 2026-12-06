@@ -1277,6 +1277,7 @@ function buildDoctorReport(options = {}) {
     homeDir: context.homeDir, projectRoot: context.projectRoot, env: context.env,
     currentRuntime: options.targets && options.targets.includes('antigravity-cli') ? 'antigravity-cli' : 'opencode',
     runtimeCatalog: options.runtimeCatalog,
+    repoRoot: context.repoRoot,
   });
   const summary = results.reduce(
     (accumulator, result) => {
