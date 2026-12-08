@@ -90,8 +90,9 @@ node "$AR" resolve --command plan --role planner --current-runtime <runtime> --r
 `<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
 
 - `mode: "native"` → continue with the native dispatch in section 2.
+- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
+  native dispatch in section 2.
 - `mode: "external"` → `/plan` has no authorized external role for the planner; print `code: reason` and stop.
-- `mode: "none"` → report that delegation is `none` and stop.
 - `ok: false` → print `code: reason` and stop. Never silently dispatch native when the configuration selects another route.
 
 ### 2. Dispatch Planner Subagent
@@ -136,7 +137,8 @@ Once the `planner` subagent returns:
       is the owner's standing opt-in. The per-run binding-digest confirmation, the independence
       attestation and every existing authorization check remain mandatory. Route selection is not
       authorization.
-    - `mode: "none"` → report that delegation is `none` and stop the review; no silent native run.
+    - `mode: "none"` → `none` means no external delegation, not a ban on reviewing: use the native
+      `plan-reviewer` subagent. The review still runs; it is not skipped.
     - `ok: false` → print `code: reason` and stop; the owner may explicitly choose native.
 2a. Optional supplemental external review (advisory evidence only) — only when the governing command
     permits it, this run's owner explicitly opts in, and Herdr is available with `HERDR_ENV=1`.

@@ -53,8 +53,8 @@ node "$AR" resolve --command code-review-quick --role code-reviewer \
   owner's standing opt-in, so the owner does not repeat a routing flag. The per-run binding-digest
   confirmation, the independence attestation and every existing authorization check remain
   mandatory. Route selection is not authorization.
-- `mode: "none"` → report that the configured delegation is `none` and stop; a mandatory review
-  was not dispatched.
+- `mode: "none"` → `none` means no external delegation, not a ban on reviewing: continue with
+  `## Step 1` (native `code-reviewer` subagent). The mandatory review still runs; it is not skipped.
 - `ok: false` → print `code: reason` and stop. Never silently dispatch native when the
   configuration selects a route that is unavailable; the owner may explicitly choose native.
 

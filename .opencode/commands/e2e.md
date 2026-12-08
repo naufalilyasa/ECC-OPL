@@ -149,8 +149,9 @@ node "$AR" resolve --command e2e --role e2e-runner --current-runtime <runtime> -
 ```
 
 - `mode: "native"` → continue with the native dispatch in 3.3.
+- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
+  native dispatch in 3.3.
 - `mode: "external"` → `/e2e` is class B and permits only evidence-only roles; the runner is not one: print `code: reason` and stop.
-- `mode: "none"` → report delegation `none` and stop.
 - `ok: false` → print `code: reason` and stop; never silently dispatch native.
 
 ### 3.3 Dispatch the runner

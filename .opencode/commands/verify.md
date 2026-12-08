@@ -138,15 +138,42 @@ else
   CLOSED=""
   ITEM="$EXPLICIT_ID"
   if [ -z "$ITEM" ]; then
+    # Keep the FULL work-item id (WI-YYYYMMDD-NNN-<slug>); the slug is only the
+    # match key. Selecting the latest sorted FULL id lets the manifest path below
+    # resolve, and the helper's bind --slug applies the same full-id rule.
     ITEM=$(find .ecc-opl/work-items .ecc-opl/archive -maxdepth 1 -type d -name 'WI-*-*' 2>/dev/null \
       | sed 's#.*/##' \
-      | sed -E 's/^WI-[0-9]{8}-[0-9]{3}-//; t; d' \
-      | awk -v slug="$TASK_SLUG" '$0 == slug {print}' \
+      | awk -v slug="$TASK_SLUG" '
+          # Mirror the helper exactly: a bindable id is WI-YYYYMMDD-NNN-<slug>;
+          # strip that prefix and require the remainder to equal the slug. Print
+          # the FULL id so the manifest path below resolves.
+          {
+            if (match($0, /^WI-[0-9]{8}-[0-9]{3}-/)) {
+              rest = substr($0, RSTART + RLENGTH);
+              if (rest == slug) print $0;
+            }
+          }' \
       | sort | tail -1)
   fi
-  if [ -n "$ITEM" ] && [ -f ".ecc-opl/work-items/$ITEM/manifest.json" ]; then
-    STATUS=$(node -e 'try{const m=require(process.argv[1]);process.stdout.write(m.status||"")}catch{process.stdout.write("")}' ".ecc-opl/work-items/$ITEM/manifest.json")
-    [ "$STATUS" = "closed" ] || [ "$STATUS" = "deferred" ] && CLOSED="$ITEM"
+  if [ -n "$ITEM" ]; then
+    MANIFEST="$(pwd)/.ecc-opl/work-items/$ITEM/manifest.json"
+    if [ -f "$MANIFEST" ]; then
+      # Absolute path + fs.readFileSync (require would resolve relative to the
+      # script, not cwd). Errors are surfaced, never swallowed into "".
+      STATUS=$(node -e '
+        const fs = require("fs");
+        let raw;
+        try { raw = fs.readFileSync(process.argv[1], "utf8"); }
+        catch (e) { console.error("verify: cannot read manifest " + process.argv[1] + ": " + e.message); process.exit(3); }
+        let m;
+        try { m = JSON.parse(raw); }
+        catch (e) { console.error("verify: manifest is not valid JSON " + process.argv[1] + ": " + e.message); process.exit(3); }
+        process.stdout.write(m.status || "");
+      ' "$MANIFEST") || { echo "BLOCKED: pre-bind closed check could not read $MANIFEST"; MODE=blocked; }
+      if [ "$MODE" != "blocked" ]; then
+        [ "$STATUS" = "closed" ] || [ "$STATUS" = "deferred" ] && CLOSED="$ITEM"
+      fi
+    fi
   fi
   if [ -n "$CLOSED" ]; then
     echo "BLOCKED: work item $CLOSED is not active — reopening/resuming requires explicit owner authorization"; MODE=blocked

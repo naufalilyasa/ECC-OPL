@@ -286,3 +286,36 @@ test('rejects mandatory review evidence that adds an authority line', () => {
   f.review.evidence_sha256 = digest(text);
   assert.throws(() => recordApproval(f), /unexpected fields/i);
 });
+
+// AC-06 / F-12 — wrapped-digest reconciliation. A claim digest reconciles only
+// against the exact sha256 of the referenced evidence bytes. A digest taken over
+// a *wrapped* representation of that evidence (fenced, prefixed, or re-serialized)
+// is a wrong digest: it must stay rejected, never be unwrapped into acceptance.
+test('rejects a wrapped-digest claim over fenced review evidence', () => {
+  const f = fixture();
+  const canonical = fs.readFileSync(path.join(f.root, f.review.evidence_ref), 'utf8');
+  // Evidence file stays canonical; the claim digest is taken over a wrapped form.
+  const wrapped = `---\n${canonical}---\n`;
+  f.review.evidence_sha256 = digest(wrapped);
+  assert.throws(() => recordApproval(f), /Review evidence digest mismatch/);
+});
+
+test('rejects a wrapped-digest claim when the evidence file itself is fenced', () => {
+  const f = fixture();
+  const canonical = fs.readFileSync(path.join(f.root, f.review.evidence_ref), 'utf8');
+  // File is wrapped on disk: the fenced bytes are malformed structured evidence,
+  // so the claim is refused at the parse gate (before any digest reconciliation).
+  // Either way the wrapped form is never accepted as the reviewed evidence.
+  fs.writeFileSync(path.join(f.root, f.review.evidence_ref), `---\n${canonical}---\n`);
+  f.review.evidence_sha256 = digest(canonical);
+  assert.throws(() => recordApproval(f), /Review evidence (malformed|digest mismatch)/);
+});
+
+test('accepts only the exact byte digest of the referenced evidence', () => {
+  const f = fixture();
+  // Sanity anchor for the two rejections above: the unwrapped, exact byte digest
+  // of the on-disk evidence is the only value that reconciles.
+  const canonical = fs.readFileSync(path.join(f.root, f.review.evidence_ref), 'utf8');
+  f.review.evidence_sha256 = digest(canonical);
+  assert.doesNotThrow(() => recordApproval(f));
+});

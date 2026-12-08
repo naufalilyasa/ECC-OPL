@@ -89,8 +89,9 @@ node "$AR" resolve --command tdd --role tdd-guide --current-runtime <runtime> --
 ```
 
 - `mode: "native"` → continue with the native dispatch in section 2.
+- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
+  native dispatch in section 2.
 - `mode: "external"` → `/tdd` has no authorized external role; print `code: reason` and stop.
-- `mode: "none"` → report delegation `none` and stop.
 - `ok: false` → print `code: reason` and stop; never silently dispatch native.
 
 ### 2. Dispatch TDD-Guide Subagent
@@ -125,7 +126,7 @@ Where useful, isolate a negative control, record its intended failure reason and
 trivial edits do not require mutation testing. For fencing, expire A deterministically, give B
 a newer fence, actually attempt A's protected write, assert specific rejection and no mutation,
 version/outbox/side effect, then confirm B writes. Expiry alone is PARTIAL even when green.
-1. RED: Write the failing test FIRST and verify it fails for the right reason.
+1. RED: Write the failing test FIRST and verify it fails for the right reason. The RED evidence must name (a) the specific assertion that failed (test name + expected-vs-actual), and (b) the production path/symbol the test reached to fail there. A failure caused by a syntax error, missing import, bad fixture, or setup/setup-teardown error is NOT a semantic RED — it proves nothing about the behavior and must be fixed before counting as RED.
 2. GREEN: Write the minimal implementation to pass the test.
 3. REFACTOR: Improve code cleanliness while keeping all tests passing.
 4. Target 80%+ test coverage across unit and integration tests.
@@ -158,4 +159,15 @@ When bound, persist the TDD record instead of leaving it in chat:
 - If the helper or the work item is unavailable, continue with the legacy paths and say so in one line — never block the chain.
 
 ### 4. Close the Workflow State
-Rewrite `.opencode/workflows/active.json` with `"phase": "done"` before reporting completion. A stale `red` phase keeps denying production edits in later unrelated work.
+Set `phase: "done"` through the managed writer before reporting completion — never a
+prompt-authored `cat > .opencode/workflows/active.json`:
+
+```bash
+node scripts/lib/workflow-state.js <<'JSON'
+{ "workflow": "tdd", "phase": "done" }
+JSON
+```
+
+A stale `red` phase keeps denying production edits in later unrelated work. The writer shares
+`<state>.lock` with the other maintained helpers and refreshes `updatedAt`; do not hand-edit the
+file.

@@ -123,9 +123,7 @@ assets/images/security/badrudi-exploit.mp4
 .playwright-mcp/
 
 # ECC-OPL engineering workspace — working artifacts are local by default.
-# Only consolidated reports are tracked; manifests, progress, timelines,
-# approvals, evidence and archived items stay out of Git.
+# The whole .ecc-opl/ workspace stays out of Git: manifests, progress, timelines,
+# approvals, evidence, archived items and reports are all local-only.
 .ecc-opl/*
-!.ecc-opl/reports/
-!.ecc-opl/reports/**
 # Local-only alternative (never committed): add the same rule to .git/info/exclude
