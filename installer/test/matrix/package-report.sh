@@ -27,10 +27,17 @@ MACOS="$( [ -f "$STATE/pass-macos" ] && echo PASS || echo NOT_RUN )"
 LINUX="$( [ -f "$STATE/pass-linux" ] && echo PASS || echo NOT_RUN )"
 WINDOWS="$( [ -f "$STATE/pass-windows" ] && echo PASS || echo NOT_RUN )"
 
+# Installer version, read from the installer's own single source of truth
+# (INSTALLER_VERSION in installer/install.sh) rather than a hardcoded literal.
+# Must be expanded at generation time — inside the unquoted <<EOF heredoc below
+# a literal "\$(...)" would emit the raw shell fragment into the report.
+INSTALLER_VERSION="$(sed -n 's/^INSTALLER_VERSION="\([^"]*\)".*/\1/p' "$REPO_ROOT/installer/install.sh" | head -1)"
+[ -n "$INSTALLER_VERSION" ] || { echo "could not read INSTALLER_VERSION from installer/install.sh" >&2; exit 1; }
+
 cat > "$REPORT" <<EOF
 # ECC-OPL cross-platform installer — test matrix report
 
-Installer version: \$(cat "$REPO_ROOT/installer/README.md" 2>/dev/null >/dev/null; echo 1.0.0)
+Installer version: $INSTALLER_VERSION
 Release tested: ECC-OPL 2.2.5 (ecc-universal-2.2.5.tgz, sha256 ebc4bc05bf48d6f2758d35ee750254ddc62f7446df86baa9bea930231a8398e8)
 
 ## Result
