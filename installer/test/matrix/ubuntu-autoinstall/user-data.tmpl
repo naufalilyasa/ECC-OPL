@@ -1,0 +1,33 @@
+#cloud-config
+# Ubuntu 24.04 ARM64 server cloud image — cloud-init (NoCloud) user-data for the
+# ECC-OPL Linux test guest. __SSH_PUBKEY__ is substituted by linux-prepare.sh.
+# Cloud images boot directly and consume NoCloud from a CIDATA-labeled volume,
+# so no ISO installer / autoinstall / UEFI fallback is required.
+hostname: ecc-linux
+manage_etc_hosts: true
+users:
+  - name: ecc
+    gecos: ECC test user
+    groups: [adm, sudo]
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "__SSH_PUBKEY__"
+ssh_pwauth: false
+chpasswd:
+  expire: false
+package_update: true
+packages:
+  - qemu-guest-agent
+  - nodejs
+  - npm
+  - curl
+  - ca-certificates
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - curl -fsSL http://192.168.64.1:8088/ping -o /dev/null || true
+power_state:
+  mode: reboot
+  timeout: 30
+  condition: True
