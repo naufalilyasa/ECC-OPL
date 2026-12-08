@@ -1,111 +1,318 @@
 ---
-description: Sync documentation from source-of-truth files such as scripts, schemas, routes, and exports.
+description: Reconcile documentation with the actual source delta — worktree-aware baseline, impact-scoped edits, honest validation, one consolidated work-item report
+argument-hint: "[optional doc path or --standalone]"
 ---
 
-# Update Documentation
+# Update Docs
 
-Sync documentation with the codebase, generating from source-of-truth files.
+Reconcile documentation with the real state of the source, then finalize the work item's report when
+one applies. The acting agent owns scope resolution, impact analysis, routing, validation and
+synthesis. Delegation to a specialist is a tool, not a stage.
 
-## Step 1: Identify Sources of Truth
+**Arguments**: $ARGUMENTS
 
-| Source | Generates |
-|--------|-----------|
-| `package.json` scripts | Available commands reference |
-| `.env.example` | Environment variable documentation |
-| `openapi.yaml` / route files | API endpoint reference |
-| Source code exports | Public API documentation |
-| `Dockerfile` / `docker-compose.yml` | Infrastructure setup docs |
+## 0. Resolve Work-Item Scope
 
-## Step 2: Generate Script Reference
+Resolve the helper once and keep it in `WI`:
 
-1. Read `package.json` (or `Makefile`, `Cargo.toml`, `pyproject.toml`)
-2. Extract all scripts/commands with their descriptions
-3. Generate a reference table:
-
-```markdown
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server with hot reload |
-| `npm run build` | Production build with type checking |
-| `npm test` | Run test suite with coverage |
+```bash
+WI=""
+for R in "$CLAUDE_PLUGIN_ROOT" \
+         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
+  [ -n "$R" ] && [ -f "$R/scripts/lib/work-item/work-item.js" ] && { WI="$R/scripts/lib/work-item/work-item.js"; break; }
+done
+[ -n "$WI" ] || echo "work-item helper not found — running standalone"
 ```
 
-## Step 3: Generate Environment Documentation
+If `WI` is empty, no work-item operation is available: standalone document editing may proceed, but a
+request for work-item finalization must be reported as **unavailable**, never as a standalone success.
+Otherwise `node "$WI" resolve` tells you the active pointer; that pointer is **not** proof of a match —
+read `.ecc-opl/work-items/<id>/manifest.json` and compare its `slug` with the work in hand first.
 
-1. Read `.env.example` (or `.env.template`, `.env.sample`)
-2. Extract all variables with their purposes
-3. Categorize as required vs optional
-4. Document expected format and valid values
+Precedence: `--standalone` / `ECC_OPL_STANDALONE=1` (explicit opt-out) > `--work-item <id>` > an
+active pointer whose slug matches this request > an exact slug match > a new item for this request.
 
-```markdown
-| Variable | Required | Description | Example |
-|----------|----------|-------------|---------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string | `postgres://user:pass@host:5432/db` |
-| `LOG_LEVEL` | No | Logging verbosity (default: info) | `debug`, `info`, `warn`, `error` |
+Before calling `bind --slug`, check the `status` of every exact-slug match. `bind --slug` reopens a
+closed item as a side effect, so:
+
+- a closed exact-slug match → choose a distinct slug for the new objective, or
+- a genuine, owner-requested continuation of that closed work → `bind --id <id>` deliberately.
+
+Never reopen closed work because a slug happened to match. Simple standalone corrections need no
+workspace at all. Otherwise bind once — `bind --id <id>` for a chosen item, `bind --slug <slug>` for
+a new or matching one — and use the resolved ID for every later operation.
+
+State the mode in one line (`bound: <ITEM>` or `standalone`) and continue.
+
+### Work-item identity is the resolved ID, never the active pointer
+
+Validate the binding before any mutation:
+
+```bash
+ITEM=$(node "$WI" bind --slug "<kebab-slug-of-this-work>")
+[ -n "$ITEM" ] && node "$WI" resolve --id "$ITEM"
 ```
 
-## Step 4: Update Contributing Guide
+Pass `--id "$ITEM"` to every later `append`, `progress`, `close` or other work-item operation. An
+omitted `--id` resolves through the active pointer, so a stale or concurrent pointer silently retargets
+the write to a different item. If explicit resolution fails, stop and report it; never substitute
+whatever item happens to be active.
 
-Generate or update `docs/CONTRIBUTING.md` with:
-- Development environment setup (prerequisites, install steps)
-- Available scripts and their purposes
-- Testing procedures (how to run, how to write new tests)
-- Code style enforcement (linter, formatter, pre-commit hooks)
-- PR submission checklist
+Both `bind --id <id>` and `bind --slug <slug>` reopen a closed item as a side effect. Choose either
+deliberately: a closed item is reopened only when that continuation is what the owner asked for.
 
-## Step 5: Update Runbook
+### Workflow state (compression durability)
 
-Generate or update `docs/RUNBOOK.md` with:
-- Deployment procedures (step-by-step)
-- Health check endpoints and monitoring
-- Common issues and their fixes
-- Rollback procedures
-- Alerting and escalation paths
+Documentation synchronization keeps one stage pointer so a compressed session can resume without
+re-deriving its baseline. Steps are `baseline → impact → edit → validate → finalize`.
 
-## Step 6: Staleness Check
+`.opencode/workflows/active.json` is a **single-owner** file. Never take it from a live workflow:
 
-1. Find documentation files not modified in 90+ days
-2. Cross-reference with recent source code changes
-3. Flag potentially outdated docs for manual review
+- Read `.opencode/workflows/active.json` first.
+- If it exists, is younger than 12 hours, and its `workflow` is neither `update-docs` nor `done` — a
+  `plan`, `tdd`, `design-build` or other workflow owns it. **Do not write it, do not set it to `done`,
+  do not delete it.** Resume this run from the work item's own artifacts instead: the timeline entries
+  (`appended --id "$ITEM"`) and the delta artifact already in
+  `.ecc-opl/work-items/<ITEM>/documentation/`.
+- Only when no live workflow owns the file, write it as `{"workflow":"update-docs","phase":"<stage>",
+  "steps":["baseline","impact","edit","validate","finalize"],"current":<0-4>,"gates":{}}` and advance
+  `phase`/`current`/`updatedAt` at each stage change.
+- At `finalize` set `"phase":"done"` — but only if this run is the one that owns the file.
 
-## Step 7: Show Summary
+`edit` is skipped for `NO_DOC_CHANGES_NEEDED`; `finalize` is skipped for standalone work. There is no
+gate flag and no marker: documentation synchronization is its own outcome, not a completion signal.
+Reusing this file is the only durability mechanism — the workflow does not introduce a second state
+store.
+
+Stage → section: `baseline` §1, `impact` §2, `edit` §3, `validate` §4, `finalize` §7.
+
+## 1. Baseline and Source Identity
+
+The baseline belongs to the **document**, not to the repository. Resolve it per target doc and classify
+what you actually have — these are four different things and only the first two are evidence:
+
+| Class | What it is | May you trust it? |
+|---|---|---|
+| **Documented source revision** | the doc's own header stamp — `**Last Updated:** … · Commit: \`<ref>\`` / `· Snapshot: \`<ref>\`` | Yes, if the ref validates |
+| **Work-item synchronization evidence** | a prior delta artifact in `.ecc-opl/work-items/<ITEM>/documentation/` plus its timeline entry, naming the revision that doc was synced to | Yes, for that doc and that ref |
+| **Last document modification commit** | `git log -1 --format=%h -- <doc>` | **Hint only.** The commit that last touched a file proves the file was edited, not that its claims were reconciled with source |
+| **Unavailable trusted baseline** | none of the above | No — reconcile claims directly |
+
+Validate any resolved ref with `git rev-parse --verify <ref>^{commit}`. If it does not resolve, report
+insufficient baseline evidence for that document instead of substituting another ref silently.
+
+**A commit that last touched a document is not proof of synchronization.** `git log -1 -- <doc>` can
+return a valid commit while the document is stale, because touching a doc says nothing about the source
+revision it describes. It is a positional hint for where to start reading.
+
+When no trusted baseline exists, do **not** infer `NO_DOC_CHANGES_NEEDED` from an empty diff against
+that commit. An empty diff means "nothing changed since a commit we cannot trust", not "the document is
+still accurate". Reconcile the document's claims against the current source instead. Unknown impact is
+not a successful no-op.
+
+Capture the current position honestly:
+
+```bash
+git rev-parse --short HEAD
+git rev-parse --abbrev-ref HEAD          # "HEAD" means detached
+git status --porcelain
+git ls-files --others --exclude-standard
+git diff --name-status <baseline> --
+```
+
+Rules that decide whether the documented delta is truthful:
+
+- `<baseline>...HEAD` is **not** the delta. Triple-dot runs from the merge base to `HEAD` and hides
+  staged, unstaged and untracked work. Diff the baseline directly against the worktree, then add
+  untracked files from `git ls-files --others --exclude-standard`.
+- A clean tree is not the goal. Never stage, commit, stash, reset or modify source to get a tidier
+  baseline.
+- Distinguish index from worktree where it changes scope: describe the worktree as current and name
+  the divergence. Do not present index-only content as shipped behavior.
+- `HEAD` plus dirty is a descriptive label, not an immutable snapshot. Stamp the commit **and** the
+  fact that the tree differs from it — `Commit: \`<short>\` (+ uncommitted changes)` — listing the
+  affected paths when the doc covers them.
+- Deletions and renames are changes (`--name-status` yields `D`/`R`); handle them explicitly.
+- Non-Git directory: record file timestamps as the snapshot, state that no commit identity exists, and
+  reconcile doc claims against the files.
+- If source changes mid-edit, re-read the affected paths and re-check the documentation before
+  claiming synchronization.
+
+## 2. Documentation Impact
+
+Decide which documents the delta actually affects. Do not enumerate the repository.
+
+Use what is already established before looking anything up: the approved PRD and plan, the
+implementation delta, existing review and verification results, and any documentation paths those
+artifacts name.
+
+| Change | Candidate documentation |
+|---|---|
+| public API, routes, payloads | API contract, integration guide |
+| schema, migrations | schema or migration reference |
+| user-facing behavior | user guide / README section |
+| architecture, module boundaries | ADR, codemap — only if one already exists |
+| configuration, env vars | configuration reference |
+| deployment, operations | runbook — only if one already exists |
+
+- Internal refactors, test-only and cosmetic changes usually need **no documentation change**. Record
+  `NO_DOC_CHANGES_NEEDED` with the reason and skip section 3; that is a success. A no-op stops
+  unnecessary **editing**, never applicable reporting:
+  - **Bound** — record the impact assessment (which document classes you considered and why none is
+    affected), why no edit is required, and validation applicability stated honestly (`NOT_APPLICABLE`
+    where nothing changed, never `PASS`). Continue through sections 5–7. `edit` is skipped; `finalize`
+    is not.
+  - **Standalone** — report the outcome and stop. Create no artifact, no work item and no doc file.
+- When impact cannot be established, report the uncertainty. Unknown impact is not a successful no-op
+  and must not be recorded as `NO_DOC_CHANGES_NEEDED`.
+- Never create a documentation tree because a template mentions one. `docs/CODEMAPS/`,
+  `docs/GUIDES/`, `docs/CONTRIBUTING.md` and `docs/RUNBOOK.md` are examples of paths that may not
+  exist; a new file needs a real documentation need within approved scope.
+- Do not edit specifications or acceptance criteria to agree with an implementation you believe is
+  wrong. Report the inconsistency.
+
+Use a read-only search specialist only when impact or architecture genuinely cannot be established
+from the above.
+
+## 3. Edit
+
+For a narrow, clearly-scoped correction, read the file and edit it directly — no specialist dispatch
+for work already visible.
+
+For substantial work, delegate to the `doc-updater` specialist with everything it needs and nothing
+it would have to rediscover: the changed paths and their status, the specific documents to reconcile
+with the reason each is affected, the per-document baseline and current tree state, and the
+constraints (preserve written prose and untouched sections, respect generated-region boundaries, do
+not modify application source, manifests, routes, migrations or configuration, return a concise
+delta plus what was validated).
+
+Keep edits proportional to the delta. When a document carries an explicit generated-region boundary
+(for example `<!-- AUTO-GENERATED -->`), edit inside it and leave authored prose alone.
+
+## 4. Validate
+
+Validate the documents you changed and the references they make: paths, local links and anchors,
+commands, flags and env var names, route/payload and schema references against the actual
+definitions, generated-region integrity, and narrative prose quality.
+
+Do not run destructive, deployment or credential-dependent procedures to validate documentation, and
+do not re-run an application test suite for a prose-only change. When a documentation change affects
+executable documentation, generated contracts or build behavior, run the project's existing check for
+that surface.
+
+**Prose quality.** Only narrative prose you actually changed is in scope. Code blocks, schemas,
+machine-readable metadata, test evidence, technical tables and diagrams are exempt.
+
+Reuse before repeating. When `doc-updater` produced the edit, take its validation results as the record
+for the prose it wrote and the references it checked — do not lint or link-check the same bytes again.
+Validate only what you changed yourself, or what a later edit made stale. The two-pass correction
+budget applies to the same prose **within this run**, not twice per agent. Re-run a check only when the
+text changed after that check ran.
+
+1. Decide whether the changed content contains meaningful narrative prose. If not, skip.
+2. Resolve the linter through supported locations, in order: `skills/humanizer-lint/scripts/analyze.mjs`
+   in the project, `<runtime config>/skills/humanizer-lint/scripts/analyze.mjs`, the plugin root, or
+   `./.agents/skills/…`. Never assume a fixed home path; never install or vendor the skill for this.
+3. Where available, lint only the changed text and fix what it reports.
+4. Load the `humanizer` skill when a rewrite would genuinely improve the prose, then re-lint.
+5. At most two correction passes, then report what remains.
+6. If the linter is unavailable, or this agent has no shell, do a manual prose review, say so, and
+   record the limitation. Executable lint belongs to the orchestrating agent — never instruct a
+   shell-less agent to run it, and never report lint as passing when it did not run.
+
+Preserve the document's language. Never translate identifiers, API names, flags, commands, paths,
+config keys or error strings.
+
+Record the outcome with these concerns kept distinct:
 
 ```
-Documentation Update
-──────────────────────────────
-Updated:  docs/CONTRIBUTING.md (scripts table)
-Updated:  docs/ENV.md (3 new variables)
-Flagged:  docs/DEPLOY.md (142 days stale)
-Skipped:  docs/API.md (no changes detected)
-──────────────────────────────
+Documentation sync:  SYNCHRONIZED | NO_DOC_CHANGES_NEEDED | PARTIAL | BLOCKED
+Verification:        PASS | FAIL | BLOCKED | NOT_RUN | NOT_SUPPORTED | UNVERIFIED | NOT_APPLICABLE
+Delivery:            (engineering status — not implied by documentation)
+Lifecycle:           (work-item state — see section 6)
 ```
 
-## Prose Quality & Language
+Synchronization is neither engineering completion nor verification of the implementation. A
+successful no-op run can still permit legitimate finalization.
 
-1. **Rewrite with `humanizer`** — before finishing narrative prose (overview,
-   guides, tutorials), run the `humanizer` skill on the draft so it reads like a
-   person wrote it. It changes voice only, never facts.
-2. **Verify with `humanizer-lint`** — gate the rewritten prose through the
-   deterministic linter and resolve every violation:
+## 5. Work-Item Artifacts
 
-   ```bash
-   echo "<draft_prose>" | node ~/.config/opencode/skills/humanizer-lint/scripts/analyze.mjs --stdin --lang auto --json
-   ```
+When bound, resolve the delta filename first — unique per run, without a counter or a second store:
 
-3. **Technical text stays English** — write canonical technical doc prose in
-   English. Never translate code identifiers, CLI commands, flags, file paths,
-   API names, error strings, config keys, or domain terms; a translated
-   identifier is wrong, not localized. Narrative prose around them follows the
-   doc's own existing language. `docs/<lang>/` translations are out of scope.
-4. **Exclude structured artifacts** — no stylometric checks on ASCII diagrams,
-   module tables, schema definitions, or code blocks; those are structured
-   data, not prose.
+```bash
+STAMP=$(node -e 'process.stdout.write(new Date().toISOString().replace(/[-:.]/g,""))')
+DOCDIR=.ecc-opl/work-items/$ITEM/documentation
+mkdir -p "$DOCDIR"
+DELTA=$DOCDIR/docs-update-$STAMP.md
+n=1
+while [ -e "$DELTA" ]; do
+  n=$((n+1)); DELTA=$DOCDIR/docs-update-${STAMP}-$n.md
+done
+: > "$DELTA"            # reserve the name before writing, so a later run cannot take it
+```
 
-## Rules
+`new Date().toISOString()` gives `2026-11-29T14:30:52.123Z`; stripping `-`, `:` and `.` gives
+`20261129T143052123Z`, so the file is `docs-update-20261129T143052123Z.md`. Second-level precision
+(`YYYYMMDD-HHMMSS`) is not collision-free and must not be used. The `while` loop is the overwrite
+guard: a taken millisecond gains `-2`, `-3`, …. Never overwrite an existing delta and never derive
+uniqueness from a mutable counter.
 
-- **Single source of truth**: Always generate from code, never manually edit generated sections
-- **Preserve manual sections**: Only update generated sections; leave hand-written prose intact
-- **Mark generated content**: Use `<!-- AUTO-GENERATED -->` markers around generated sections
-- **Don't create docs unprompted**: Only create new doc files if the command explicitly requests it
-- **Prose discipline**: Narrative prose goes through `humanizer` then `humanizer-lint`; structured artifacts are exempt
-- **English technical text**: Identifiers, commands, paths, API names, and error strings stay in English
+Reuse an existing run ID when the item already has one for this workflow: read the timeline for a prior
+`update-docs` entry and pass its `run` value through `--run <id>`.
+
+```bash
+node "$WI" append --id "$ITEM" --workflow update-docs --artifact delta --path "$DELTA"
+```
+
+Note `--id "$ITEM"`: an omitted `--id` resolves through the active pointer and would retarget the write.
+
+The delta records: resolved baseline **and its evidence class** per document, changed source paths,
+documents reconciled, `NO_DOC_CHANGES_NEEDED` where that was the outcome, validation results and
+limitations.
+
+Preserve the existing policy: working artifacts stay ignored, `.ecc-opl/reports/**` is committable.
+Do not add a second store, index or progress engine.
+
+## 6. Consolidated Report
+
+Write or reconcile exactly one report at `.ecc-opl/reports/<ITEM>.md`. Never create `final-v2`
+variants, and do not append the slug twice — the item ID already carries it.
+
+Consume the authoritative artifacts — item manifest, approved plan, TDD output, review findings,
+design approval, E2E and security results, and the delta from section 5 — not just the
+`timeline.jsonl`/`progress.json` aggregates. Those accumulate history, including outcomes later
+fixed; treat their counts as history, not as the delivery verdict.
+
+Reconcile rather than append: amend an obsolete statement where it stands and label what is
+superseded. Existing vocabulary:
+
+- `deliveryStatus`: `COMPLETED` | `COMPLETED_WITH_LIMITATIONS` | `BLOCKED` | `PARTIALLY_COMPLETED` | `CANCELLED`
+- `verificationStatus`: `VERIFIED` | `PARTIAL` | `UNVERIFIED` | `BLOCKED` | `NOT_RUN` | `NOT_SUPPORTED`
+
+Sections: summary, objective and scope, decisions, artifacts, verification, limitations, next step.
+Each verification claim carries its evidence reference and its own result, distinguishing PASS, FAIL,
+BLOCKED, NOT_RUN, NOT_SUPPORTED, UNVERIFIED and NOT_APPLICABLE where they differ. A workflow that did
+not apply is not a FAIL. Evidence predating a material change does not carry forward as PASS.
+
+Omit sections that would hold only filler. Never invent a path, result or approval. The report must
+stand alone for a reader who cannot see the ignored working artifacts.
+
+## 7. Finalize
+
+Use `close` only when the item is genuinely concluded and its completion requirements are met, or the
+owner explicitly terminates it. Updated documentation never closes a work item on its own. Pass the
+resolved identity explicitly:
+
+```bash
+node "$WI" close --id "$ITEM"
+```
+
+Then release the workflow state — only if this run owns `.opencode/workflows/active.json` (section 0):
+set `"phase":"done"`. A file owned by another workflow is left untouched. If a bound run cannot reach
+`finalize`, say which stage it stopped at and why; do not leave a stale `update-docs` state armed.
+Standalone work skips `finalize`.
+
+Report: mode and item, baseline and its evidence class plus tree state per document, documents changed
+(or the no-change outcome), validation results including unavailable tooling, report path, remaining
+limitations.
