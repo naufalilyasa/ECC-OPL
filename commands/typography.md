@@ -86,7 +86,13 @@ Post-freeze: VERIFY against TYPOGRAPHY-MAP (default). No redesign. AMEND = appro
 **Design root.** Deliverables written as files land under `DESIGN_ROOT` — `docs/design` standalone,
 `.ecc-opl/work-items/<ITEM>/design` when a work item is bound (`.ecc-opl/active` names a live item
 and neither `--standalone` nor `ECC_OPL_STANDALONE=1` is set). `TYPOGRAPHY-MAP.md` and any
-`contracts/` updates follow the same root. Chat-only output is unchanged in both modes.
+`contracts/` updates follow the same root. Chat-only output is unchanged in both modes. Binding
+refuses a `closed` or `deferred` item; resume it only through the explicit owner-directed
+`reopen --id <id>`.
+
+On completion of a bound run (pass, fail, or blocked), append exactly one event with the same explicit identity:
+`node <helper> append --id <ITEM> --workflow typography --artifact design --path <repository-relative design artifact> --outcome <pass|fail|blocked>`. Standalone mode writes no timeline
+event. The append is a record, not a gate or an approval.
 
 1. **Typography Blueprint**:
    - Brand archetype & selected font families (heading, body, mono).

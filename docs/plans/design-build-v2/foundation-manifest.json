@@ -6,28 +6,28 @@
   "files": [
     {
       "path": "skills/design-build/SKILL.md",
-      "sha256": "9f292212ce81921adbd7e15650e1cfc608e27b4b2c7dd95e8a14a61b2a91f5ad",
-      "bytes": 33968
+      "sha256": "4a8e46458d3397cbf02ca8ad9784849d94c2fae138990aae3fc2f155508abf45",
+      "bytes": 35997
     },
     {
       "path": "commands/design-build.md",
-      "sha256": "0e4b6c4cd0c582ea32ffbaf28f2b7450e5da106d4456c6198747e89e6d3aa8bc",
-      "bytes": 15351
+      "sha256": "744d235bdef3beb7d01b808b6db3ef3d3934d188c23d058eee58b79ac6c5cd99",
+      "bytes": 16177
     },
     {
       "path": ".opencode/commands/design-build.md",
-      "sha256": "0e4b6c4cd0c582ea32ffbaf28f2b7450e5da106d4456c6198747e89e6d3aa8bc",
-      "bytes": 15351
+      "sha256": "1e04c7a9b2dfad20766445c3c74519b05e612b22c9f570e776710a46d049aeb7",
+      "bytes": 16469
     },
     {
       "path": "commands/typography.md",
-      "sha256": "8375422bab06f0b6cdc66dee0a475f3a7995d600354ac4df9fb2ca2a85373279",
-      "bytes": 6068
+      "sha256": "86b01eac7cf1bc69cf37b3ca8cf63bf2d0cb2bd9ae4fa7a1d668ce02f9784e74",
+      "bytes": 6544
     },
     {
       "path": ".opencode/commands/typography.md",
-      "sha256": "8375422bab06f0b6cdc66dee0a475f3a7995d600354ac4df9fb2ca2a85373279",
-      "bytes": 6068
+      "sha256": "86b01eac7cf1bc69cf37b3ca8cf63bf2d0cb2bd9ae4fa7a1d668ce02f9784e74",
+      "bytes": 6544
     },
     {
       "path": "skills/design-contract-system/SKILL.md",
@@ -41,8 +41,8 @@
     },
     {
       "path": "skills/workflow-state/SKILL.md",
-      "sha256": "af29e2a3292f049f546adbedecb72467319989c340060ac6ed566ced005a5f47",
-      "bytes": 5368
+      "sha256": "167fe323ea2bf5866cf34c0d4bb759533eb50e6b0141cfc17cd0f38ed758c437",
+      "bytes": 9203
     }
   ]
 }

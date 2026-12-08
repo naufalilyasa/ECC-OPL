@@ -106,6 +106,10 @@ node "$WI" append --workflow plan-prd --artifact prd --path "<PRD_DIR>/<kebab-na
   --run "<run-id>" --outcome pending_approval
 ```
 
+The owner flips the PRD's status line to `Status: APPROVED` when they approve. `/plan` only consumes
+an `APPROVED` PRD, or a draft the owner names explicitly. Once the owner approves, re-append with
+`--outcome pass`.
+
 #### PRD Template
 
 ```markdown

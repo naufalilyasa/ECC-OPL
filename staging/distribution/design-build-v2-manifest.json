@@ -34,26 +34,26 @@
     {
       "path": ".opencode/commands/design-build.md",
       "destination": "commands/design-build.md",
-      "sha256": "0e4b6c4cd0c582ea32ffbaf28f2b7450e5da106d4456c6198747e89e6d3aa8bc",
-      "bytes": 15351
+      "sha256": "1e04c7a9b2dfad20766445c3c74519b05e612b22c9f570e776710a46d049aeb7",
+      "bytes": 16469
     },
     {
       "path": ".opencode/commands/typography.md",
       "destination": "commands/typography.md",
-      "sha256": "8375422bab06f0b6cdc66dee0a475f3a7995d600354ac4df9fb2ca2a85373279",
-      "bytes": 6068
+      "sha256": "86b01eac7cf1bc69cf37b3ca8cf63bf2d0cb2bd9ae4fa7a1d668ce02f9784e74",
+      "bytes": 6544
     },
     {
       "path": "commands/design-build.md",
       "destination": "commands/design-build.md",
-      "sha256": "0e4b6c4cd0c582ea32ffbaf28f2b7450e5da106d4456c6198747e89e6d3aa8bc",
-      "bytes": 15351
+      "sha256": "744d235bdef3beb7d01b808b6db3ef3d3934d188c23d058eee58b79ac6c5cd99",
+      "bytes": 16177
     },
     {
       "path": "commands/typography.md",
       "destination": "commands/typography.md",
-      "sha256": "8375422bab06f0b6cdc66dee0a475f3a7995d600354ac4df9fb2ca2a85373279",
-      "bytes": 6068
+      "sha256": "86b01eac7cf1bc69cf37b3ca8cf63bf2d0cb2bd9ae4fa7a1d668ce02f9784e74",
+      "bytes": 6544
     },
     {
       "path": "scripts/design-build-v2/capture-rendered-evidence.mjs",
@@ -70,8 +70,8 @@
     {
       "path": "scripts/design-build-v2/detect-project.mjs",
       "destination": "scripts/design-build-v2/detect-project.mjs",
-      "sha256": "fefd42c9c835c43c33d6895b0f9238648780ffe9430545d939c18afb96b2ae5b",
-      "bytes": 13751
+      "sha256": "c36060f8cb0f431ae9371ddb4878562c2e8a01a0f0a311def6df22808846aa05",
+      "bytes": 14542
     },
     {
       "path": "scripts/design-build-v2/preview-runtime.mjs",
@@ -130,26 +130,26 @@
     {
       "path": "scripts/lib/plan-canvas/sdk.js",
       "destination": "scripts/lib/plan-canvas/sdk.js",
-      "sha256": "46fc2036fcb4ac3fd3a83657a9bc48fed3002062aaf37c1e84856d3b7057f0ef",
-      "bytes": 11601
+      "sha256": "c1a17da579c30c1b49f8a73c33bdcf75fc220fb6305244919c3c8bab7d926edb",
+      "bytes": 36559
     },
     {
       "path": "scripts/lib/plan-canvas/server.js",
       "destination": "scripts/lib/plan-canvas/server.js",
-      "sha256": "6b8f3cd9f55d2131876423b644be82f2710996d17193aaea7ef2b8ee113ea658",
-      "bytes": 38408
+      "sha256": "538301887b152d50fe81edf352ac3da98c93a1e134849564416112c7990c2d84",
+      "bytes": 54958
     },
     {
       "path": "scripts/lib/plan-canvas/sessions.js",
       "destination": "scripts/lib/plan-canvas/sessions.js",
-      "sha256": "6d93b4547fc39b09b4d91b22f04368a9f0912c6e7a563258d1ab76022de9fc8d",
-      "bytes": 21479
+      "sha256": "27cd9768cbce133c972a3a3548fd5cbccbbd1f00b40bb458119717cc39311a5d",
+      "bytes": 35823
     },
     {
       "path": "scripts/lib/plan-canvas/ui.js",
       "destination": "scripts/lib/plan-canvas/ui.js",
-      "sha256": "1242269cf1d0c3bbf42c97d34b89745fc9c0ad47300cb79de65d24f43af3356a",
-      "bytes": 44179
+      "sha256": "4899f531cfe138ab316f11acb67e7d495e8b27499ffca396b3bab696d4cb8712",
+      "bytes": 75299
     },
     {
       "path": "scripts/lib/plan-canvas/verdict-binding.js",
@@ -166,8 +166,8 @@
     {
       "path": "scripts/plan-canvas.js",
       "destination": "scripts/plan-canvas.js",
-      "sha256": "9e06d1dea6e25277123ca7382327aa4052f4d25ca01a431158bd56009860c4f2",
-      "bytes": 18622
+      "sha256": "5643a7d67ba37fb3c0f7ef4c631ce422d84d87ba3009ac71a4dab819cad70c61",
+      "bytes": 22338
     },
     {
       "path": "skills/design-build/references/adapter-astro.md",
@@ -232,8 +232,8 @@
     {
       "path": "skills/design-build/SKILL.md",
       "destination": "skills/design-build/SKILL.md",
-      "sha256": "9f292212ce81921adbd7e15650e1cfc608e27b4b2c7dd95e8a14a61b2a91f5ad",
-      "bytes": 33968
+      "sha256": "4a8e46458d3397cbf02ca8ad9784849d94c2fae138990aae3fc2f155508abf45",
+      "bytes": 35997
     },
     {
       "path": "skills/design-contract-system/SKILL.md",
