@@ -12,11 +12,6 @@ const policyDocs = [
     prohibition: 'never auto-merge',
   },
   {
-    path: 'optional-packs/ecc-docs-locales/docs/ja-JP/skills/github-ops/SKILL.md',
-    approval: 'user approval',
-    prohibition: 'never auto-merge',
-  },
-  {
     path: 'docs/zh-CN/skills/github-ops/SKILL.md',
     approval: '用户批准',
     prohibition: '切勿自动合并',

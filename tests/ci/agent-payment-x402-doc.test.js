@@ -11,7 +11,6 @@ const ts = require('typescript');
 const ROOT = path.resolve(__dirname, '../..');
 const DOCS = [
   'skills/agent-payment-x402/SKILL.md',
-  'optional-packs/ecc-docs-locales/docs/ja-JP/skills/agent-payment-x402/SKILL.md',
   'docs/zh-CN/skills/agent-payment-x402/SKILL.md',
 ];
 const ORIGIN = 'https://api.example.com';

@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const { createStateStore } = require('../../scripts/lib/state-store');
 const { syncGithubWorkItems, buildGithubPrWorkItem, buildGithubIssueWorkItem } = require('../../scripts/work-items');
-const { claimWorkItem } = require('../../scripts/lib/control-pane/work-item-mutations');
+const { claimWorkItem } = require('../../scripts/lib/work-item-mutations');
 
 let passed = 0;
 let failed = 0;

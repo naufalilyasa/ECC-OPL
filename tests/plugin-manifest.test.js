@@ -133,7 +133,7 @@ test('extracted locale docs are retired from the core package', () => {
   const packageFiles = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).files;
   for (const locale of ['tr', 'pt-BR', 'ja-JP', 'bn', 'ar']) {
     assert.ok(!packageFiles.includes(`docs/${locale}/`), `docs/${locale}/ must be excluded from the core tarball`);
-    assert.ok(!fs.existsSync(path.join(repoRoot, 'docs', locale)), `docs/${locale}/ must live in optional-packs/ecc-docs-locales`);
+    assert.ok(!fs.existsSync(path.join(repoRoot, 'docs', locale)), `docs/${locale}/ must stay retired from the core package`);
   }
 });
 

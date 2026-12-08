@@ -102,13 +102,6 @@ function runTests() {
       assert.ok(result.stdout.includes('Install modules'));
     })) passed++; else failed++;
 
-    if (test('control-pane.js --help runs without sql.js installed', () => {
-      const result = run('scripts/control-pane.js', ['--help'], pluginDir);
-      assert.strictEqual(result.code, 0, `stderr: ${result.stderr}`);
-      assert.ok(!result.stderr.includes('Cannot find module'), `stderr: ${result.stderr}`);
-      assert.ok(result.stdout.includes('Usage:'));
-    })) passed++; else failed++;
-
     if (test('session-start.js runs without js-yaml installed', () => {
       // The SessionStart hook loads scripts/lib/project-detect.js, so a
       // top-level require of an npm package there fails every session start.

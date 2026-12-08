@@ -374,46 +374,6 @@ async function runSynthetic(test) {
     db.close(); db.close();
     assert.deepStrictEqual(calls, ['ready:0', 'ready:1', 'close:0', 'close:1']);
   });
-  for (const [index, primary] of [null, undefined, false, 0, '', 'primitive',
-    Object.freeze(new Error('frozen worker')), { get message() { throw new Error('getter'); } }].entries()) {
-    await test(`worker reports bounded arbitrary mutation failure after close (${index})`, async () => {
-      const filename = require.resolve('../../scripts/lib/control-pane/work-item-worker');
-      const source = fs.readFileSync(filename, 'utf8');
-      assert.strictEqual(source.split('mutate().then(').length, 2);
-      const captured = source.replace('mutate().then(', 'module.exports = mutate().then(');
-      const messages = [];
-      let closes = 0;
-      await loadPrivate(filename, {
-        worker_threads: { workerData: { dbPath: ':memory:', action: 'claim', args: {} },
-          parentPort: { postMessage(message) { messages.push(message); } } },
-        '../state-store': { createStateStore: async () => ({
-          _database: { transaction: fn => fn }, close() { closes++; throw new Error('close failed'); },
-        }) },
-        './work-item-mutations': { claimWorkItem() { throw primary; } },
-      }, captured);
-      assert.strictEqual(closes, 1);
-      assert.strictEqual(messages.length, 1);
-      assert.strictEqual(messages[0].ok, false);
-      assert.strictEqual(typeof messages[0].error.message, 'string');
-      assert.ok(messages[0].error.message.length <= 1024);
-      if (index < 6) assert.strictEqual(messages[0].error.message, String(primary));
-      if (index === 6) assert.strictEqual(messages[0].error.message, primary.message);
-    });
-  }
-  await test('worker rejects close-only failure after successful mutation', async () => {
-    const filename = require.resolve('../../scripts/lib/control-pane/work-item-worker');
-    const source = fs.readFileSync(filename, 'utf8').replace('mutate().then(', 'module.exports = mutate().then(');
-    const messages = [];
-    await loadPrivate(filename, {
-      worker_threads: { workerData: { dbPath: ':memory:', action: 'claim', args: {} },
-        parentPort: { postMessage(message) { messages.push(message); } } },
-      '../state-store': { createStateStore: async () => ({
-        _database: { transaction: fn => fn }, close() { throw new Error('close-only'); },
-      }) },
-      './work-item-mutations': { claimWorkItem() { return 'committed'; } },
-    }, source);
-    assert.deepStrictEqual(messages, [{ ok: false, error: { message: 'close-only', code: undefined } }]);
-  });
   await test('cleanup-only lock failure still rejects a successful operation', () => {
     const cleanup = new Error('close failed');
     const fixture = lockFixture({ closeSync() { throw cleanup; } });

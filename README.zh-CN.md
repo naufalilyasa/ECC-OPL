@@ -23,7 +23,7 @@
 
 **Language / 语言 / 語言 / Dil / Язык / Ngôn ngữ**
 
-[**English**](README.md) | [Português (Brasil)](optional-packs/ecc-docs-locales/docs/pt-BR/README.md) | [简体中文](README.zh-CN.md) | [繁體中文](optional-packs/ecc-docs-locales/docs/zh-TW/README.md) | [日本語](optional-packs/ecc-docs-locales/docs/ja-JP/README.md) | [한국어](optional-packs/ecc-docs-locales/docs/ko-KR/README.md) | [Türkçe](optional-packs/ecc-docs-locales/docs/tr/README.md) | [Русский](optional-packs/ecc-docs-locales/docs/ru/README.md) | [Tiếng Việt](optional-packs/ecc-docs-locales/docs/vi-VN/README.md) | [ไทย](docs/th/README.md) | [Deutsch](optional-packs/ecc-docs-locales/docs/de-DE/README.md) | [Polski](optional-packs/ecc-docs-locales/docs/pl/README.md) | [বাংলা](optional-packs/ecc-docs-locales/docs/bn/README.md) | [العربية](optional-packs/ecc-docs-locales/docs/ar/README.md)
+[**English**](README.md) | [简体中文](README.zh-CN.md)
 
 </div>
 

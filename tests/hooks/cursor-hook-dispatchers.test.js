@@ -228,16 +228,6 @@ if (test('registers at most one command for every Cursor event', () => {
   );
 })) passed++; else failed++;
 
-if (test('Cursor sessionStart scaffold points at the event dispatcher', () => {
-  const scaffold = JSON.parse(fs.readFileSync(
-    path.join(REPO_ROOT, 'scaffolds', 'cursor', 'hooks.json'),
-    'utf8'
-  ));
-  assert.deepStrictEqual(scaffold.hooks.sessionStart, [{
-    command: 'node .cursor/hooks/session-start.js',
-  }]);
-})) passed++; else failed++;
-
 if (test('beforeShellExecution dispatcher blocks git hook bypass attempts', () => {
   const result = runHook(BEFORE_SHELL, { command: 'git commit --no-verify -m test' });
   assert.strictEqual(result.status, 2, result.stderr);

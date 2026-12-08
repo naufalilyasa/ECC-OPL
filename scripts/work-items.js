@@ -4,7 +4,7 @@
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { createStateStore } = require('./lib/state-store');
-const { claimWorkItem } = require('./lib/control-pane/work-item-mutations');
+const { claimWorkItem } = require('./lib/work-item-mutations');
 
 const VALUE_FLAGS = new Set([
   '--as',

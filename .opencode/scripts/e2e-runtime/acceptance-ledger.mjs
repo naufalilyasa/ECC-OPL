@@ -116,39 +116,8 @@ function normalizedRunVerdict(run) {
   return 'UNVERIFIED'
 }
 
-const FROZEN_TREES = Object.freeze([
-  ['m1', 'docs/e2e-v2/m1', 5, '54a617c6bce1d0869a542a611ab8f9daab71312d7c76eefe25a3fd5b3f23dc7b'],
-  ['m2', 'docs/e2e-v2/m2', 11, '161c08de8d14bdf58b5425552eb78056a130d2700bdde88cc507d5d158d936ac'],
-  ['m3', 'docs/e2e-v2/m3', 7, '5a8b1f34e5e00fb92194a820d0f0f845fa58ecbd3e76f51949b270cca3d432df'],
-  ['m4', 'docs/e2e-v2/m4', 8, 'bb8d929b8ed49ff2827da090972c06e0554ab29c8225fc00a8ef8be75d0e636b'],
-  ['m5', 'docs/e2e-v2/m5', 23, '267c3b8bce980c97cadfc54b815fb79190d9a8f9f6951cb29ae92839dbf7b014'],
-  ['contracts', 'docs/e2e-v2/contracts', 3, 'a550f29ea751c7635cdc5d73bbc2e6a0a29d7cdf7153e43f23e429a4f4e05e8c'],
-])
 const PERMITTED_FIELDS = Object.freeze(['State', 'Test file', 'Test node', 'Command', 'Evidence'])
 const TERMINAL_ENUM = Object.freeze(['PASS', 'FAIL', 'BLOCKED', 'UNVERIFIED', 'CANCELLED', 'PARTIAL'])
-// Approved narrow M5 amendment. Historical digest is retained verbatim and is
-// never rewritten to disguise the patch; the post-amendment digest is recorded
-// separately with its change-request identity.
-const FROZEN_TREE_AMENDMENTS = Object.freeze({
-  m5: Object.freeze({
-    expectedFiles: 8,
-    after_sha256: '341c555e67a69064e22aefe6669553f282e9c6a374b11f7457fe6eab977c0a1b',
-    change_request: 'E2E-V2-M5-SAFETY-REMEDIATION-01',
-    helper_before: '146c8cfd51e8f01679d08784077c0bd7e565747efa508ce392417e94de781f11',
-    helper_after: 'b5bb301655b713e484e449cb2e2549794b56a8307d0fec727a1ca96ac26cff80',
-    scope: 'REFERENCE_ONLY (docs/e2e-v2/m5/tests/migration.mjs helpers only)',
-  }),
-})
-
-function walk(dir) {
-  let out = []
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const fp = join(dir, e.name)
-    if (e.isDirectory()) out = out.concat(walk(fp))
-    else if (e.isFile()) out.push(fp)
-  }
-  return out
-}
 
 // ---------------------------------------------------------------- AC-021 ledger
 export function buildAcceptanceLedger({ matrixRows = [], executionResults = {}, evidenceHashes = {}, expectedEvidenceHashes = {} } = {}) {
@@ -204,7 +173,7 @@ export function buildAcceptanceLedger({ matrixRows = [], executionResults = {}, 
       status,
       execution_method: executionMethod,
       fixture_ids: row.fixture_ids,
-      evidence_artifact: evidence.artifact ?? 'docs/e2e-v2/m6/reports/acceptance-ledger.json',
+      evidence_artifact: evidence.artifact ?? null,
       evidence_sha256: evidence.sha256 ?? null,
       evidence_verification: evidenceOk ? 'REPORT_BYTES_HASH_VERIFIED' : 'EVIDENCE_MISSING',
       raw_trace_verification: 'RAW_ARTIFACT_NOT_BUNDLED',
@@ -251,7 +220,6 @@ export function buildAcceptanceLedger({ matrixRows = [], executionResults = {}, 
 }
 
 const LEDGER_STATUSES = Object.freeze(['PASS', 'REFERENCE_VERIFIED', 'NOT_RUN', 'FAIL', 'BLOCKED', 'UNVERIFIED'])
-const SELF_EVIDENCE_ARTIFACT = 'docs/e2e-v2/m6/reports/acceptance-ledger.json'
 const RUN_FIELDS = Object.freeze([
   ['exit_code', 'exitCode'], ['status', 'status'], ['assertion_kind', 'assertionKind'],
   ['redactions_count', 'redactionsCount'], ['target_label', 'targetLabel'],
@@ -584,8 +552,7 @@ export function verifyStatusHonesty(ledger, {
     }
     if (trusted && s.evidence_sha256 !== trusted.sha256) unearned.push(id + ':evidence-hash-mismatch')
     if (trusted && s.evidence_artifact !== trusted.artifact) unearned.push(id + ':evidence-path-mismatch')
-    if (s.evidence_artifact === SELF_EVIDENCE_ARTIFACT
-      || basename(String(s.evidence_artifact)) === 'acceptance-ledger.json') {
+    if (basename(String(s.evidence_artifact)) === 'acceptance-ledger.json') {
       unearned.push(id + ':circular-self-hash')
     }
     const read = safeEvidenceRead(trustedEvidenceRoot, s.evidence_artifact)
@@ -861,36 +828,6 @@ export function rehearseRollback({ files = [], scratchDir, corruptRestore } = {}
   }
 }
 
-export function verifyFrozenTrees({ root = ROOT } = {}) {
-  const trees = FROZEN_TREES.map(([name, relative, count, expected]) => {
-    const dir = join(root, relative)
-    // Generated reports are emitted during regression runs; they are excluded
-    // from the frozen-source digest so the gate is deterministic. Their bytes
-    // are verified separately by the report emitter/hash checks.
-    const allFiles = walk(dir).sort()
-    const files = allFiles.filter((f) => !f.includes('/reports/') && !f.includes('/evidence/'))
-    const h = createHash('sha256')
-    for (const f of files) h.update(relativePath(root, f) + '\t' + sha(readFileSync(f)) + '\n')
-    const observedSha256 = h.digest('hex')
-    const historicalMatch = files.length === count && observedSha256 === expected
-    const amendment = FROZEN_TREE_AMENDMENTS[name]
-    const amendmentMatch = Boolean(amendment && files.length === amendment.expectedFiles
-      && observedSha256 === amendment.after_sha256)
-    return {
-      name, expectedFiles: count, observedFiles: files.length,
-      expectedSha256: expected, observedSha256,
-      encoding: 'sorted repo-relative path<TAB>sha256<LF>',
-      historical_expected_sha256: expected,
-      historical_match: historicalMatch,
-      amendment: amendment ? { after_sha256: amendment.after_sha256,
-        change_request: amendment.change_request, helper_before: amendment.helper_before,
-        helper_after: amendment.helper_after, scope: amendment.scope } : undefined,
-      match_basis: historicalMatch ? 'HISTORICAL_BASELINE' : (amendmentMatch ? 'APPROVED_AMENDMENT' : 'NONE'),
-      match: historicalMatch || amendmentMatch,
-    }
-  })
-  return { trees, allMatch: trees.every((t) => t.match) }
-}
 function relativePath(root, file) {
   const r = resolve(root)
   const f = resolve(file)

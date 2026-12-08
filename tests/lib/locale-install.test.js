@@ -3,7 +3,7 @@
  *
  * Reduced core scope: only English (root docs) and Simplified Chinese
  * (docs/zh-CN) ship in the core package. The other twelve locales were
- * extracted to optional-packs/ecc-docs-locales and are opt-in. These tests
+ * retired from the core catalog. These tests
  * keep the core install path covered and assert the extracted locales stay
  * retired from the default core catalog.
  */
@@ -173,22 +173,6 @@ function runTests() {
     } finally {
       fs.rmSync(homeDir, { recursive: true, force: true });
       fs.rmSync(projectDir, { recursive: true, force: true });
-    }
-  })) pass(); else fail();
-
-  if (test('optional locale pack declares every extracted locale and preserves docs/<locale> destinations', () => {
-    const packPath = path.join(ROOT, 'optional-packs/ecc-docs-locales/manifest.json');
-    assert.ok(fs.existsSync(packPath), 'optional locale pack manifest must exist');
-    const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
-    const ids = new Set(pack.modules.map(module => module.id));
-
-    for (const locale of MOVED_LOCALES) {
-      assert.ok(ids.has(locale.module), `${locale.module} must live in the optional pack`);
-      const module = pack.modules.find(candidate => candidate.id === locale.module);
-      assert.deepStrictEqual(module.paths, [`docs/${locale.dir}`]);
-      assert.strictEqual(module.installTo, `docs/${locale.dir}`);
-      assert.strictEqual(module.defaultInstall, false);
-      assert.ok(fs.existsSync(path.join(ROOT, 'optional-packs/ecc-docs-locales', module.paths[0])));
     }
   })) pass(); else fail();
 

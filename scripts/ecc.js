@@ -39,10 +39,6 @@ const COMMANDS = {
     script: 'profile.js',
     description: 'Inspect Lean/Full profiles, stage managed generations, and resolve task context',
   },
-  'control-pane': {
-    script: 'control-pane.js',
-    description: 'Run the local ECC2 operator control pane',
-  },
   ito: {
     script: 'ito.js',
     description: 'Invoke the separately installed canonical Itô compute CLI',
@@ -121,7 +117,6 @@ const PRIMARY_COMMANDS = [
   'catalog',
   'consult',
   'profile',
-  'control-pane',
   'ito',
   'nasiko',
   'memory',
@@ -177,7 +172,6 @@ Examples:
   ecc catalog show framework:nextjs
   ecc consult "security reviews"
   ecc profile preview lean@1 --target codex --selection auto --json
-  ecc control-pane --port 8765
   ecc ito login [--no-browser]
   ecc ito logout
   ecc ito auth
