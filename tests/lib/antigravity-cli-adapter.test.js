@@ -495,19 +495,18 @@ test('prompt .txt projection keeps its transform and emits agent frontmatter', (
 test('prompt projection assigns canonical least-privilege tools to every role', () => {
   const repoPromptDir = path.join(REPO_ROOT, '.opencode', 'prompts', 'agents');
   const prompts = fs.readdirSync(repoPromptDir).filter(name => name.endsWith('.txt')).sort();
-  assert.strictEqual(prompts.length, 37, 'expected 37 projected prompt agents');
+  assert.strictEqual(prompts.length, 32, 'expected 32 projected prompt agents');
 
   const reviewerRoles = new Set([
     'code-reviewer', 'security-reviewer', 'plan-reviewer', 'cpp-reviewer',
     'database-reviewer', 'go-reviewer', 'java-reviewer', 'kotlin-reviewer',
     'php-reviewer', 'python-reviewer', 'ruby-reviewer', 'rust-reviewer',
-    'comment-analyzer', 'pr-test-analyzer', 'silent-failure-hunter',
-    'type-design-analyzer', 'multimodal-looker', 'security-verifier',
+    'multimodal-looker', 'security-verifier',
   ]);
   const mutatingRoles = new Set([
     'build', 'build-error-resolver', 'cpp-build-resolver', 'go-build-resolver',
     'java-build-resolver', 'kotlin-build-resolver', 'rust-build-resolver',
-    'tdd-guide', 'e2e-runner', 'refactor-cleaner',
+    'tdd-guide', 'e2e-runner',
   ]);
 
   for (const promptFile of prompts) {

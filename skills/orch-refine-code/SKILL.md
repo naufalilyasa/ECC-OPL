@@ -29,7 +29,7 @@ engine in [`orch-pipeline`](..`orch-pipeline` skill/SKILL.md).
 ## How It Works
 
 1. Run the `orch-pipeline` engine with the settings above.
-2. For dead-code / duplication sweeps, delegate to the `refactor-cleaner` agent
+2. For dead-code / duplication sweeps, perform the sweep directly (no specialist dispatch)
    (it runs knip / depcheck / ts-prune and removes safely).
 3. Stop at **Gate 1** (restructure plan) and **Gate 2** (pre-commit).
 4. Commit as `refactor:` — the diff must be behavior-neutral.

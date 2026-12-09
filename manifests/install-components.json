@@ -471,14 +471,6 @@
       ]
     },
     {
-      "id": "agent:refactor-cleaner",
-      "family": "agent",
-      "description": "Dead code cleanup and refactoring agent.",
-      "modules": [
-        "agents-core"
-      ]
-    },
-    {
       "id": "agent:doc-updater",
       "family": "agent",
       "description": "Documentation update agent.",

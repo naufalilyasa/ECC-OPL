@@ -204,7 +204,6 @@ Parameter 'market' implicitly has an 'any' type.
 - Dependency version conflicts
 
 **DON'T USE when:**
-- Code needs refactoring (use refactor-cleaner)
 - Architectural changes needed (use architect)
 - New features required (use planner)
 - Tests failing (use tdd-guide)

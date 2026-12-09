@@ -67,8 +67,6 @@ Establish what exists now, with evidence. Do not fix anything yet.
 2. Run the reviewers that match the stack, in parallel where possible. Every finding must carry a `file:line` pointer:
    - The language reviewer for the stack (`typescript-reviewer`, `python-reviewer`, `go-reviewer`, ...)
    - `security-reviewer`
-   - `silent-failure-hunter` for swallowed errors
-   - `type-design-analyzer` where invariants are encoded in types
    - `performance-optimizer` only if the slice is on a hot path
 3. Snapshot the current state: test count and coverage, lint/CI status, `TODO`/`FIXME`/`HACK` inventory inside the perimeter.
 

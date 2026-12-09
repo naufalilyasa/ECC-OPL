@@ -108,7 +108,7 @@ Map intent + scope + tech stack (from Phase 0) to specific ECC components.
 |--------|----------|--------|--------|
 | New Feature | /plan, /tdd, /code-review-quick, /verify | tdd-workflow, verification-loop | planner, tdd-guide, code-reviewer |
 | Bug Fix | /tdd, build-error-resolver, /verify | tdd-workflow | tdd-guide, build-error-resolver |
-| Refactor | /refactor-clean, /code-review-quick, /verify | verification-loop | refactor-cleaner, code-reviewer |
+| Refactor | /refactor-clean, /code-review-quick, /verify | verification-loop | code-reviewer |
 | Research | /plan | search-first, iterative-retrieval | — |
 | Testing | /tdd, /e2e, /verify | tdd-workflow, e2e-testing | tdd-guide, e2e-runner |
 | Review | /code-review-quick | security-review | code-reviewer, security-reviewer |

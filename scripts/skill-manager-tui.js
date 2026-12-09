@@ -186,7 +186,7 @@ function classifyCommand(id) {
 function classifyAgent(id) {
   if ([
     'build', 'planner', 'architect', 'plan-reviewer', 'code-reviewer', 'tdd-guide',
-    'security-reviewer', 'build-error-resolver', 'doc-updater', 'refactor-cleaner',
+    'security-reviewer', 'build-error-resolver', 'doc-updater',
     'code-simplifier', 'explore'
   ].includes(id)) {
     return { tier: 1, subTier: '1', tierLabel: 'T1:Core', category: 'Core Specialist' };
@@ -194,8 +194,8 @@ function classifyAgent(id) {
 
   if ([
     'database-reviewer', 'python-reviewer', 'fastapi-reviewer', 'django-reviewer',
-    'react-reviewer', 'vue-reviewer', 'e2e-runner', 'pr-test-analyzer',
-    'type-design-analyzer', 'silent-failure-hunter', 'docs-lookup', 'mle-reviewer',
+    'react-reviewer', 'vue-reviewer', 'e2e-runner',
+    'docs-lookup', 'mle-reviewer',
     'rag-pipeline-reviewer'
   ].includes(id)) {
     return { tier: 2, subTier: '2', tierLabel: 'T2:Specialist', category: 'Web & Quality' };

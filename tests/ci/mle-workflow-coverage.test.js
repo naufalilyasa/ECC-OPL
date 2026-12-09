@@ -68,12 +68,10 @@ const SWE_SURFACES = [
   'e2e-testing',
   'browser-qa',
   'build-fix',
-  'pr-test-analyzer',
   'canary-watch',
   'dashboard-builder',
   'verification-loop',
   'performance-optimizer',
-  'silent-failure-hunter',
   'doc-updater',
   'github-ops',
 ];

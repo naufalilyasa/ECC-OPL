@@ -18,7 +18,6 @@ Agent(subagent_type: "ecc:planner", prompt: "...")
 | ecc:security-reviewer | 安全分析 | 提交前 |
 | ecc:build-error-resolver | 修复构建错误 | 构建失败时 |
 | ecc:e2e-runner | 端到端测试 | 关键用户流程 |
-| ecc:refactor-cleaner | 清理死代码 | 代码维护 |
 | ecc:doc-updater | 文档 | 更新文档 |
 | ecc:rust-reviewer | Rust 代码审查 | Rust 项目 |
 

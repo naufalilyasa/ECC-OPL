@@ -108,7 +108,6 @@ npx eslint . --fix
 
 ## 何时不应使用
 
-* 代码需要重构 → 使用 `refactor-cleaner`
 * 需要架构变更 → 使用 `architect`
 * 需要新功能 → 使用 `planner`
 * 测试失败 → 使用 `tdd-guide`

@@ -18,7 +18,6 @@ Agent(subagent_type: "ecc:planner", prompt: "...")
 | ecc:security-reviewer | Security analysis | Before commits |
 | ecc:build-error-resolver | Fix build errors | When build fails |
 | ecc:e2e-runner | E2E testing | Critical user flows |
-| ecc:refactor-cleaner | Dead code cleanup | Code maintenance |
 | ecc:doc-updater | Documentation | Updating docs |
 | ecc:rust-reviewer | Rust code review | Rust projects |
 | ecc:harmonyos-app-resolver | HarmonyOS app development | HarmonyOS/ArkTS projects |

@@ -111,7 +111,6 @@ const CANONICAL_CLI_AGENT_TOOLS = Object.freeze({
   'kotlin-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
   'rust-build-resolver': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
   // Refactorers and harness operators edit and verify, but never publish.
-  'refactor-cleaner': ['read_file', 'edit_file', 'write_file', 'grep_search', 'find_by_name', 'run_command'],
   'harness-optimizer': ['read_file', 'edit_file', 'grep_search', 'find_by_name', 'run_command'],
   'loop-operator': ['read_file', 'edit_file', 'grep_search', 'find_by_name', 'run_command'],
   // Reviewers and analyzers stay read-only. The reviewer filter below is a
@@ -125,10 +124,6 @@ const CANONICAL_CLI_AGENT_TOOLS = Object.freeze({
   'python-reviewer': ['read_file', 'grep_search', 'find_by_name'],
   'ruby-reviewer': ['read_file', 'grep_search', 'find_by_name'],
   'rust-reviewer': ['read_file', 'grep_search', 'find_by_name'],
-  'comment-analyzer': ['read_file', 'grep_search', 'find_by_name'],
-  'pr-test-analyzer': ['read_file', 'grep_search', 'find_by_name'],
-  'silent-failure-hunter': ['read_file', 'grep_search', 'find_by_name'],
-  'type-design-analyzer': ['read_file', 'grep_search', 'find_by_name'],
   'multimodal-looker': ['read_file', 'grep_search', 'find_by_name'],
   'security-verifier': ['read_file', 'grep_search', 'find_by_name'],
   // The hunter executes proof-of-concept probes inside its sandbox, but never
