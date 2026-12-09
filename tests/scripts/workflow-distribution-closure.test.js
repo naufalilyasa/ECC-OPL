@@ -13,10 +13,11 @@ const detect = 'scripts/design-build-v2/detect-project.mjs';
 const gate = 'scripts/design-build-v2/section-gate.mjs';
 const finish = 'skills/frontend-design-direction/scripts/check-evidence.js';
 const refactor = 'scripts/refactor-clean-evidence.cjs';
+const agyRefactor = [refactor, 'scripts/refactor-clean-assertions.cjs'];
 const designFiles = [detect, gate, 'scripts/design-build-v2/state-machine.mjs',
   'scripts/design-build-v2/rendered-authority.mjs', finish];
 const agyFinish = 'skills/opl-frontend-design-direction/scripts/check-evidence.js';
-const agyFiles = [refactor, 'scripts/refactor-clean-assertions.cjs', agyFinish];
+const agyFiles = [...agyRefactor, agyFinish];
 
 function probe(t, root, document, expected, options) {
   const markdown = fs.readFileSync(path.join(root, document), 'utf8');
@@ -32,11 +33,12 @@ function probe(t, root, document, expected, options) {
 }
 
 // Use actual build output (`node scripts/build-opencode.js`), not plugin stubs or validation exemptions.
-for (const [target, selection] of [
-  ['opencode', ['--profile', 'opencode']],
-  ['opencode', ['--profile', 'full', '--enable-hooks']],
-  ['antigravity-cli', ['--profile', 'full', '--enable-hooks']],
-  ['antigravity-cli', ['--modules', 'antigravity-cli-workflows-full']],
+for (const [target, selection, expected] of [
+  ['opencode', ['--profile', 'opencode'], designFiles],
+  ['opencode', ['--profile', 'full', '--enable-hooks'], designFiles],
+  ['antigravity-cli', ['--profile', 'full', '--enable-hooks'], agyFiles],
+  ['antigravity-cli', ['--modules', 'antigravity-cli-workflows-full'], agyFiles],
+  ['antigravity-cli', ['--modules', 'antigravity-cli-refactor-helpers'], agyRefactor],
 ]) {
   test(`clean ${target} ${selection[1]} closes workflow helper distribution`, { skip: process.platform === 'win32' }, t => {
     const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-workflow-install-')));
@@ -56,7 +58,7 @@ for (const [target, selection] of [
     }));
     assert.equal(result.installRoot, root);
     t.diagnostic(`installer exit 0; root=${root}; operations=${result.operations.length}`);
-    const required = [resolver, ...(agy ? agyFiles : designFiles)];
+    const required = [resolver, ...expected];
     assert.deepEqual(required.filter(file => !fs.lstatSync(path.join(root, file), { throwIfNoEntry: false })?.isFile()), [],
       'missing required files after clean install');
     for (const file of required) {
@@ -64,11 +66,21 @@ for (const [target, selection] of [
       assert.equal(result.operations.filter(op => op.destinationPath === installed).length, 1, `installer ownership: ${file}`);
       t.diagnostic(`installed ${installed}`);
     }
-    if (agy) {
+    if (agy && expected.includes(agyFinish)) {
       probe(t, root, 'skills/opl-refactor-clean/SKILL.md', [[refactor, refactor]], options);
       probe(t, root, 'skills/opl-design-build/SKILL.md', [[finish, agyFinish]], options);
-    } else {
+    } else if (!agy) {
       probe(t, root, 'commands/design-build.md', [[detect, detect], [gate, gate], [finish, finish]], options);
+      assert.equal(result.operations.filter(op => op.moduleId === 'antigravity-cli-refactor-helpers').length, 0,
+        'AGY-only refactor module must not install on OpenCode');
+      for (const file of agyRefactor) {
+        const nested = path.join(root, '.opencode', file);
+        assert.equal(result.operations.filter(op => op.destinationPath === nested).length, 0,
+          `OpenCode must not receive a nested AGY-only copy: ${file}`);
+        assert.ok(!fs.existsSync(nested), `nested AGY-only copy exists: ${nested}`);
+        assert.equal(result.operations.filter(op => op.destinationPath === path.join(root, file)).length, 1,
+          `OpenCode keeps exactly one canonical copy: ${file}`);
+      }
     }
   });
 }

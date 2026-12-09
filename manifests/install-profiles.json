@@ -109,6 +109,7 @@
         "documentation-test-regression",
         "antigravity-cli-tdd-minimal",
         "antigravity-cli-ecc-policy",
+        "antigravity-cli-refactor-helpers",
         "antigravity-cli-workflows-full",
         "agent-routing-core"
       ]

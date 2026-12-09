@@ -1196,6 +1196,24 @@
       "stability": "stable"
     },
     {
+      "id": "antigravity-cli-refactor-helpers",
+      "kind": "platform",
+      "description": "Antigravity CLI only: the refactor-clean guarded write channel (the evidence helper and its assertions sibling). Kept in a dedicated AGY-only module so no other target surface receives an extra copy.",
+      "paths": [
+        ".opencode/scripts/refactor-clean-evidence.cjs",
+        ".opencode/scripts/refactor-clean-assertions.cjs"
+      ],
+      "targets": [
+        "antigravity-cli"
+      ],
+      "dependencies": [
+        "shared-script-utils"
+      ],
+      "defaultInstall": false,
+      "cost": "light",
+      "stability": "stable"
+    },
+    {
       "id": "antigravity-cli-workflows-full",
       "kind": "commands",
       "description": "Complete active ECC-OPL engineering workflow suite for Antigravity CLI: every enabled customized workflow entrypoint, its agent and skill dependency closure, and the runtime scripts those workflows actually reference. Advanced gates stay enforced at execution time.",
@@ -1204,8 +1222,6 @@
         ".opencode/scripts/e2e-runtime",
         ".opencode/resources/e2e-journey-mapper.md",
         ".opencode/commands/e2e.md",
-        ".opencode/scripts/refactor-clean-evidence.cjs",
-        ".opencode/scripts/refactor-clean-assertions.cjs",
         "agents/e2e-runner.md",
         "scripts/lib/e2e-antigravity-target.js",
         "scripts/design-build-v2"
@@ -1217,6 +1233,7 @@
         "shared-script-utils",
         "antigravity-cli-tdd-minimal",
         "antigravity-cli-ecc-policy",
+        "antigravity-cli-refactor-helpers",
         "workflow-quality",
         "documentation-test-regression"
       ],
