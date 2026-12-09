@@ -1,0 +1,155 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const { test } = require('node:test');
+const { readAnalytics, ANALYTICS_LIMITATIONS } = require('../../scripts/lib/workflow-explorer');
+const { startExplorer } = require('../../scripts/workflow-explorer');
+
+const ID_A = 'WI-20261209-001-analytics-a';
+const ID_B = 'WI-20261209-002-analytics-b';
+
+// A fixture whose timeline carries a KNOWN number of plan/review/approval/
+// acceptance/evidence events. The assertions below recompute those counts from
+// the fixture; the view must show exactly these, never more.
+function workspace(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'explorer-analytics-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const put = (relative, data) => {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data));
+    return file;
+  };
+  const prefixA = `.ecc-opl/work-items/${ID_A}`;
+  const prefixB = `.ecc-opl/work-items/${ID_B}`;
+  put(`${prefixA}/manifest.json`, { id: ID_A, title: 'Item A', status: 'closed', created: '2026-12-09T10:00:00.000Z' });
+  put(`${prefixB}/manifest.json`, { id: ID_B, title: 'Item B', status: 'active', created: '2026-12-09T12:00:00.000Z' });
+  put(`${prefixA}/timeline.jsonl`, [
+    { ts: '2026-12-09T10:00:00.000Z', artifact: 'manifest' },
+    { ts: '2026-12-09T10:05:00.000Z', artifact: 'plan' },
+    { ts: '2026-12-09T10:10:00.000Z', artifact: 'review' },
+    { ts: '2026-12-09T10:12:00.000Z', artifact: 'review' },
+    { ts: '2026-12-09T10:15:00.000Z', artifact: 'approval' },
+    { ts: '2026-12-09T10:20:00.000Z', artifact: 'acceptance' },
+    { ts: '2026-12-09T10:30:00.000Z', artifact: 'evidence' },
+  ].map(row => JSON.stringify(row)).join('\n'));
+  // Item B records only its manifest event: counts must be zero, not fabricated.
+  put(`${prefixB}/timeline.jsonl`, [
+    { ts: '2026-12-09T12:00:00.000Z', artifact: 'manifest' },
+  ].map(row => JSON.stringify(row)).join('\n'));
+  return { root, put };
+}
+
+const FLEET = {
+  source: 'fixture capability source',
+  surfaces: [
+    { surface: 'global (~/.config/opencode)', root: '/tmp/global', status: 'operationally_verified' },
+    { surface: 'AGY cc-reminder (.agents)', root: '/tmp/cc-reminder/.agents', status: 'installed' },
+    { surface: 'AGY rlogic-wms (.agents)', root: '/tmp/rlogic-wms/.agents', status: 'operationally_verified' },
+  ],
+};
+
+async function getPage(server, requestPath) {
+  if (!server.listening) await new Promise(resolve => server.once('listening', resolve));
+  const { port } = server.address();
+  return new Promise((resolve, reject) => {
+    http.get({ host: '127.0.0.1', port, path: requestPath, headers: { host: `127.0.0.1:${port}` } }, res => {
+      let body = '';
+      res.on('data', chunk => { body += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, body }));
+    }).on('error', reject);
+  });
+}
+
+test('computes per-item metrics from fixture events, never invents counts', t => {
+  const { root } = workspace(t);
+  const analytics = readAnalytics(root, { fleet: FLEET });
+  assert.equal(analytics.totals.items, 2);
+
+  const a = analytics.items.find(item => item.id === ID_A);
+  assert.equal(a.status, 'closed');
+  assert.deepEqual(a.counts, { plan: 1, review: 2, approval: 1, acceptance: 1, evidence: 1 });
+  assert.equal(a.eventCount, 7);
+  assert.equal(a.durationMs, 30 * 60 * 1000); // 10:00 -> 10:30
+  assert.equal(a.sources.manifest, `.ecc-opl/work-items/${ID_A}/manifest.json`);
+  assert.equal(a.sources.timeline, `.ecc-opl/work-items/${ID_A}/timeline.jsonl`);
+
+  const b = analytics.items.find(item => item.id === ID_B);
+  assert.deepEqual(b.counts, { plan: 0, review: 0, approval: 0, acceptance: 0, evidence: 0 });
+  assert.equal(b.eventCount, 1);
+  assert.equal(b.durationMs, 0);
+});
+
+test('aggregates totals as the exact sum of fixture events', t => {
+  const { root } = workspace(t);
+  const analytics = readAnalytics(root, { fleet: FLEET });
+  assert.equal(analytics.totals.events, 8);
+  assert.equal(analytics.totals.plan, 1);
+  assert.equal(analytics.totals.review, 2);
+  assert.equal(analytics.totals.approval, 1);
+  assert.equal(analytics.totals.acceptance, 1);
+  assert.equal(analytics.totals.evidence, 1);
+});
+
+test('carries the data-limitation block regardless of data', t => {
+  const { root } = workspace(t);
+  const analytics = readAnalytics(root, { fleet: null });
+  assert.equal(analytics.limitations, ANALYTICS_LIMITATIONS);
+  assert.ok(analytics.limitations.absent.some(line => /A-1 formal operational measurement/u.test(line)));
+  assert.match(analytics.limitations.rule, /Do not infer trends/u);
+});
+
+test('renders the analytics view with correct fixture counts, fleet, and limitations', async t => {
+  const { root } = workspace(t);
+  const server = startExplorer({ root, port: 0, fleetBuilder: () => FLEET });
+  t.after(() => server.close());
+  const { status, body } = await getPage(server, '/?view=analytics');
+  assert.equal(status, 200);
+  // Correct computed numbers appear; a fabricated higher count would break this.
+  assert.match(body, /2 work items · 8 recorded timeline events/u);
+  assert.match(body, /1 plan \/ 2 review \/ 1 approval events/u);
+  // Both fixture items and their source paths are shown.
+  assert.ok(body.includes(ID_A));
+  assert.ok(body.includes(ID_B));
+  assert.ok(body.includes(`.ecc-opl/work-items/${ID_A}/timeline.jsonl`));
+  // Fleet surfaces + statuses.
+  assert.ok(body.includes('global (~/.config/opencode)'));
+  assert.ok(body.includes('AGY cc-reminder (.agents)'));
+  assert.ok(body.includes('AGY rlogic-wms (.agents)'));
+  assert.ok(body.includes('operationally_verified'));
+  // Limitations live in the view itself.
+  assert.match(body, /Data limitations \(read this before interpreting any number\)/u);
+  assert.match(body, /Do not infer trends, projections, or cost/u);
+});
+
+test('does not write to .ecc-opl while building analytics', t => {
+  const { root } = workspace(t);
+  const before = snapshotTree(path.join(root, '.ecc-opl'));
+  readAnalytics(root, { fleet: FLEET });
+  const after = snapshotTree(path.join(root, '.ecc-opl'));
+  assert.equal(after, before);
+});
+
+function snapshotTree(dir) {
+  const crypto = require('node:crypto');
+  const files = [];
+  const walk = current => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push(full);
+    }
+  };
+  walk(dir);
+  files.sort();
+  const hash = crypto.createHash('sha256');
+  for (const file of files) {
+    hash.update(path.relative(dir, file));
+    hash.update(fs.readFileSync(file));
+  }
+  return hash.digest('hex');
+}

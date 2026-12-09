@@ -5,8 +5,9 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isAllowedHostHeader } = require('./lib/loopback-guard');
-const { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix } = require('./lib/workflow-explorer');
+const { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix, readAnalytics } = require('./lib/workflow-explorer');
 const { buildResumeBrief } = require('./lib/resume-brief');
+const { buildCapabilityReport } = require('./lib/doctor-capability');
 
 const HOST = '127.0.0.1';
 const HOSTNAMES = new Set([HOST]);
@@ -44,10 +45,78 @@ function receiptText(item) {
   return escape({ recorded: 'Receipt recorded', absent: 'No receipt recorded', unavailable: 'Receipt data unavailable' }[item.delivery]);
 }
 
+function formatDuration(ms) {
+  if (ms === null || ms === undefined) return 'Not recorded';
+  if (ms < 0) return 'Not recorded';
+  const minutes = Math.round(ms / 60000);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = ms / 3600000;
+  if (hours < 48) return `${hours.toFixed(1)} h`;
+  return `${(hours / 24).toFixed(1)} d`;
+}
+
+function analyticsPage(analytics) {
+  const { items, totals, fleet, limitations, issue } = analytics;
+  const statusCounts = {};
+  for (const item of items) {
+    const key = item.status || 'Not recorded';
+    statusCounts[key] = (statusCounts[key] || 0) + 1;
+  }
+  const statusSummary = Object.entries(statusCounts)
+    .sort((left, right) => right[1] - left[1])
+    .map(([key, count]) => `<span class="tag">${escape(key)} · ${count}</span>`).join(' ');
+
+  const rows = items.map(item => `<tr>
+    <th scope="row"><a href="${itemLink(item.id)}">${escape(item.title || item.id)}</a><small>${code(item.id)}</small></th>
+    <td>${escape(item.status || 'Not recorded')}</td>
+    <td>${escape(formatDuration(item.durationMs))}<small>${item.created ? `${code(item.sources.manifest)} · ${escape(item.created)} → ${escape(item.lastEvent || 'n/a')}` : ''}</small></td>
+    <td>${item.counts.plan} / ${item.counts.review} / ${item.counts.approval}</td>
+    <td>${item.counts.acceptance} / ${item.counts.evidence}</td>
+    <td>${item.eventCount}<small>${code(item.sources.timeline)}</small></td>
+  </tr>`).join('');
+
+  const fleetRows = fleet && Array.isArray(fleet.surfaces) && fleet.surfaces.length
+    ? fleet.surfaces.map(surface => `<tr>
+        <th scope="row">${escape(surface.surface)}<small>${escape(surface.root || '')}</small></th>
+        <td>${escape(surface.status)}</td></tr>`).join('')
+    : `<tr><td colspan="2">Fleet capability unavailable in this view${fleet && fleet.error ? ` · ${escape(fleet.error)}` : ''}.</td></tr>`;
+
+  const limitationList = list => `<ul>${list.map(entry => `<li>${escape(entry)}</li>`).join('')}</ul>`;
+
+  return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl · ANALYTICS</p>
+    <h1>Operational intelligence</h1>
+    <p>${totals.items} work items · ${totals.events} recorded timeline events ·
+    ${totals.plan} plan / ${totals.review} review / ${totals.approval} approval events ·
+    ${totals.acceptance} acceptance · ${totals.evidence} evidence. Computed only from the sources cited below.</p></section>
+    ${warnings(issue ? [issue] : [])}
+    <section class="notice" role="note">
+      <h2>Data limitations (read this before interpreting any number)</h2>
+      <p><strong>Data present:</strong></p>${limitationList(limitations.present)}
+      <p><strong>Data absent:</strong></p>${limitationList(limitations.absent)}
+      <p><strong>Rule:</strong> ${escape(limitations.rule)}</p>
+    </section>
+    <section>
+      <h2>Work items (status · recorded duration · plan/review/approval · acceptance/evidence · events)</h2>
+      <p>${statusSummary}</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Work-item analytics table">
+      <table><thead><tr><th scope="col">Work item</th><th scope="col">Status</th>
+      <th scope="col">Recorded span</th><th scope="col">Plan / review / approval</th>
+      <th scope="col">Acceptance / evidence</th><th scope="col">Events</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6">No work items available under <code>.ecc-opl/work-items/</code>.</td></tr>'}</tbody></table></div>
+    </section>
+    <section>
+      <h2>Fleet capability per surface</h2>
+      <p>Source: ${code((fleet && fleet.source) || 'scripts/lib/doctor-capability.js buildCapabilityReport')} · status is the highest proven tier.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Fleet capability table">
+      <table><thead><tr><th scope="col">Surface</th><th scope="col">Capability status</th></tr></thead>
+      <tbody>${fleetRows}</tbody></table></div>
+    </section>`;
+}
+
 function indexPage({ items, issue }) {
   return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl</p><h1>Work items</h1>
     <p>${items.length} items · Select an item to inspect its recorded history.
-    <a href="/?view=traceability">Traceability matrix →</a> <a href="/?view=decisions">Owner decisions →</a></p></section>
+    <a href="/?view=analytics">Operational intelligence →</a> <a href="/?view=traceability">Traceability matrix →</a> <a href="/?view=decisions">Owner decisions →</a></p></section>
     ${warnings(issue ? [issue] : [])}${items.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Work items table">
     <table><thead><tr><th scope="col">Work item</th><th scope="col">Lifecycle</th><th scope="col">Acceptance / verification</th>
     <th scope="col">Delivery</th></tr></thead><tbody>${items.map(item => `<tr>
@@ -241,7 +310,30 @@ function replayPage(item) {
     </script>`;
 }
 
-function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
+/**
+ * Build the fleet component for the analytics view from the live capability
+ * report. Lands only the three work-item-helper surfaces and their proven
+ * status, with the source module named. Degrades to an error marker (never a
+ * fabricated status) if the report cannot be built.
+ */
+function buildFleet(root) {
+  try {
+    const report = buildCapabilityReport({ repoRoot: root, projectRoot: root });
+    const capability = (report.capabilities || []).find(entry => entry.id === 'work-item-delivery');
+    return {
+      source: 'scripts/lib/doctor-capability.js · buildCapabilityReport (work-item-delivery)',
+      surfaces: ((capability && capability.surfaces) || []).map(surface => ({
+        surface: surface.surface,
+        root: surface.root,
+        status: surface.status,
+      })),
+    };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
+function startExplorer({ root = process.cwd(), port = 3468, fleetBuilder = buildFleet } = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid local port');
   root = fs.realpathSync(root);
   const server = http.createServer((req, res) => {
@@ -273,6 +365,9 @@ function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
       }
       if (url.searchParams.get('view') === 'decisions') {
         return send(200, page(decisionsPage(readOwnerDecisions(root))));
+      }
+      if (url.searchParams.get('view') === 'analytics') {
+        return send(200, page(analyticsPage(readAnalytics(root, { fleet: fleetBuilder(root) }))));
       }
       if (!url.searchParams.has('item')) return send(200, page(indexPage(readItems(root))));
       const item = readItem(root, url.searchParams.get('item'));

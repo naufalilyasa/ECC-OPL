@@ -594,4 +594,89 @@ function readTraceabilityMatrix(root) {
   return { items: matrix, issue };
 }
 
-module.exports = { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix, parsePlanRequirements, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };
+// --- Operational Intelligence (Ronde J, WI-20261210-011) ---
+//
+// Efficiency analytics computed ONLY from data that already exists:
+//   - work-item manifests + recorded timeline events under .ecc-opl/work-items/
+//     (this repository only),
+//   - the doctor capability fleet for the three surfaces, injected by the caller
+//     (Explorer builds it live from scripts/lib/doctor-capability.js).
+//
+// Read-only: it never writes a manifest/timeline/progress/acceptance file. Every
+// number carries the source path it was derived from. It never invents trends,
+// projections, or cost — the limitation block travels with the data.
+const ANALYTICS_ARTIFACTS = Object.freeze(['plan', 'review', 'approval', 'acceptance', 'evidence']);
+const ANALYTICS_LIMITATIONS = Object.freeze({
+  present: [
+    'Work-item manifests and recorded timeline events under .ecc-opl/work-items/ (this repository only).',
+    'Doctor capability status for the 3 surfaces (global, AGY cc-reminder, AGY rlogic-wms), read live from scripts/lib/doctor-capability.js.',
+  ],
+  absent: [
+    'A-1 formal operational measurement (begins 16 Dec 2026) — not yet recorded.',
+    'Inter-period trends (efficiency up/down) — no comparable prior period exists in this data.',
+    'Cost or token usage per round — not recorded in any allowed source.',
+    'Wall-clock duration beyond the span between recorded event timestamps (idle gaps are unknown).',
+    'Complete event history for every item — some items record only manifest creation, so their plan/review/approval counts are 0 by absence of records, not proof none happened.',
+  ],
+  rule: 'Do not infer trends, projections, or cost from data this view does not contain.',
+});
+
+function parseTimestamp(value) {
+  if (!text(value)) return null;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function summarizeAnalyticsItem(root, id) {
+  const prefix = `${ITEMS}/${id}`;
+  const issues = [];
+  const manifest = readScopedRecord(root, `${prefix}/manifest.json`, id, 'id', issues, false) || {};
+  const events = readEvents(root, `${prefix}/timeline.jsonl`, issues).map(({ data }) => data);
+  const stamps = events.map(event => parseTimestamp(event.ts)).filter(value => value !== null);
+  const createdTs = parseTimestamp(manifest.created) ?? (stamps.length ? Math.min(...stamps) : null);
+  const lastTs = stamps.length ? Math.max(...stamps) : createdTs;
+  const counts = {};
+  for (const name of ANALYTICS_ARTIFACTS) counts[name] = 0;
+  for (const event of events) if (Object.prototype.hasOwnProperty.call(counts, event.artifact)) counts[event.artifact] += 1;
+  return {
+    id,
+    title: text(manifest.title) || text(manifest.slug) || id,
+    status: text(manifest.status) || null,
+    created: createdTs !== null ? new Date(createdTs).toISOString() : null,
+    lastEvent: lastTs !== null ? new Date(lastTs).toISOString() : null,
+    durationMs: createdTs !== null && lastTs !== null ? lastTs - createdTs : null,
+    eventCount: events.length,
+    counts,
+    sources: { manifest: `${prefix}/manifest.json`, timeline: `${prefix}/timeline.jsonl` },
+    issues,
+  };
+}
+
+/**
+ * Build the operational-intelligence view for `.ecc-opl/work-items/`.
+ * `fleet` is injected by the caller (`{ source, surfaces: [{ surface, root, status }] }`)
+ * so this function stays testable with a fixture fleet and never reaches outside the
+ * repo for its data. Read-only.
+ */
+function readAnalytics(root, { fleet = null } = {}) {
+  root = fs.realpathSync(root);
+  const { items: bases, issue } = readItems(root);
+  const items = bases.map(base => summarizeAnalyticsItem(root, base.id))
+    .sort((left, right) => right.id.localeCompare(left.id));
+  const totals = { items: items.length, events: 0 };
+  for (const name of ANALYTICS_ARTIFACTS) totals[name] = 0;
+  for (const item of items) {
+    totals.events += item.eventCount;
+    for (const name of ANALYTICS_ARTIFACTS) totals[name] += item.counts[name];
+  }
+  return {
+    items,
+    totals,
+    fleet: fleet || null,
+    limitations: ANALYTICS_LIMITATIONS,
+    issue,
+    sources: { items: `${ITEMS}/*/manifest.json`, timeline: `${ITEMS}/*/timeline.jsonl` },
+  };
+}
+
+module.exports = { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix, readAnalytics, ANALYTICS_LIMITATIONS, parsePlanRequirements, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };
