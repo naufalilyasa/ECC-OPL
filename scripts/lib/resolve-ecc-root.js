@@ -206,9 +206,91 @@ function buildInlineResolve(options = {}) {
 
 const INLINE_RESOLVE = buildInlineResolve();
 
+// The command loader only locates this module. Capability selection stays here.
+// The explicit runtime token is rewritten by the Antigravity installer, not
+// inferred from the routing configuration or from a different installed host.
+const COMMAND_RESOLVER_PATH = 'scripts/lib/resolve-ecc-root.js';
+const COMMAND_PATHS = {
+  'scripts/e2e-registry.mjs': { checkout: '.opencode/scripts/e2e-registry.mjs' },
+  'resources/e2e-journey-mapper.md': { checkout: '.opencode/resources/e2e-journey-mapper.md', agy: 'ecc-opl/e2e/e2e-journey-mapper.md' },
+  'scripts/refactor-clean-evidence.cjs': { checkout: '.opencode/scripts/refactor-clean-evidence.cjs' },
+  'skills/frontend-design-direction/scripts/check-evidence.js': { agy: 'skills/opl-frontend-design-direction/scripts/check-evidence.js' },
+  'skills/humanizer-lint/scripts/analyze.mjs': { agy: 'skills/opl-humanizer-lint/scripts/analyze.mjs' },
+};
+
+function isCommandCapability(value) {
+  return typeof value === 'string' && /^(scripts|skills|resources)\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(?:js|cjs|mjs|md)$/.test(value);
+}
+
+// Self-contained because prompt-side Node has not loaded the module yet. Use
+// the same normalized locations after loading, without repeating precedence.
+function commandLocations(e, home, p) {
+  const dir = value => {
+    const s = (value || '').trim();
+    return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s);
+  };
+  return {
+    plugin: dir(e.CLAUDE_PLUGIN_ROOT),
+    explicit: dir(e.ECC_COMMAND_ROOT),
+    global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'),
+    claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'),
+    agy: p.resolve('.agents'),
+  };
+}
+
+function containedCommandFile(root, relative, f, p) {
+  const file = p.join(root, relative);
+  if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null;
+  const resolved = f.realpathSync(file);
+  const offset = p.relative(f.realpathSync(root), resolved);
+  return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null;
+}
+
+function commandCandidates(roots, runtime, p) {
+  if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]];
+  if (roots.explicit) {
+    const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout';
+    return [[kind, roots.explicit]];
+  }
+  if (runtime === 'antigravity-cli') return [['agy', roots.agy]];
+  return [['global', roots.global], ['claude', roots.claude]];
+}
+
+function resolveCommandCapability(capability, runtime, root, kind) {
+  if (!isCommandCapability(capability)) throw new Error('Invalid ECC command capability');
+  if (runtime !== 'opencode' && runtime !== 'antigravity-cli') throw new Error('Invalid ECC command runtime');
+  if (!path.isAbsolute(root) || !['agy', 'checkout', 'global', 'claude', 'plugin'].includes(kind)) {
+    throw new Error('Invalid ECC command origin');
+  }
+  const variant = COMMAND_PATHS[capability] || {};
+  for (const relative of new Set([variant[kind], capability].filter(Boolean))) {
+    const file = containedCommandFile(root, relative, fs, path);
+    if (file) return file;
+  }
+  return null;
+}
+
+function buildCommandDiscovery(variable, capability, runtime = 'opencode') {
+  if (!/^[A-Z][A-Z0-9_]*$/.test(variable) || !isCommandCapability(capability)
+      || !['opencode', 'antigravity-cli'].includes(runtime)) {
+    throw new Error('Invalid ECC command discovery marker');
+  }
+  const inline = fn => fn.toString().replace(/\s+/g, ' ');
+  const loader = `const p=require('path'),f=require('fs'),a=process.argv,r=(${inline(commandLocations)})(process.env,require('os').homedir(),p),file=${inline(containedCommandFile)};for(const [kind,root] of (${inline(commandCandidates)})(r,a[2],p)){const m=file(root,'${COMMAND_RESOLVER_PATH}',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}`;
+  return `${variable}=$(node -e "${loader}" -- ecc-command ${runtime} ${capability})`;
+}
+
+function projectCommandDiscoveryForAntigravity(text) {
+  return text.replace(/(^[ \t]*# ecc-discovery: [^\n]+\n[ \t]*[^\n]+" -- ecc-command )opencode /gm,
+    '$1antigravity-cli ');
+}
+
 module.exports = {
   resolveEccRoot,
   normalizePluginRootForPlatform,
   INLINE_RESOLVE,
   buildInlineResolve,
+  resolveCommandCapability,
+  buildCommandDiscovery,
+  projectCommandDiscoveryForAntigravity,
 };

@@ -22,7 +22,7 @@ report. Never hand-edit source.
   `git_mode=NOT_INSPECTED`, `index_provenance=UNKNOWN`; no Git write, commit, stash, reset, checkout
   or deployment.
 - The installed ECC-managed `refactor-clean-evidence.cjs` is the single guarded write channel.
-  Supported invocation: `node <installed helper> apply-module <private-scratch/request.json>`. Raw CLI
+  Supported invocation: `node "$EVIDENCE" apply-module <private-scratch/request.json>` after resolving `$EVIDENCE` below. Raw CLI
   `apply` stays deliberately blocked. No inline interpreter, no unscoped native edit/write/shell, no
   caller-supplied authorization boolean.
 - `makePlan()` freezes one immutable plan (schema `v1.3`): canonical root, explicit scope, immutable
@@ -105,16 +105,22 @@ or a stale fingerprint yields `APPLIED_PENDING_TESTS`, never `PASS_COMPLETE`. Pr
 
 ## Artifact destination and evidence
 
-The approved artifact directory is the bound work item's `review/` directory when `.ecc-opl/active`
-names one: `.ecc-opl/work-items/<ITEM>/review/refactor-<pass>-run<N>.{md,json,diff,sha256}`. Resolve
-the item with `node <work-item helper> resolve` (multi-root probe: `$CLAUDE_PLUGIN_ROOT`,
-`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`, `./.agents`, `.`,
-`${CLAUDE_CONFIG_DIR:-$HOME/.claude}`), then record each artifact with the resolved ID passed
-explicitly:
+Resolve the guarded helper before any approved apply; report the capability unavailable if it is missing.
 
 ```bash
-node <work-item helper> append --id <ITEM> --workflow refactor-clean --artifact <name> --path <file>
+# ecc-discovery: EVIDENCE scripts/refactor-clean-evidence.cjs
+EVIDENCE=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/refactor-clean-evidence.cjs)
 ```
+
+The approved artifact directory is the bound work item's `review/` directory when `.ecc-opl/active`
+names one: `.ecc-opl/work-items/<ITEM>/review/refactor-<pass>-run<N>.{md,json,diff,sha256}`.
+
+```bash
+# ecc-discovery: WI scripts/lib/work-item/work-item.js
+WI=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/work-item/work-item.js)
+```
+
+Resolve the item with `node "$WI" resolve`, then `node "$WI" append --id <ITEM> --workflow refactor-clean --artifact <name> --path <file>` per artifact.
 
 Passing `--id <ITEM>` explicitly is required — an omitted `--id` routes through the active pointer and
 can be retargeted by a stale or concurrent pointer. No bound item, `--standalone`, or

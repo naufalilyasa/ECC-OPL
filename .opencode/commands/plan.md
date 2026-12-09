@@ -21,12 +21,8 @@ owner-directed `reopen --id <id>` is required. For substantial work the default 
 bounded, read-only workspace view; use `summary --id <id>` for the chosen item.
 
 ```bash
-WI=""
-for R in "$CLAUDE_PLUGIN_ROOT" \
-         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
-         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
-  [ -n "$R" ] && [ -f "$R/scripts/lib/work-item/work-item.js" ] && { WI="$R/scripts/lib/work-item/work-item.js"; break; }
-done
+# ecc-discovery: WI scripts/lib/work-item/work-item.js
+WI=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/work-item/work-item.js)
 # TASK_SLUG is this task's identity, not the last active pointer.
 TASK_SLUG="<kebab-slug-of-this-task>"
 if [ -z "$WI" ]; then echo "work-item helper not found — running standalone (legacy paths)"; MODE=standalone
@@ -52,7 +48,9 @@ Write `.opencode/workflows/active.json` so the approval gate survives context
 compression and `/aside`:
 
 ```bash
-node <managed-scripts>/lib/workflow-state.js < <coordinator-input.json>
+# ecc-discovery: STATE scripts/lib/workflow-state.js
+STATE=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/workflow-state.js)
+node "$STATE" < <coordinator-input.json>
 ```
 
 While `phase` is `awaiting-approval`, the `workflow-gate` plugin cooperatively blocks
@@ -78,12 +76,8 @@ Gather the working context from the active session:
 Resolve the managed root, then the route for the `planner` role before dispatching:
 
 ```bash
-AR=""
-for R in "$CLAUDE_PLUGIN_ROOT" \
-         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
-         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
-  [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
-done
+# ecc-discovery: AR scripts/agent-routing/workflow-bridge.js
+AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/agent-routing/workflow-bridge.js)
 node "$AR" resolve --command plan --role planner --current-runtime <runtime> --repository "$PWD" --json
 ```
 
@@ -145,14 +139,7 @@ Once the `planner` subagent returns:
     Resolve the managed root and the bridge once, then use the one executable procedure below. Do
     not restate the R4 transport rules here.
 
-    ```bash
-    AR=""
-    for R in "$CLAUDE_PLUGIN_ROOT" \
-             "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
-             "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
-      [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
-    done
-    ```
+    Reuse `$AR` from routing above.
 
     Set `--current-runtime` to the runtime this command is executing in: `opencode` for OpenCode,
     `antigravity-cli` for Antigravity CLI. Use one run id for the whole attempt.
@@ -282,7 +269,15 @@ Once the `planner` subagent returns:
 4. Do NOT write a confirmation evidence file before the owner's message. After the owner sends the
    exact token, create the confirmation evidence file from that native message (`record_type`,
    `status`, `approved_plan_sha256`, optional `approved_at` equal to the native message time) and
-   invoke `node <managed-scripts>/lib/approval-handoff.js` with the JSON handoff on stdin. Supply
+   resolve the approval helper and pass the JSON handoff on stdin:
+
+   ```bash
+   # ecc-discovery: HANDOFF scripts/lib/approval-handoff.js
+   HANDOFF=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/approval-handoff.js)
+   node "$HANDOFF" < handoff.json
+   ```
+
+   Supply
    `root`, bound `item` (omit for unbound), `plan`, `sha`, `revision`, `scope`, `conversationId`
    (the actual native session id, for example `$OPENCODE_SESSION_ID`), independent `review`
    (`verdict`, `blockers_open`, `reviewed_plan_sha256`, `evidence_ref`, `evidence_sha256`) and

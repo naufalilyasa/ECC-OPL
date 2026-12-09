@@ -103,14 +103,11 @@ verification. Do not rerun expensive workflows when valid recent evidence covers
 
 ## 4. Binding (work-item persistence)
 
-Resolve the helper across `$CLAUDE_PLUGIN_ROOT`,
-`${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}`,
-`./.opencode`, `./.agents`, `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}` — checking each root for
-`scripts/lib/work-item/work-item.js`. A project-local `.opencode` install and a configured runtime
-directory are first-class roots, not afterthoughts; do not assume the repository root or the global
-configuration always exists.
+Resolve the work-item helper from the selected ECC installation before deciding the binding mode.
 
 ```bash
+# ecc-discovery: WI scripts/lib/work-item/work-item.js
+WI=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/work-item/work-item.js)
 # EXPLICIT_ID comes from the parsed --work-item <id> argument; TASK_SLUG from the objective.
 # TASK_SLUG is this task's identity, not the last active pointer.
 # Work-item ids have the form WI-YYYYMMDD-NNN-<slug>; anything else (including a

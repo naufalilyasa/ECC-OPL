@@ -31,15 +31,15 @@ Every `docs/design/...` path below and in the skill resolves against `DESIGN_ROO
 ```bash
 # Bound by default: bind this task's identity, then design inside its item.
 # TASK_SLUG is what this run is about, not the last active pointer.
-ITEM=$(node <helper> bind --slug "<kebab-slug-of-this-task>") || exit 1
+# ecc-discovery: WI scripts/lib/work-item/work-item.js
+WI=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/work-item/work-item.js)
+ITEM=$(node "$WI" bind --slug "<kebab-slug-of-this-task>") || exit 1
 DESIGN_ROOT=".ecc-opl/work-items/$ITEM/design"
 # legacy paths only under --standalone or ECC_OPL_STANDALONE=1:
 #   DESIGN_ROOT="docs/design"
 ```
 
-Resolve the helper (`scripts/lib/work-item/work-item.js`) at `$CLAUDE_PLUGIN_ROOT`,
-`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}`, `./.agents`, `.`,
-`${CLAUDE_CONFIG_DIR:-$HOME/.claude}`. A missing helper still means standalone, so an
+A missing helper still means standalone, so an
 uninstalled project is never blocked — but a missing pointer is not an opt-out. `bind` refuses a
 `closed` or `deferred` exact match; resume it only through the explicit owner-directed
 `reopen --id <id>`, never by retrying bind.
@@ -51,7 +51,7 @@ host-owned in `~/.claude/plan-canvas*/` (never moved); a bound run also writes
 not a gate.
 
 On completion of a bound build (pass, fail, or blocked), append exactly one event with the same explicit identity:
-`node <helper> append --id "$ITEM" --workflow design-build --artifact design --path <repository-relative design artifact> --run <run-id> --outcome <pass|fail|blocked>`. Standalone mode
+`node "$WI" append --id "$ITEM" --workflow design-build --artifact design --path <repository-relative design artifact> --run <run-id> --outcome <pass|fail|blocked>`. Standalone mode
 (`--standalone` or `ECC_OPL_STANDALONE=1`) writes no timeline event. The append records the result;
 it does not approve a section or gate the build.
 
@@ -65,7 +65,9 @@ Compose) and by running the discovery profile. Discovery decides the **preview
 mode**, and the mode decides the whole section loop:
 
 ```bash
-node ./scripts/design-build-v2/detect-project.mjs <project-root>
+# ecc-discovery: DETECT scripts/design-build-v2/detect-project.mjs
+DETECT=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/design-build-v2/detect-project.mjs)
+node "$DETECT" <project-root>
 ```
 
 `previewMode: "framework-native"` means the section is a real project component
@@ -115,10 +117,12 @@ orderings are binding; the skill explains why.
 The `ecc-plan-canvas` binary is **not on PATH**. Use the script directly:
 
 ```bash
-node ~/ECC/scripts/plan-canvas.js open docs/design/sections/<NN>-<slug>.html
-node ~/ECC/scripts/plan-canvas.js await docs/design/sections/<NN>-<slug>.html
-node ~/ECC/scripts/plan-canvas.js await <file> --reply "..."
-node ~/ECC/scripts/plan-canvas.js end <file>
+# ecc-discovery: CANVAS scripts/plan-canvas.js
+CANVAS=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/plan-canvas.js)
+node "$CANVAS" open docs/design/sections/<NN>-<slug>.html
+node "$CANVAS" await docs/design/sections/<NN>-<slug>.html
+node "$CANVAS" await <file> --reply "..."
+node "$CANVAS" end <file>
 ```
 
 The first two forms are the **legacy / standalone-html** path: the artifact file is
@@ -132,7 +136,7 @@ framework-native section.
 **Native mode** previews the live component instead of an HTML file:
 
 ```bash
-node ~/ECC/scripts/plan-canvas.js open <section-path> \
+node "$CANVAS" open <section-path> \
   --preview-url http://127.0.0.1:<dev-port>/<route> \
   --preview-mode framework-native \
   --section <NN>-<slug> --revision <rN> \
@@ -165,7 +169,7 @@ visual inputs. Pass them through unchanged.
 The Canvas serves a wrapper that frames the project dev server. The preview URL is
 stored only for `framework-native`; `standalone-html` never stores one. In-frame
 annotation in native mode needs the canvas dev-server adapter (Vite plugin
-`planCanvasAnnotations()`, or `node scripts/plan-canvas.js vendor <app-dir>` plus the
+`planCanvasAnnotations()`, or `node "$CANVAS" vendor <app-dir>` plus the
 `vendor.ecc-plan-canvas.sdk` Blade include for Laravel/Inertia), added
 temporarily and reported; without it the toggle stays disabled and feedback is chat
 + verdict. If the dev server is down, report the real error — do not produce an HTML
@@ -213,8 +217,8 @@ Section completion is NOT a helper test. Use the portable entrypoint
 or repository path, no hardcoded developer paths):
 
 ```bash
-GATE="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/scripts/design-build-v2/section-gate.mjs"
-[ -f "$GATE" ] || GATE="./scripts/design-build-v2/section-gate.mjs"
+# ecc-discovery: GATE scripts/design-build-v2/section-gate.mjs
+GATE=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/design-build-v2/section-gate.mjs)
 node "$GATE" <request.json>
 ```
 
@@ -315,9 +319,9 @@ Resolve `frontend-design-direction` from the installed skill and run its bundled
 checker against a **local** JSON report built from real observations:
 
 ```bash
-FD="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/skills/frontend-design-direction"
-[ -f "$FD/scripts/check-evidence.js" ] || FD="./skills/frontend-design-direction"
-node "$FD/scripts/check-evidence.js" <local-report.json>
+# ecc-discovery: FINISH skills/frontend-design-direction/scripts/check-evidence.js
+FINISH=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode skills/frontend-design-direction/scripts/check-evidence.js)
+node "$FINISH" <local-report.json>
 ```
 
 The report schema is `contract`, `targetViewports`, `accessibility`,

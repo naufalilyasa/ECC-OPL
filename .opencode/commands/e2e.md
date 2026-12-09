@@ -66,12 +66,13 @@ Only `map`, `run` and `full` may ever propose a registry change, and only inside
 
 All registry work in this command goes through the repository-local registry tool, invoked with a
 request JSON file in private scratch (never an inline interpreter). It reuses the validated M3/M5/M6
-logic; it does not duplicate a state enum, field validator or path checker. Resolve the tool by
-search order — try `.agents/scripts/e2e-registry.mjs` (AGY projection) first, then
-`.opencode/scripts/e2e-registry.mjs` (OpenCode layout); the same search order applies to the mapper
-resource in §5 (`.agents/ecc-opl/e2e/e2e-journey-mapper.md`, then
-`.opencode/resources/e2e-journey-mapper.md`). In the table below, `<registry-tool>` is the resolved
-path.
+logic; it does not duplicate a state enum, field validator or path checker. In the table below,
+`<registry-tool>` is `$REGISTRY`. Report the capability unavailable if it cannot be resolved.
+
+```bash
+# ecc-discovery: REGISTRY scripts/e2e-registry.mjs
+REGISTRY=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/e2e-registry.mjs)
+```
 
 | Operation | Responsibility | Invocation |
 |---|---|---|
@@ -139,12 +140,8 @@ and report the gap. Nothing is executed from an unverified path.
 Resolve the managed root, then the route for `e2e-runner`:
 
 ```bash
-AR=""
-for R in "$CLAUDE_PLUGIN_ROOT" \
-         "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
-         "./.agents" "." "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; do
-  [ -n "$R" ] && [ -f "$R/scripts/agent-routing/workflow-bridge.js" ] && { AR="$R/scripts/agent-routing/workflow-bridge.js"; break; }
-done
+# ecc-discovery: AR scripts/agent-routing/workflow-bridge.js
+AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/agent-routing/workflow-bridge.js)
 node "$AR" resolve --command e2e --role e2e-runner --current-runtime <runtime> --repository "$PWD" --json
 ```
 
@@ -231,10 +228,12 @@ When neither `--standalone` nor `ECC_OPL_STANDALONE=1` is set, run evidence is b
 with an **explicit identity** — the `.ecc-opl/active` pointer is a discovery hint, never the
 identity (E2E-02: an append without `--id` lands the event in whichever item the pointer names):
 
-1. Resolve the helper across `$CLAUDE_PLUGIN_ROOT`,
-   `${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}`,
-   `./.opencode`, `./.agents`, `.`, `${CLAUDE_CONFIG_DIR:-$HOME/.claude}` — a project-local
-   `.opencode` install and a configured runtime directory are first-class roots.
+1. Resolve the work-item helper:
+
+   ```bash
+   # ecc-discovery: WI scripts/lib/work-item/work-item.js
+   WI=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/work-item/work-item.js)
+   ```
 2. Resolve identity **before any artifact operation**: `bind --id <ITEM>` when the relevant work
    item is known (explicit `--work-item <id>` argument or the session's registered item), else
    `bind --slug <kebab-slug-of-the-flow>`. The helper itself refuses a `closed` or `deferred` item
@@ -246,7 +245,7 @@ identity (E2E-02: an append without `--id` lands the event in whichever item the
    precise blocker — it never silently degrades into standalone success.
 5. On completion of a bound `run` or `full` (pass, fail, or blocked), append exactly one completion
    event with the same explicit identity:
-   `node <helper> append --id "$ITEM" --workflow e2e --artifact evidence --path <repository-relative evidence path> --run <RUN-ID> --outcome <pass|fail|blocked> [--evidence <path>]`.
+   `node "$WI" append --id "$ITEM" --workflow e2e --artifact evidence --path <repository-relative evidence path> --run <RUN-ID> --outcome <pass|fail|blocked> [--evidence <path>]`.
    Read-only modes (`map`, `status`, `help`), `--standalone` and ad-hoc runs without a binding write
    no timeline event. A missing append is a recording gap, not a successful run.
 6. The `e2e-runner` child authors and runs tests within its authorized scope and reports evidence and
@@ -291,9 +290,14 @@ nothing reports that fact.
 
 ## 5. `map` — discovery and proposal only
 
-Run the detector procedure in the **internal reusable resource** — resolve it by search order:
-`.agents/ecc-opl/e2e/e2e-journey-mapper.md` (AGY projection) first, then
-`.opencode/resources/e2e-journey-mapper.md` (OpenCode layout) — Steps 1–3 of that resource are the
+Resolve the **internal reusable resource** for this install:
+
+```bash
+# ecc-discovery: MAPPER resources/e2e-journey-mapper.md
+MAPPER=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode resources/e2e-journey-mapper.md)
+```
+
+Steps 1–3 of `$MAPPER` are the
 single source of detector truth, independent of any legacy public command. Do not read a legacy
 `.opencode/commands/e2e-map.md` at runtime; that surface is retired. Then apply the V2 correction overlay:
 

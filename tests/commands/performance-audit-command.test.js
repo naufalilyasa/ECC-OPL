@@ -190,15 +190,15 @@ test('command declares the five modes', () => {
 
 // Scenario M: no repo-absolute paths, portable binding probe.
 test('command carries the portable work-item probe instead of an absolute path', () => {
-  assert.ok(command.includes('$CLAUDE_PLUGIN_ROOT'), 'binding probe missing');
-  assert.ok(command.includes('${OPENCODE_CONFIG_DIR'), 'binding probe fallback missing');
+  const { buildCommandDiscovery } = require('../../scripts/lib/resolve-ecc-root');
+  assert.ok(command.includes(buildCommandDiscovery('WI', 'scripts/lib/work-item/work-item.js')), 'canonical discovery missing');
   assert.ok(!command.includes('/Users/'), 'absolute home path must not appear');
 });
 
 // PA-P3: binding must resolve a project-local install and must never turn a requested
 // work-item operation into a silent standalone success.
 function runBindingProbe(cwd, extraEnv) {
-  const block = command.match(/WI=""\n[\s\S]*?\[ "\$MODE" = "bound" \][^\n]*\n/);
+  const block = command.match(/# ecc-discovery: WI [^\n]+\n[\s\S]*?\[ "\$MODE" = "bound" \][^\n]*\n/);
   assert.ok(block, 'binding block not found in command');
   const script = `${block[0]}echo "MODE=\${MODE} WI=[\${WI}] ITEM=[\${ITEM}]"\n`;
   return execFileSync('bash', ['-c', script], {
@@ -214,6 +214,7 @@ function makeWorkspace(helperRoots) {
     const dir = path.join(tmp, rel, 'scripts', 'lib', 'work-item');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'work-item.js'), '');
+    fs.copyFileSync(path.join(repoRoot, 'scripts/lib/resolve-ecc-root.js'), path.join(dir, '../resolve-ecc-root.js'));
   }
   return tmp;
 }
@@ -221,7 +222,7 @@ function makeWorkspace(helperRoots) {
 test('binding probe resolves a project-local .opencode helper', () => {
   const tmp = makeWorkspace(['.opencode']);
   try {
-    const out = runBindingProbe(tmp, {});
+    const out = runBindingProbe(tmp, { ECC_COMMAND_ROOT: path.join(tmp, '.opencode') });
     assert.ok(out.includes('MODE=bound'), `expected bound, got: ${out.trim()}`);
     assert.ok(out.includes('.opencode/scripts/lib/work-item/work-item.js'),
       `project-local .opencode helper was not resolved: ${out.trim()}`);
@@ -230,12 +231,12 @@ test('binding probe resolves a project-local .opencode helper', () => {
   }
 });
 
-test('project-local .opencode wins over the generic working directory', () => {
+test('explicit project-local .opencode wins over the generic working directory', () => {
   const tmp = makeWorkspace(['.opencode', '.']);
   try {
-    const out = runBindingProbe(tmp, {});
-    assert.ok(out.includes('./.opencode/scripts/lib/work-item/work-item.js'),
-      `expected ./.opencode to win over ./, got: ${out.trim()}`);
+    const out = runBindingProbe(tmp, { ECC_COMMAND_ROOT: path.join(tmp, '.opencode') });
+    assert.ok(out.includes('/.opencode/scripts/lib/work-item/work-item.js'),
+      `expected .opencode to win over cwd, got: ${out.trim()}`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -274,7 +275,7 @@ test('missing helper with a requested work item is unavailable, never standalone
 test('explicit opt-out still wins over a present helper', () => {
   const tmp = makeWorkspace(['.opencode']);
   try {
-    const out = runBindingProbe(tmp, { ECC_OPL_STANDALONE: '1' });
+    const out = runBindingProbe(tmp, { ECC_OPL_STANDALONE: '1', ECC_COMMAND_ROOT: path.join(tmp, '.opencode') });
     assert.ok(out.includes('MODE=standalone'),
       `ECC_OPL_STANDALONE must force standalone: ${out.trim()}`);
   } finally {

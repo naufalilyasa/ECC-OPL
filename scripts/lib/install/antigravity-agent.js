@@ -2,6 +2,7 @@
 
 const path = require('path');
 const { normalizeAgentTools } = require('../agent-tools');
+const { projectCommandDiscoveryForAntigravity } = require('../resolve-ecc-root');
 
 const TOOL_NAMES = Object.freeze({
   Read: 'view_file',
@@ -259,7 +260,7 @@ function adaptAntigravityCommandToSkill(source, destinationPath) {
   // `mkdir -p .opencode/workflows` without a trailing `/active.json`, so a
   // filename-only rewrite leaves the script creating the old dir and then
   // failing ENOENT on the new one.
-  const projectedBody = body
+  const projectedBody = projectCommandDiscoveryForAntigravity(body)
     .replace(/\.opencode\/workflows(\/active\.json)?/g, '.agents/ecc-opl/workflows$1')
     .replace(/\.opencode\/markers(\/)?/g, '.agents/ecc-opl/markers$1');
   // Belt and braces: no projected workflow may retain a literal OpenCode state
@@ -315,7 +316,7 @@ function adaptAntigravityPromptToAgent(source, destinationPath) {
  * mutate. Fails closed if any literal OpenCode state path survives.
  */
 function rewriteAntigravityStatePaths(source, destinationPath) {
-  const rewritten = String(source)
+  const rewritten = projectCommandDiscoveryForAntigravity(String(source))
     .replace(/\.opencode\/workflows(\/active\.json)?/g, '.agents/ecc-opl/workflows$1')
     .replace(/\.opencode\/markers(\/)?/g, '.agents/ecc-opl/markers$1')
     .replace(/\.opencode\/plans\//g, '.agents/ecc-opl/plans/');
