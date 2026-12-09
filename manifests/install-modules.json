@@ -1138,6 +1138,8 @@
         "scripts/lib/state-store/package.json",
         "scripts/lib/work-item/work-item.js",
         "scripts/lib/work-item/acceptance.js",
+        "scripts/lib/work-item/delivery.js",
+        "scripts/lib/work-item/delivery-verify.js",
         "scripts/lib/work-item/package.json"
       ],
       "targets": [
