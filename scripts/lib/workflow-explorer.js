@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ITEMS = '.ecc-opl/work-items';
+const { parsePlanRequirements, requirementDigest } = require('./work-item/work-item');
+
 const ITEM_ID = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
 const DIGEST = /^[a-f0-9]{64}$/i;
 const PREVIEW_EXTENSIONS = new Set(['.md', '.txt', '.json', '.jsonl', '.log']);
@@ -412,4 +414,184 @@ function readOwnerDecisions(root) {
   };
 }
 
-module.exports = { readItems, readItem, readOwnerDecisions, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };
+// --- Requirement Traceability Matrix (Ronde E, WI-20261210-005) ---
+//
+// Per work item, a matrix requirement <-> test <-> evidence <-> verificationStatus
+// built ONLY from data recorded in the item's own `.ecc-opl` files. Read-only.
+//
+// Linking rules (documented in the final report) — a relationship is shown ONLY
+// when a recorded field explicitly binds it; anything else is an honest, labelled
+// gap. No name-similarity guessing, no invented links.
+//
+//   requirement — an acceptance event that records `requirement_id` (the P2
+//     identity shape), OR a requirement parsed from a recorded plan/PRD markdown
+//     file that is present on disk. A plan referenced only by a gone file is
+//     reported as `no requirement file on disk`, not parsed from a guess.
+//   test        — the acceptance event's recorded `test_sha256` (and/or test path).
+//   evidence    — the file path recorded on the acceptance/verification event.
+//   verificationStatus — the P2 value recorded for the requirement/event
+//     (PASS_VERIFIED / EXECUTION_ONLY / PASS_REPORTED / NOT_APPLICABLE), verbatim.
+//
+// A work item whose integrated-acceptance evidence is an explicitly-marked
+// synthetic fixture (syntheticEvidence: true) is reported in a separate
+// `fixture` block, never merged into the item's own status (consistent with the
+// A-8 / A-10 treatment of fixture results).
+const VERIFICATION_STATUSES = ['PASS_VERIFIED', 'EXECUTION_ONLY', 'PASS_REPORTED', 'NOT_APPLICABLE'];
+
+function recordedVerificationStatus(value) {
+  return typeof value === 'string' && VERIFICATION_STATUSES.includes(value) ? value : null;
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+/** Find the explicitly-marked synthetic integrated-acceptance fixture for an item, if any. */
+function traceabilityFixture(root, prefix) {
+  const source = `${prefix}/evidence/integrated-acceptance/result.json`;
+  const data = readRecord(root, source, []);
+  if (data?.syntheticEvidence !== true) return null;
+  const itemTimeline = readEvents(root, `${prefix}/evidence/integrated-acceptance/fixture-item/timeline.jsonl`, []);
+  const acceptance = itemTimeline.filter(({ data: event }) => event.artifact === 'acceptance');
+  const rows = acceptance.map(({ data: event, source: eventSource }) => {
+    const requirementId = text(event.requirement_id);
+    return {
+      requirementId: requirementId || null,
+      test: text(event.test_sha256) ? { sha256: event.test_sha256, source: eventSource } : null,
+      implementation: text(event.implementation_sha256) ? { sha256: event.implementation_sha256, source: eventSource } : null,
+      requirementSha256: digest(event.requirement_sha256),
+      evidence: text(event.path) ? { path: event.path, source: eventSource } : null,
+      verificationStatus: recordedVerificationStatus(event.verificationStatus),
+      outcome: text(event.outcome),
+      source: eventSource,
+    };
+  });
+  return {
+    fixture: true,
+    syntheticEvidence: true,
+    source,
+    label: 'Synthetic integrated-acceptance fixture — fixture data, not this item\'s own acceptance status',
+    rows,
+    // The fixture records its own P2 checks (verificationStatus values) in
+    // result.json; shown verbatim and clearly scoped to the fixture.
+    checks: isPlainObject(data.checks) ? data.checks : null,
+    recordedStatuses: (() => {
+      const found = [];
+      const walk = (value, path) => {
+        if (typeof value === 'string') {
+          if (VERIFICATION_STATUSES.includes(value)) found.push({ path, value });
+          return;
+        }
+        if (isPlainObject(value)) for (const [key, nested] of Object.entries(value)) walk(nested, path ? `${path}.${key}` : key);
+        if (Array.isArray(value)) value.forEach((nested, index) => walk(nested, `${path}[${index}]`));
+      };
+      walk(data.checks, 'checks');
+      return found;
+    })(),
+  };
+}
+
+/**
+ * Build the Requirement Traceability Matrix for every work item. Read-only.
+ * Returns `{ items, issue }` where each item carries its `rows` (one per
+ * recorded requirement, with labelled gaps), a `summary` (counts from real
+ * data), a separate `fixture` block when a synthetic fixture is present, and
+ * the item-level `verificationStatus` recorded in its manifest/progress/acceptance.
+ */
+function readTraceabilityMatrix(root) {
+  root = fs.realpathSync(root);
+  const { items, issue } = readItems(root);
+  const matrix = [];
+
+  for (const summary of items) {
+    const id = summary.id;
+    const prefix = `${ITEMS}/${id}`;
+    const readIssues = [];
+    const manifestSource = `${prefix}/manifest.json`;
+    const timelineSource = `${prefix}/timeline.jsonl`;
+    const progressSource = `${prefix}/progress.json`;
+
+    const manifest = readScopedRecord(root, manifestSource, id, 'id', readIssues, true);
+    const progress = readScopedRecord(root, progressSource, id, 'workItem', readIssues);
+    const events = readEvents(root, timelineSource, readIssues);
+
+    // Item-level P2 verificationStatus, from the same records acceptance reads.
+    const acceptanceRecord = [
+      { data: manifest, source: manifestSource },
+      { data: progress, source: progressSource },
+      ...events.filter(({ data }) => data.artifact === 'acceptance'),
+    ].flatMap(({ data, source }) => {
+      const record = acceptanceFrom(data);
+      return record ? [{ ...record, source }] : [];
+    }).at(-1);
+
+    // Requirements recorded via acceptance events (the P2 identity shape).
+    const acceptanceRows = events
+      .filter(({ data }) => data.artifact === 'acceptance' && text(data.requirement_id))
+      .map(({ data: event, source: eventSource }) => ({
+        requirementId: event.requirement_id,
+        requirementSha256: digest(event.requirement_sha256),
+        test: text(event.test_sha256) ? { sha256: event.test_sha256, source: eventSource } : null,
+        implementation: text(event.implementation_sha256) ? { sha256: event.implementation_sha256, source: eventSource } : null,
+        evidence: text(event.path) ? { path: event.path, source: eventSource } : null,
+        verificationStatus: recordedVerificationStatus(event.verificationStatus),
+        outcome: text(event.outcome),
+        source: eventSource,
+        recordedIn: 'timeline.jsonl (acceptance event)',
+      }));
+
+    // Requirements parsed from a recorded plan/PRD markdown file present on disk.
+    const planRows = [];
+    for (const event of events) {
+      if (!['plan', 'prd'].includes(event.data.artifact)) continue;
+      const recordedPath = text(event.data.path);
+      if (!recordedPath) continue;
+      const relative = path.isAbsolute(recordedPath) ? path.relative(root, recordedPath).split(path.sep).join('/') : recordedPath;
+      let requirements = null;
+      try {
+        requirements = parsePlanRequirements(readText(root, relative));
+      } catch {
+        requirements = null; // Plan file not on disk -> honest gap, never guessed.
+      }
+      if (requirements && requirements.length) {
+        for (const requirement of requirements) {
+          planRows.push({
+            requirementId: requirement.id,
+            requirementSha256: requirement.contentSha256,
+            requirementText: requirement.content,
+            test: null,
+            evidence: { path: relative, source: `${timelineSource}` },
+            verificationStatus: null,
+            source: `${timelineSource}`,
+            recordedIn: 'plan/PRD file (parsed requirements)',
+          });
+        }
+      }
+    }
+
+    const rows = [...acceptanceRows, ...planRows];
+    const linked = rows.filter(row => row.test || row.verificationStatus).length;
+    matrix.push({
+      id,
+      title: summary.title || id,
+      status: summary.status || null,
+      manifestSource,
+      verificationStatus: acceptanceRecord?.verificationStatus ?? null,
+      acceptance: acceptanceRecord?.acceptance ?? null,
+      acceptanceSource: acceptanceRecord?.source ?? null,
+      rows,
+      fixture: traceabilityFixture(root, prefix),
+      summary: {
+        requirements: rows.length,
+        linkedTestOrStatus: linked,
+        gaps: rows.length - linked,
+        note: rows.length ? null : 'No requirement identity recorded in this item\'s files (no acceptance event with requirement_id, no on-disk plan/PRD to parse).',
+      },
+      issues: readIssues,
+    });
+  }
+
+  return { items: matrix, issue };
+}
+
+module.exports = { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix, parsePlanRequirements, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };

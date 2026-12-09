@@ -1,0 +1,192 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { once } = require('node:events');
+const { test } = require('node:test');
+const { readTraceabilityMatrix } = require('../../scripts/lib/workflow-explorer');
+const { startExplorer } = require('../../scripts/workflow-explorer');
+
+// Synthetic workspaces that lock the traceability linking rules. Real-data dogfood
+// numbers are reported separately from the recorded WI-20261209-004 fixture.
+
+function put(root, relative, data) {
+  const file = path.join(root, relative);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data));
+  return file;
+}
+
+function makeRoot() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'explorer-trace-'));
+}
+
+function manifest(root, id, extra = {}) {
+  put(root, `.ecc-opl/work-items/${id}/manifest.json`, { id, title: id, status: 'active', ...extra });
+}
+
+function timeline(root, id, events) {
+  put(root, `.ecc-opl/work-items/${id}/timeline.jsonl`, events.map(event => JSON.stringify(event)).join('\n'));
+}
+
+const P2 = 'WI-20261210-201-p2-item';
+const PLAN = 'WI-20261210-202-plan-item';
+const LEGACY = 'WI-20261210-203-legacy-item';
+const FIXTURE = 'WI-20261210-204-fixture-item';
+
+function find(matrix, id) {
+  return matrix.items.find(item => item.id === id);
+}
+
+test('requirement recorded with test + verificationStatus links without invention', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, P2);
+  timeline(root, P2, [
+    {
+      artifact: 'acceptance', workflow: 'verify', event_id: 'verify-1', outcome: 'pass',
+      requirement_id: 'REQ-1', requirement_sha256: 'a'.repeat(64), test_sha256: 'b'.repeat(64),
+      implementation_sha256: 'c'.repeat(64), path: `${P2}/evidence/verification.json`,
+      verificationStatus: 'PASS_VERIFIED',
+    },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, P2);
+  assert.equal(item.rows.length, 1);
+  const row = item.rows[0];
+  assert.equal(row.requirementId, 'REQ-1');
+  assert.equal(row.test.sha256, 'b'.repeat(64));
+  assert.equal(row.evidence.path, `${P2}/evidence/verification.json`);
+  assert.equal(row.verificationStatus, 'PASS_VERIFIED');
+  assert.equal(item.summary.requirements, 1);
+  assert.equal(item.summary.linkedTestOrStatus, 1);
+  assert.equal(item.summary.gaps, 0);
+});
+
+test('a requirement with no recorded test/status shows labelled gaps, never a guessed link', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, P2);
+  timeline(root, P2, [
+    { artifact: 'acceptance', workflow: 'verify', event_id: 'verify-1', outcome: 'pass', requirement_id: 'REQ-2' },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const row = find(matrix, P2).rows[0];
+  assert.equal(row.requirementId, 'REQ-2');
+  assert.equal(row.test, null, 'no test identity recorded -> gap');
+  assert.equal(row.verificationStatus, null, 'no status recorded -> gap');
+  assert.equal(find(matrix, P2).summary.gaps, 1);
+});
+
+test('a requirement parsed from an on-disk plan/PRD file is a requirement row with honest test/status gaps', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, PLAN);
+  put(root, `.ecc-opl/work-items/${PLAN}/plan/spec.md`, '| IS-1 | The system SHALL do the thing. [REQ:REQ-9] |\n');
+  timeline(root, PLAN, [
+    { artifact: 'plan', event_id: 'plan-1', outcome: 'pass', path: `.ecc-opl/work-items/${PLAN}/plan/spec.md` },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, PLAN);
+  assert.equal(item.rows.length, 1);
+  const row = item.rows[0];
+  assert.equal(row.requirementId, 'REQ-9');
+  assert.equal(row.recordedIn, 'plan/PRD file (parsed requirements)');
+  assert.equal(row.test, null);
+  assert.equal(row.verificationStatus, null);
+  assert.equal(item.summary.requirements, 1);
+  assert.equal(item.summary.gaps, 1);
+});
+
+test('legacy item with no recorded requirement identity shows an honest summary note and no fabricated rows', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, LEGACY);
+  timeline(root, LEGACY, [{ artifact: 'prd', event_id: 'prd-1', outcome: 'pass', path: '.ecc-opl/work-items/' + LEGACY + '/prd.md' }]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, LEGACY);
+  assert.equal(item.rows.length, 0, 'no requirement identity -> no fabricated rows');
+  assert.match(item.summary.note, /No requirement identity recorded/);
+  assert.equal(item.summary.requirements, 0);
+});
+
+test('an item whose plan is referenced but absent from disk is an honest gap, not a guess', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, PLAN);
+  timeline(root, PLAN, [
+    { artifact: 'plan', event_id: 'plan-1', outcome: 'pass', path: `.ecc-opl/work-items/${PLAN}/plan/gone.md` },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, PLAN);
+  assert.equal(item.rows.length, 0, 'a gone plan file is never parsed from a guess');
+  assert.match(item.summary.note, /No requirement identity recorded/);
+});
+
+test('a synthetic integrated-acceptance fixture is reported separately and never merged into item status', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, FIXTURE);
+  timeline(root, FIXTURE, []);
+  put(root, `.ecc-opl/work-items/${FIXTURE}/evidence/integrated-acceptance/result.json`, {
+    syntheticEvidence: true,
+    checks: { acceptance: { matching: 'PASS_VERIFIED', noIdentities: 'PASS_REPORTED' } },
+    status: 'PASS',
+  });
+  put(root, `.ecc-opl/work-items/${FIXTURE}/evidence/integrated-acceptance/fixture-item/timeline.jsonl`, `${JSON.stringify({
+    artifact: 'acceptance', workflow: 'verify', event_id: 'integrated-pass', outcome: 'pass',
+    requirement_id: 'INTEGRATED-1', requirement_sha256: 'a'.repeat(64), test_sha256: 'b'.repeat(64),
+    implementation_sha256: 'c'.repeat(64), path: 'verification.json',
+  })}\n`);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, FIXTURE);
+  assert.equal(item.rows.length, 0, 'fixture rows are not merged into the item\'s own rows');
+  assert.equal(item.summary.requirements, 0);
+  assert.ok(item.fixture, 'fixture is reported as a separate block');
+  assert.equal(item.fixture.syntheticEvidence, true);
+  assert.equal(item.fixture.rows.length, 1);
+  assert.equal(item.fixture.rows[0].requirementId, 'INTEGRATED-1');
+  assert.equal(item.fixture.rows[0].test.sha256, 'b'.repeat(64));
+  assert.deepEqual(
+    item.fixture.recordedStatuses.map(entry => entry.value).sort(),
+    ['PASS_REPORTED', 'PASS_VERIFIED'],
+  );
+  assert.equal(item.verificationStatus, null, 'fixture status never becomes the item status');
+});
+
+test('traceability matrix renders over HTTP 200 on loopback with gaps and fixture labelled', async t => {
+  const root = makeRoot();
+  t.after(() => { server.close(); fs.rmSync(root, { recursive: true, force: true }); });
+  manifest(root, P2);
+  timeline(root, P2, [
+    {
+      artifact: 'acceptance', workflow: 'verify', event_id: 'verify-1', outcome: 'pass',
+      requirement_id: 'REQ-1', test_sha256: 'b'.repeat(64), path: 'evidence/verification.json',
+      verificationStatus: 'PASS_VERIFIED',
+    },
+  ]);
+  manifest(root, LEGACY);
+  timeline(root, LEGACY, []);
+
+  const server = startExplorer({ root, port: 0 });
+  await once(server, 'listening');
+  const { port } = server.address();
+  const response = await fetch(`http://127.0.0.1:${port}/?view=traceability`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Requirement traceability matrix/);
+  assert.match(html, new RegExp(P2));
+  assert.match(html, /PASS_VERIFIED/);
+  assert.match(html, new RegExp(LEGACY));
+  assert.match(html, /No requirement identity recorded/);
+  assert.match(html, /no recorded test|no recorded status/);
+  assert.match(html, /Read-only · loopback/);
+});

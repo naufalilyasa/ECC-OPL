@@ -5,7 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isAllowedHostHeader } = require('./lib/loopback-guard');
-const { readItems, readItem, readOwnerDecisions } = require('./lib/workflow-explorer');
+const { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix } = require('./lib/workflow-explorer');
 
 const HOST = '127.0.0.1';
 const HOSTNAMES = new Set([HOST]);
@@ -45,7 +45,8 @@ function receiptText(item) {
 
 function indexPage({ items, issue }) {
   return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl</p><h1>Work items</h1>
-    <p>${items.length} items · Select an item to inspect its recorded history. <a href="/?view=decisions">Owner decisions →</a></p></section>
+    <p>${items.length} items · Select an item to inspect its recorded history.
+    <a href="/?view=traceability">Traceability matrix →</a> <a href="/?view=decisions">Owner decisions →</a></p></section>
     ${warnings(issue ? [issue] : [])}${items.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Work items table">
     <table><thead><tr><th scope="col">Work item</th><th scope="col">Lifecycle</th><th scope="col">Acceptance / verification</th>
     <th scope="col">Delivery</th></tr></thead><tbody>${items.map(item => `<tr>
@@ -151,6 +152,43 @@ function decisionsPage(decisions) {
     ${decisions.categories.map(categoryBlock).join('')}`;
 }
 
+const cell = (recorded, gapLabel, render) => recorded
+  ? render(recorded)
+  : `<span class="tag gap">${escape(gapLabel)}</span>`;
+
+function traceabilityPage(matrix) {
+  const itemBlock = item => {
+    const rows = item.rows.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Traceability matrix for ${escape(item.id)}">
+      <table><thead><tr><th scope="col">Requirement</th><th scope="col">Test (recorded identity)</th>
+      <th scope="col">Evidence (recorded path)</th><th scope="col">verificationStatus</th><th scope="col">Source</th></tr></thead>
+      <tbody>${item.rows.map(row => `<tr>
+        <th scope="row">${escape(row.requirementId || 'unidentified')}<small>${row.requirementSha256 ? code(row.requirementSha256.slice(0, 12) + '…') : ''}</small></th>
+        <td>${cell(row.test, 'no recorded test', test => code(test.sha256.slice(0, 16) + '…'))}</td>
+        <td>${cell(row.evidence, 'no recorded evidence', evidence => code(evidence.path))}</td>
+        <td>${cell(row.verificationStatus, 'no recorded status', status => `<span class="tag">${escape(status)}</span>`)}</td>
+        <td>${code(row.source)}</td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="notice">${escape(item.summary.note || 'No requirements recorded.')}</p>`;
+    const fixture = item.fixture ? `<details class="fixture"><summary><strong>Synthetic fixture</strong>
+      (separate from item status) · ${item.fixture.rows.length} fixture row(s)</summary>
+      <p>${escape(item.fixture.label)}</p>
+      ${item.fixture.recordedStatuses.length ? `<p>Fixture-recorded verificationStatus values: ${item.fixture.recordedStatuses.map(entry => `<span class="tag">${escape(entry.value)}</span> <small>${code(entry.path)}</small>`).join(' ')}</p>` : ''}
+      ${item.fixture.rows.map(row => `<p>fixture requirement ${code(row.requirementId || 'unidentified')} · test ${row.test ? code(row.test.sha256.slice(0, 16) + '…') : '<span class="tag gap">no recorded test</span>'} · evidence ${row.evidence ? code(row.evidence.path) : '<span class="tag gap">none</span>'} · outcome ${escape(row.outcome || '—')}</p>`).join('')}
+      </details>` : '';
+    return `<section class="tm-item" aria-labelledby="tm-${escape(item.id)}"><h3 id="tm-${escape(item.id)}">
+      <a href="${itemLink(item.id)}">${escape(item.title || item.id)}</a> <small>${code(item.id)}</small></h3>
+      <p class="hint">${item.summary.requirements} requirement(s) · ${item.summary.linkedTestOrStatus} linked to a recorded test/status ·
+      ${item.summary.gaps} gap(s)${item.verificationStatus ? ` · item verificationStatus <span class="tag">${escape(item.verificationStatus)}</span>` : ' · item verificationStatus <span class="tag gap">no recorded status</span>'}</p>
+      ${rows}${fixture}</section>`;
+  };
+  return `<section class="heading"><p class="kicker"><a href="/">Work items</a> / Traceability matrix</p>
+    <h1>Requirement traceability matrix</h1>
+    <p>Built only from data recorded in each item's own <code>.ecc-opl</code> files. Unrecorded cells are shown as labelled gaps —
+    no name-similarity guessing, no invented links. Items whose integrated-acceptance evidence is an explicitly-marked synthetic
+    fixture are shown in a separate fixture block, never merged into the item's own status.</p></section>
+    ${warnings(matrix.issue ? [matrix.issue] : [])}
+    ${matrix.items.map(itemBlock).join('')}`;
+}
+
 function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid local port');
   root = fs.realpathSync(root);
@@ -177,6 +215,9 @@ function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
     if (url.pathname === '/explorer.css') return send(200, CSS, 'text/css');
     if (url.pathname !== '/') return error(404, 'Page not found');
     try {
+      if (url.searchParams.get('view') === 'traceability') {
+        return send(200, page(traceabilityPage(readTraceabilityMatrix(root))));
+      }
       if (url.searchParams.get('view') === 'decisions') {
         return send(200, page(decisionsPage(readOwnerDecisions(root))));
       }
