@@ -238,8 +238,27 @@ jobs:
           RELEASE_TAG_OBJECT_SHA: ${{ needs.verify.outputs.tag_object_sha }}
         run: node release-gate-source/scripts/ci/verify-release-gates.js --tag-only
 
+      # npm HOLD deny gate (CL-05): publication is BLOCKED by default. The release
+      # engine only publishes when the repository variable NPM_PUBLISH_HOLD is set
+      # to the exact string "false". Unset, empty, or any other value = HOLD active
+      # = this job fails with "npm HOLD active — publication denied" and never
+      # reaches the publish step. Releasing the HOLD is a deliberate owner decision
+      # made outside this workflow (set NPM_PUBLISH_HOLD=false in the repo's Actions
+      # variables).
+      - name: Enforce npm publish hold (default deny)
+        id: npm_hold
+        env:
+          NPM_PUBLISH_HOLD: ${{ vars.NPM_PUBLISH_HOLD }}
+        run: |
+          if [ "${NPM_PUBLISH_HOLD}" != "false" ]; then
+            echo "hold_active=true" >> "$GITHUB_OUTPUT"
+            echo "::error::npm HOLD active — publication denied (set repository variable NPM_PUBLISH_HOLD=false to release)"
+            exit 1
+          fi
+          echo "hold_active=false" >> "$GITHUB_OUTPUT"
+
       - name: Publish npm package
-        if: needs.verify.outputs.already_published != 'true'
+        if: needs.verify.outputs.already_published != 'true' && steps.npm_hold.outputs.hold_active != 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           ECC_RELEASE_PACKAGE: ${{ needs.verify.outputs.package_file }}
@@ -271,6 +290,7 @@ jobs:
           ECC_REGISTRY_INTEGRITY="$REGISTRY_INTEGRITY" node -e "const crypto = require('crypto'); const fs = require('fs'); const expected = process.env.ECC_REGISTRY_INTEGRITY; if (!/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(expected || '')) throw new Error('Invalid published registry integrity'); const actual = 'sha512-' + crypto.createHash('sha512').update(fs.readFileSync(process.env.ECC_RELEASE_PACKAGE)).digest('base64'); if (actual !== expected) throw new Error('Published npm artifact does not match tested candidate')"
 
       - name: Promote verified npm version
+        if: steps.npm_hold.outputs.hold_active != 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PACKAGE_NAME: ${{ needs.verify.outputs.package_name }}
