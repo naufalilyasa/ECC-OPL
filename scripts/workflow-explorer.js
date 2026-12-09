@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { isAllowedHostHeader } = require('./lib/loopback-guard');
+const { readItems, readItem } = require('./lib/workflow-explorer');
+
+const HOST = '127.0.0.1';
+const HOSTNAMES = new Set([HOST]);
+const CSS = fs.readFileSync(path.join(__dirname, 'workflow-explorer.css'), 'utf8');
+const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escape = value => String(value ?? '').replace(/[&<>"']/gu, c => ENTITIES[c]);
+const code = value => `<code>${escape(value)}</code>`;
+const COLUMNS = { kind: 'Record', revision: 'Revision', status: 'Recorded status', at: 'Timestamp', source: 'Source' };
+const STAGES = ['PRD', 'Plan', 'Amendment', 'TDD / test', 'Review', 'Approval', 'Acceptance / verify',
+  'Delivery receipt', 'Evidence', 'Supporting evidence', 'Fixture evidence', 'Item manifest', 'Recorded progress', 'Other history'];
+
+function itemLink(item, params = {}) {
+  return escape(`/?${new URLSearchParams({ item, ...params })}`);
+}
+
+function page(body) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ECC Workflow Explorer</title><link rel="stylesheet" href="/explorer.css"></head><body>
+    <header><a href="/" aria-label="ECC Workflow Explorer home"><span class="mark">ECC</span> Workflow Explorer</a>
+    <span class="read-only">Read-only · loopback</span></header><main>${body}</main></body></html>`;
+}
+
+function warnings(issues) {
+  return issues.length ? `<details class="notice"><summary>Partial data · ${issues.length} recorded read or link issues</summary>
+    <ul>${issues.map(issue => `<li>${code(issue)}</li>`).join('')}</ul></details>` : '';
+}
+
+function acceptance(item) {
+  return `${escape(item.acceptance || 'Not recorded')} <span class="tag">${escape(item.verificationStatus || 'Legacy · no verificationStatus')}</span>
+    ${item.acceptanceSource ? `<small>${code(item.acceptanceSource)}</small>` : ''}`;
+}
+
+function receiptText(item) {
+  return escape({ recorded: 'Receipt recorded', absent: 'No receipt recorded', unavailable: 'Receipt data unavailable' }[item.delivery]);
+}
+
+function indexPage({ items, issue }) {
+  return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl</p><h1>Work items</h1>
+    <p>${items.length} items · Select an item to inspect its recorded history.</p></section>
+    ${warnings(issue ? [issue] : [])}${items.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Work items table">
+    <table><thead><tr><th scope="col">Work item</th><th scope="col">Lifecycle</th><th scope="col">Acceptance / verification</th>
+    <th scope="col">Delivery</th></tr></thead><tbody>${items.map(item => `<tr>
+    <th scope="row"><a href="${itemLink(item.id)}">${escape(item.title || item.id)}</a><small>${code(item.id)}</small></th>
+    <td>${escape(item.status || 'Not recorded')}${item.disposition ? ` · ${escape(item.disposition)}` : ''}</td>
+    <td>${acceptance(item)}</td><td>${receiptText(item)}${item.issues.length ? '<small>Partial data</small>' : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p>No work items available under <code>.ecc-opl/work-items/</code>.</p>'}`;
+}
+
+function labels(row) {
+  const acceptanceRecord = ['Item manifest', 'Recorded progress'].includes(row.kind) || row.data?.artifact === 'acceptance';
+  const verification = acceptanceRecord && row.data.syntheticEvidence !== true
+    && row.data.acceptance?.syntheticEvidence !== true
+    && (row.data.acceptance?.verificationStatus ?? row.data.verificationStatus);
+  const verdict = row.kind === 'Delivery receipt' && row.data.verdict;
+  return [row.status, verification, verdict, row.supersededBy && 'Superseded', row.approvedBy && 'Approved']
+    .filter(value => typeof value === 'string' && value);
+}
+
+function recordDetails(row) {
+  return `${row.kind === 'Fixture evidence' ? '<p>Recorded fixture result; not acceptance or delivery status of this work item.</p>' : ''}
+    ${row.recordedPath ? `<p>Recorded artifact: ${code(row.recordedPath)}</p>` : ''}
+    ${row.parent ? `<p>Linked to: ${code(row.parent)}</p>` : ''}
+    ${row.supersededBy ? `<p>Superseded by: ${code(row.supersededBy)}</p>` : ''}
+    ${row.approvedBy ? `<p>Approval evidence: ${code(row.approvedBy)}</p>` : ''}
+    ${row.linkIssue ? `<p class="notice">${escape(row.linkIssue)}</p>` : ''}
+    ${row.data ? `<pre>${escape(JSON.stringify(row.data, null, 2))}</pre>` : ''}
+    ${row.file ? `<details><summary>Current file contents · ${code(row.file.source)}</summary><pre>${escape(row.file.text)}</pre></details>`
+    : row.recordedPath ? '<p>No inline preview available. The recorded path is retained above.</p>' : ''}`;
+}
+
+function tree(rows) {
+  const byParent = new Map();
+  for (const row of rows) {
+    if (!byParent.has(row.parent)) byParent.set(row.parent, []);
+    byParent.get(row.parent).push(row);
+  }
+  const ordered = group => [...group].sort((a, b) => STAGES.indexOf(a.kind) - STAGES.indexOf(b.kind));
+  function branch(row) {
+    const children = byParent.get(row.key);
+    return `<li id="${escape(row.key)}"><details><summary><strong>${escape(row.kind)}</strong>
+      ${row.revision ? ` · ${escape(row.revision)}` : ''} ${labels(row).map(label => `<span class="tag">${escape(label)}</span>`).join(' ')}
+      <small>${code(row.source)}${row.entry ? ` · entry ${row.entry}` : ''}</small></summary>
+      ${recordDetails(row)}${children ? `<ul class="tree">${ordered(children).map(branch).join('')}</ul>` : ''}</details></li>`;
+  }
+  return `<ul class="tree root">${ordered(byParent.get(null) || []).map(branch).join('')}</ul>`;
+}
+
+function flatTable(item, sort, dir) {
+  const value = (row, field) => field === 'status' ? labels(row).join(' · ') : (row[field] ?? '');
+  const rows = sort ? [...item.rows].sort((a, b) => (dir === 'desc' ? -1 : 1)
+    * value(a, sort).localeCompare(value(b, sort), undefined, { numeric: true })) : item.rows;
+  return `<div class="table-wrap" role="region" aria-label="Lineage table" tabindex="0"><table>
+    <thead><tr>${Object.entries(COLUMNS).map(([field, title]) => {
+    const current = sort === field;
+    const next = current && dir === 'asc' ? 'desc' : 'asc';
+    return `<th scope="col"${current ? ` aria-sort="${dir === 'asc' ? 'ascending' : 'descending'}"` : ''}>
+      <a href="${itemLink(item.id, { view: 'table', sort: field, dir: next })}">${title}${current ? (dir === 'asc' ? ' ↑' : ' ↓') : ''}</a></th>`;
+  }).join('')}</tr></thead><tbody>${rows.map(row => `<tr>
+    <th scope="row"><details><summary>${escape(row.kind)}</summary>${recordDetails(row)}</details></th>
+    ${Object.keys(COLUMNS).slice(1).map(field => `<td>${field === 'source' ? code(value(row, field)) : escape(value(row, field) || '—')}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function itemPage(item, query) {
+  const isTable = query.get('view') === 'table';
+  const sort = Object.hasOwn(COLUMNS, query.get('sort')) ? query.get('sort') : null;
+  const dir = query.get('dir') === 'desc' ? 'desc' : 'asc';
+  return `<section class="heading"><p class="kicker"><a href="/">Work items</a> / ${code(item.id)}</p>
+    <h1>${escape(item.title || item.id)}</h1><p>Manifest: ${code(item.manifestSource)}</p></section>
+    <dl class="facts"><div><dt>Lifecycle</dt><dd>${escape(item.status || 'Not recorded')}${item.disposition ? ` · ${escape(item.disposition)}` : ''}</dd></div>
+    <div><dt>Acceptance / verification</dt><dd>${acceptance(item)}</dd></div><div><dt>Delivery</dt><dd>${receiptText(item)}<small>${code(item.receiptSource)}</small></dd></div></dl>
+    ${warnings(item.issues)}<section aria-labelledby="history"><div class="toolbar"><h2 id="history">Recorded history</h2>
+    <nav aria-label="History view"><a href="${itemLink(item.id)}"${isTable ? '' : ' aria-current="page"'}>Tree</a>
+    <a href="${itemLink(item.id, { view: 'table' })}"${isTable ? ' aria-current="page"' : ''}>Table</a></nav></div>
+    <p class="hint">Branches use recorded links only. File previews show current contents, not historic revisions.</p>
+    ${item.rows.length ? (isTable ? flatTable(item, sort, dir) : tree(item.rows)) : '<p>No history recorded.</p>'}</section>`;
+}
+
+function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid local port');
+  root = fs.realpathSync(root);
+  const server = http.createServer((req, res) => {
+    function send(status, body, mediaType = 'text/html') {
+      res.writeHead(status, {
+        'Content-Type': `${mediaType}; charset=utf-8`, 'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+        'Cross-Origin-Resource-Policy': 'same-origin',
+      });
+      res.end(req.method === 'HEAD' ? undefined : body);
+    }
+    const error = (status, message) => send(status, page(`<h1>${escape(message)}</h1><p><a href="/">Return to work items</a></p>`));
+    if (!isAllowedHostHeader(req.headers.host, HOSTNAMES)) return error(421, 'Misdirected request');
+    if ((req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)
+        || req.headers['sec-fetch-site'] === 'cross-site') return error(403, 'Forbidden origin');
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.setHeader('Allow', 'GET, HEAD');
+      return error(405, 'Read-only server');
+    }
+    let url;
+    try { url = new URL(req.url, `http://${HOST}`); } catch { return error(400, 'Invalid request'); }
+    if (url.pathname === '/explorer.css') return send(200, CSS, 'text/css');
+    if (url.pathname !== '/') return error(404, 'Page not found');
+    try {
+      if (!url.searchParams.has('item')) return send(200, page(indexPage(readItems(root))));
+      const item = readItem(root, url.searchParams.get('item'));
+      return item ? send(200, page(itemPage(item, url.searchParams))) : error(404, 'Work item not found');
+    } catch (err) {
+      console.error('[workflow-explorer] Cannot read workspace:', err.message);
+      return error(500, 'Workspace unavailable');
+    }
+  });
+  return server.listen(port, HOST);
+}
+
+if (require.main === module) {
+  try {
+    const arg = process.argv[2] ?? '3468';
+    if (!/^\d+$/u.test(arg) || process.argv.length > 3) throw new Error('Usage: node scripts/workflow-explorer.js [port]');
+    const server = startExplorer({ port: Number(arg) });
+    server.once('listening', () => console.log(`Workflow Explorer (read-only): http://${HOST}:${server.address().port}`));
+    server.once('error', err => {
+      console.error(`[workflow-explorer] ${err.message}`);
+      process.exitCode = 1;
+    });
+  } catch (err) {
+    console.error(`[workflow-explorer] ${err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+module.exports = { startExplorer };
