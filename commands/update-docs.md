@@ -59,8 +59,9 @@ omitted `--id` resolves through the active pointer, so a stale or concurrent poi
 the write to a different item. If explicit resolution fails, stop and report it; never substitute
 whatever item happens to be active.
 
-Both `bind --id <id>` and `bind --slug <slug>` reopen a closed item as a side effect. Choose either
-deliberately: a closed item is reopened only when that continuation is what the owner asked for.
+Neither `bind --id <id>` nor `bind --slug <slug>` binds or reopens a `closed` or `deferred` item:
+`assertBindable` fails closed. Resume closed work only as an explicit, owner-directed `reopen --id <id>`
+followed by `bind --id <id>`; binding never reopens anything as a side effect.
 
 ### Workflow state (compression durability)
 
@@ -271,8 +272,9 @@ The delta records: resolved baseline **and its evidence class** per document, ch
 documents reconciled, `NO_DOC_CHANGES_NEEDED` where that was the outcome, validation results and
 limitations.
 
-Preserve the existing policy: working artifacts stay ignored, `.ecc-opl/reports/**` is committable.
-Do not add a second store, index or progress engine.
+Policy: `.ecc-opl/` is local-only and git-ignored — reports are never committed or pushed, and the owner
+report is handed over personally. Section 7 publishes only the project's usage documentation and
+definition surfaces. Do not add a second store, index or progress engine.
 
 ## 6. Consolidated Report
 

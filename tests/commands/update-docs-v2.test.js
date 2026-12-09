@@ -170,6 +170,36 @@ for (const [label, file] of COMMANDS) {
   });
 }
 
+// A-4 correction: the command text must match effective helper and Git behaviour.
+// `assertBindable` refuses non-active items (bind never reopens), and the whole
+// `.ecc-opl/` workspace is git-ignored (reports are not committable).
+for (const [label, file] of COMMANDS) {
+  test(`${label} states bind never reopens a non-active item`, () => {
+    const content = read(file);
+    assert.ok(
+      /never\s+reopens\s+(?:anything|it)\s+as\s+a\s+side\s+effect/i.test(content),
+      'missing the explicit "bind never reopens" contract'
+    );
+    assert.ok(/assertBindable/.test(content), 'missing the assertBindable fail-closed reference');
+    assert.ok(
+      !/reopen a closed item as a side effect/i.test(content),
+      'still claims bind reopens a closed item'
+    );
+  });
+
+  test(`${label} states .ecc-opl reports are local-only`, () => {
+    const content = read(file);
+    assert.ok(
+      /git-ignored/.test(content) && /never committed or pushed/i.test(content),
+      'reports must be described as git-ignored and never committed/pushed'
+    );
+    assert.ok(
+      !/reports\/\*\*` is\s*committable/i.test(content),
+      'still claims .ecc-opl/reports/** is committable'
+    );
+  });
+}
+
 test('both command surfaces declare the same argument-hint', () => {
   const a = argumentHint(read(AUTHORITY));
   const b = argumentHint(read(MIRROR));

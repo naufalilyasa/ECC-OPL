@@ -66,8 +66,10 @@ omitted `--id` resolves through the active pointer, so a stale or concurrent poi
 the write to a different item. If explicit resolution fails, stop and report it; never substitute
 whatever item happens to be active.
 
-Both `bind --id <id>` and `bind --slug <slug>` reopen a closed item as a side effect. Choose either
-deliberately: a closed item is reopened only when that continuation is what the owner asked for.
+Neither `bind --id <id>` nor `bind --slug <slug>` binds or reopens a `closed` or `deferred` item: the
+helper's `assertBindable` fails closed and points at `reopen --id <id>`. Resume closed work only as an
+explicit, owner-directed operation — `reopen --id <id>` first, then `bind --id <id>`. Binding never
+reopens anything as a side effect.
 
 ### Workflow state (compression durability)
 
@@ -333,8 +335,10 @@ Write the delta file first — resolved baseline **and its evidence class** per 
 paths, documents reconciled, `NO_DOC_CHANGES_NEEDED` if that was the outcome, validation results and
 limitations.
 
-Preserve the workspace's existing policy: working artifacts stay ignored, `.ecc-opl/reports/**` is
-committable. Do not add a second store, index or progress engine.
+The workspace's effective policy is local-only: `.ecc-opl/` (work items, reports, evidence, deltas) is
+git-ignored, so reports are never committed or pushed — hand the owner report over personally.
+Publishing (section 7) covers only the project's usage documentation and definition surfaces under the
+existing workshop→showcase convention. Do not add a second store, index or progress engine.
 
 ## 6. Consolidated Report (you own it)
 
