@@ -6,12 +6,17 @@ const terminalText = value => stripAnsi(String(value || '')).replace(/[^\x20-\x7
 const { buildDoctorReport } = require('./lib/install-lifecycle');
 const { SUPPORTED_INSTALL_TARGETS } = require('./lib/install-manifests');
 const { problemReportLines } = require('./lib/feedback-links');
+const { buildCapabilityReport } = require('./lib/doctor-capability');
 
 function showHelp(exitCode = 0) {
   console.log(`
 Usage: node scripts/doctor.js [--target <${SUPPORTED_INSTALL_TARGETS.join('|')}>] [--json]
 
-Diagnose drift and missing managed files for ECC install-state in the current context.
+Diagnose drift and missing managed files for ECC install-state in the current context,
+and report the capability (Installed/Compatible/Available/Operationally verified) of key
+workflows across the global and AGY surfaces. The capability section is dependency-light
+and emits even when the legacy drift-report cannot run (e.g. 'ajv' missing -- set NODE_PATH
+to a dependency tree to enable the drift report).
 `);
   process.exit(exitCode);
 }
@@ -118,33 +123,100 @@ function printHuman(report) {
   }
 }
 
-function main() {
-  try {
-    const options = parseArgs(process.argv);
-    if (options.help) {
-      showHelp(0);
+/** Human-readable rendering of the capability section (dependency-light, ajv-free). */
+function printCapabilityHuman(capability) {
+  console.log('\nCapability report:');
+  console.log(`  Status model (highest proven tier wins): ${capability.statusModel.ordered.join(' -> ')}`);
+  for (const item of capability.capabilities) {
+    const hold = item.hold ? ' [HOLD]' : '';
+    console.log(terminalText(`- ${item.label}: ${statusLabel(item.status)}${hold}`));
+    if (item.surfaces) {
+      for (const surface of item.surfaces) {
+        const evidence = surface.operationalEvidence ? ' (probe evidence)' : '';
+        console.log(terminalText(`    ${surface.surface}: ${statusLabel(surface.status)}${evidence}`));
+        for (const tier of surface.tiers) {
+          if (!tier.attained && tier.status !== surface.status) {
+            console.log(terminalText(`      not ${tier.status}: ${tier.reason}`));
+          }
+        }
+      }
+      continue;
     }
+    if (item.holdReason) {
+      console.log(terminalText(`    ${item.holdReason}`));
+    }
+    for (const tier of item.tiers) {
+      if (!tier.attained && tier.status !== item.status) {
+        console.log(terminalText(`    not ${tier.status}: ${tier.reason}`));
+      }
+    }
+  }
+}
 
-    const report = buildDoctorReport({
-      repoRoot: require('path').join(__dirname, '..'),
-      homeDir: process.env.HOME || os.homedir(),
+function main() {
+  const options = parseArgs(process.argv);
+  if (options.help) {
+    showHelp(0);
+  }
+
+  const repoRoot = require('path').join(__dirname, '..');
+  const homeDir = process.env.HOME || os.homedir();
+  const projectRoot = process.cwd();
+
+  // The capability section is dependency-light (ajv-free) and must always emit,
+  // even when the legacy drift-report cannot run (e.g. `ajv` missing in a checkout
+  // without node_modules). Compute it independently and capture legacy failure.
+  let capability;
+  try {
+    capability = buildCapabilityReport({ repoRoot, homeDir, projectRoot, env: process.env });
+  } catch (error) {
+    console.error(`Error: capability report failed: ${error.message}`);
+    process.exit(1);
+  }
+
+  let report = null;
+  let legacyError = null;
+  try {
+    report = buildDoctorReport({
+      repoRoot,
+      homeDir,
       env: process.env,
-      projectRoot: process.cwd(),
+      projectRoot,
       targets: options.targets,
     });
-    const hasIssues = report.summary.errorCount > 0 || !report.configuration.valid;
+  } catch (error) {
+    legacyError = error.message;
+  }
 
+  if (report) {
+    report.capability = capability;
+    const hasIssues = report.summary.errorCount > 0 || !report.configuration.valid;
     if (options.json) {
       console.log(JSON.stringify(report, null, 2));
     } else {
       printHuman(report);
+      printCapabilityHuman(capability);
     }
-
     process.exitCode = hasIssues ? 1 : 0;
-  } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
+    return;
   }
+
+  // Legacy drift-report failed (e.g. ajv missing): still emit the capability
+  // section honestly, plus the captured legacy error. Never fabricate a clean report.
+  const degraded = {
+    generatedAt: new Date().toISOString(),
+    capability,
+    legacyReport: { ok: false, error: legacyError },
+  };
+  if (options.json) {
+    console.log(JSON.stringify(degraded, null, 2));
+  } else {
+    console.log(`Legacy drift-report unavailable: ${legacyError}`);
+    console.log('(install `ajv` or set NODE_PATH to a dependency tree to enable the drift report; capability below is independent of it)');
+    printCapabilityHuman(capability);
+    console.log(`\n${problemReportLines().join('\n')}`);
+  }
+  process.exitCode = 1;
 }
 
 main();
