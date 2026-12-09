@@ -246,11 +246,18 @@ function readResume(root, id) {
     doNotRepeat: stateIssues.length ? [] : reusableEvidence(rows, plans), issues };
 }
 
-const args = process.argv.slice(2);
-const result = args.length === 1 && ITEM_ID.test(args[0]) ? readResume(fs.realpathSync(process.cwd()), args[0]) : null;
-if (result) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-else {
-  process.stderr.write(args.length === 1 && ITEM_ID.test(args[0]) ? 'Work item not found in .ecc-opl/work-items/\n'
-    : 'Usage: node scripts/workflow-resume.js WI-YYYYMMDD-NNN-slug\n');
-  process.exitCode = 1;
+// Exported so the Explorer (Ronde F continue-from-here) reuses this exact A-9
+// logic — state, approvals, evidence, and the next valid action — rather than
+// re-deriving any of it.
+module.exports = { readResume };
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const result = args.length === 1 && ITEM_ID.test(args[0]) ? readResume(fs.realpathSync(process.cwd()), args[0]) : null;
+  if (result) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  else {
+    process.stderr.write(args.length === 1 && ITEM_ID.test(args[0]) ? 'Work item not found in .ecc-opl/work-items/\n'
+      : 'Usage: node scripts/workflow-resume.js WI-YYYYMMDD-NNN-slug\n');
+    process.exitCode = 1;
+  }
 }

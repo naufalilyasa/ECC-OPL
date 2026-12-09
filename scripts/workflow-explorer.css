@@ -60,6 +60,13 @@ main > section[aria-labelledby^="cat-"] h2 { display: flex; align-items: center;
 .tm-item .hint { margin-bottom: .6rem; }
 details.fixture { margin-top: .6rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
 details.fixture > summary { cursor: pointer; }
+.reel { list-style: none; padding-left: 0; }
+.reel li { margin: .3rem 0; opacity: .55; }
+.reel li.played { opacity: 1; }
+.reel li.current { opacity: 1; border-left: .25rem solid var(--accent); padding-left: .6rem; }
+.reel li.current > details > summary { background: var(--wash); }
+.toolbar button { font: inherit; padding: .3rem .65rem; cursor: pointer; }
+.toolbar button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 42rem) {
   main { margin-top: 1rem; }
   th, td { padding: .55rem; min-width: 8rem; }

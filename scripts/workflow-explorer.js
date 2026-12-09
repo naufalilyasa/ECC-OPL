@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isAllowedHostHeader } = require('./lib/loopback-guard');
 const { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix } = require('./lib/workflow-explorer');
+const { buildResumeBrief } = require('./lib/resume-brief');
 
 const HOST = '127.0.0.1';
 const HOSTNAMES = new Set([HOST]);
@@ -189,13 +190,65 @@ function traceabilityPage(matrix) {
     ${matrix.items.map(itemBlock).join('')}`;
 }
 
+function replayPage(item) {
+  const events = item.rows.filter(row => row.key.startsWith('event-')).map((row, index) => ({
+    step: index + 1,
+    kind: row.kind,
+    revision: row.revision || null,
+    status: row.status || null,
+    at: row.at || null,
+    source: row.source,
+    recordedPath: row.recordedPath || null,
+    data: row.data,
+  }));
+  const payload = JSON.stringify(events).replace(/</g, '\\u003c');
+  return `<section class="heading"><p class="kicker"><a href="${itemLink(item.id)}">${escape(item.title || item.id)}</a> / Replay</p>
+    <h1>Timeline replay</h1><p>${events.length} recorded event(s), played in recorded order. Event content is shown verbatim from
+    <code>timeline.jsonl</code>. Read-only — stepping through the replay changes nothing.</p></section>
+    ${warnings(item.issues)}<section aria-labelledby="replay">
+    <div class="toolbar"><h2 id="replay">Replay</h2>
+    <nav aria-label="Replay controls"><button type="button" id="prev" disabled>← Back</button>
+    <span id="counter" class="tag">0 / ${events.length}</span>
+    <button type="button" id="next"${events.length ? '' : ' disabled'}>Forward →</button>
+    <button type="button" id="restart"${events.length ? '' : ' disabled'}>↺ Restart</button></nav></div>
+    <ol id="reel" class="reel" aria-live="polite">${events.map(event => `<li data-step="${event.step}">
+      <details><summary><strong>${escape(event.kind)}</strong>${event.revision ? ` · ${escape(event.revision)}` : ''}
+      ${event.status ? `<span class="tag">${escape(event.status)}</span>` : ''} <small>${code(event.source)}</small></summary>
+      <pre>${escape(JSON.stringify(event.data, null, 2))}</pre></details></li>`).join('')}</ol>
+    ${events.length ? '' : '<p>No events recorded to replay.</p>'}</section>
+    <script>window.__REPLAY__=${payload};</script>
+    <script>
+    (() => {
+      const reel = document.getElementById('reel');
+      const counter = document.getElementById('counter');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      const restart = document.getElementById('restart');
+      const steps = [...reel.children];
+      let cursor = 0;
+      const render = () => {
+        steps.forEach((li, index) => { li.classList.toggle('played', index < cursor); li.classList.toggle('current', index === cursor - 1); });
+        counter.textContent = cursor + ' / ' + steps.length;
+        prev.disabled = cursor === 0;
+        next.disabled = cursor >= steps.length;
+      };
+      const go = delta => { cursor = Math.max(0, Math.min(steps.length, cursor + delta)); render(); };
+      prev.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+      restart.addEventListener('click', () => { cursor = 0; render(); });
+      render();
+    })();
+    </script>`;
+}
+
 function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid local port');
   root = fs.realpathSync(root);
   const server = http.createServer((req, res) => {
-    function send(status, body, mediaType = 'text/html') {
+    function send(status, body, mediaType = 'text/html', contentDisposition = null) {
       res.writeHead(status, {
         'Content-Type': `${mediaType}; charset=utf-8`, 'Cache-Control': 'no-store',
+        ...(contentDisposition ? { 'Content-Disposition': contentDisposition } : {}),
         'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
         'Cross-Origin-Resource-Policy': 'same-origin',
@@ -223,7 +276,16 @@ function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
       }
       if (!url.searchParams.has('item')) return send(200, page(indexPage(readItems(root))));
       const item = readItem(root, url.searchParams.get('item'));
-      return item ? send(200, page(itemPage(item, url.searchParams))) : error(404, 'Work item not found');
+      if (!item) return error(404, 'Work item not found');
+      const view = url.searchParams.get('view');
+      if (view === 'replay') return send(200, page(replayPage(item)));
+      if (view === 'continue') {
+        const brief = buildResumeBrief(root, item.id);
+        if (!brief) return error(404, 'Work item not found');
+        // The brief is an OUTPUT (a download), never a write to the target item.
+        return send(200, brief.brief, 'text/plain', `attachment; filename="${item.id}.resume-brief.txt"`);
+      }
+      return send(200, page(itemPage(item, url.searchParams)));
     } catch (err) {
       console.error('[workflow-explorer] Cannot read workspace:', err.message);
       return error(500, 'Workspace unavailable');
