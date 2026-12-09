@@ -6,18 +6,18 @@
   "files": [
     {
       "path": "skills/design-build/SKILL.md",
-      "sha256": "4a8e46458d3397cbf02ca8ad9784849d94c2fae138990aae3fc2f155508abf45",
-      "bytes": 35997
+      "sha256": "e57feb46091f1d06bfc7eb3aa091b112845f1d47e7534531a32ee1031524ba11",
+      "bytes": 37712
     },
     {
       "path": "commands/design-build.md",
-      "sha256": "744d235bdef3beb7d01b808b6db3ef3d3934d188c23d058eee58b79ac6c5cd99",
-      "bytes": 16177
+      "sha256": "f5f5010ce4510e1e5698a6d06274a3708b32fb4514b170c645250734e450c317",
+      "bytes": 16977
     },
     {
       "path": ".opencode/commands/design-build.md",
-      "sha256": "1e04c7a9b2dfad20766445c3c74519b05e612b22c9f570e776710a46d049aeb7",
-      "bytes": 16469
+      "sha256": "791471157622db94ef709914380a780873cedca4295e3a263310ffcf7059ea1f",
+      "bytes": 17269
     },
     {
       "path": "commands/typography.md",

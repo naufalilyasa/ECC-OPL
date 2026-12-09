@@ -35,6 +35,12 @@ one when none matches. If you cannot name this task in one slug, ask the owner i
 node that happens to be active. Legacy paths survive only through the two explicit opt-outs above.
 Bound runs additionally persist the review report; the marker stays in `.opencode/markers/` untouched. Legacy paths apply only under the explicit opt-outs.
 
+## Work-item artifact discipline
+
+> Work-item artifact discipline — Preserve the governing command's binding, authorization, lifecycle, and execution-mode contract. In bound mode, resolve and retain the exact work-item ID; authorized working drafts, evidence, and detailed reports belong in the work-item workspace or another location explicitly defined by the command. Never retarget artifact writes through a mutable active pointer after binding. In standalone mode, do not create, bind, reopen, or append to a work item merely to satisfy this convention. Read-only agents and external reviewers return findings to the origin; the authorized origin records evidence when required; delegation does not grant write authority. Project source, approved project definitions, and usage documentation may be changed only within the governing workflow's authorized scope and applicable publication or approval rules. Preserve command-specific storage and isolation exceptions; do not relocate artifacts merely to make their paths uniform. Recording an artifact does not constitute approval, verification, implementation authorization, or work-item closure.
+
+For this command: `bind` refuses a `closed` or `deferred` item and resuming one requires the explicit owner-directed `reopen --id <id>`. The `code-reviewer` child, an external reviewer, and a critic return findings to this orchestrator; only the orchestrator writes the bound report and marker. Neither the marker nor a recorded review is an approval, and this command publishes no project source.
+
 ## Step 0a — Resolve managed routing (canonical configuration)
 
 Resolve the configured route for the `code-reviewer` role before choosing a dispatch mechanism.

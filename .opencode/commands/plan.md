@@ -121,7 +121,7 @@ subagent(agent="planner", description="Plan: <feature-or-task-slug>")
 ### 3. Present & Gate
 Once the `planner` subagent returns:
 0. If bound: append the artifact to the record layer and point execution state at it —
-   `node "$WI" append --workflow plan --artifact plan --path <plan path> --revision <plan revision> --plan-sha256 <sha256 of the plan file>` and add
+   `node "$WI" append --id "$ITEM" --workflow plan --artifact plan --path <plan path> --revision <plan revision> --plan-sha256 <sha256 of the plan file>` and add
    `"plan_ref": { "path": "<plan path>" }` to `.opencode/workflows/active.json`
    through the workflow-state writer (additive; preserve ownership metadata).
    If binding or append fails, stop executable handoff and report the failure;

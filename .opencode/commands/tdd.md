@@ -33,6 +33,12 @@ one when none matches. If you cannot name this task in one slug, ask the owner i
 node that happens to be active. Legacy paths survive only through the two explicit opt-outs above.
 Legacy paths (no `.ecc-opl/` writes) apply only under the explicit opt-outs.
 
+## Work-item artifact discipline
+
+> Work-item artifact discipline — Preserve the governing command's binding, authorization, lifecycle, and execution-mode contract. In bound mode, resolve and retain the exact work-item ID; authorized working drafts, evidence, and detailed reports belong in the work-item workspace or another location explicitly defined by the command. Never retarget artifact writes through a mutable active pointer after binding. In standalone mode, do not create, bind, reopen, or append to a work item merely to satisfy this convention. Read-only agents and external reviewers return findings to the origin; the authorized origin records evidence when required; delegation does not grant write authority. Project source, approved project definitions, and usage documentation may be changed only within the governing workflow's authorized scope and applicable publication or approval rules. Preserve command-specific storage and isolation exceptions; do not relocate artifacts merely to make their paths uniform. Recording an artifact does not constitute approval, verification, implementation authorization, or work-item closure.
+
+For this command: the resolved ID is fixed for the whole RED → GREEN → refactor cycle and every `append` carries it explicitly; `.ecc-opl/active` is discovery only. `bind` refuses a `closed` or `deferred` item and resuming one requires the explicit owner-directed `reopen --id <id>`. The `tdd-guide` child writes tests and implementation within the governing authorization and reports results and findings to this orchestrator. The origin records timeline events; this does not remove authorized file writes. A green run or a recorded event is evidence, not approval or implementation authorization.
+
 ### 0a. Applicable plan (bound only)
 Consume the plan the owner approved for this item —
 `.ecc-opl/work-items/$ITEM/plan/*.plan.md`, or `plan_ref.path` in
@@ -140,7 +146,7 @@ Present the test results, created test files, implementation summary, and covera
 When bound, persist the TDD record instead of leaving it in chat:
 - Record path: `.ecc-opl/work-items/<ITEM>/implementation/<name>.tdd.md` (standalone keeps the legacy record locations from the `tdd-workflow` skill).
 - Append a timeline event at each checkpoint:
-  `node "$WI" append --workflow tdd --artifact red|green|refactor --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.
+  `node "$WI" append --id "$ITEM" --workflow tdd --artifact red|green|refactor --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.
 - Bind the evidence to the actual content: `--requirement-sha256` is the digest of the canonical
   requirement text, `--test-sha256` the digest of the test source that was executed, and
   `--implementation-sha256` the digest of the changed implementation files. A changed requirement

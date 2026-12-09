@@ -1,5 +1,5 @@
 {
-  "$comment": "Distribution manifest for design-build V2.0 plus the v1.1 functional-closure batch, deployed to ~/.config/opencode/ under explicit owner authorization.",
+  "$comment": "Source inventory for design-build V2.0 plus v1.1. Runtime deployment is scoped by runtime_projection, not a claim of global installed-byte parity. The v1.1 status-contract is historical; F4 touches protected workflow text without changing its governing authority.",
   "algorithm": "sha256",
   "release": "design-build-v2",
   "owner_deployment_authorization": "GRANTED",
@@ -34,8 +34,10 @@
     {
       "path": ".opencode/commands/design-build.md",
       "destination": "commands/design-build.md",
-      "sha256": "1e04c7a9b2dfad20766445c3c74519b05e612b22c9f570e776710a46d049aeb7",
-      "bytes": 16469
+      "sha256": "791471157622db94ef709914380a780873cedca4295e3a263310ffcf7059ea1f",
+      "bytes": 17269,
+      "destination_role": "authority-source-deployed",
+      "installed_sha256": "791471157622db94ef709914380a780873cedca4295e3a263310ffcf7059ea1f"
     },
     {
       "path": ".opencode/commands/typography.md",
@@ -46,8 +48,9 @@
     {
       "path": "commands/design-build.md",
       "destination": "commands/design-build.md",
-      "sha256": "744d235bdef3beb7d01b808b6db3ef3d3934d188c23d058eee58b79ac6c5cd99",
-      "bytes": 16177
+      "sha256": "f5f5010ce4510e1e5698a6d06274a3708b32fb4514b170c645250734e450c317",
+      "bytes": 16977,
+      "destination_role": "paired-source-not-deployed"
     },
     {
       "path": "commands/typography.md",
@@ -232,8 +235,9 @@
     {
       "path": "skills/design-build/SKILL.md",
       "destination": "skills/design-build/SKILL.md",
-      "sha256": "4a8e46458d3397cbf02ca8ad9784849d94c2fae138990aae3fc2f155508abf45",
-      "bytes": 35997
+      "sha256": "e57feb46091f1d06bfc7eb3aa091b112845f1d47e7534531a32ee1031524ba11",
+      "bytes": 37712,
+      "installed_sha256": "e57feb46091f1d06bfc7eb3aa091b112845f1d47e7534531a32ee1031524ba11"
     },
     {
       "path": "skills/design-contract-system/SKILL.md",
@@ -248,5 +252,156 @@
       "bytes": 13676
     }
   ],
-  "modified_utc": "2026-11-27T17:11:50Z"
+  "modified_utc": "2026-12-09T07:49:48.621892+00:00",
+  "runtime_projection": {
+    "scope": "F4-touched sources only",
+    "exact_byte_parity": "SCOPED_NOT_GLOBAL",
+    "verified_utc": "2026-12-09T07:49:48.621892+00:00",
+    "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final",
+    "files": [
+      {
+        "source": ".opencode/commands/code-review-quick.md",
+        "destination": "commands/code-review-quick.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/code-review-quick.md",
+        "before_sha256": "fa4d2c61a5327dd8b2d7a0c3281d24bbebf1a0eeae66bc9621b3ac2709e496af",
+        "expected_sha256": "fa4d2c61a5327dd8b2d7a0c3281d24bbebf1a0eeae66bc9621b3ac2709e496af",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "fa4d2c61a5327dd8b2d7a0c3281d24bbebf1a0eeae66bc9621b3ac2709e496af",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/deep-research.md",
+        "destination": "commands/deep-research.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/deep-research.md",
+        "before_sha256": "65be309bf90d51a24a12be0ec9a4db9cdfb035f2afa5a68a51a7ecccd0647869",
+        "expected_sha256": "65be309bf90d51a24a12be0ec9a4db9cdfb035f2afa5a68a51a7ecccd0647869",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "65be309bf90d51a24a12be0ec9a4db9cdfb035f2afa5a68a51a7ecccd0647869",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/design-build.md",
+        "destination": "commands/design-build.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/design-build.md",
+        "before_sha256": "791471157622db94ef709914380a780873cedca4295e3a263310ffcf7059ea1f",
+        "expected_sha256": "791471157622db94ef709914380a780873cedca4295e3a263310ffcf7059ea1f",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "791471157622db94ef709914380a780873cedca4295e3a263310ffcf7059ea1f",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/e2e.md",
+        "destination": "commands/e2e.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/e2e.md",
+        "before_sha256": "3e73e13d73f8e217217ef2c38ee2121390cba39a94f386a88ab174bcb178d9e3",
+        "expected_sha256": "07ba69a989dbecebe7fe4f0aec305ccd63dc673d6ddec37c76d674da968c5731",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "07ba69a989dbecebe7fe4f0aec305ccd63dc673d6ddec37c76d674da968c5731",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/plan.md",
+        "destination": "commands/plan.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/plan.md",
+        "before_sha256": "5c6b53bb9f248283f5bf39355cf9e34221a03b8f73196842c83717b1646d9713",
+        "expected_sha256": "82860feef7b1c75a8836674edd5fc8ae87f32f84e113a3c971d71e2400d384f6",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "82860feef7b1c75a8836674edd5fc8ae87f32f84e113a3c971d71e2400d384f6",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/performance-audit.md",
+        "destination": "commands/performance-audit.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/performance-audit.md",
+        "before_sha256": "ddfa4ac27af4ec7039063eec0aa95529247a71ae6a90779a864d449dd966d40a",
+        "expected_sha256": "ddfa4ac27af4ec7039063eec0aa95529247a71ae6a90779a864d449dd966d40a",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "ddfa4ac27af4ec7039063eec0aa95529247a71ae6a90779a864d449dd966d40a",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/plan-prd.md",
+        "destination": "commands/plan-prd.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/plan-prd.md",
+        "before_sha256": "aa7be9d6f8ea8f1ac9c88240a72c224eaf849ba90a382e3afde71d2cad5bd7d1",
+        "expected_sha256": "d53a25e7caf5bfb19694636de88c9378500b318621d76311b500bf6d802043f8",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "d53a25e7caf5bfb19694636de88c9378500b318621d76311b500bf6d802043f8",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/refactor-clean.md",
+        "destination": "commands/refactor-clean.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/refactor-clean.md",
+        "before_sha256": "756f6365bad20418f6c41699249e9509771fee9ab5b1d92cbf76abac34a74370",
+        "expected_sha256": "756f6365bad20418f6c41699249e9509771fee9ab5b1d92cbf76abac34a74370",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "756f6365bad20418f6c41699249e9509771fee9ab5b1d92cbf76abac34a74370",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/security-audit.md",
+        "destination": "commands/security-audit.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/security-audit.md",
+        "before_sha256": "06fe4e6a6123b52c3db06bf767ca3c9f190f5a1a092a9b5842dbafcf8db9e92f",
+        "expected_sha256": "06fe4e6a6123b52c3db06bf767ca3c9f190f5a1a092a9b5842dbafcf8db9e92f",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "06fe4e6a6123b52c3db06bf767ca3c9f190f5a1a092a9b5842dbafcf8db9e92f",
+        "verified": true
+      },
+      {
+        "source": ".opencode/commands/tdd.md",
+        "destination": "commands/tdd.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/tdd.md",
+        "before_sha256": "055aaffb5d3d1c93483d188c6e657573cc84bd64f842a9c02f9385ae00551b14",
+        "expected_sha256": "5519f22d82f27400615bba80c6723035d8462a5f10d3eb7e3b68d00d1c49873e",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "5519f22d82f27400615bba80c6723035d8462a5f10d3eb7e3b68d00d1c49873e",
+        "verified": true
+      },
+      {
+        "source": "commands/plan-canvas.md",
+        "destination": "commands/plan-canvas.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/commands/plan-canvas.md",
+        "before_sha256": "64d4de2613958364eb2856518c39e9fb3954dd50a3e4cfd955968dd858396bd6",
+        "expected_sha256": "64d4de2613958364eb2856518c39e9fb3954dd50a3e4cfd955968dd858396bd6",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "64d4de2613958364eb2856518c39e9fb3954dd50a3e4cfd955968dd858396bd6",
+        "verified": true
+      },
+      {
+        "source": "skills/design-build/SKILL.md",
+        "destination": "skills/design-build/SKILL.md",
+        "backup": "/Users/ctp-itdev2/ecc-opl-deployment-backups/20261209-f4-runtime-projection-final/skills/design-build/SKILL.md",
+        "before_sha256": "e57feb46091f1d06bfc7eb3aa091b112845f1d47e7534531a32ee1031524ba11",
+        "expected_sha256": "e57feb46091f1d06bfc7eb3aa091b112845f1d47e7534531a32ee1031524ba11",
+        "mode": 420,
+        "backup_verified": true,
+        "installed_sha256": "e57feb46091f1d06bfc7eb3aa091b112845f1d47e7534531a32ee1031524ba11",
+        "verified": true
+      }
+    ],
+    "destination_authority": {
+      "commands/design-build.md": ".opencode/commands/design-build.md"
+    },
+    "not_reprojected": [
+      {
+        "path": "scripts/design-build-v2/detect-project.mjs",
+        "reason": "Pre-existing divergence outside F4; not authorized for projection",
+        "installed_sha256": "fefd42c9c835c43c33d6895b0f9238648780ffe9430545d939c18afb96b2ae5b"
+      }
+    ],
+    "historical_status_contract": "docs/releases/design-build-v2/status-contract.txt describes v1.1, not F4"
+  }
 }

@@ -40,6 +40,12 @@ stays host-owned in `~/.claude/plan-canvas*/`; a bound run adds a pointer at
 never-reinterpreted rule for an HTML approval across `standalone-html` and `framework-native`
 modes, is unchanged.
 
+## Work-item artifact discipline
+
+> Work-item artifact discipline — Preserve the governing command's binding, authorization, lifecycle, and execution-mode contract. In bound mode, resolve and retain the exact work-item ID; authorized working drafts, evidence, and detailed reports belong in the work-item workspace or another location explicitly defined by the command. Never retarget artifact writes through a mutable active pointer after binding. In standalone mode, do not create, bind, reopen, or append to a work item merely to satisfy this convention. Read-only agents and external reviewers return findings to the origin; the authorized origin records evidence when required; delegation does not grant write authority. Project source, approved project definitions, and usage documentation may be changed only within the governing workflow's authorized scope and applicable publication or approval rules. Preserve command-specific storage and isolation exceptions; do not relocate artifacts merely to make their paths uniform. Recording an artifact does not constitute approval, verification, implementation authorization, or work-item closure.
+
+For this skill: `DESIGN_ROOT` resolution above is unchanged by this clause — bound runs keep writing under the work item, standalone runs keep `docs/design`, and no path is relocated to make the surfaces uniform. Publication applies only to definitions the owner approved explicitly; the pre-freeze draft, `VERIFY` read-only, and `AMEND`-requires-owner-approval lifecycle stay exactly as specified below. A section or canvas verdict is section-level approval under its binding; it never becomes implementation authorization, and recording it is not closure.
+
 ## Layers (one job each)
 
 | Phase | Skill | Produces |

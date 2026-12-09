@@ -55,6 +55,8 @@ On completion of a bound build (pass, fail, or blocked), append exactly one even
 (`--standalone` or `ECC_OPL_STANDALONE=1`) writes no timeline event. The append records the result;
 it does not approve a section or gate the build.
 
+**Work-item artifact discipline (shim summary).** The authority for this rule is `skills/design-build/SKILL.md`; this shim repeats only what the entrypoint must enforce. Retain the exact work-item ID resolved above and never retarget a bound run through `.ecc-opl/active` after binding; standalone runs create, reopen, and append nothing. Read-only reviewers return findings to this orchestrator. Asset engines retain authorized asset-file writes and return their outputs; only the authorized origin records work-item timeline events. Recording an artifact is not section approval, implementation authorization, or closure. Publication covers only definitions the owner approved explicitly. This clause does not change `DESIGN_ROOT` resolution: the bound/standalone paths above stay authoritative.
+
 ## Framework detection (conditional skill load)
 
 Detect the target from project manifests (`package.json` → React/Inertia, Vue,

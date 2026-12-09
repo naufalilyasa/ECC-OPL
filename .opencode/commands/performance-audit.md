@@ -208,6 +208,14 @@ benchmark script enters a project test directory only by explicit adoption. One 
 engineering report per work item, produced by `/update-docs` at
 `.ecc-opl/reports/<WI-ID>.md`.
 
+Authority and recency: the resolved ID is retained for the whole audit and every `append` carries
+it explicitly — `.ecc-opl/active` is discovery only and never retargets a bound run. Auditing agents
+(profile/measure runners) return measurements and findings to this orchestrator; delegation grants no
+write authority and they append nothing. A recorded measurement or report is evidence, not approval,
+not a verdict, and not closure. `bind` refuses a `closed` or `deferred` item: resuming that item needs
+the explicit owner-directed `reopen --id <id>`, while a genuinely new audit of finished work starts a
+new item under the date-suffixed slug this command already prescribes.
+
 ## Workflow state
 
 `.opencode/workflows/active.json` is **single-owner**.

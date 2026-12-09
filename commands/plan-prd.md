@@ -34,6 +34,13 @@ else ITEM=$(node "$WI" bind --slug "$TASK_SLUG") || exit 1; MODE=bound; fi
 
 `PRD_DIR` is `.ecc-opl/work-items/<ITEM>/prd` when bound, `.claude/prds` under the explicit opt-outs.
 
+`bind` refuses a `closed` or `deferred` item; resuming one requires the explicit owner-directed
+`reopen --id <id>`. The PRD is written under the resolved ID — `.ecc-opl/active` discovers a candidate
+and never retargets this write. Recording a PRD, or appending its event with `--outcome
+pending_approval`, is not approval: only the owner's `Status: APPROVED` line makes it consumable, and
+`/plan` is its only consumer. This command changes no project source and publishes nothing beyond the
+PRD location above.
+
 ## Scope of this command
 
 | This command does | This command does NOT do |
@@ -102,7 +109,7 @@ mkdir -p "<PRD_DIR>"
 If bound, record the artifact before reporting:
 
 ```bash
-node "$WI" append --workflow plan-prd --artifact prd --path "<PRD_DIR>/<kebab-name>.prd.md" \
+node "$WI" append --id "$ITEM" --workflow plan-prd --artifact prd --path "<PRD_DIR>/<kebab-name>.prd.md" \
   --run "<run-id>" --outcome pending_approval
 ```
 

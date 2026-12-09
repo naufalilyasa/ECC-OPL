@@ -249,6 +249,10 @@ identity (E2E-02: an append without `--id` lands the event in whichever item the
    `node <helper> append --id "$ITEM" --workflow e2e --artifact evidence --path <repository-relative evidence path> --run <RUN-ID> --outcome <pass|fail|blocked> [--evidence <path>]`.
    Read-only modes (`map`, `status`, `help`), `--standalone` and ad-hoc runs without a binding write
    no timeline event. A missing append is a recording gap, not a successful run.
+6. The `e2e-runner` child authors and runs tests within its authorized scope and reports evidence and
+   findings to this orchestrator. It does not append work-item timeline events; the origin records
+   them. This does not remove authorized test or artifact writes. Recording an artifact is not
+   approval, verification of the product, or work-item closure.
 
 Run evidence directory — one unique, exclusively-created identity per execution, never reused and
 never overwriting previous evidence:

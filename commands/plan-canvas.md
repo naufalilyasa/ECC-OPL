@@ -23,8 +23,10 @@ skill for the full workflow and rules.
    `await <artifact> --reply "..."`, and repeat until the user approves or
    ends the session.
 
-An `approve` verdict counts as plan confirmation for `/plan`-style gates:
-stop polling, `end` the session, and begin implementation.
+An `approve` verdict approves the reviewed canvas artifact under this session's binding:
+stop polling and `end` the session. It is review evidence only — it does not replace the
+independent plan review, the owner's digest-bound implementation authorization, or the TDD
+preflight. Those remain governed by `/plan`, and implementation starts only after they pass.
 
 ## Example
 

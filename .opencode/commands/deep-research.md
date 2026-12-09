@@ -62,6 +62,8 @@ Resolve the helper across `$CLAUDE_PLUGIN_ROOT`,
 `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`. No bound item or no helper: keep
 `docs/research/` — the standalone path is unchanged.
 
+**Work-item artifact discipline.** Preserve this command's binding, authorization, lifecycle, and execution-mode contract. In bound mode, resolve and retain the exact work-item ID; authorized working drafts, evidence, and detailed reports belong in the work-item workspace or another location explicitly defined by this command. Never retarget artifact writes through a mutable active pointer after binding. In standalone mode, do not create, bind, reopen, or append to a work item merely to satisfy this convention. Read-only agents and external reviewers return findings to the origin; the authorized origin records evidence when required; delegation does not grant write authority. Project source, approved project definitions, and usage documentation may be changed only within the governing workflow's authorized scope and applicable publication or approval rules. Preserve command-specific storage and isolation exceptions; do not relocate artifacts merely to make their paths uniform. Recording an artifact does not constitute approval, verification, implementation authorization, or work-item closure. For this command: `bind` refuses a `closed` or `deferred` item and resuming one requires the explicit owner-directed `reopen --id <id>`; the mandatory boundary above ("research only") is unchanged, and a saved report is not approval or closure.
+
 **PRD routing is deferred.** This command never writes PRDs. `/plan-prd` is not
 registered in `.opencode/opencode.json`; a command body exists at
 `.opencode/commands/plan-prd.md` (mirrored from the legacy root `commands/plan-prd.md`),
