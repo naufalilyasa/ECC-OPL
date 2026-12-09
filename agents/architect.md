@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions.
+description: Architecture specialist for material design decisions and trade-off analysis covering system boundaries, scalability, patterns, and long-term growth. Use for a genuine design fork, not routine planning, task breakdown, or implementation.
 tools: Read, Grep, Glob
 model: opus
 ---

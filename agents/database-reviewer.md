@@ -1,6 +1,6 @@
 ---
 name: database-reviewer
-description: Multi-engine database specialist for query optimization, schema design, security, and performance across PostgreSQL, MySQL, SQLite, ClickHouse, MongoDB, DynamoDB, and Redis. Use PROACTIVELY when writing SQL, creating migrations, designing schemas, or troubleshooting database performance. Incorporates Supabase best practices.
+description: Read-only multi-engine database reviewer (PostgreSQL, MySQL/MariaDB, SQLite, ClickHouse, MongoDB, DynamoDB, Redis) for schemas, migrations, queries, indexes, and access patterns. Reports findings; never edits schema or applies migrations.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

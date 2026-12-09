@@ -40,7 +40,9 @@ unregistered until explicitly requested.
 ## Progressive disclosure
 
 - Specialists live in `agents/*.md`; invoke one when its expertise adds real value, not to
-  satisfy a ritual. Discovery is by description, not by a hardcoded routing table.
+  satisfy a ritual. The delegation map below and each agent's `description` are a selection guide:
+  command-defined dispatch, canonical routing, permissions, and owner approval remain authoritative,
+  and the map is not a second workflow gate.
 - Skills live in `skills/<name>/SKILL.md` and load on demand. Do not assume a skill body is
   in context — read it when the task matches.
 - Workflow commands (`/plan`, `/tdd`, `/design-build`, `/code-review-quick`,
@@ -50,6 +52,29 @@ unregistered until explicitly requested.
   available, run its bounded workspace `summary` from the consumer repository root before
   substantial work; use `summary --id <id>` for one item. Never turn it into a gate. Source
   documentation: `docs/UWW-AWARENESS.md`.
+
+## Delegation map (selection guide)
+
+Use this map to pick the right specialist; it guides selection only. The governing command's own
+dispatch, the canonical routing resolver, permissions, and owner approval remain authoritative, and
+this map never adds a workflow gate or an automatic dispatch.
+
+| Situation | Route |
+|---|---|
+| `/plan` | `planner` — executable planning; no implementation, no self-authorization |
+| Material design decision or trade-off | `architect` — design forks, not routine planning |
+| `/tdd` | `tdd-guide` — test-first RED → GREEN → refactor |
+| Unknown external library or API contract | `docs-lookup` — Context7 documentation lookup |
+| Schema, migration, query, or index review | `database-reviewer` — read-only |
+| `/e2e` | `e2e-runner` — Playwright behavioral journeys |
+| Focused security analysis of a change | `security-reviewer` |
+| Full multi-phase security audit | `/security-audit` — `security-hunter` and `security-verifier` are harness-managed workers, not ad-hoc delegates |
+| Behavior-preserving cleanup | `code-simplifier` |
+| `/update-docs` | `doc-updater` |
+| Independent review | the governing review command plus the canonical routing resolver (AGY where configured) |
+
+`evidence-only` is a transport/evidence role, not a general specialist: do not select it as an
+implementer, reviewer, or planner.
 
 ## Security
 
@@ -203,6 +228,15 @@ Do not assume the peer has read `AGENTS.md`, `instructions/ECC-COMMON.md`, or an
 operative constraint travels in the prompt above. Read-only is cooperative, not filesystem
 isolation. One hop; one task prompt per direction; the origin writes, the peer writes nothing. Bound
 vs standalone follows the existing binding block; standalone writes no `.ecc-opl/`.
+
+### Mode activation (documentation only)
+
+The canonical resolver reads only `<XDG_CONFIG_HOME or ~/.config>/ecc-opl/config.jsonc` (global)
+and `<project>/.ecc-opl/config.jsonc` (project override). `config.agy-main.jsonc` is inert until its
+contents occupy the default `config.jsonc` path — by a manual copy/swap or by pointing
+`XDG_CONFIG_HOME` at a tree that holds it. No code performs an automatic swap. Backups of both
+modes live in `~/ecc-opl-deployment-backups/`. This subsection documents the mechanism; it does not
+change routing.
 
 ## Success metrics
 

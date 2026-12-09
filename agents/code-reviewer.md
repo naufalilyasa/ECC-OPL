@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all code changes.
+description: Independent code review specialist for the governing review command (/code-review-quick). Reports quality, security, and maintainability findings with confidence-based filtering and a semantic test audit; advisory only, never approves a gate or implements.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

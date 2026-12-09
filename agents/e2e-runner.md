@@ -1,6 +1,6 @@
 ---
 name: e2e-runner
-description: End-to-end testing specialist executing Playwright-based behavioral E2E tests under the V2.0 execution policy. Use for generating, maintaining, and running E2E tests for critical user flows, with artifact capture and honest outcome reporting.
+description: Playwright end-to-end execution specialist for /e2e. Generates, maintains, and runs behavioral journeys against an authorized non-production fixture, with artifact capture and honest PASS, FAIL, or NOT_EXECUTED reporting under the V2.0 policy.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 ---
