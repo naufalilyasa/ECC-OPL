@@ -396,7 +396,17 @@ and tree; `completed_without_commit` requires both null.
 Unknown historical fields stay null; backfills carry `backfilled: true` and `sources`.
 Never substitute a result tree for an unrecorded reviewed candidate or invent an
 authorization reference. Find receipts with `node "$WI" delivery --result-commit
-<full-sha>`; no-commit deliveries remain in the item's file. IDs/digests are checked
+<full-sha>`; no-commit deliveries remain in the item's file.
+Re-check a claim with `delivery --verify --id "$ITEM" --brief <path>
+[--review-evidence <path>] [--verification-evidence <path>]`. Verification is
+read-only and reports per-field findings: the brief digest, the candidate tree, the
+review and verification evidence hashes, the authorization artifact, the result
+commit/tree, and that the baseline is an ancestor of the result. Evidence must bind
+the same candidate tree and brief; a missing file, a null candidate, a hash without
+binding, or a non-`committed` disposition is `DELIVERY_UNVERIFIABLE`, a disagreement
+is `DELIVERY_MISMATCH`. A receipt's presence is not verification, and a
+`DELIVERY_VERIFIED` verdict is content binding — not native owner identity and not
+workflow approval. IDs/digests are checked
 for format only. Recording provenance is not verified acceptance, approval, or a new
 closure gate and changes no lifecycle/acceptance state. On failure report
 `receipt: NOT_RECORDED` with its reason; do not block otherwise-authorized closure.

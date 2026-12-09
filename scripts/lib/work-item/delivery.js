@@ -70,6 +70,11 @@ function read(dir) {
 }
 
 function delivery({ flag, workspace, withLock }) {
+  if (flag.verify) {
+    if (flag.file) throw new Error('delivery --verify is read-only; --file is not permitted');
+    const dir = locate(workspace, flag.id);
+    return require('./delivery-verify').verifyDelivery({ id: flag.id, receipts: read(dir), root: path.dirname(workspace), flag });
+  }
   if (flag['result-commit']) {
     if (!/^[a-f0-9]{40}$/.test(flag['result-commit']) || flag.file || flag.id) throw new Error('invalid delivery query');
     const matches = [];
@@ -119,4 +124,11 @@ function delivery({ flag, workspace, withLock }) {
   });
 }
 
-module.exports = { delivery };
+function receiptClaim(dir) {
+  try {
+    const receipts = read(dir);
+    return { state: receipts.length ? 'REPORTED' : 'NOT_RECORDED', receipts: receipts.length, verified: 'NOT_CHECKED' };
+  } catch (error) { return { state: 'INVALID', verified: 'NOT_CHECKED', reason: error.message }; }
+}
+
+module.exports = { delivery, receiptClaim };

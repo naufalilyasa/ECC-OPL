@@ -126,7 +126,9 @@ For fencing, an expiry-only test is PARTIAL: A must actually attempt the protect
 be rejected for the stale-owner reason, and its protected state must be unchanged; confirm B's
 valid write too. When bound and `requirements.json` exists, re-validate the reviewed TDD evidence
 with `node "$WI" validate --event-id <green event id> --requirement <requirements.json> --test <test file> --implementation <implementation file>`
-and report the disposition per criterion: only `acceptance: PASS` demonstrates the criterion;
+and report the disposition per criterion: only `verificationStatus: PASS_VERIFIED`
+demonstrates verified completion. Legacy `acceptance: PASS`, `PASS_REPORTED`, and
+`EXECUTION_ONLY` alone are not verified acceptance;
 `STALE` preserves the historical execution but forbids inheritance; `UNVERIFIABLE` is reported as-is.
 Flag: reused requirement ID with changed content, stale source or approval
 binding, test names that do not match the exercised behavior, tautological assertions,

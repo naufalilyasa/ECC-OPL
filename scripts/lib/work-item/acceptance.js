@@ -73,6 +73,7 @@ function validateAcceptance({ event, sources = {}, root } = {}) {
   const execution = typeof event.outcome === 'string' ? event.outcome : null;
   const stale = [];
   const checked = [];
+  const matched = new Set();
 
   for (const { kind, digestField } of SOURCE_FIELDS) {
     const file = sources[kind];
@@ -165,6 +166,7 @@ function validateAcceptance({ event, sources = {}, root } = {}) {
           stale.push({ kind, path: sourcePath, recorded: declared, actual: regenerated[0].contentSha256, reason: 'requirement identity entry does not match the source requirement' });
           continue;
         }
+        matched.add(kind);
         continue;
       }
     }
@@ -182,7 +184,7 @@ function validateAcceptance({ event, sources = {}, root } = {}) {
           ? 'implementation changed since the evidence was recorded'
           : `${kind} content changed since the evidence was recorded`,
       });
-    }
+    } else matched.add(kind);
   }
 
   let acceptance;
@@ -203,7 +205,14 @@ function validateAcceptance({ event, sources = {}, root } = {}) {
     acceptance = 'NOT_ACCEPTED';
   }
 
-  return { execution, acceptance, stale, checked };
+  // Keep the legacy projection readable; only this additive axis asserts
+  // rechecked acceptance. A partial source check cannot verify the candidate.
+  const recorded = SOURCE_FIELDS.some(({ digestField }) => event[digestField] != null);
+  const complete = SOURCE_FIELDS.every(({ kind }) => matched.has(kind));
+  const verificationStatus = execution !== 'pass' ? 'NOT_APPLICABLE'
+    : acceptance === 'PASS' && complete ? 'PASS_VERIFIED'
+      : !recorded ? 'PASS_REPORTED' : 'EXECUTION_ONLY';
+  return { execution, acceptance, verificationStatus, stale, checked };
 }
 
 module.exports = { SOURCE_FIELDS, validateAcceptance };

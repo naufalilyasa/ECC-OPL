@@ -528,6 +528,29 @@ export function isTestCommand(command: string): boolean {
   return TEST_COMMAND.test(command);
 }
 
+/** Target test ids, trimmed and de-duplicated; blank ids never count as identity. */
+export function targetIdSet(evidence?: TestEvidence): Set<string> {
+  const ids = Array.isArray(evidence?.test_ids) ? evidence!.test_ids! : [];
+  return new Set(
+    ids
+      .filter((id): id is string => typeof id === "string" && id.trim() !== "")
+      .map((id) => id.trim()),
+  );
+}
+
+/**
+ * SP-02: a GREEN claim is only verifiable when the passing run executed exactly
+ * the RED target set. A missing/empty side, or an id present on only one side,
+ * is not the same target run.
+ */
+export function sameTargetSet(red?: TestEvidence, green?: TestEvidence): boolean {
+  const a = targetIdSet(red);
+  const b = targetIdSet(green);
+  if (a.size === 0 || b.size === 0 || a.size !== b.size) return false;
+  for (const id of a) if (!b.has(id)) return false;
+  return true;
+}
+
 /** exitCode wins when available; text is only a fallback heuristic. */
 export function isFailureOutput(exitCode: number, text: string): boolean {
   if (Number.isFinite(exitCode)) return exitCode !== 0;
@@ -538,7 +561,15 @@ export function isFailureOutput(exitCode: number, text: string): boolean {
  * R01/R03: classify a test run instead of equating "non-zero exit" with RED.
  * Exit codes are evidence, not proof. A command that never ran a test can never be RED_VALID.
  */
-export type TestOutcome = "RED_VALID" | "PASS" | "INFRA_ERROR" | "TEST_INVALID" | "UNKNOWN";
+export type TestOutcome =
+  | "RED_VALID"
+  | "PASS"
+  // Recorded by the after-hook only: a passing run that cannot prove it executed
+  // the exact RED target set. Never emitted by the classifier.
+  | "UNVERIFIED"
+  | "INFRA_ERROR"
+  | "TEST_INVALID"
+  | "UNKNOWN";
 
 export interface TestClassification {
   outcome: TestOutcome;
@@ -757,10 +788,28 @@ export function checkGuards(
       // a session id, or a prose summary is not terminal success.
       if (state.workflow === "tdd" && /"phase"\s*:\s*"done"/.test(content)) {
         const taskId = typeof state.current_task === "string" && state.current_task.trim() !== "" ? state.current_task : null;
+        const red = state.red_evidence;
         const green = state.green_evidence;
         const problems: string[] = [];
         if (!green || green.outcome !== "PASS") problems.push("no PASS green_evidence record");
-        else if (taskId !== null && green.task_id !== taskId) problems.push(`green_evidence belongs to "${green.task_id}", not "${taskId}"`);
+        else {
+          if (taskId !== null && green.task_id !== taskId) problems.push(`green_evidence belongs to "${green.task_id}", not "${taskId}"`);
+          // SP-02: a stored PASS is only completion evidence when the same RED target
+          // set was actually executed. Identityless legacy evidence cannot verify.
+          const charAuth =
+            state.mode === "CHARACTERIZATION_REFACTOR" &&
+            state.mode_authorization?.mode === "CHARACTERIZATION_REFACTOR" &&
+            typeof state.mode_authorization?.confirmed_by === "string" &&
+            state.mode_authorization.confirmed_by.trim() !== "";
+          const targetVerified =
+            !charAuth &&
+            red?.outcome === "RED_VALID" &&
+            (taskId === null || red.task_id === taskId) &&
+            sameTargetSet(red, green);
+          if (!charAuth && !targetVerified) {
+            problems.push("green_evidence has no verifiable RED target identity (matching non-empty test ids required)");
+          }
+        }
         if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) problems.push(`${state.pending_tasks.length} task(s) still pending`);
         const acEntries = Object.entries(state.ac_status ?? {});
         const unverified = acEntries.filter(([, s]) => s === "NOT_VERIFIED").map(([k]) => k);
@@ -1177,12 +1226,10 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
         // manufacture a pass (G01).
         const redOk = state.red_evidence?.outcome === "RED_VALID" && state.red_evidence.task_id === taskId;
         if (redOk) {
-          const redIds = Array.isArray(state.red_evidence?.test_ids) ? state.red_evidence!.test_ids! : [];
-          const greenIds = classification.testIds;
           const passedSome = (classification.counts.passed ?? 0) > 0;
-          const reportedSkip = (classification.counts.skipped ?? 0) > 0;
-          const missingTargets = redIds.length > 0 && !redIds.every((id) => greenIds.includes(id));
-          const targetsPreserved = passedSome && !(missingTargets && reportedSkip) && !(redIds.length === 0 && reportedSkip);
+          // SP-02: set equality, not "RED is a subset of GREEN". A target that never
+          // ran in RED, or an unrelated extra test, is not the same target run.
+          const targetsPreserved = passedSome && sameTargetSet(state.red_evidence, evidence);
 
           if (targetsPreserved) {
             writeState(root, {
@@ -1193,15 +1240,18 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
             });
             log("green evidence recorded");
           } else {
+            // UNVERIFIED overwrites any earlier PASS: a stale claim must not survive
+            // a run that cannot prove it executed the RED targets.
             writeState(root, {
               ...state,
+              green_evidence: { ...evidence, outcome: "UNVERIFIED" },
               last_test_run: evidence as unknown as Record<string, unknown>,
               updatedAt: new Date().toISOString(),
               note:
-                `GREEN refused: the passing run did not preserve the RED target test(s) ` +
-                `(${missingTargets ? "target test(s) missing or skipped" : "no tests reported as passed"}).`,
+                `GREEN unverified: the passing run did not execute the exact RED target test(s) ` +
+                `for this task (matching non-empty test ids required).`,
             });
-            log("green refused: target tests not preserved");
+            log("green unverified: target tests not preserved");
           }
           return;
         }
@@ -1253,6 +1303,18 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
           log("characterization baseline recorded");
           return;
         }
+
+        // SP-02: a task-bound PASS with no task-bound RED_VALID run can never be
+        // verified, and must not leave an earlier PASS standing.
+        writeState(root, {
+          ...state,
+          green_evidence: { ...evidence, outcome: "UNVERIFIED" },
+          last_test_run: evidence as unknown as Record<string, unknown>,
+          updatedAt: new Date().toISOString(),
+          note: "GREEN unverified: no task-bound RED_VALID execution exists for the current task.",
+        });
+        log("green unverified: no matching RED execution");
+        return;
       }
 
       // Non-RED outcomes are recorded for auditability but never unlock anything.

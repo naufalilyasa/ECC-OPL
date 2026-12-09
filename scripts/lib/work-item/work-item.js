@@ -1594,6 +1594,22 @@ function cmdProgress(flag) {
   });
 }
 
+/**
+ * A single-file installed helper has no sibling delivery module, so the summary
+ * must still render. Only a missing module degrades; a real read error stays
+ * visible. Delivery is never checked here, so no verdict can be claimed.
+ */
+function deliverySummary(dir) {
+  try {
+    return require('./delivery').receiptClaim(dir);
+  } catch (error) {
+    if (error && error.code === 'MODULE_NOT_FOUND') {
+      return { state: 'NOT_AVAILABLE', verified: 'NOT_CHECKED' };
+    }
+    throw error;
+  }
+}
+
 function buildItemSummary(id) {
   const manifest = readManifest(id);
   const events = readTimeline(id);
@@ -1609,7 +1625,14 @@ function buildItemSummary(id) {
     disposition: manifest.disposition || null,
     bound: readPointer() === id,
     readOnly: true,
+    delivery: deliverySummary(itemDir(id)),
     counts: { events: events.length, workflows: Object.keys(progress.workflows).length },
+    // No source inputs in summary: reported outcomes cannot become verified.
+    acceptance: events.filter(event => event.outcome).slice(-20).map(event => ({
+      eventId: event.event_id || null,
+      execution: event.outcome,
+      verificationStatus: event.outcome === 'pass' ? 'PASS_REPORTED' : 'NOT_APPLICABLE',
+    })),
     current: {
       pendingApprovals: progress.pendingApprovals,
       blockers: progress.blockers,
@@ -2049,7 +2072,8 @@ function cmdValidate(flag) {
   // Loaded on demand: every other subcommand stays usable when only the
   // work-item helper is present.
   const { validateAcceptance } = require('./acceptance');
-  const id = requireActiveId(flag);
+  // Findings only: validation never reopens or writes a closed item.
+  const id = requireId(flag);
   const eventId = value(flag, 'event-id');
   if (!eventId) throw new UsageError('validate requires --event-id <id>');
   const events = readTimeline(id);

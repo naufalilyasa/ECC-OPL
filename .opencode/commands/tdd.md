@@ -160,7 +160,9 @@ When bound, persist the TDD record instead of leaving it in chat:
   them only when the criterion genuinely has no identity entry, and say so in one line.
 - Before closing, re-validate the final green event against the current bytes:
   `node "$WI" validate --event-id <green event id> --requirement <requirements.json> --test <test file> --implementation <implementation file>`.
-  `acceptance: PASS` is required to report the requirement complete; `STALE` keeps the historical
+  `verificationStatus: PASS_VERIFIED` is required to report verified completion;
+  legacy `acceptance: PASS` alone is not verification. `PASS_REPORTED` and
+  `EXECUTION_ONLY` retain reported execution only; `STALE` keeps the historical
   execution result but forbids inheritance, and `UNVERIFIABLE` must be reported, not worked around.
 - If the helper or the work item is unavailable, continue with the legacy paths and say so in one line — never block the chain.
 

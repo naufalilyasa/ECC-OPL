@@ -12,6 +12,8 @@ for (const file of ['.opencode/commands/update-docs.md', 'commands/update-docs.m
     assert.match(text, /committed[^.]*requires[^.]*result commit[^.]*tree/i);
     assert.match(text, /provenance.*not.*acceptance/i);
     assert.match(text, /result-commit/);
+    assert.match(text, /delivery --verify/);
+    assert.match(text, /DELIVERY_UNVERIFIABLE/);
     assert.ok(text.indexOf('delivery --id') < text.indexOf('close --id'));
   });
 }
