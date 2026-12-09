@@ -5,7 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isAllowedHostHeader } = require('./lib/loopback-guard');
-const { readItems, readItem } = require('./lib/workflow-explorer');
+const { readItems, readItem, readOwnerDecisions } = require('./lib/workflow-explorer');
 
 const HOST = '127.0.0.1';
 const HOSTNAMES = new Set([HOST]);
@@ -45,7 +45,7 @@ function receiptText(item) {
 
 function indexPage({ items, issue }) {
   return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl</p><h1>Work items</h1>
-    <p>${items.length} items · Select an item to inspect its recorded history.</p></section>
+    <p>${items.length} items · Select an item to inspect its recorded history. <a href="/?view=decisions">Owner decisions →</a></p></section>
     ${warnings(issue ? [issue] : [])}${items.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Work items table">
     <table><thead><tr><th scope="col">Work item</th><th scope="col">Lifecycle</th><th scope="col">Acceptance / verification</th>
     <th scope="col">Delivery</th></tr></thead><tbody>${items.map(item => `<tr>
@@ -125,6 +125,32 @@ function itemPage(item, query) {
     ${item.rows.length ? (isTable ? flatTable(item, sort, dir) : tree(item.rows)) : '<p>No history recorded.</p>'}</section>`;
 }
 
+const DECISION_HINTS = {
+  gate: 'A recorded plan/prd event has outcome "pending_approval" and no approval event follows it.',
+  partial: 'A recorded event outcome, or the item\'s final-owner-report, states a PARTIAL / BLOCKED / INCOMPLETE status.',
+  residual: 'The item\'s final-owner-report records a named residual or owner-decision item awaiting an owner call.',
+};
+
+function decisionsPage(decisions) {
+  const categoryBlock = category => `<section aria-labelledby="cat-${category.key}"><h2 id="cat-${category.key}">${escape(category.label)}
+    <span class="tag">${category.entries.length} ${category.entries.length === 1 ? 'entry' : 'entries'}</span></h2>
+    <p class="hint">${escape(DECISION_HINTS[category.key])}</p>
+    ${category.entries.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="${escape(category.label)}">
+    <table><thead><tr><th scope="col">Work item</th><th scope="col">Lifecycle</th><th scope="col">Recorded evidence</th>
+    <th scope="col">Source file</th></tr></thead><tbody>${category.entries.map(entry => `<tr>
+    <th scope="row"><a href="${itemLink(entry.id)}">${escape(entry.title)}</a><small>${code(entry.id)}</small></th>
+    <td>${escape(entry.status || 'Not recorded')}</td>
+    <td><span class="tag">${escape(entry.evidence ? entry.evidence.text : '')}</span>
+      <small>${escape(entry.reason)}</small></td>
+    <td>${code(entry.source)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p>No work item currently records this category. Empty is reported honestly — nothing is inferred.</p>'}</section>`;
+  return `<section class="heading"><p class="kicker"><a href="/">Work items</a> / Owner decisions</p>
+    <h1>Owner decisions</h1><p>${decisions.items.scanned} work items scanned under <code>.ecc-opl/work-items/</code> ·
+    read-only; every entry traces to its source file. Items the manifest marks <code>closed</code> are treated as decided and excluded.</p></section>
+    ${warnings(decisions.issue ? [decisions.issue] : [])}
+    ${decisions.categories.map(categoryBlock).join('')}`;
+}
+
 function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid local port');
   root = fs.realpathSync(root);
@@ -151,6 +177,9 @@ function startExplorer({ root = process.cwd(), port = 3468 } = {}) {
     if (url.pathname === '/explorer.css') return send(200, CSS, 'text/css');
     if (url.pathname !== '/') return error(404, 'Page not found');
     try {
+      if (url.searchParams.get('view') === 'decisions') {
+        return send(200, page(decisionsPage(readOwnerDecisions(root))));
+      }
       if (!url.searchParams.has('item')) return send(200, page(indexPage(readItems(root))));
       const item = readItem(root, url.searchParams.get('item'));
       return item ? send(200, page(itemPage(item, url.searchParams))) : error(404, 'Work item not found');

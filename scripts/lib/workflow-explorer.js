@@ -268,4 +268,148 @@ function readItems(root) {
   }
 }
 
-module.exports = { readItems, readItem, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };
+// --- Unified Owner Decision View (Ronde D, WI-20261210-004) ---
+//
+// Aggregates, across every work item, the things that are recorded as waiting
+// on an OWNER decision. Read-only: it reads manifests, timelines, progress and
+// final-owner-reports and cites the source file for every entry. It never
+// writes, never mutates acceptance, and never infers a status the files do not
+// state (no synthetic scoring — the matched status string is shown verbatim).
+//
+// Detection heuristics (each entry carries the exact matched evidence):
+//   gate-awaiting-approval — a plan/prd timeline event recorded with
+//     outcome "pending_approval" and the item has NO approval event after it.
+//   partial-blocked-status — a recorded partial/blocked/incomplete outcome, OR
+//     an explicit "Status: PARTIAL|BLOCKED|..." declaration in the item's
+//     final-owner-report.md.
+//   residual-owner-decision — the item's final-owner-report.md records a named
+//     residual / owner-decision marker awaiting an owner call.
+const PARTIAL_STATUS_RE = /\b(partial|blocked|incomplete)\b/i;
+const STATUS_LINE_RE = /status[^\n]{0,40}?\b(PARTIAL|BLOCKED|INCOMPLETE)\b/i;
+const OWNER_DECISION_RE = /\b(owner decision|keputusan owner|menunggu keputusan owner|needs-owner-decision|awaiting owner|menunggu persetujuan owner|residual)\b/i;
+const DECISION_CATEGORIES = Object.freeze({
+  gate: 'gate-awaiting-approval',
+  partial: 'partial-blocked-status',
+  residual: 'residual-owner-decision',
+});
+
+function excerpt(match, source) {
+  if (!match) return null;
+  const value = match[0].trim();
+  return { text: value, source };
+}
+
+/**
+ * Build the Owner Decisions view for every work item under `.ecc-opl/work-items/`.
+ * Read-only. Returns `{ categories, items, issue }` where `categories` maps each
+ * category key to its labelled entries (each with a `source` file path and a
+ * verbatim `evidence` excerpt), and `items` counts what was scanned.
+ */
+function readOwnerDecisions(root) {
+  root = fs.realpathSync(root);
+  const { items, issue } = readItems(root);
+  const decisions = { gate: [], partial: [], residual: [] };
+  let scanned = 0;
+
+  for (const summary of items) {
+    const id = summary.id;
+    const prefix = `${ITEMS}/${id}`;
+    const itemIssues = [];
+    const manifestSource = `${prefix}/manifest.json`;
+    const timelineSource = `${prefix}/timeline.jsonl`;
+    const reportSource = `${prefix}/final-owner-report.md`;
+    const base = { id, title: summary.title || id, status: summary.status || null, manifestSource };
+
+    // Read the raw timeline to reason about recorded outcomes and approval order.
+    const events = readEvents(root, timelineSource, itemIssues);
+    scanned += 1;
+
+    // An owner-decision view surfaces things still awaiting a decision, so an
+    // item the manifest marks "closed" is treated as decided and excluded (its
+    // historical partial/blocked outcomes are not live owner decisions).
+    if ((summary.status || '').toLowerCase() === 'closed') continue;
+
+    const approvalIndexes = events
+      .map((event, index) => ({ event, index }))
+      .filter(({ event }) => event.data.artifact === 'approval')
+      .map(({ index }) => index);
+
+    // Category 1 — a plan/prd awaiting approval with no later approval recorded.
+    const pending = events
+      .map((event, index) => ({ event, index }))
+      .filter(({ event }) => event.data.outcome === 'pending_approval'
+        && ['plan', 'prd'].includes(event.data.artifact));
+    for (const { event, index } of pending) {
+      const laterApproval = approvalIndexes.some(approvalIndex => approvalIndex > index);
+      if (laterApproval) continue; // The gate was opened by a recorded approval.
+      decisions.gate.push({
+        ...base,
+        category: DECISION_CATEGORIES.gate,
+        reason: `A ${event.data.artifact} event is recorded with outcome "pending_approval" and no approval event follows it.`,
+        evidence: excerpt({ 0: `outcome: pending_approval` }, `${timelineSource}:${event.source.split(':').pop()}`),
+        source: `${timelineSource}:${event.source.split(':').pop()}`,
+        link: id,
+      });
+    }
+
+    // Category 2 — a recorded partial/blocked/incomplete outcome.
+    const unresolved = events
+      .map((event, index) => ({ event, index }))
+      .filter(({ event }) => typeof event.data.outcome === 'string'
+        && PARTIAL_STATUS_RE.test(event.data.outcome));
+    for (const { event } of unresolved) {
+      decisions.partial.push({
+        ...base,
+        category: DECISION_CATEGORIES.partial,
+        reason: `A recorded ${event.data.artifact} event has outcome "${event.data.outcome}".`,
+        evidence: excerpt({ 0: `outcome: ${event.data.outcome}` }, `${timelineSource}:${event.source.split(':').pop()}`),
+        source: `${timelineSource}:${event.source.split(':').pop()}`,
+        link: id,
+      });
+    }
+
+    // Category 2 (report) + Category 3 — explicit status / owner-decision in the report.
+    let reportText = null;
+    try {
+      reportText = readText(root, reportSource);
+    } catch {
+      reportText = null; // No final-owner-report recorded for this item.
+    }
+    if (reportText) {
+      const statusLine = STATUS_LINE_RE.exec(reportText);
+      if (statusLine) {
+        decisions.partial.push({
+          ...base,
+          category: DECISION_CATEGORIES.partial,
+          reason: `The item's final-owner-report declares a ${statusLine[1].toUpperCase()} status.`,
+          evidence: excerpt(statusLine, reportSource),
+          source: reportSource,
+          link: id,
+        });
+      }
+      const ownerMarker = OWNER_DECISION_RE.exec(reportText);
+      if (ownerMarker) {
+        decisions.residual.push({
+          ...base,
+          category: DECISION_CATEGORIES.residual,
+          reason: 'The item\'s final-owner-report records a residual / owner-decision item awaiting an owner call.',
+          evidence: excerpt(ownerMarker, reportSource),
+          source: reportSource,
+          link: id,
+        });
+      }
+    }
+  }
+
+  return {
+    categories: [
+      { key: 'gate', label: 'Gate awaiting approval', decision: DECISION_CATEGORIES.gate, entries: decisions.gate },
+      { key: 'partial', label: 'Partial / blocked status', decision: DECISION_CATEGORIES.partial, entries: decisions.partial },
+      { key: 'residual', label: 'Residual awaiting an owner decision', decision: DECISION_CATEGORIES.residual, entries: decisions.residual },
+    ],
+    items: { scanned, total: items.length },
+    issue,
+  };
+}
+
+module.exports = { readItems, readItem, readOwnerDecisions, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };

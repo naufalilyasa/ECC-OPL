@@ -52,6 +52,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 25rem; overflo
   background: #fff; border: 1px solid var(--line); font-size: .82rem; }
 code { font: .85em ui-monospace, monospace; }
 .notice { padding: .5rem .75rem; border-left: .25rem solid #8a651d; background: #fff3dd; }
+main > section[aria-labelledby^="cat-"] { margin-top: 1.75rem; }
+main > section[aria-labelledby^="cat-"] h2 { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 @media (max-width: 42rem) {
   main { margin-top: 1rem; }
   th, td { padding: .55rem; min-width: 8rem; }
