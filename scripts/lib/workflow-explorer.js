@@ -31,7 +31,7 @@ function plainPath(root, relative, directory = false) {
   return file;
 }
 
-function readText(root, relative, limit = LIMIT) {
+function readBytes(root, relative, limit = LIMIT) {
   const file = plainPath(root, relative);
   const descriptor = fs.openSync(file, fs.constants.O_RDONLY
     | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0));
@@ -48,10 +48,14 @@ function readText(root, relative, limit = LIMIT) {
       offset += count;
     }
     if (offset !== opened.size) throw new Error('File changed during read');
-    return new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, offset));
+    return buffer.subarray(0, offset);
   } finally {
     fs.closeSync(descriptor);
   }
+}
+
+function readText(root, relative, limit) {
+  return new TextDecoder('utf-8', { fatal: true }).decode(readBytes(root, relative, limit));
 }
 
 function readRecord(root, source, issues, required = false) {
@@ -264,4 +268,4 @@ function readItems(root) {
   }
 }
 
-module.exports = { readItems, readItem };
+module.exports = { readItems, readItem, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };
