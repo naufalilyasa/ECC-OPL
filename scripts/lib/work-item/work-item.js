@@ -29,6 +29,8 @@
  *   defer [--id <id>]                mark deferred, clear the pointer
  *   reopen [--id <id>]               explicit owner-directed closed/deferred -> active
  *   archive <id> [--force]           move a closed item under archive/
+ *   delivery --id <id> --file <json> record provenance only (never acceptance)
+ *   delivery --result-commit <sha>   find receipts in work-items and archive
  *
  * Resolution never guesses. `bind --slug` reuses an item only when the slug
  * matches exactly; a different objective always creates a new item. An unknown
@@ -2080,12 +2082,16 @@ function main() {
       case 'defer': console.log(cmdDefer(flag)); break;
       case 'reopen': console.log(cmdReopen(flag)); break;
       case 'archive': console.log(cmdArchive(flag)); break;
+      case 'delivery': console.log(JSON.stringify(require('./delivery').delivery({
+        flag, workspace: ws(), withLock: withWorkspaceLock,
+      }), null, 2)); break;
       default:
-        throw new UsageError(`unknown subcommand: ${command || '(none)'} — expected bind|resolve|append|progress|requirements|validate|summary|close|defer|reopen|archive`);
+        throw new UsageError(`unknown subcommand: ${command || '(none)'} — expected bind|resolve|append|progress|requirements|validate|summary|close|defer|reopen|archive|delivery`);
     }
     return 0;
   } catch (error) {
-    const code = error instanceof FileError ? 2 : 1;
+    const code = error instanceof FileError || (command === 'delivery' &&
+      ['EACCES', 'EIO', 'EISDIR', 'ENOENT', 'ENOSPC', 'EROFS', 'ENOTDIR'].includes(error.code)) ? 2 : 1;
     process.stderr.write(`${error.message}\n`);
     return code;
   }

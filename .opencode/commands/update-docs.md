@@ -386,6 +386,22 @@ Everything else the run produced — working artifacts, the detailed report, evi
 
 ## 8. Finalize
 
+At bound handoff or closure, record delivery provenance in the existing item's
+`deliveries.json` using `node "$WI" delivery --id "$ITEM" --file <receipt.json>`.
+Declare `work_item`, `brief_sha256`, `baseline_commit`, `candidate_tree`,
+`review_evidence_sha256`, `verification_evidence_sha256`, `owner_authorization_ref`,
+`result_commit`, `result_tree`, and `disposition` (`completed`, `blocked`,
+`completed_without_commit`, or `committed`). `committed` requires both a result commit
+and tree; `completed_without_commit` requires both null.
+Unknown historical fields stay null; backfills carry `backfilled: true` and `sources`.
+Never substitute a result tree for an unrecorded reviewed candidate or invent an
+authorization reference. Find receipts with `node "$WI" delivery --result-commit
+<full-sha>`; no-commit deliveries remain in the item's file. IDs/digests are checked
+for format only. Recording provenance is not verified acceptance, approval, or a new
+closure gate and changes no lifecycle/acceptance state. On failure report
+`receipt: NOT_RECORDED` with its reason; do not block otherwise-authorized closure.
+Standalone mode writes no work-item receipt.
+
 Use `close` only when the work item is genuinely concluded and its completion requirements are met, or
 the owner explicitly terminates it. Documentation being updated never closes a work item on its own.
 Pass the resolved identity explicitly:
