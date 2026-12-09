@@ -396,7 +396,11 @@
         "scripts/plan-canvas.js",
         "scripts/lib/plan-canvas",
         "scripts/lib/platform-launch.js",
-        "scripts/lib/loopback-guard.js"
+        "scripts/lib/loopback-guard.js",
+        "scripts/design-build-v2/detect-project.mjs",
+        "scripts/design-build-v2/section-gate.mjs",
+        "scripts/design-build-v2/state-machine.mjs",
+        "scripts/design-build-v2/rendered-authority.mjs"
       ],
       "targets": [
         "claude",
@@ -1141,7 +1145,8 @@
         "scripts/lib/work-item/acceptance.js",
         "scripts/lib/work-item/delivery.js",
         "scripts/lib/work-item/delivery-verify.js",
-        "scripts/lib/work-item/package.json"
+        "scripts/lib/work-item/package.json",
+        "skills/frontend-design-direction/scripts/check-evidence.js"
       ],
       "targets": [
         "claude",
@@ -1199,16 +1204,11 @@
         ".opencode/scripts/e2e-runtime",
         ".opencode/resources/e2e-journey-mapper.md",
         ".opencode/commands/e2e.md",
+        ".opencode/scripts/refactor-clean-evidence.cjs",
+        ".opencode/scripts/refactor-clean-assertions.cjs",
         "agents/e2e-runner.md",
         "scripts/lib/e2e-antigravity-target.js",
-        "scripts/design-build-v2/rendered-authority.mjs",
-        "scripts/design-build-v2/section-gate.mjs",
-        "scripts/design-build-v2/state-machine.mjs",
-        "scripts/design-build-v2/detect-project.mjs",
-        "scripts/design-build-v2/preview-runtime.mjs",
-        "scripts/design-build-v2/compare-section.mjs",
-        "scripts/design-build-v2/render-parity.mjs",
-        "scripts/design-build-v2/capture-rendered-evidence.mjs"
+        "scripts/design-build-v2"
       ],
       "targets": [
         "antigravity-cli"
