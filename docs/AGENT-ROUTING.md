@@ -36,6 +36,18 @@ const {
   `docs/P4B-MANDATORY-EXTERNAL-REVIEW.md`; it satisfies only the selected review step and never
   approves or writes workflow state.
 
+## Three distinct layers: discovery, binding, dispatch
+
+The layers are separate, and none of them is proof of the next:
+
+1. **Discovery** — an `# ecc-discovery:` block or `resolveCommandCapability` proves only that a
+   helper file is findable in the selected root. It does not bind a run and does not dispatch.
+2. **Work-item binding** — `work-item.js bind` records the run identity. A requested binding that
+   fails exits non-zero; it never downgrades to a standalone success, and a later pointer move does
+   not retarget evidence that is already bound to an item.
+3. **Runtime dispatch** — the owner-authorized routing step in `scripts/agent-routing/`. Discovery
+   or binding success is never recorded as dispatch evidence; dispatch requires its own record.
+
 ## Separation of concerns
 
 Six decisions stay separate:

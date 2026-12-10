@@ -110,8 +110,16 @@ test('renders the analytics view with correct fixture counts, fleet, and limitat
   const { status, body } = await getPage(server, '/?view=analytics');
   assert.equal(status, 200);
   // Correct computed numbers appear; a fabricated higher count would break this.
-  assert.match(body, /2 work items · 8 recorded timeline events/u);
-  assert.match(body, /1 plan \/ 2 review \/ 1 approval events/u);
+  assert.match(body, /2 work items scanned · 8 recorded timeline events/u);
+  assert.match(body, /1 recorded plan events \/ 2 recorded review events \/\s+1 recorded approval events/u);
+  // Labels name what is recorded, not an interpretation of it.
+  assert.match(body, /Current lifecycle status/u);
+  assert.match(body, /Recorded event span/u);
+  assert.match(body, /Recorded acceptance \/ evidence events/u);
+  // The coverage indicator is present and fixture coverage is not rendered as zero.
+  assert.match(body, /Data coverage/u);
+  assert.match(body, /2 of 2 work items have at least one recorded timeline event; 0 are manifest-only/u);
+  assert.match(body, /Fixture coverage: not recorded/u);
   // Both fixture items and their source paths are shown.
   assert.ok(body.includes(ID_A));
   assert.ok(body.includes(ID_B));
@@ -124,6 +132,32 @@ test('renders the analytics view with correct fixture counts, fleet, and limitat
   // Limitations live in the view itself.
   assert.match(body, /Data limitations \(read this before interpreting any number\)/u);
   assert.match(body, /Do not infer trends, projections, or cost/u);
+});
+
+test('counts manifest-only items instead of reporting a zero event span', t => {
+  const { root, put } = workspace(t);
+  const prefixC = '.ecc-opl/work-items/WI-20261209-003-manifest-only';
+  put(`${prefixC}/manifest.json`, { id: 'WI-20261209-003-manifest-only', title: 'C', status: 'active', created: '2026-12-09T14:00:00.000Z' });
+  const analytics = readAnalytics(root, { fleet: null });
+  assert.equal(analytics.totals.items, 3);
+  assert.equal(analytics.totals.manifestOnly, 1);
+  const c = analytics.items.find(item => item.id === 'WI-20261209-003-manifest-only');
+  assert.equal(c.eventCount, 0);
+  assert.equal(c.durationMs, 0, 'a manifest-only item reports its own creation as the span, not an invented event');
+});
+
+test('building the live fleet capability report performs no install or mutation', t => {
+  const { buildCapabilityReport } = require('../../scripts/lib/doctor-capability');
+  const repoRoot = path.resolve(__dirname, '../..');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-analytics-home-'));
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-analytics-project-'));
+  t.after(() => { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(project, { recursive: true, force: true }); });
+  const before = snapshotTree(home);
+  const report = buildCapabilityReport({ repoRoot, homeDir: home, projectRoot: project, env: { ...process.env, HOME: home } });
+  const after = snapshotTree(home);
+  assert.equal(after, before, 'no file or directory is created in the home surface');
+  assert.ok(Array.isArray(report.capabilities) && report.capabilities.length > 0);
+  assert.deepEqual(fs.readdirSync(project), [], 'nothing is written into the target project');
 });
 
 test('does not write to .ecc-opl while building analytics', t => {

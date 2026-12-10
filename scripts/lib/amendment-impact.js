@@ -30,13 +30,29 @@
  * not valid, so each axis carries an `evidence` block or an explicit `unverifiable`
  * reason.
  *
+ * Defined reuse boundary — this is the whole of what "reuse" means here:
+ *   - Reuse is claimed ONLY for a requirement whose canonical content digest is
+ *     unchanged, whose recorded `test_sha256` still matches the current test file, AND
+ *     whose recorded `implementation_sha256` still matches the current implementation
+ *     file. All three axes must be provable from files.
+ *   - Any mismatch, any missing digest, and any unprovable axis falls to REVALIDATE.
+ *     There is no "probably still fine" path and no partial reuse.
+ *   - The boundary is per requirement, never per work item and never per test suite.
+ *   - A material amendment (an added/reworded/removed requirement, or a changed
+ *     acceptance criterion) changes at least the requirement identity, so it cannot
+ *     reuse the old evidence; the scope delta is recorded as produced by the plan
+ *     comparison rather than inferred. When the scope delta itself is not derivable
+ *     from the two plan versions, the report states that limit instead of guessing.
+ *
  * HARD RULES (WI-20261210-003 fences):
  *   - ANALYSIS ONLY. This module never writes to the target work item, never
  *     mutates acceptance/verificationStatus, never marks evidence as used, and
  *     never performs an automatic reuse. It only reads `.ecc-opl` and the supplied
  *     plan/evidence files and returns a report.
  *   - Reuse of the recorded P2 identity primitives keeps the semantics identical to
- *     acceptance validation; this module adds no new identity definition.
+ *     acceptance validation; this module adds no new identity definition. In
+ *     particular, it does not claim any mechanism (signing, attestation, runtime
+ *     verification) that is not implemented here.
  */
 
 const crypto = require('node:crypto');

@@ -421,3 +421,47 @@ test('doctor CLI always emits the capability section (legacy drift-report option
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('design-build profile projection exposes entrypoint/helper/skill availability honestly', () => {
+  const { probeDesignBuildProfiles } = require('../../scripts/lib/doctor-capability');
+  const projection = probeDesignBuildProfiles(REPO_ROOT);
+  assert.equal(projection.error, null, projection.error || '');
+  const byName = Object.fromEntries(projection.profiles.map(row => [row.profile, row]));
+
+  // The opencode profile ships the command shim and helpers but not the policy skill.
+  assert.equal(byName.opencode.entrypoint, true, 'opencode ships the command entrypoint');
+  assert.equal(byName.opencode.helper, true, 'opencode ships the helper scripts');
+  assert.equal(byName.opencode.skill, false, 'opencode does not ship the policy skill');
+  assert.equal(byName.opencode.complete, false, 'opencode design-build is incomplete');
+  assert.ok(byName.opencode.missing.includes('policy skill'));
+
+  // A profile that includes framework-language is complete.
+  assert.equal(byName.full.complete, true, 'full profile ships all three design-build surfaces');
+
+  // Every profile row reports all three keys explicitly; nothing is inferred.
+  for (const row of projection.profiles) {
+    for (const key of ['entrypoint', 'helper', 'skill']) {
+      assert.equal(typeof row[key], 'boolean', `${row.profile}.${key} is boolean`);
+    }
+  }
+  assert.match(projection.disposition, /skill-authoritative/);
+});
+
+test('doctor human output includes the design-build profile projection', () => {
+  const root = makeTemp('ecc-doctor-design-build-');
+  try {
+    const env = { ...process.env };
+    delete env.NODE_PATH;
+    const run = spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'doctor.js')], {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+      timeout: 20000,
+    });
+    assert.match(run.stdout, /Design-build availability per profile/);
+    assert.match(run.stdout, /opencode: entrypoint=yes helper=yes skill=no/);
+    assert.match(run.stdout, /skill-authoritative/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

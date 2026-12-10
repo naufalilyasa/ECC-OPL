@@ -151,6 +151,19 @@ function printCapabilityHuman(capability) {
       }
     }
   }
+  if (capability.profileSurfaces) {
+    const projection = capability.profileSurfaces;
+    console.log('\nDesign-build availability per profile (static manifest projection):');
+    if (projection.error) {
+      console.log(terminalText(`  ${projection.error}`));
+    } else {
+      for (const row of projection.profiles) {
+        const state = row.complete ? 'complete' : `incomplete - missing: ${row.missing.join(', ')}`;
+        console.log(terminalText(`  ${row.profile}: entrypoint=${row.entrypoint ? 'yes' : 'no'} helper=${row.helper ? 'yes' : 'no'} skill=${row.skill ? 'yes' : 'no'} - ${state}`));
+      }
+    }
+    console.log(terminalText(`  Disposition: ${projection.disposition}`));
+  }
 }
 
 function main() {

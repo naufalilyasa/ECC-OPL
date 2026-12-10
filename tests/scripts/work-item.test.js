@@ -225,6 +225,25 @@ test('binding a closed item is refused until an explicit reopen', () => withProj
   assert.strictEqual(run(dir, ['resolve']).out, id);
 }));
 
+// P3 negative case 5: a pointer move must never retarget evidence that is already
+// bound to an item.
+test('a pointer move does not retarget evidence to the newly bound item', () => withProject((dir) => {
+  const a = run(dir, ['bind', '--slug', 'item-a']).out;
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/a.md',
+    '--requirement-id', 'REQ-A-1', '--requirement-sha256', 'a'.repeat(64)]);
+  const b = run(dir, ['bind', '--slug', 'item-b']).out;
+  assert.notStrictEqual(b, a);
+  // An explicit id keeps writing to its own item while the pointer names another.
+  run(dir, ['append', '--workflow', 'review', '--artifact', 'review', '--path', 'review/a.md', '--id', a]);
+  const read = (id) => fs.readFileSync(path.join(dir, '.ecc-opl', 'work-items', id, 'timeline.jsonl'), 'utf8');
+  assert.match(read(a), /plan\/a\.md/);
+  assert.match(read(a), /review\/a\.md/);
+  const bTimeline = path.join(dir, '.ecc-opl', 'work-items', b, 'timeline.jsonl');
+  assert.ok(!fs.existsSync(bTimeline) || !/plan\/a\.md|review\/a\.md/.test(read(b)),
+    'the newly bound item received none of the earlier evidence');
+  assert.strictEqual(run(dir, ['progress', '--id', a]).code, 0);
+}));
+
 // Review probe: archiving an active item was accepted.
 test('archive refuses an active item and moves a closed one', () => withProject((dir) => {
   const id = run(dir, ['bind', '--slug', 'x']).out;
@@ -277,7 +296,8 @@ test('ignore rules are written only inside a git project', () => withProject((di
   const id = run(dir, ['bind', '--slug', 'with-git']).out;
   assert.ok(id);
   const rules = fs.readFileSync(path.join(dir, '.ecc-opl', '.gitignore'), 'utf8');
-  assert.match(rules, /!reports\/\*\*/);
+  assert.match(rules, /^\*$/m, 'ignore-everything rule present');
+  assert.doesNotMatch(rules, /!reports/, 'reports must not be re-exposed to Git');
 }));
 
 test('local ignore mode writes prefixed rules to .git/info/exclude only', () => withProject((dir) => {
@@ -287,7 +307,7 @@ test('local ignore mode writes prefixed rules to .git/info/exclude only', () => 
   assert.ok(!fs.existsSync(path.join(dir, '.ecc-opl', '.gitignore')));
   const exclude = fs.readFileSync(path.join(dir, '.git', 'info', 'exclude'), 'utf8');
   assert.match(exclude, /^\.ecc-opl\/\*$/m, 'exclude rules must be project-scoped');
-  assert.match(exclude, /!\.ecc-opl\/reports\/\*\*/);
+  assert.doesNotMatch(exclude, /!\.ecc-opl\/reports/, 'reports must not be re-exposed to Git');
   // A bare `*` would ignore the whole repository.
   assert.doesNotMatch(exclude, /^\*$/m);
 }));

@@ -608,15 +608,18 @@ function readTraceabilityMatrix(root) {
 const ANALYTICS_ARTIFACTS = Object.freeze(['plan', 'review', 'approval', 'acceptance', 'evidence']);
 const ANALYTICS_LIMITATIONS = Object.freeze({
   present: [
-    'Work-item manifests and recorded timeline events under .ecc-opl/work-items/ (this repository only).',
+    'Raw recorded inventory: every work-item directory under .ecc-opl/work-items/ (this repository only) and its recorded timeline events.',
     'Doctor capability status for the 3 surfaces (global, AGY cc-reminder, AGY rlogic-wms), read live from scripts/lib/doctor-capability.js.',
   ],
   absent: [
+    'Synthetic fixture coverage — work-item manifests carry no fixture flag, so a fixture item cannot be distinguished from a real item by metadata alone. The aggregate is raw recorded inventory, not fixture-reconciled.',
     'A-1 formal operational measurement (begins 16 Dec 2026) — not yet recorded.',
     'Inter-period trends (efficiency up/down) — no comparable prior period exists in this data.',
     'Cost or token usage per round — not recorded in any allowed source.',
     'Wall-clock duration beyond the span between recorded event timestamps (idle gaps are unknown).',
     'Complete event history for every item — some items record only manifest creation, so their plan/review/approval counts are 0 by absence of records, not proof none happened.',
+    'Speculative backfill — no event is invented to fill a gap.',
+    'Productivity claims — recorded event counts are not a productivity measure.',
   ],
   rule: 'Do not infer trends, projections, or cost from data this view does not contain.',
 });
@@ -663,7 +666,7 @@ function readAnalytics(root, { fleet = null } = {}) {
   const { items: bases, issue } = readItems(root);
   const items = bases.map(base => summarizeAnalyticsItem(root, base.id))
     .sort((left, right) => right.id.localeCompare(left.id));
-  const totals = { items: items.length, events: 0 };
+  const totals = { items: items.length, events: 0, manifestOnly: items.filter(item => item.eventCount === 0).length };
   for (const name of ANALYTICS_ARTIFACTS) totals[name] = 0;
   for (const item of items) {
     totals.events += item.eventCount;

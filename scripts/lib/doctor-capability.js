@@ -456,6 +456,47 @@ function probeRoutingCapability(capability) {
   return { tiers };
 }
 
+// Design-build ships across three modules. The command is a shim whose declared
+// policy lives in the skill, so a profile that ships the command without the skill
+// is an incomplete capability. This is a static projection of the manifests, not a
+// live install probe, and it never installs or mutates anything.
+const DESIGN_BUILD_SURFACES = Object.freeze([
+  { key: 'entrypoint', label: 'command entrypoint', moduleId: 'commands-core', source: 'commands/design-build.md' },
+  { key: 'helper', label: 'helper scripts', moduleId: 'workflow-quality', source: 'scripts/design-build-v2/state-machine.mjs' },
+  { key: 'skill', label: 'policy skill', moduleId: 'framework-language', source: 'skills/design-build/SKILL.md' },
+]);
+
+function probeDesignBuildProfiles(repoRoot) {
+  const result = {
+    disposition: 'skill-authoritative: commands/design-build.md is a shim whose declared policy is the design-build skill, so where the command ships the skill is a required dependency.',
+    source: 'manifests/install-profiles.json + manifests/install-modules.json (static projection; no live install probe)',
+    surfaces: DESIGN_BUILD_SURFACES.map(({ key, label, moduleId, source }) => ({
+      key, label, moduleId, source, sourcePresent: fs.existsSync(path.join(repoRoot, source)),
+    })),
+    profiles: [],
+    error: null,
+  };
+  try {
+    const profiles = JSON.parse(fs.readFileSync(path.join(repoRoot, 'manifests/install-profiles.json'), 'utf8'));
+    const modules = JSON.parse(fs.readFileSync(path.join(repoRoot, 'manifests/install-modules.json'), 'utf8')).modules;
+    const known = new Set(modules.map(module => module.id));
+    for (const [name, definition] of Object.entries(profiles.profiles || {})) {
+      const selected = new Set(definition.modules || []);
+      const availability = {};
+      const missing = [];
+      for (const surface of result.surfaces) {
+        const present = known.has(surface.moduleId) && selected.has(surface.moduleId) && surface.sourcePresent;
+        availability[surface.key] = present;
+        if (!present) missing.push(surface.label);
+      }
+      result.profiles.push({ profile: name, ...availability, complete: missing.length === 0, missing });
+    }
+  } catch (error) {
+    result.error = `profile projection unavailable: ${error.message}`;
+  }
+  return result;
+}
+
 /**
  * Build the capability section. Dependency-light and ajv-free by contract.
  * Returns the capability report object (see STATUS_ORDER for tier semantics).
@@ -614,6 +655,7 @@ function buildCapabilityReport(options = {}) {
       note: 'Status is the highest PROVEN tier. operationally_verified requires a read-only probe or recorded evidence; it is never fabricated.',
     },
     capabilities,
+    profileSurfaces: probeDesignBuildProfiles(repoRoot),
   };
 }
 
@@ -667,5 +709,6 @@ module.exports = {
   discoverAgySurfaces,
   findReceiptForProbe,
   probeDeliveryLookup,
+  probeDesignBuildProfiles,
   CapabilityError,
 };

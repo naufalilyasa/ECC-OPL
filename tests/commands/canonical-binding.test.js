@@ -128,6 +128,25 @@ test('global command never loads a workspace copy; escaping helpers are unavaila
   assert.equal(discover(entry, cwd, env), helper);
 });
 
+// P3 negative case 2: an explicit root that is not a usable ECC root is selected
+// as-is. It stays unavailable; it is never silently replaced by the global copy.
+test('an incompatible explicit root is unavailable, never replaced by global', { skip: process.platform === 'win32' }, t => {
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-incompatible-root-')));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const cwd = path.join(tmp, 'project');
+  const global = path.join(tmp, 'home', '.config', 'opencode');
+  const wrong = path.join(tmp, 'wrong-root');
+  fs.mkdirSync(cwd, { recursive: true });
+  const entry = blocks(read('commands/plan.md'))[0];
+  provision(global, modulePath, read(modulePath));
+  provision(global, entry.capability, '// global fixture\n');
+  provision(wrong, modulePath, '// resolver only; the required helper is absent\n');
+  const env = { PATH: process.env.PATH, HOME: path.join(tmp, 'home'), ECC_COMMAND_ROOT: wrong };
+  assert.equal(discover(entry, cwd, env), '', 'explicit root wins and missing helper stays unavailable');
+  // The owning command turns that empty result into a visible diagnostic.
+  assert.match(read('commands/plan.md'), /work-item helper not found — running standalone/);
+});
+
 for (const scenario of ['global', 'project-local', 'AGY-main']) {
   test(`command discovery: ${scenario}`, { skip: process.platform === 'win32' }, t => probe(t, scenario));
 }

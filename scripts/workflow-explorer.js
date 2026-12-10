@@ -83,12 +83,20 @@ function analyticsPage(analytics) {
 
   const limitationList = list => `<ul>${list.map(entry => `<li>${escape(entry)}</li>`).join('')}</ul>`;
 
+  const eventBearing = totals.items - totals.manifestOnly;
+  const coverage = `${eventBearing} of ${totals.items} work items have at least one recorded timeline event; `
+    + `${totals.manifestOnly} are manifest-only. Fixture coverage: not recorded (no fixture marker in manifests).`;
+
   return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl · ANALYTICS</p>
     <h1>Operational intelligence</h1>
-    <p>${totals.items} work items · ${totals.events} recorded timeline events ·
-    ${totals.plan} plan / ${totals.review} review / ${totals.approval} approval events ·
-    ${totals.acceptance} acceptance · ${totals.evidence} evidence. Computed only from the sources cited below.</p></section>
+    <p>${totals.items} work items scanned · ${totals.events} recorded timeline events ·
+    ${totals.plan} recorded plan events / ${totals.review} recorded review events /
+    ${totals.approval} recorded approval events · ${totals.acceptance} recorded acceptance events ·
+    ${totals.evidence} recorded evidence events. Computed only from the sources cited below.</p></section>
     ${warnings(issue ? [issue] : [])}
+    <section class="notice" role="note" aria-label="Data coverage">
+      <h2>Data coverage</h2><p>${escape(coverage)}</p>
+    </section>
     <section class="notice" role="note">
       <h2>Data limitations (read this before interpreting any number)</h2>
       <p><strong>Data present:</strong></p>${limitationList(limitations.present)}
@@ -96,12 +104,12 @@ function analyticsPage(analytics) {
       <p><strong>Rule:</strong> ${escape(limitations.rule)}</p>
     </section>
     <section>
-      <h2>Work items (status · recorded duration · plan/review/approval · acceptance/evidence · events)</h2>
+      <h2>Work items (current lifecycle status · recorded event span · recorded plan/review/approval · recorded acceptance/evidence · recorded events)</h2>
       <p>${statusSummary}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Work-item analytics table">
-      <table><thead><tr><th scope="col">Work item</th><th scope="col">Status</th>
-      <th scope="col">Recorded span</th><th scope="col">Plan / review / approval</th>
-      <th scope="col">Acceptance / evidence</th><th scope="col">Events</th></tr></thead>
+      <table><thead><tr><th scope="col">Work item</th><th scope="col">Current lifecycle status</th>
+      <th scope="col">Recorded event span</th><th scope="col">Recorded plan / review / approval events</th>
+      <th scope="col">Recorded acceptance / evidence events</th><th scope="col">Recorded events</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="6">No work items available under <code>.ecc-opl/work-items/</code>.</td></tr>'}</tbody></table></div>
     </section>
     <section>
