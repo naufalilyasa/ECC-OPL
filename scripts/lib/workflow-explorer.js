@@ -235,8 +235,28 @@ function readItem(root, id, { detail = true } = {}) {
   const item = { id, title: text(manifest?.title) || text(manifest?.slug), status: text(manifest?.status),
     disposition: text(manifest?.disposition), manifestSource, acceptance: recordedAcceptance?.acceptance ?? null,
     verificationStatus: recordedAcceptance?.verificationStatus ?? null, acceptanceSource: recordedAcceptance?.source ?? null,
-    delivery, receiptSource, issues };
+    fixture: manifest?.fixture === true, delivery, receiptSource, issues };
   return detail ? { ...item, rows: itemHistory(root, prefix, { events, manifest, progress, receipts }) } : item;
+}
+
+/**
+ * Compact recorded-event chain for one item: kind, revision, outcome, timestamp, source and the
+ * recorded note. Reads `timeline.jsonl` only (no artifact previews), so the main-view tree stays
+ * cheap while every row still points at its source. Read-only.
+ */
+function readEventChain(root, id) {
+  if (typeof id !== 'string' || !ITEM_ID.test(id)) return null;
+  root = fs.realpathSync(root);
+  const prefix = `${ITEMS}/${id}`;
+  try { plainPath(root, prefix, true); } catch { return null; }
+  return readEvents(root, `${prefix}/timeline.jsonl`, []).map(({ data, ...fields }) => ({
+    kind: stage(data),
+    revision: text(data.revision),
+    status: text(data.outcome),
+    at: text(data.ts),
+    source: fields.source,
+    note: text(data.note),
+  }));
 }
 
 function itemHistory(root, prefix, { events, manifest, progress, receipts }) {
@@ -744,4 +764,4 @@ function readAnalytics(root, { fleet = null } = {}) {
   };
 }
 
-module.exports = { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix, readAnalytics, ANALYTICS_LIMITATIONS, parsePlanRequirements, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };
+module.exports = { readItems, readItem, readEventChain, readOwnerDecisions, readTraceabilityMatrix, readAnalytics, ANALYTICS_LIMITATIONS, parsePlanRequirements, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text };

@@ -5,7 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isAllowedHostHeader } = require('./lib/loopback-guard');
-const { readItems, readItem, readOwnerDecisions, readTraceabilityMatrix, readAnalytics } = require('./lib/workflow-explorer');
+const { readItems, readItem, readEventChain, readOwnerDecisions, readTraceabilityMatrix, readAnalytics } = require('./lib/workflow-explorer');
 const { buildResumeBrief } = require('./lib/resume-brief');
 const { buildCapabilityReport } = require('./lib/doctor-capability');
 
@@ -126,17 +126,65 @@ function analyticsPage(analytics) {
     </section>`;
 }
 
-function indexPage({ items, issue }) {
+// `closed` is the only recorded terminal lifecycle status in this workspace; every open,
+// running or blocked status therefore needs attention. Fixture items are reported separately
+// (matching the analytics view) and never counted as real work.
+const TERMINAL_STATUS = new Set(['closed']);
+
+function needsAttention(item) {
+  return !TERMINAL_STATUS.has(String(item.status || '').toLowerCase());
+}
+
+function summaryBlock(items) {
+  const real = items.filter(item => !item.fixture);
+  const fixtures = items.filter(item => item.fixture);
+  const attention = real.filter(needsAttention);
+  const statusCounts = new Map();
+  for (const item of real) {
+    const key = item.status || 'Not recorded';
+    statusCounts.set(key, (statusCounts.get(key) || 0) + 1);
+  }
+  const statusTags = [...statusCounts.entries()]
+    .sort((left, right) => right[1] - left[1])
+    .map(([key, count]) => `<span class="tag">${escape(key)} · ${count}</span>`).join(' ')
+    || '<span class="tag gap">none recorded</span>';
+  return `<dl class="facts summary" aria-label="Work item summary">
+    <div><dt>Total items</dt><dd data-summary="total">${items.length}</dd></div>
+    <div><dt>Real items</dt><dd data-summary="real">${real.length}</dd></div>
+    <div><dt>Fixture items</dt><dd data-summary="fixture">${fixtures.length}</dd></div>
+    <div><dt>Needs attention</dt><dd data-summary="attention">${attention.length}</dd></div>
+    <div><dt>By lifecycle status (real items)</dt><dd data-summary="statuses">${statusTags}</dd></div></dl>`;
+}
+
+function eventChain(root, item) {
+  const chain = readEventChain(root, item.id) || [];
+  if (!chain.length) return '<p class="hint">No timeline events recorded.</p>';
+  return `<ol class="chain">${chain.map(event => `<li><strong>${escape(event.kind)}</strong>${event.revision ? ` · ${escape(event.revision)}` : ''}
+    ${event.status ? `<span class="tag">${escape(event.status)}</span>` : ''}${event.at ? ` <small>${escape(event.at)}</small>` : ''}
+    <small>${code(event.source)}</small>${event.note ? `<p>${escape(event.note)}</p>` : ''}</li>`).join('')}</ol>`;
+}
+
+function itemNode(root, item, expandAll) {
+  return `<li data-item="${escape(item.id)}"><details class="item"${expandAll ? ' open' : ''}>
+    <summary><strong>${escape(item.title || item.id)}</strong> <small>${code(item.id)}</small>
+    <span class="tag">${escape(item.status || 'Not recorded')}${item.disposition ? ` · ${escape(item.disposition)}` : ''}</span>
+    ${item.verificationStatus ? `<span class="tag">${escape(item.verificationStatus)}</span>` : ''}
+    ${item.fixture ? '<span class="tag">Synthetic fixture</span>' : ''}</summary>
+    <dl class="facts"><div><dt>Acceptance / verification</dt><dd>${acceptance(item)}</dd></div>
+    <div><dt>Delivery</dt><dd>${receiptText(item)}</dd></div></dl>
+    <p class="hint">Recorded event chain · <a href="${itemLink(item.id)}">Full item page →</a></p>
+    ${eventChain(root, item)}</details></li>`;
+}
+
+function indexPage({ items, issue, root, expandAll = false }) {
   return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl</p><h1>Work items</h1>
     <p>${items.length} items · Select an item to inspect its recorded history.
     <a href="/?view=analytics">Operational intelligence →</a> <a href="/?view=traceability">Traceability matrix →</a> <a href="/?view=decisions">Owner decisions →</a></p></section>
-    ${warnings(issue ? [issue] : [])}${items.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Work items table">
-    <table><thead><tr><th scope="col">Work item</th><th scope="col">Lifecycle</th><th scope="col">Acceptance / verification</th>
-    <th scope="col">Delivery</th></tr></thead><tbody>${items.map(item => `<tr>
-    <th scope="row"><a href="${itemLink(item.id)}">${escape(item.title || item.id)}</a><small>${code(item.id)}</small></th>
-    <td>${escape(item.status || 'Not recorded')}${item.disposition ? ` · ${escape(item.disposition)}` : ''}</td>
-    <td>${acceptance(item)}</td><td>${receiptText(item)}${item.issues.length ? '<small>Partial data</small>' : ''}</td></tr>`).join('')}
-    </tbody></table></div>` : '<p>No work items available under <code>.ecc-opl/work-items/</code>.</p>'}`;
+    ${warnings(issue ? [issue] : [])}${summaryBlock(items)}
+    ${items.length ? `<div class="toolbar"><h2>Work item tree</h2>
+    <nav aria-label="Tree controls"><a href="/?expand=all">Expand all</a> <a href="/">Collapse all</a></nav></div>
+    <ul class="tree root item-tree">${items.map(item => itemNode(root, item, expandAll)).join('')}</ul>`
+    : '<p>No work items available under <code>.ecc-opl/work-items/</code>.</p>'}`;
 }
 
 function labels(row) {
@@ -382,7 +430,13 @@ function startExplorer({ root = process.cwd(), port = 3468, fleetBuilder = build
       if (url.searchParams.get('view') === 'analytics') {
         return send(200, page(analyticsPage(readAnalytics(root, { fleet: fleetBuilder(root) }))));
       }
-      if (!url.searchParams.has('item')) return send(200, page(indexPage(readItems(root))));
+      if (!url.searchParams.has('item')) {
+        return send(200, page(indexPage({
+          ...readItems(root),
+          root,
+          expandAll: url.searchParams.get('expand') === 'all',
+        })));
+      }
       const item = readItem(root, url.searchParams.get('item'));
       if (!item) return error(404, 'Work item not found');
       const view = url.searchParams.get('view');
