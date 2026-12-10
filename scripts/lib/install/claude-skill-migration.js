@@ -132,12 +132,35 @@ function isManagedOperation(operation) {
   return operation && operation.ownership === 'managed';
 }
 
+const PROVENANCE_KEYS = ['adoption', 'ownerOverride'];
+
+/**
+ * A plain reinstall of the same bytes replaces the plan metadata, but the
+ * explicit adoption / owner-override record is audit provenance for the bytes
+ * on disk. Carry it forward when the digest still describes the same content.
+ */
+function retainExplicitProvenance(previous, next) {
+  if (!previous || !next) return next;
+  let carried = next;
+  for (const key of PROVENANCE_KEYS) {
+    if (carried[key] || !previous[key]) continue;
+    if (typeof previous.contentSha256 === 'string'
+      && typeof carried.contentSha256 === 'string'
+      && previous.contentSha256 !== carried.contentSha256) {
+      continue;
+    }
+    carried = { ...carried, [key]: previous[key] };
+  }
+  return carried;
+}
+
 function uniqueOperations(operations) {
   const byDestination = new Map();
   for (const operation of operations) {
     // A target path has one current owner. Later operations come from the
     // newest plan and replace stale metadata for the same destination.
-    byDestination.set(comparablePath(operation.destinationPath), operation);
+    const key = comparablePath(operation.destinationPath);
+    byDestination.set(key, retainExplicitProvenance(byDestination.get(key), operation));
   }
   return [...byDestination.values()];
 }
