@@ -114,7 +114,7 @@ test('separates explicitly marked fixture items from real items', async t => {
   assert.equal(analytics.totals.acceptance, 1);
   assert.equal(analytics.items.find(item => item.id === ID_F).fixture, true);
   assert.equal(analytics.items.find(item => item.id === ID_A).fixture, false);
-  assert.ok(analytics.limitations.absent.some(line => /explicit manifest fixture marker/u.test(line)),
+  assert.ok(analytics.limitations.absent.some(line => /penanda fixture eksplisit/u.test(line)),
     'the limitation names the marker as the separation rule');
   assert.ok(!analytics.limitations.absent.some(line => /carry no fixture flag/u.test(line)),
     'the old "no fixture flag" limitation is gone');
@@ -122,16 +122,16 @@ test('separates explicitly marked fixture items from real items', async t => {
   const server = startExplorer({ root, port: 0, fleetBuilder: () => FLEET });
   t.after(() => server.close());
   const { body } = await getPage(server, '/?view=analytics');
-  assert.match(body, /Fixture items: 1 · Real items: 2/u);
-  assert.ok(body.includes(`Fixture item ids: ${ID_F}`), 'the panel names each fixture item id');
+  assert.match(body, /Item simulasi: 1 · Item nyata: 2/u);
+  assert.ok(body.includes(`Id item simulasi: ${ID_F}`), 'the panel names each fixture item id');
 });
 
 test('carries the data-limitation block regardless of data', t => {
   const { root } = workspace(t);
   const analytics = readAnalytics(root, { fleet: null });
   assert.equal(analytics.limitations, ANALYTICS_LIMITATIONS);
-  assert.ok(analytics.limitations.absent.some(line => /A-1 formal operational measurement/u.test(line)));
-  assert.match(analytics.limitations.rule, /Do not infer trends/u);
+  assert.ok(analytics.limitations.absent.some(line => /Pengukuran operasional formal A-1/u.test(line)));
+  assert.match(analytics.limitations.rule, /Jangan menyimpulkan tren/u);
 });
 
 test('renders the analytics view with correct fixture counts, fleet, and limitations', async t => {
@@ -141,18 +141,18 @@ test('renders the analytics view with correct fixture counts, fleet, and limitat
   const { status, body } = await getPage(server, '/?view=analytics');
   assert.equal(status, 200);
   // Correct computed numbers appear; a fabricated higher count would break this.
-  assert.match(body, /2 work items scanned · 8 recorded timeline events/u);
-  assert.match(body, /1 recorded plan events \/ 2 recorded review events \/\s+1 recorded approval events/u);
+  assert.match(body, /2 work item dipindai · 8 kejadian linimasa tercatat/u);
+  assert.match(body, /1 kejadian rencana \/ 2 kejadian tinjauan \/\s+1 kejadian persetujuan/u);
   // Labels name what is recorded, not an interpretation of it.
-  assert.match(body, /Current lifecycle status/u);
-  assert.match(body, /Recorded event span/u);
-  assert.match(body, /Recorded acceptance \/ evidence events/u);
+  assert.match(body, /Status siklus hidup saat ini/u);
+  assert.match(body, /Rentang kejadian tercatat/u);
+  assert.match(body, /Kejadian penerimaan \/ bukti tercatat/u);
   // The coverage indicator is present and fixture coverage is not rendered as zero.
-  assert.match(body, /Data coverage/u);
-  assert.match(body, /2 of 2 real work items have at least one recorded timeline event; 0 are manifest-only/u);
-  assert.match(body, /Fixture items: 0 · Real items: 2/u);
-  assert.match(body, /Fixture item ids: none/u);
-  assert.match(body, /Aggregates cover real items only/u);
+  assert.match(body, /Cakupan data/u);
+  assert.match(body, /2 dari 2 work item nyata memiliki setidaknya satu kejadian linimasa tercatat; 0 hanya manifest/u);
+  assert.match(body, /Item simulasi: 0 · Item nyata: 2/u);
+  assert.match(body, /Id item simulasi: tidak ada/u);
+  assert.match(body, /Agregat hanya mencakup item nyata/u);
   // Both fixture items and their source paths are shown.
   assert.ok(body.includes(ID_A));
   assert.ok(body.includes(ID_B));
@@ -161,10 +161,10 @@ test('renders the analytics view with correct fixture counts, fleet, and limitat
   assert.ok(body.includes('global (~/.config/opencode)'));
   assert.ok(body.includes('AGY cc-reminder (.agents)'));
   assert.ok(body.includes('AGY rlogic-wms (.agents)'));
-  assert.ok(body.includes('operationally_verified'));
+  assert.ok(body.includes('Terverifikasi operasional'));
   // Limitations live in the view itself.
-  assert.match(body, /Data limitations \(read this before interpreting any number\)/u);
-  assert.match(body, /Do not infer trends, projections, or cost/u);
+  assert.match(body, /Keterbatasan data \(baca sebelum menafsirkan angka\)/u);
+  assert.match(body, /Jangan menyimpulkan tren, proyeksi, atau biaya/u);
 });
 
 test('counts manifest-only items instead of reporting a zero event span', t => {

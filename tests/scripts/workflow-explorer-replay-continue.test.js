@@ -45,15 +45,15 @@ test('replay renders one step per recorded timeline event, verbatim, with contro
   const response = await fetch(`http://127.0.0.1:${port}/?item=${ID}&view=replay`);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /Timeline replay/);
+  assert.match(html, /Replay linimasa/);
   // One replay step per recorded event (3 events recorded above).
   assert.equal((html.match(/data-step=/g) || []).length, 3);
-  assert.match(html, /Forward →/);
-  assert.match(html, /← Back/);
+  assert.match(html, /Maju →/);
+  assert.match(html, /← Mundur/);
   // Event content is embedded verbatim for the client to step through.
   assert.match(html, /__REPLAY__/);
   assert.match(html, /event_id/);
-  assert.match(html, /Read-only/);
+  assert.match(html, /Hanya-baca/);
 });
 
 test('continue-from-here returns the resume brief as a download, derived from A-9', async t => {

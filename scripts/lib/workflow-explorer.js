@@ -232,10 +232,26 @@ function readItem(root, id, { detail = true } = {}) {
   }).at(-1);
   const receiptSource = `${prefix}/deliveries.json`;
   const { delivery, receipts } = readReceipts(root, receiptSource, id, issues);
+  const requirementsSource = `${prefix}/plan/requirements.json`;
+  const requirementsRecord = readRecord(root, requirementsSource, issues);
+  const requirements = {
+    source: requirementsSource,
+    planSha256: digest(requirementsRecord?.planSha256),
+    entries: Array.isArray(requirementsRecord?.requirements)
+      ? requirementsRecord.requirements.flatMap((entry, index) => {
+        if (!object(entry) || !text(entry.id) || !text(entry.content)) {
+          if (issues.length < 20) issues.push(`${requirementsSource} · requirement ${index + 1}: invalid or incomplete`);
+          return [];
+        }
+        return [{ id: entry.id, kind: text(entry.kind), content: entry.content,
+          contentSha256: digest(entry.contentSha256), source: text(entry.source?.path) }];
+      })
+      : [],
+  };
   const item = { id, title: text(manifest?.title) || text(manifest?.slug), status: text(manifest?.status),
     disposition: text(manifest?.disposition), manifestSource, acceptance: recordedAcceptance?.acceptance ?? null,
     verificationStatus: recordedAcceptance?.verificationStatus ?? null, acceptanceSource: recordedAcceptance?.source ?? null,
-    fixture: manifest?.fixture === true, delivery, receiptSource, issues };
+    fixture: manifest?.fixture === true, delivery, receiptSource, requirements, issues };
   return detail ? { ...item, rows: itemHistory(root, prefix, { events, manifest, progress, receipts }) } : item;
 }
 
@@ -676,20 +692,20 @@ function readTraceabilityMatrix(root) {
 const ANALYTICS_ARTIFACTS = Object.freeze(['plan', 'review', 'approval', 'acceptance', 'evidence']);
 const ANALYTICS_LIMITATIONS = Object.freeze({
   present: [
-    'Raw recorded inventory: every work-item directory under .ecc-opl/work-items/ (this repository only) and its recorded timeline events.',
-    'Doctor capability status for the 3 surfaces (global, AGY cc-reminder, AGY rlogic-wms), read live from scripts/lib/doctor-capability.js.',
+    'Inventaris mentah yang tercatat: setiap direktori work item di bawah .ecc-opl/work-items/ (hanya repositori ini) dan kejadian linimasa yang tercatat.',
+    'Status kapabilitas Doctor untuk 3 permukaan (global, AGY cc-reminder, AGY rlogic-wms), dibaca langsung dari scripts/lib/doctor-capability.js.',
   ],
   absent: [
-    'Fixture separation uses the explicit manifest fixture marker only. An item that is synthetic but unmarked is counted as real; no heuristic guesses it.',
-    'A-1 formal operational measurement (begins 16 Dec 2026) — not yet recorded.',
-    'Inter-period trends (efficiency up/down) — no comparable prior period exists in this data.',
-    'Cost or token usage per round — not recorded in any allowed source.',
-    'Wall-clock duration beyond the span between recorded event timestamps (idle gaps are unknown).',
-    'Complete event history for every item — some items record only manifest creation, so their plan/review/approval counts are 0 by absence of records, not proof none happened.',
-    'Speculative backfill — no event is invented to fill a gap.',
-    'Productivity claims — recorded event counts are not a productivity measure.',
+    'Pemisahan item simulasi hanya memakai penanda fixture eksplisit di manifest. Item sintetis tanpa penanda dihitung sebagai item nyata; tidak ada heuristik yang menebaknya.',
+    'Pengukuran operasional formal A-1 (mulai 16 Des 2026) — belum tercatat.',
+    'Tren antar-periode (efisiensi naik/turun) — tidak ada periode pembanding sebelumnya di data ini.',
+    'Biaya atau pemakaian token per ronde — tidak tercatat di sumber mana pun yang diizinkan.',
+    'Durasi waktu nyata di luar rentang antar stempel waktu kejadian tercatat (celah idle tidak diketahui).',
+    'Riwayat kejadian lengkap untuk setiap item — sebagian item hanya mencatat pembuatan manifest, sehingga hitungan rencana/tinjauan/persetujuan 0 karena tidak ada rekaman, bukan bukti bahwa tidak pernah terjadi.',
+    'Penambahan mundur spekulatif — tidak ada kejadian yang dikarang untuk mengisi celah.',
+    'Klaim produktivitas — hitungan kejadian tercatat bukan ukuran produktivitas.',
   ],
-  rule: 'Do not infer trends, projections, or cost from data this view does not contain.',
+  rule: 'Jangan menyimpulkan tren, proyeksi, atau biaya dari data yang tidak dimuat tampilan ini.',
 });
 
 function parseTimestamp(value) {

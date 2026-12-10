@@ -57,10 +57,10 @@ test('main view opens with a summary and a collapsed item tree', async t => {
   assert.match(html, /data-summary="real">2</);
   assert.match(html, /data-summary="fixture">1</);
   assert.match(html, /data-summary="attention">1</);
-  assert.match(html, /active · 1/);
-  assert.match(html, /closed · 1/);
-  assert.match(html, /Expand all/);
-  assert.match(html, /Collapse all/);
+  assert.match(html, /Aktif · 1/);
+  assert.match(html, /Ditutup · 1/);
+  assert.match(html, /Buka semua/);
+  assert.match(html, /Tutup semua/);
 
   assert.equal((html.match(/<details class="item"/gu) || []).length, 3);
   assert.doesNotMatch(html, /<details class="item"[^>]*\bopen\b/u);

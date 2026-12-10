@@ -180,15 +180,15 @@ test('decision view renders over HTTP 200 on loopback and links each entry to it
   const response = await fetch(`http://127.0.0.1:${port}/?view=decisions`);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /Owner decisions/);
-  assert.match(html, /Gate awaiting approval/);
+  assert.match(html, /Keputusan owner/);
+  assert.match(html, /Gerbang menunggu persetujuan/);
   assert.match(html, /pending_approval/);
   assert.match(html, /timeline\.jsonl:1/);
   assert.match(html, new RegExp(GATE));
-  assert.match(html, /Residual awaiting an owner decision/);
+  assert.match(html, /Sisa pekerjaan menunggu keputusan owner/);
   assert.match(html, new RegExp(RESIDUAL));
   // Every entry carries its source file path.
   assert.match(html, /final-owner-report\.md/);
   // Read-only marker stays present.
-  assert.match(html, /Read-only · loopback/);
+  assert.match(html, /Hanya-baca · lokal/);
 });

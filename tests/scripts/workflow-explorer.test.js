@@ -153,11 +153,11 @@ test('serves escaped interactive tree and sortable table via read-only loopback'
   const tree = await fetch(`${base}/?item=${ID}`);
   assert.match(tree.headers.get('content-security-policy'), /default-src 'none'/);
   const html = await tree.text();
-  assert.match(html, /EXECUTION_ONLY/);
+  assert.match(html, /Hanya eksekusi/);
   assert.match(html, /&lt;local evidence&gt;/);
   assert.match(html, /<details/);
-  assert.match(html, /Superseded/);
-  assert.match(html, /Approved/);
+  assert.match(html, /Digantikan/);
+  assert.match(html, /Disetujui/);
   const table = await fetch(`${base}/?item=${ID}&view=table&sort=source&dir=desc`);
   const flat = await table.text();
   assert.match(flat, /aria-sort="descending"/);
@@ -175,5 +175,5 @@ test('distinguishes an empty workspace from receipt and status records', async t
   t.after(() => server.close());
   await once(server, 'listening');
   const index = await fetch(`http://127.0.0.1:${server.address().port}`);
-  assert.match(await index.text(), /No work items available/);
+  assert.match(await index.text(), /Tidak ada work item/);
 });

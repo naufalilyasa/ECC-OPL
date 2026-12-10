@@ -249,11 +249,11 @@ test('traceability matrix renders over HTTP 200 on loopback with gaps and fixtur
   const response = await fetch(`http://127.0.0.1:${port}/?view=traceability`);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /Requirement traceability matrix/);
+  assert.match(html, /Matriks ketertelusuran persyaratan/);
   assert.match(html, new RegExp(P2));
-  assert.match(html, /PASS_VERIFIED/);
+  assert.match(html, /Lulus dan terverifikasi/);
   assert.match(html, new RegExp(LEGACY));
-  assert.match(html, /No requirement identity recorded/);
-  assert.match(html, /no recorded test|no recorded status/);
-  assert.match(html, /Read-only · loopback/);
+  assert.match(html, /Belum ada identitas persyaratan yang terekam/);
+  assert.match(html, /no recorded test|no recorded status|Belum tercatat/);
+  assert.match(html, /Hanya-baca · lokal/);
 });
