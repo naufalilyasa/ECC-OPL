@@ -672,13 +672,16 @@ function cmdResolve(flag) {
 }
 
 /** Create the item layout and, for a fresh item, its manifest. */
-function materialise(id, slug) {
+function materialise(id, slug, options = {}) {
   const dir = itemDir(id);
   try {
     fs.mkdirSync(dir);
     for (const sub of ARTIFACT_DIRS) fs.mkdirSync(path.join(dir, sub), { recursive: true });
     writeManifestRaw(id, {
       id, slug, created: new Date().toISOString(), status: 'active', workflows: [],
+      // Only an explicitly declared fixture carries the field; absence means
+      // "real item", never a guessed or defaulted false.
+      ...(options.fixture ? { fixture: true } : {}),
     });
     appendEventRaw(id, {
       ts: new Date().toISOString(), workflow: 'work-item', artifact: 'manifest',
@@ -761,7 +764,7 @@ function cmdBind(flag) {
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const id = nextId(slug);
       try {
-        materialise(id, slug);
+        materialise(id, slug, { fixture: flag.fixture === true });
         writePointerRaw(id);
         ensureIgnore();
         return id;

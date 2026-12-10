@@ -103,6 +103,73 @@ test('a requirement parsed from an on-disk plan/PRD file is a requirement row wi
   assert.equal(item.summary.gaps, 1);
 });
 
+test('requirement identity recorded on a non-acceptance event is not discarded by its label', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, P2);
+  timeline(root, P2, [
+    {
+      artifact: 'report', workflow: 'review', event_id: 'review-1', outcome: 'pass',
+      requirement_id: 'REQ-R1', requirement_sha256: 'a'.repeat(64),
+      test_sha256: 'b'.repeat(64), implementation_sha256: 'c'.repeat(64),
+      path: `${P2}/review/report.md`,
+    },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, P2);
+  assert.equal(item.rows.length, 1);
+  assert.equal(item.rows[0].requirementId, 'REQ-R1');
+  assert.equal(item.rows[0].recordedIn, 'timeline.jsonl (report event)');
+  assert.equal(item.rows[0].test.sha256, 'b'.repeat(64));
+  assert.equal(item.summary.linkedTestOrStatus, 1);
+});
+
+test('a generated plan/requirements.json is a first-class identity source and never doubles an event row', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, PLAN);
+  put(root, `.ecc-opl/work-items/${PLAN}/plan/requirements.json`, {
+    version: 1,
+    planSha256: 'd'.repeat(64),
+    requirements: [
+      { id: 'REQ-A', kind: 'acceptance', content: 'A holds.', contentSha256: 'e'.repeat(64) },
+      { id: 'REQ-B', kind: 'acceptance', content: 'B holds.', contentSha256: 'f'.repeat(64) },
+    ],
+  });
+  timeline(root, PLAN, [
+    { artifact: 'tdd', workflow: 'tdd', event_id: 'green-1', outcome: 'pass', requirement_id: 'REQ-A', test_sha256: 'b'.repeat(64) },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, PLAN);
+  assert.equal(item.summary.requirements, 2, 'identity file adds only the unrecorded requirement');
+  const byId = Object.fromEntries(item.rows.map(row => [row.requirementId, row]));
+  assert.equal(byId['REQ-A'].recordedIn, 'timeline.jsonl (tdd event)');
+  assert.equal(byId['REQ-B'].recordedIn, 'plan/requirements.json');
+  assert.equal(byId['REQ-B'].test, null);
+});
+
+test('a later bookkeeping event for the same requirement never erases a verified relation', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, P2);
+  timeline(root, P2, [
+    {
+      artifact: 'green', event_id: 'green-1', outcome: 'pass', requirement_id: 'REQ-R1',
+      test_sha256: 'b'.repeat(64), implementation_sha256: 'c'.repeat(64),
+    },
+    { artifact: 'green', event_id: 'bookkeeping', outcome: 'pass', requirement_id: 'REQ-R1' },
+  ]);
+
+  const matrix = readTraceabilityMatrix(root);
+  const item = find(matrix, P2);
+  assert.equal(item.rows.length, 1, 'one relation per requirement id');
+  assert.equal(item.rows[0].test.sha256, 'b'.repeat(64));
+  assert.equal(item.rows[0].implementation.sha256, 'c'.repeat(64));
+  assert.equal(item.summary.linkedTestOrStatus, 1);
+});
+
 test('legacy item with no recorded requirement identity shows an honest summary note and no fabricated rows', t => {
   const root = makeRoot();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

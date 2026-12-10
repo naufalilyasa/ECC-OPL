@@ -525,9 +525,11 @@ function readTraceabilityMatrix(root) {
       return record ? [{ ...record, source }] : [];
     }).at(-1);
 
-    // Requirements recorded via acceptance events (the P2 identity shape).
+    // Requirements recorded on any timeline event. Identity is not tied to an
+    // artifact name: tdd, verify, review and acceptance events all carry it,
+    // and filtering by label silently discarded recorded evidence.
     const acceptanceRows = events
-      .filter(({ data }) => data.artifact === 'acceptance' && text(data.requirement_id))
+      .filter(({ data }) => text(data.requirement_id))
       .map(({ data: event, source: eventSource }) => ({
         requirementId: event.requirement_id,
         requirementSha256: digest(event.requirement_sha256),
@@ -537,7 +539,26 @@ function readTraceabilityMatrix(root) {
         verificationStatus: recordedVerificationStatus(event.verificationStatus),
         outcome: text(event.outcome),
         source: eventSource,
-        recordedIn: 'timeline.jsonl (acceptance event)',
+        recordedIn: `timeline.jsonl (${text(event.artifact) || text(event.workflow) || 'recorded'} event)`,
+      }));
+
+    // Requirements declared in the item's generated identity file. Events stay
+    // authoritative: an identity row is only added when no event records it.
+    const identitySource = `${prefix}/plan/requirements.json`;
+    const identityRecord = readRecord(root, identitySource, readIssues);
+    const identityRows = (Array.isArray(identityRecord?.requirements) ? identityRecord.requirements : [])
+      .filter(requirement => text(requirement?.id))
+      .map(requirement => ({
+        requirementId: requirement.id,
+        requirementSha256: digest(requirement.contentSha256),
+        requirementText: text(requirement.content),
+        test: null,
+        implementation: null,
+        evidence: { path: identitySource, source: identitySource },
+        verificationStatus: null,
+        outcome: null,
+        source: identitySource,
+        recordedIn: 'plan/requirements.json',
       }));
 
     // Requirements parsed from a recorded plan/PRD markdown file present on disk.
@@ -569,7 +590,34 @@ function readTraceabilityMatrix(root) {
       }
     }
 
-    const rows = [...acceptanceRows, ...planRows];
+    // One relation per requirement id: several events may record the same
+    // requirement (red then green then an amendment), and the matrix reports the
+    // latest relation that carries both a test and an implementation digest,
+    // falling back to the latest relation when none is complete. Counts then
+    // never inflate with re-runs, and a later bookkeeping event cannot erase a
+    // verified relation it does not replace.
+    const relations = new Map();
+    const complete = new Map();
+    for (const row of acceptanceRows) {
+      const prior = relations.get(row.requirementId);
+      const merged = prior
+        ? { ...prior, ...row, sources: [...(prior.sources || [prior.source]), row.source] }
+        : row;
+      relations.set(row.requirementId, merged);
+      if (row.test && row.implementation) complete.set(row.requirementId, merged);
+    }
+    const collapsedRows = [...relations.entries()]
+      .map(([requirementId, latest]) => complete.get(requirementId) || latest);
+
+    const eventIds = new Set(collapsedRows.map(row => row.requirementId));
+    const identityIds = new Set(identityRows.map(row => row.requirementId));
+    const rows = [
+      ...collapsedRows,
+      ...identityRows.filter(row => !eventIds.has(row.requirementId)),
+      // A plan parse and a generated identity describe the same requirements:
+      // the recorded identity wins, so counts are never doubled.
+      ...planRows.filter(row => !eventIds.has(row.requirementId) && !identityIds.has(row.requirementId)),
+    ];
     const linked = rows.filter(row => row.test || row.verificationStatus).length;
     matrix.push({
       id,
@@ -612,7 +660,7 @@ const ANALYTICS_LIMITATIONS = Object.freeze({
     'Doctor capability status for the 3 surfaces (global, AGY cc-reminder, AGY rlogic-wms), read live from scripts/lib/doctor-capability.js.',
   ],
   absent: [
-    'Synthetic fixture coverage — work-item manifests carry no fixture flag, so a fixture item cannot be distinguished from a real item by metadata alone. The aggregate is raw recorded inventory, not fixture-reconciled.',
+    'Fixture separation uses the explicit manifest fixture marker only. An item that is synthetic but unmarked is counted as real; no heuristic guesses it.',
     'A-1 formal operational measurement (begins 16 Dec 2026) — not yet recorded.',
     'Inter-period trends (efficiency up/down) — no comparable prior period exists in this data.',
     'Cost or token usage per round — not recorded in any allowed source.',
@@ -644,6 +692,8 @@ function summarizeAnalyticsItem(root, id) {
   return {
     id,
     title: text(manifest.title) || text(manifest.slug) || id,
+    // An explicit marker is the only fixture signal; absence is a real item.
+    fixture: manifest.fixture === true,
     status: text(manifest.status) || null,
     created: createdTs !== null ? new Date(createdTs).toISOString() : null,
     lastEvent: lastTs !== null ? new Date(lastTs).toISOString() : null,
@@ -666,12 +716,24 @@ function readAnalytics(root, { fleet = null } = {}) {
   const { items: bases, issue } = readItems(root);
   const items = bases.map(base => summarizeAnalyticsItem(root, base.id))
     .sort((left, right) => right.id.localeCompare(left.id));
-  const totals = { items: items.length, events: 0, manifestOnly: items.filter(item => item.eventCount === 0).length };
+  const realItems = items.filter(item => !item.fixture);
+  const fixtureItems = items.filter(item => item.fixture);
+  const totals = {
+    items: items.length,
+    realItems: realItems.length,
+    fixtureItems: fixtureItems.length,
+    events: 0,
+    fixtureEvents: 0,
+    manifestOnly: realItems.filter(item => item.eventCount === 0).length,
+  };
   for (const name of ANALYTICS_ARTIFACTS) totals[name] = 0;
-  for (const item of items) {
+  // Aggregate counts cover real work; fixture activity is reported separately so
+  // a synthetic item can never inflate a delivery number.
+  for (const item of realItems) {
     totals.events += item.eventCount;
     for (const name of ANALYTICS_ARTIFACTS) totals[name] += item.counts[name];
   }
+  for (const item of fixtureItems) totals.fixtureEvents += item.eventCount;
   return {
     items,
     totals,

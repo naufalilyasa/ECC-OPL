@@ -108,7 +108,7 @@ subagent(agent="planner", description="Plan: <feature-or-task-slug>")
 3. Before writing, name the affected user and record IS-n / GAP-n rows. Every task closes a GAP row.
 4. Run the inline gap pass (contradictions, ambiguity, missing constraints, execution risks, topology, brownfield) and resolve findings before writing.
 5. Write the finalized plan to docs/plans/<slug>.plan.md. When the session is bound to a work item (MODE=bound), write to .ecc-opl/work-items/<ITEM>/plan/<slug>.plan.md instead and keep the legacy path untouched.
-6. Include: Affected User and Ideal State (IS/GAP table), Requirements with Must have / Must NOT have, Architecture Changes, Implementation Phases with file paths and per-step References + Acceptance + happy/failure QA, Testing Strategy, Risks & Mitigations, Decisions I made for you, and Success Criteria mapped to IS rows.
+6. Include: Affected User and Ideal State (IS/GAP table), Requirements with Must have / Must NOT have, Architecture Changes, Implementation Phases with file paths and per-step References + Acceptance + happy/failure QA, Testing Strategy, Risks & Mitigations, Decisions I made for you, and Success Criteria mapped to IS rows. Give every requirement row and every Acceptance/QA bullet a stable `[REQ:<id>]` marker: the id must survive unrelated prose edits, so downstream identity is not re-derived from drifting text.
 7. Do NOT execute or implement any code."
 ```
 
@@ -120,6 +120,10 @@ Once the `planner` subagent returns:
    through the workflow-state writer (additive; preserve ownership metadata).
    If binding or append fails, stop executable handoff and report the failure;
    do not silently reclassify a bound plan as legacy/unbound.
+   Then generate the requirement identity from the exact plan bytes in the same step —
+   `node "$WI" requirements --plan <plan path> --write` — and report the requirement id count.
+   Identity is produced at plan finalization; it is never deferred to the implementation approval,
+   and a plan with zero parsed requirements is reported, not silently accepted.
 1. Present the plan overview, intent announcement, and the path to the written `.plan.md` file to the user.
 2. Obtain independent `plan-reviewer` review for executable plan-linked work. Cap automatic review convergence at 3 rounds, then stop. Each explicit owner recovery authorization permits one bounded corrective attempt and one independent review of its exact digest; preserve cumulative history, counters, artifact identities, digests, and previous verdicts. A rename or new work item grants no eligibility; further recovery is never automatic. Recovery authorization is not implementation approval: a fresh independent APPROVE bound to the corrected digest, separate owner implementation approval, and applicable TDD preflight remain mandatory.
 2.1 Resolve managed routing for the review role before choosing a mechanism. Resolve `$AR` as in

@@ -200,7 +200,10 @@ fi
   reports are preserved. Record it with
   `node "$WI" append --id "$ITEM" --workflow verify --artifact report --path <report> --outcome pass|fail|blocked`.
   A deliberate re-verify may declare `--event-id <id> --supersedes <earlier-report-id>`; that
-  retires the earlier report as advisory history, never as an approval.
+  retires the earlier report as advisory history, never as an approval. When `plan/requirements.json`
+  exists, bind the event to the requirement identity it covers with `--requirement-id`,
+  `--requirement-sha256`, and the executed `--test-sha256`/`--implementation-sha256`, so verified
+  work is traceable without a separate manual pass.
 - An explicitly requested bound operation that fails to bind reports the precise blocker; it never
   silently becomes standalone success. Trivial standalone checks do not create work items.
 

@@ -144,6 +144,9 @@ Present the test results, created test files, implementation summary, and covera
 
 When bound, persist the TDD record instead of leaving it in chat:
 - Record path: `.ecc-opl/work-items/<ITEM>/implementation/<name>.tdd.md` (standalone keeps the legacy record locations from the `tdd-workflow` skill).
+- If the bound item has a recorded plan but no `plan/requirements.json`, generate the identity once
+  before the first append: `node "$WI" requirements --plan <plan path> --write`. A plan without
+  identity is a capture gap to close, not a reason to append unbound events.
 - Append a timeline event at each checkpoint:
   `node "$WI" append --id "$ITEM" --workflow tdd --artifact red|green|refactor --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.
 - Bind the evidence to the actual content: `--requirement-sha256` is the digest of the canonical

@@ -1207,6 +1207,19 @@ test('an invalid requirement or test digest is rejected', () => withProject((dir
   }
 }));
 
+test('a fixture work item declares itself at creation and unmarked items stay real', () => withProject((dir) => {
+  const fixtureId = run(dir, ['bind', '--slug', 'fixture-proof', '--fixture']).out;
+  const fixtureManifest = JSON.parse(fs.readFileSync(
+    path.join(dir, '.ecc-opl', 'work-items', fixtureId, 'manifest.json'), 'utf8'));
+  assert.strictEqual(fixtureManifest.fixture, true);
+
+  const realId = run(dir, ['bind', '--slug', 'real-proof']).out;
+  const realManifest = JSON.parse(fs.readFileSync(
+    path.join(dir, '.ecc-opl', 'work-items', realId, 'manifest.json'), 'utf8'));
+  assert.ok(!Object.prototype.hasOwnProperty.call(realManifest, 'fixture'),
+    'an unmarked item must not carry a fixture field at all');
+}));
+
 let passed = 0;
 let failed = 0;
 for (const t of tests) {

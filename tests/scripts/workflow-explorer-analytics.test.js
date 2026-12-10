@@ -95,6 +95,37 @@ test('aggregates totals as the exact sum of fixture events', t => {
   assert.equal(analytics.totals.evidence, 1);
 });
 
+test('separates explicitly marked fixture items from real items', async t => {
+  const { root, put } = workspace(t);
+  const ID_F = 'WI-20261209-009-fixture-marked';
+  put(`.ecc-opl/work-items/${ID_F}/manifest.json`, {
+    id: ID_F, title: 'Marked fixture', status: 'closed', created: '2026-12-09T09:00:00.000Z', fixture: true,
+  });
+  put(`.ecc-opl/work-items/${ID_F}/timeline.jsonl`, [
+    { ts: '2026-12-09T09:00:00.000Z', artifact: 'plan' },
+    { ts: '2026-12-09T09:05:00.000Z', artifact: 'acceptance' },
+  ].map(row => JSON.stringify(row)).join('\n'));
+
+  const analytics = readAnalytics(root, { fleet: null });
+  assert.equal(analytics.totals.items, 3);
+  assert.equal(analytics.totals.fixtureItems, 1);
+  assert.equal(analytics.totals.realItems, 2);
+  assert.equal(analytics.totals.plan, 1, 'aggregate counts cover real items only');
+  assert.equal(analytics.totals.acceptance, 1);
+  assert.equal(analytics.items.find(item => item.id === ID_F).fixture, true);
+  assert.equal(analytics.items.find(item => item.id === ID_A).fixture, false);
+  assert.ok(analytics.limitations.absent.some(line => /explicit manifest fixture marker/u.test(line)),
+    'the limitation names the marker as the separation rule');
+  assert.ok(!analytics.limitations.absent.some(line => /carry no fixture flag/u.test(line)),
+    'the old "no fixture flag" limitation is gone');
+
+  const server = startExplorer({ root, port: 0, fleetBuilder: () => FLEET });
+  t.after(() => server.close());
+  const { body } = await getPage(server, '/?view=analytics');
+  assert.match(body, /Fixture items: 1 · Real items: 2/u);
+  assert.ok(body.includes(`Fixture item ids: ${ID_F}`), 'the panel names each fixture item id');
+});
+
 test('carries the data-limitation block regardless of data', t => {
   const { root } = workspace(t);
   const analytics = readAnalytics(root, { fleet: null });
@@ -118,8 +149,10 @@ test('renders the analytics view with correct fixture counts, fleet, and limitat
   assert.match(body, /Recorded acceptance \/ evidence events/u);
   // The coverage indicator is present and fixture coverage is not rendered as zero.
   assert.match(body, /Data coverage/u);
-  assert.match(body, /2 of 2 work items have at least one recorded timeline event; 0 are manifest-only/u);
-  assert.match(body, /Fixture coverage: not recorded/u);
+  assert.match(body, /2 of 2 real work items have at least one recorded timeline event; 0 are manifest-only/u);
+  assert.match(body, /Fixture items: 0 · Real items: 2/u);
+  assert.match(body, /Fixture item ids: none/u);
+  assert.match(body, /Aggregates cover real items only/u);
   // Both fixture items and their source paths are shown.
   assert.ok(body.includes(ID_A));
   assert.ok(body.includes(ID_B));

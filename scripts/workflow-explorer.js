@@ -83,9 +83,14 @@ function analyticsPage(analytics) {
 
   const limitationList = list => `<ul>${list.map(entry => `<li>${escape(entry)}</li>`).join('')}</ul>`;
 
-  const eventBearing = totals.items - totals.manifestOnly;
-  const coverage = `${eventBearing} of ${totals.items} work items have at least one recorded timeline event; `
-    + `${totals.manifestOnly} are manifest-only. Fixture coverage: not recorded (no fixture marker in manifests).`;
+  const eventBearing = totals.realItems - totals.manifestOnly;
+  const fixtureIds = items.filter(item => item.fixture).map(item => item.id);
+  const fixtureLabel = fixtureIds.length ? fixtureIds.join(', ') : 'none';
+  const coverage = `${eventBearing} of ${totals.realItems} real work items have at least one recorded timeline event; `
+    + `${totals.manifestOnly} are manifest-only. Fixture items: ${totals.fixtureItems} · Real items: ${totals.realItems}. `
+    + `Fixture item ids: ${fixtureLabel}. `
+    + 'Aggregates cover real items only; '
+    + `${totals.fixtureEvents} fixture events are excluded from every aggregate above.`;
 
   return `<section class="heading"><p class="kicker">LOCAL WORKSPACE / .ecc-opl · ANALYTICS</p>
     <h1>Operational intelligence</h1>
