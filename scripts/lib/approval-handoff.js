@@ -117,16 +117,24 @@ function assertFreshState(state) {
 
 function recordApproval(input) {
   const { root, item, plan, sha, revision, scope, review, confirmation, conversationId } = input || {};
-  if (
-    !root
-    || (item != null && !/^WI-\d{8}-\d{3}-[a-z0-9-]+$/.test(item))
-    || !isNonEmptyString(revision)
-    || !isNonEmptyString(scope)
-    || !isNonEmptyString(conversationId)
-    || !HEX64.test(sha || '')
-    || typeof plan !== 'string'
-  ) throw new Error('Missing binding');
-  if (item ? !plan.startsWith(`.ecc-opl/work-items/${item}/plan/`) : !plan.startsWith('docs/plans/')) throw new Error('Foreign plan');
+  const bindingProblems = [];
+  if (!root) bindingProblems.push('root is required');
+  if (item != null && !/^WI-\d{8}-\d{3}-[a-z0-9-]+$/.test(item)) bindingProblems.push(`work item "${item}" must match WI-YYYYMMDD-NNN-slug`);
+  if (!isNonEmptyString(revision)) bindingProblems.push('revision is required');
+  if (!isNonEmptyString(scope)) bindingProblems.push('scope is required');
+  if (!isNonEmptyString(conversationId)) bindingProblems.push('conversationId is required');
+  if (!HEX64.test(sha || '')) bindingProblems.push('sha must be a 64-character SHA-256');
+  if (typeof plan !== 'string') bindingProblems.push('plan path is required');
+  if (bindingProblems.length > 0) throw new Error(`Missing binding: ${bindingProblems.join('; ')}.`);
+
+  if (item ? !plan.startsWith(`.ecc-opl/work-items/${item}/plan/`) : !plan.startsWith('docs/plans/')) {
+    throw new Error(
+      `Foreign plan "${plan}": ` +
+        (item
+          ? `a bound plan must live under ".ecc-opl/work-items/${item}/plan/".`
+          : 'a standalone plan must live under "docs/plans/".'),
+    );
+  }
   const statePath = workflow.resolveWorkflowStatePath({ projectRoot: root, target: 'opencode' });
   contained(root, path.relative(path.resolve(root), statePath));
   const lock = workflow.resolveWorkflowLockPath(statePath);
@@ -139,18 +147,71 @@ function recordApproval(input) {
     const ownershipValid = item
       ? ownershipKeys.length > 0 && ownershipKeys.every(key => state[key] === item)
       : ownershipKeys.length === 0;
-    if (state.workflow !== 'plan' || !['review', 'awaiting-approval'].includes(state.phase) || !ownershipValid || state.target !== 'opencode' || state.conversationId !== conversationId) throw new Error('State ownership mismatch');
-    if (!state.plan || state.plan.path !== plan || state.plan.sha256 !== sha || state.plan.revision !== revision || state.plan.scope !== scope || state.plan.readiness !== 'READY_FOR_EXECUTION' || !Object.hasOwn(state.plan, 'upstream')) throw new Error('Invalid plan metadata');
+    const ownershipProblems = [];
+    if (state.workflow !== 'plan') ownershipProblems.push(`workflow is "${state.workflow}" (expected "plan")`);
+    if (!['review', 'awaiting-approval'].includes(state.phase)) ownershipProblems.push(`phase is "${state.phase}" (expected "review" or "awaiting-approval")`);
+    if (!ownershipValid) {
+      ownershipProblems.push(item
+        ? `ownership keys ${ownershipKeys.length > 0 ? ownershipKeys.join(', ') : '(none found)'} must all equal "${item}"`
+        : `standalone approval requires no ownership keys (found ${ownershipKeys.join(', ') || 'none'})`);
+    }
+    if (state.target !== 'opencode') ownershipProblems.push(`target is "${state.target}" (expected "opencode")`);
+    if (state.conversationId !== conversationId) ownershipProblems.push(`conversationId is "${state.conversationId}" (expected "${conversationId}")`);
+    if (ownershipProblems.length > 0) throw new Error(`State ownership mismatch: ${ownershipProblems.join('; ')}.`);
+
+    const metadataProblems = [];
+    if (!state.plan) {
+      metadataProblems.push('state.plan is missing');
+    } else {
+      const expectedPlan = { path: plan, sha256: sha, revision, scope };
+      for (const [key, expected] of Object.entries(expectedPlan)) {
+        if (state.plan[key] !== expected) {
+          metadataProblems.push(`${key} is ${JSON.stringify(state.plan[key])} (expected ${JSON.stringify(expected)})`);
+        }
+      }
+      if (state.plan.readiness !== 'READY_FOR_EXECUTION') {
+        metadataProblems.push(`readiness is ${JSON.stringify(state.plan.readiness)} (expected "READY_FOR_EXECUTION")`);
+      }
+      if (!Object.hasOwn(state.plan, 'upstream')) {
+        metadataProblems.push('upstream is absent (declare it explicitly; null is allowed)');
+      }
+    }
+    if (metadataProblems.length > 0) throw new Error(`Invalid plan metadata: ${metadataProblems.join('; ')}.`);
     // A state past its TTL (or with an unparseable timestamp) is stale and must
     // not be promoted to approved.
     assertFreshState(state);
     const file = item ? containedPlanDir(root, plan, item) : contained(root, plan);
     if (sha256File(file) !== sha) throw new Error('Plan changed');
-    const header = require('../preflight-plan').parsePlanHeader(fs.readFileSync(file, 'utf8'));
-    if (!header.revision || !header.scope || header.readiness !== 'READY_FOR_EXECUTION') throw new Error('Plan header requires revision, scope and executable readiness');
-    if (!Array.isArray(state.prerequisites ?? state.plan.prerequisites)) throw new Error('Plan prerequisites must be explicitly declared');
-    if (!review || review.verdict !== 'APPROVE' || review.blockers_open !== 0 || review.reviewed_plan_sha256 !== sha) throw new Error('Review invalid');
-    if (!confirmation || confirmation.kind !== 'IMPLEMENTATION_PLAN' || (confirmation.status !== undefined && confirmation.status !== 'APPROVED') || confirmation.approved_plan_sha256 !== sha) throw new Error('Confirmation invalid');
+    const planContent = fs.readFileSync(file, 'utf8');
+    const header = require('../preflight-plan').parsePlanHeader(planContent);
+    const headerProblems = [];
+    if (!header.revision) headerProblems.push('Revision is missing from the first 50 lines');
+    if (!header.scope) headerProblems.push('Scope is missing from the first 50 lines');
+    if (header.readiness !== 'READY_FOR_EXECUTION') {
+      headerProblems.push(`Readiness is ${header.readiness ? `"${header.readiness}"` : 'missing'} (expected "READY_FOR_EXECUTION")`);
+    }
+    if (headerProblems.length > 0) {
+      throw new Error(`Plan header requires revision, scope and executable readiness: ${headerProblems.join('; ')}.`);
+    }
+    if (!Array.isArray(state.prerequisites ?? state.plan.prerequisites)) {
+      throw new Error('Plan prerequisites must be explicitly declared as an array (set state.prerequisites or plan.prerequisites; [] is valid).');
+    }
+    const reviewProblems = [];
+    if (!review) reviewProblems.push('no review record');
+    else {
+      if (review.verdict !== 'APPROVE') reviewProblems.push(`verdict is ${JSON.stringify(review.verdict)} (expected "APPROVE")`);
+      if (review.blockers_open !== 0) reviewProblems.push(`blockers_open is ${JSON.stringify(review.blockers_open)} (expected 0)`);
+      if (review.reviewed_plan_sha256 !== sha) reviewProblems.push(`reviewed_plan_sha256 is ${JSON.stringify(review.reviewed_plan_sha256)} (expected "${sha}")`);
+    }
+    if (reviewProblems.length > 0) throw new Error(`Review invalid: ${reviewProblems.join('; ')}.`);
+    const confirmationProblems = [];
+    if (!confirmation) confirmationProblems.push('no confirmation record');
+    else {
+      if (confirmation.kind !== 'IMPLEMENTATION_PLAN') confirmationProblems.push(`kind is ${JSON.stringify(confirmation.kind)} (expected "IMPLEMENTATION_PLAN")`);
+      if (confirmation.status !== undefined && confirmation.status !== 'APPROVED') confirmationProblems.push(`status is ${JSON.stringify(confirmation.status)} (expected "APPROVED")`);
+      if (confirmation.approved_plan_sha256 !== sha) confirmationProblems.push(`approved_plan_sha256 is ${JSON.stringify(confirmation.approved_plan_sha256)} (expected "${sha}")`);
+    }
+    if (confirmationProblems.length > 0) throw new Error(`Confirmation invalid: ${confirmationProblems.join('; ')}.`);
     // Review and confirmation must be two distinct pieces of evidence, each a
     // strict structured affirmative assertion bound to the exact plan digest.
     const evReview = readEvidence(root, review.evidence_ref, {

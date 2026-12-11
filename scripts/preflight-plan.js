@@ -222,6 +222,58 @@ function parsePlanHeader(content) {
   return metadata;
 }
 
+const NON_EXECUTABLE_PLAN_STATUSES = new Set([
+  'DRAFT', 'BLOCKED', 'CANCELLED', 'NEEDS_RESEARCH', 'NEEDS_CLARIFICATION', 'EXPLORATORY',
+]);
+
+/**
+ * Strict, field-by-field header validation for freeze-time use.
+ *
+ * `parsePlanHeader` stays lenient because it also reads legacy artifacts. This
+ * check is the narrow gate used before a plan digest is frozen into workflow
+ * state: it names every missing or non-executable field so the planner can fix
+ * the plan instead of discovering the gap at approval time.
+ *
+ * @param {string} content - whole plan file content
+ * @param {{ requireExecutable?: boolean }} [options]
+ * @returns {{ ok: boolean, header: object, errors: string[] }}
+ */
+function validatePlanHeader(content, options = {}) {
+  const header = parsePlanHeader(content);
+  if (typeof content !== 'string' || content.trim() === '') {
+    return { ok: false, header, errors: ['Plan content is empty; no header can be parsed.'] };
+  }
+
+  const requireExecutable = options.requireExecutable !== false;
+  const errors = [];
+
+  if (!header.status) {
+    errors.push('Missing **Status** in the first 50 lines (for example "**Status**: READY_FOR_REVIEW").');
+  } else if (NON_EXECUTABLE_PLAN_STATUSES.has(header.status)) {
+    errors.push(`Plan header **Status** is "${header.status}"; set a reviewable status such as READY_FOR_REVIEW before freeze.`);
+  }
+
+  if (!header.revision) {
+    errors.push('Missing **Revision** in the first 50 lines (for example "**Revision**: r1").');
+  }
+
+  if (!header.scope) {
+    errors.push('Missing **Scope** in the first 50 lines; state one exact sentence of what changes and what does not.');
+  }
+
+  if (!header.readiness) {
+    errors.push('Missing **Readiness** in the first 50 lines; freeze requires "**Readiness**: READY_FOR_EXECUTION".');
+  } else if (requireExecutable && header.readiness !== 'READY_FOR_EXECUTION') {
+    errors.push(`Plan header **Readiness** is "${header.readiness}"; freeze requires READY_FOR_EXECUTION.`);
+  }
+
+  if (header.openBlockers.length > 0) {
+    errors.push(`Plan header has unresolved blocker(s): ${header.openBlockers.join(', ')}. Reconcile each tag before freeze.`);
+  }
+
+  return { ok: errors.length === 0, header, errors };
+}
+
 /**
  * Deterministically verify plan preflight integrity.
  *
@@ -1083,6 +1135,7 @@ module.exports = {
   computeSha256,
   normalizePath,
   parsePlanHeader,
+  validatePlanHeader,
   verifyPlanPreflight,
   transitionToTdd,
   transitionToStandaloneTdd,
@@ -1096,6 +1149,7 @@ if (require.main === module) {
   let statePath = null;
   let rootPath = null;
   let doTransition = false;
+  let doValidateHeader = false;
   let doStandalone = false;
   let confirmCancelPlan = null;
   let jsonOutput = false;
@@ -1109,6 +1163,8 @@ if (require.main === module) {
       rootPath = args[++i];
     } else if (args[i] === '--transition' || args[i] === '-t') {
       doTransition = true;
+    } else if (args[i] === '--validate-header') {
+      doValidateHeader = true;
     } else if (args[i] === '--standalone') {
       doStandalone = true;
     } else if (args[i] === '--confirm-cancel-plan' && i + 1 < args.length) {
@@ -1117,11 +1173,38 @@ if (require.main === module) {
       jsonOutput = true;
     } else if (args[i] === '--help' || args[i] === '-h') {
       console.log('Usage: preflight-plan --plan <path-to-plan> [--state <path-to-state>] [--root <project-root>] [--transition] [--json]');
+      console.log('       preflight-plan --validate-header --plan <path-to-plan> [--root <project-root>] [--json]');
       console.log('       preflight-plan --standalone [--confirm-cancel-plan <plan-sha256|CANCEL>] [--state <path>] [--root <path>] [--json]');
       process.exit(0);
     } else if (!planPath && !args[i].startsWith('--')) {
       planPath = args[i];
     }
+  }
+
+  if (doValidateHeader) {
+    if (!planPath) {
+      console.error('FAIL: --validate-header requires --plan <path>.');
+      process.exit(2);
+    }
+    const root = rootPath ? path.resolve(rootPath) : process.cwd();
+    const resolved = path.isAbsolute(planPath) ? planPath : path.resolve(root, planPath);
+    let content;
+    try {
+      content = fs.readFileSync(resolved, 'utf8');
+    } catch (err) {
+      console.error(`FAIL: cannot read plan "${resolved}": ${err.message}`);
+      process.exit(1);
+    }
+    const result = validatePlanHeader(content);
+    if (jsonOutput) {
+      console.log(JSON.stringify({ plan: normalizePath(path.relative(root, resolved)), ...result }, null, 2));
+    } else if (result.ok) {
+      console.log(`PASS: Plan header is executable (revision ${result.header.revision}, scope "${result.header.scope}", readiness ${result.header.readiness}).`);
+    } else {
+      console.error(`FAIL: Plan header is not freezable (${result.errors.length} error(s)):`);
+      for (const err of result.errors) console.error(`  - ${err}`);
+    }
+    process.exit(result.ok ? 0 : 1);
   }
 
   if (doStandalone) {

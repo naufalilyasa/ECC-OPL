@@ -1078,10 +1078,14 @@ export function checkGuards(
       const isApproved = state.approval?.status === "APPROVED";
 
       if (unapprovedPhases.has(state.phase) || !isApproved) {
+        const planArtifact = state.plan?.path ? `plan "${state.plan.path}"` : "no plan artifact recorded";
+        const reviewState = state.review?.verdict ? `review verdict "${state.review.verdict}"` : "no review recorded";
+        const approvalState = state.approval?.status ? `approval "${state.approval.status}"` : "no approval recorded";
         return {
           reason:
-            `Plan has not been approved yet (current phase: "${state.phase}"). Finish the plan, pass review, record approval in the workflow state, ` +
-            `then write code ("${target}" is not a plan or doc file).`,
+            `Plan has not been approved yet: phase "${state.phase}", ${planArtifact}, ${reviewState}, ${approvalState}. ` +
+            `Freeze an executable plan, obtain an independent APPROVE with zero blockers, then record owner approval ` +
+            `in the workflow state before writing code ("${target}" is not a plan or doc file).`,
         };
       }
 

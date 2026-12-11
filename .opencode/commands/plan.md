@@ -110,13 +110,59 @@ subagent(agent="planner", description="Plan: <feature-or-task-slug>")
 3. Before writing, name the affected user and record IS-n / GAP-n rows. Every task closes a GAP row.
 4. Run the inline gap pass (contradictions, ambiguity, missing constraints, execution risks, topology, brownfield) and resolve findings before writing.
 5. Write the finalized plan to docs/plans/<slug>.plan.md. When the session is bound to a work item (MODE=bound), write to .ecc-opl/work-items/<ITEM>/plan/<slug>.plan.md instead and keep the legacy path untouched.
-6. Include: Affected User and Ideal State (IS/GAP table), Requirements with Must have / Must NOT have, Architecture Changes, Implementation Phases with file paths and per-step References + Acceptance + happy/failure QA, Testing Strategy, Risks & Mitigations, Decisions I made for you, and Success Criteria mapped to IS rows. Give every requirement row and every Acceptance/QA bullet a stable `[REQ:<id>]` marker: the id must survive unrelated prose edits, so downstream identity is not re-derived from drifting text.
+6. Include: Affected User and Ideal State (IS/GAP table), Requirements with Must have / Must NOT have, Architecture Changes, Implementation Phases with file paths and per-step References + Acceptance + happy/failure QA, Testing Strategy, Risks & Mitigations, Decisions I made for you, and Success Criteria mapped to IS rows. Use the executable plan template in section 2.1 verbatim: the header comes first, and every task names Files, Change, Command (or an explicit none-check), Expected, Acceptance, and Stop if. Give every requirement row and every Acceptance/QA bullet a stable `[REQ:<id>]` marker: the id must survive unrelated prose edits, so downstream identity is not re-derived from drifting text.
 7. Do NOT execute or implement any code."
+```
+
+### 2.1 Executable plan template (required)
+
+The plan file must open with this header inside the first 50 lines, because
+`parsePlanHeader` reads `Status`, `Revision`, `Readiness`, `Scope`, and open blocker tags
+there. At freeze time `Readiness` must be `READY_FOR_EXECUTION`.
+
+```markdown
+# Plan: <title>
+
+**Status**: DRAFT
+**Revision**: r1
+**Readiness**: NOT_READY
+**Scope**: <one exact sentence: what changes, and what deliberately does not>
+**Upstream**: <none | the plan or decision this depends on>
+**Prerequisites**: <none | explicit conditions that must hold before execution>
+```
+
+Every task must be executable as written: a concrete file, an exact change, a runnable
+command (or an explicit `none` plus the exact check), an observable expected result, an
+acceptance check, and a stop condition. A task missing any field is not executable and
+must not be frozen.
+
+```markdown
+### Task <n>: <verb + object> [REQ:<id>]
+- **Files**: `path:line` — exact files this task owns
+- **Change**: <exact edit, creation, or deletion>
+- **Command**: `<exact command>` — or `none` plus the exact check
+- **Expected**: <exit code, output line, digest, or file state>
+- **Acceptance**: <pass/fail check that closes its GAP row>
+- **Stop if**: <condition that returns to planning instead of improvising>
+- **Closes**: GAP-<n>
+- **References**: <paths to read first>
+- **QA**: happy — <tool + steps + expected result + evidence path>; failure — <same>
 ```
 
 ### 3. Present & Gate
 Once the `planner` subagent returns:
-0. If bound: append the artifact to the record layer and point execution state at it —
+0. Pre-freeze header validation (required): run
+   `node "$HOME/.config/opencode/scripts/preflight-plan.js" --validate-header --plan <plan path>`.
+   If it fails, report every listed field and stop; do not freeze, append, or present an
+   unfreezable plan. A passing check is completeness evidence, not approval.
+0b. Handoff checklist (all must hold before freeze): workflow state armed (`workflow: plan`,
+   phase, conversationId, workItemId when bound); plan path and SHA-256 recorded and matching
+   the handed-off bytes; header Status/Revision/Scope/Readiness=READY_FOR_EXECUTION plus
+   explicit Upstream and Prerequisites; zero open blocker tags; requirement identity generated
+   and counted; every task executable (Files, Change, Command or none-check, Expected,
+   Acceptance, Stop if); review route resolved with APPROVE still pending; owner implementation
+   token separate and not inferred; next command, plan digest, work item, and session named.
+0c. If bound: append the artifact to the record layer and point execution state at it —
    `node "$WI" append --id "$ITEM" --workflow plan --artifact plan --path <plan path> --revision <plan revision> --plan-sha256 <sha256 of the plan file>` and add
    `"plan_ref": { "path": "<plan path>" }` to `.opencode/workflows/active.json`
    through the workflow-state writer (additive; preserve ownership metadata).

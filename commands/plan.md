@@ -102,6 +102,18 @@ When called with a `.prd.md` file, write the plan to `.claude/plans/{kebab-case-
 ````markdown
 # Plan: {Feature Name}
 
+**Status**: DRAFT
+**Revision**: r1
+**Readiness**: NOT_READY
+**Scope**: {one exact sentence: what changes, and what deliberately does not}
+**Upstream**: {none | the plan or decision this depends on}
+**Prerequisites**: {none | explicit conditions that must hold before execution}
+
+> Keep this header in the first 50 lines. `parsePlanHeader` reads `Status`,
+> `Revision`, `Readiness`, `Scope`, and open blocker tags there. At freeze time
+> `Readiness` must be `READY_FOR_EXECUTION`; a plan that is not executable is
+> not frozen for review.
+
 **Source PRD**: {path}
 **Selected Milestone**: {milestone or phase name}
 **Complexity**: {Small | Medium | Large}
@@ -137,12 +149,23 @@ When called with a `.prd.md` file, write the plan to `.claude/plans/{kebab-case-
 | `path` | CREATE / UPDATE / DELETE | {reason} |
 
 ## Tasks
-### Task 1: {name}
-- **Action**: {what to do}
+
+Every task must be executable as written: a concrete file, an exact change, a runnable
+command (or an explicit `none` plus the exact check), an observable expected result, an
+acceptance check, and a stop condition. "Investigate", "improve", and "handle errors" are
+not tasks until they name the file, command, and expected result. A task missing any field
+below is not executable and must not be frozen.
+
+### Task 1: {verb + object} [REQ:<id>]
+- **Files**: `path:line` — exact files this task owns
+- **Change**: {exact edit, creation, or deletion}
+- **Command**: `{exact command to run}` — or `none` for docs/config plus the exact check that proves it
+- **Expected**: {observable result: exit code, output line, digest, or file state}
+- **Acceptance**: {pass/fail check that proves the task closes its GAP row}
+- **Stop if**: {condition that returns to planning instead of improvising}
 - **Closes**: GAP-n
 - **Mirror**: {pattern to follow}
 - **References**: {paths the executor must read first}
-- **Validate**: {command that proves correctness}
 - **QA**: happy - {tool + steps + expected result + evidence path}; failure - {same for the failure path}
 
 ## Validation
@@ -165,9 +188,20 @@ When called with a `.prd.md` file, write the plan to `.claude/plans/{kebab-case-
 - [ ] Patterns mirrored, not reinvented
 - [ ] Every IS row proven by a success criterion with QA evidence
 - [ ] Every task closes a GAP row
+
+## Handoff Checklist
+- [ ] Workflow state armed (`workflow: plan`, phase, conversationId, workItemId when bound)
+- [ ] Plan path and SHA-256 recorded; the digest matches the bytes being handed off
+- [ ] Header parses: Status, Revision, Scope, Readiness = READY_FOR_EXECUTION, Upstream, Prerequisites
+- [ ] Open blocker tags reconciled (zero open)
+- [ ] Requirement identity generated from the exact bytes and the count reported (bound work)
+- [ ] Every task executable: Files, Change, Command (or none-check), Expected, Acceptance, Stop if
+- [ ] Review route resolved; independent APPROVE is pending, not claimed
+- [ ] Owner implementation token is separate; plan completion is not approval
+- [ ] Handoff names the next command (/tdd or direct), plan digest, work item, and session
 ````
 
-After writing the artifact, report its path and WAIT for confirmation before writing code.
+Before freezing, run `node "$HOME/.config/opencode/scripts/preflight-plan.js" --validate-header --plan <plan path>` and report every listed field; do not freeze a plan that fails. After writing the artifact, report its path and WAIT for confirmation before writing code.
 
 > **Visual review:** the Plan Canvas (`/plan-canvas`, or the `plan-canvas` skill) is a
 > review aid: the user annotates the plan in place and clicks **Approve plan** or
