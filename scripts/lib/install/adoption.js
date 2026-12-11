@@ -285,14 +285,33 @@ function ownerOverrideFile(options, dependencies = {}) {
       manual.cause = error;
       throw manual;
     }
-    writeFile(destinationPath, restoredBytes, {
-      action: 'restore pre-override bytes after receipt failure',
-      expectedContent: { kind: 'sha256', digest: sourceSha256 },
-      validateDestination(candidate) {
-        assertWithinTrustedRoot(candidate, targetRoot, 'restore owner override');
-        return candidate;
-      },
-    });
+    try {
+      writeFile(destinationPath, restoredBytes, {
+        action: 'restore pre-override bytes after receipt failure',
+        expectedContent: { kind: 'sha256', digest: sourceSha256 },
+        validateDestination(candidate) {
+          assertWithinTrustedRoot(candidate, targetRoot, 'restore owner override');
+          return candidate;
+        },
+      });
+    } catch (compensationError) {
+      // The destination was replaced, the receipt failed, and the compensating
+      // restore was refused because the live bytes no longer match the replacement
+      // (a concurrent edit). Never clobber the owner's bytes to force a clean
+      // rollback: report an explicit partial operation instead.
+      const partial = new Error(
+        `Owner override ${relative} is a PARTIAL OPERATION: the live file was replaced with the source payload, `
+        + `the install-state receipt could not be persisted (${error.message}), and the compensating restore was `
+        + `refused because the destination no longer matches the replacement bytes (${compensationError.message}). `
+        + `The concurrent change is left untouched; ownership is NOT claimed; the verified backup is retained at ${backupPath}. `
+        + 'Manual recovery required; do not treat this file as managed.'
+      );
+      partial.partialOperation = {
+        replaced: true, receiptFailed: true, compensated: false, ownershipClaimed: false, backupPath,
+      };
+      partial.cause = compensationError;
+      throw partial;
+    }
     const rolledBack = new Error(
       `Owner override ${relative} was rolled back: the install-state receipt could not be persisted `
       + `(${error.message}). The destination was restored to its pre-override bytes `

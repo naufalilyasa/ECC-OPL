@@ -12,17 +12,16 @@
  *                          compatible: the ownership guard will not update it)
  *   available            — prerequisites to USE it are met (entry point dispatches the
  *                          capability / the route resolves to a configured runtime)
- *   operationally_verified — a bounded READ-ONLY probe actually ran the core function
- *                          non-mutating, OR recorded on-disk smoke evidence was found.
- *                          With no evidence the status STOPS at `available` — this
- *                          module never fabricates `operationally_verified`.
+ *   operationally_verified — reserved for applicable operational evidence. This
+ *                          passive inventory does not produce or attest it; the
+ *                          status stops at `available` at most.
  *
  * Hard rules (WI-20261210-002 fences):
  *   - This module is dependency-light (Node builtins + scripts/lib/jsonc). It must NOT
  *     require `ajv`, so the capability section still emits when the legacy drift-report
  *     (which needs ajv via the agent-config resolver) cannot run.
- *   - Probes are read-only and non-mutating. No workflow (/plan, /tdd, ...) is executed.
- *   - Statuses are honest: a capability that cannot be probed stops at its highest
+ *   - Discovered installation code is never loaded or executed. No workflow runs.
+ *   - Statuses are honest: a capability stops at its highest
  *     PROVEN tier and says why.
  */
 
@@ -30,7 +29,6 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawnSync } = require('node:child_process');
 
 const { parseJsoncConfig } = require('./jsonc');
 
@@ -59,7 +57,6 @@ const WORK_ITEM_SURFACE_FILES = Object.freeze([
   'scripts/lib/work-item/delivery-verify.js',
 ]);
 
-const DELIVERY_LOOKUP_TIMEOUT_MS = 8000;
 const NPM_HOLD_GUARD_NAME = 'Enforce npm publish hold (default deny)';
 
 class CapabilityError extends Error {
@@ -169,7 +166,7 @@ function readCanonicalRoles({ homeDir, env, projectRoot }) {
 }
 
 /**
- * Discover installed AGY (antigravity-cli) surfaces to probe for the delivery
+ * Discover installed AGY (antigravity-cli) surfaces to inspect for the delivery
  * capability. The stock install-state discovery only resolves the CURRENT
  * project/home context, so AGY project surfaces that are siblings of the repo
  * are discovered here by scanning `<projectRoot>/../<sibling>/.agents/` for an
@@ -225,89 +222,6 @@ function recordedOperations(installState) {
     });
   }
   return recorded;
-}
-
-/**
- * Read-only receipt lookup: find one receipt's result_commit under
- * `<projectRoot>/.ecc-opl/{work-items,archive}/**` to use as a probe query.
- * Returns { commit, workItem } or { commit: null, reason }.
- */
-function findReceiptForProbe(projectRoot) {
-  const workspace = path.join(projectRoot, '.ecc-opl');
-  const searchRoots = [path.join(workspace, 'work-items'), path.join(workspace, 'archive')];
-  const receipts = [];
-  const visit = directory => {
-    let entries = [];
-    try {
-      entries = fs.readdirSync(directory, { withFileTypes: true });
-    } catch (error) {
-      return;
-    }
-    for (const entry of entries) {
-      const fullPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        visit(fullPath);
-      } else if (entry.name === 'deliveries.json') {
-        try {
-          const data = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-          if (isPlainObject(data) && Array.isArray(data.receipts)) {
-            receipts.push(...data.receipts.filter(isPlainObject));
-          }
-        } catch (error) {
-          // A damaged receipt never hides the rest.
-        }
-      }
-    }
-  };
-  for (const root of searchRoots) visit(root);
-  const usable = receipts.find(receipt => typeof receipt.result_commit === 'string'
-    && /^[a-f0-9]{40}$/.test(receipt.result_commit)
-    && typeof receipt.work_item === 'string');
-  if (!usable) {
-    return { commit: null, workItem: null, reason: 'no usable delivery receipt under .ecc-opl to probe against' };
-  }
-  return { commit: usable.result_commit, workItem: usable.work_item, reason: null };
-}
-
-/**
- * Read-only, non-mutating delivery probe: run the surface's own `work-item.js`
- * `delivery --result-commit <commit>` with cwd = projectRoot (where the receipt
- * lives) and confirm the receipt's work_item comes back. This exercises the real
- * dispatch (entry point -> ./delivery -> deliveries.json read) without mutating
- * anything. Never runs a workflow; never writes.
- */
-function probeDeliveryLookup({ helperPath, projectRoot, receipt }) {
-  if (!receipt.commit) {
-    return { verified: false, reason: receipt.reason, evidence: null };
-  }
-  let result;
-  try {
-    result = spawnSync(process.execPath, [helperPath, 'delivery', '--result-commit', receipt.commit], {
-      cwd: projectRoot,
-      encoding: 'utf8',
-      timeout: DELIVERY_LOOKUP_TIMEOUT_MS,
-    });
-  } catch (error) {
-    return { verified: false, reason: `probe could not run: ${error.message}`, evidence: null };
-  }
-  if (result.error) {
-    return { verified: false, reason: `probe failed to start: ${result.error.message}`, evidence: null };
-  }
-  const stdout = typeof result.stdout === 'string' ? result.stdout : '';
-  const matched = receipt.workItem && stdout.includes(receipt.workItem);
-  if (result.status === 0 && matched) {
-    return {
-      verified: true,
-      reason: `read-only delivery lookup found ${receipt.workItem}`,
-      evidence: { probe: 'delivery --result-commit', receipt: receipt.workItem, exitCode: result.status },
-    };
-  }
-  const stderr = (typeof result.stderr === 'string' ? result.stderr : '').trim().split('\n')[0];
-  return {
-    verified: false,
-    reason: `probe did not confirm the receipt (exit ${result.status})${stderr ? `: ${stderr}` : ''}`,
-    evidence: { probe: 'delivery --result-commit', exitCode: result.status },
-  };
 }
 
 /** Probe the work-item helper + delivery capability on ONE surface. */
@@ -383,12 +297,12 @@ function probeWorkItemSurface(surface) {
       : (hashDrift.length || unrecorded.length)
         ? `not fully compatible${hashDrift.length ? `; hash drift: ${hashDrift.join(', ')}` : ''}${unrecorded.length ? `; unrecorded: ${unrecorded.join(', ')}` : ''}`
         : 'not installed' },
-    { status: 'available', attained: available, reason: available
-      ? 'entry point dispatches the delivery subcommand'
+    { status: 'available', attained: available, dispatchBasis: 'static-source-inspection', reason: available
+      ? 'entry point source declares the delivery subcommand (static text inspection; no dispatch executed)'
       : (entryPointNote || 'entry point cannot dispatch delivery') },
   ];
 
-  return { files, tiers, reasons, available, dispatchesDelivery, receiptProbe: null };
+  return { files, tiers, reasons, available, dispatchesDelivery };
 }
 
 /** Probe the npm publication capability (CL-05 hold). Read-only; never probes a publish. */
@@ -451,6 +365,10 @@ function probeNpmPublication(repoRoot, env) {
 }
 
 /** Routing capability (plan workflow / TDD gate / external AGY review). */
+// R1-F06: the complete delegation vocabulary a route may name. Anything else is an
+// unknown delegation and must not resolve to a valid route.
+const KNOWN_DELEGATION = Object.freeze(new Set(['native', 'herdr', 'none']));
+
 function probeRoutingCapability(capability) {
   const tiers = [];
   const missingComponents = capability.components.filter(component => !component.present);
@@ -476,27 +394,44 @@ function probeRoutingCapability(capability) {
         : `roles not all registered: ${capability.requiredRoles.filter(role => !capability.roles || !capability.roles[role]).join(', ') || 'none'}`),
   });
 
-  // Available: each route resolves to a configured runtime. For external AGY
-  // review routes the delegation must be `herdr` on a known runtime.
+  // Available: each route resolves to a configured runtime *by static
+  // configuration inspection*. This reads config only and never dispatches, so it
+  // proves a CONFIGURED route, not an effective one. `delegation: "none"` disables
+  // the route outright; an external route must delegate to `herdr`; any delegation
+  // string outside the known vocabulary is not a route.
   const routeResolutions = [];
   let available = compatible;
   if (compatible) {
     for (const role of capability.requiredRoles) {
       const resolution = capability.roles[role] || {};
       const runtime = resolution.runtime || 'current';
-      const delegation = resolution.delegation || 'native';
-      const external = capability.external ? delegation === 'herdr' : true;
+      const rawDelegation = resolution.delegation;
+      // An absent delegation defaults to `native`; a PRESENT but non-string or
+      // unknown value is kept verbatim so it fails the known-vocabulary check
+      // rather than being silently coerced into a valid route.
+      const delegation = rawDelegation === undefined || rawDelegation === null || rawDelegation === ''
+        ? 'native'
+        : rawDelegation;
+      const delegationKnown = typeof delegation === 'string' && KNOWN_DELEGATION.has(delegation);
+      const delegationOk = delegationKnown
+        && (capability.external ? delegation === 'herdr' : delegation !== 'none');
       const resolves = runtime === 'opencode' || runtime === 'antigravity-cli' || runtime === 'current';
-      routeResolutions.push({ role, runtime, delegation, valid: resolves && external });
-      if (!resolves || !external) available = false;
+      routeResolutions.push({ role, runtime, delegation, valid: resolves && delegationOk });
+      if (!resolves || !delegationOk) available = false;
     }
   }
   tiers.push({
     status: 'available',
     attained: available,
+    // R1-F06: static configuration inspection is NOT effective dispatch authority.
+    // The machine-readable qualifier travels with the tier so no consumer reads a
+    // plain `available` as proof that the route actually dispatches.
+    dispatchBasis: 'static-configuration-inspection',
     reason: available
-      ? `route resolves: ${routeResolutions.map(route => `${route.role}=${route.runtime}/${route.delegation}`).join(', ')}`
-      : 'route does not resolve to a configured runtime',
+      ? `static configuration inspection: the route declares a configured runtime `
+        + `(${routeResolutions.map(route => `${route.role}=${route.runtime}/${route.delegation}`).join(', ')}); `
+        + 'no effective dispatch was probed'
+      : 'route does not resolve to a configured runtime under static configuration inspection',
   });
 
   // These routing capabilities are NOT operationally probed: running them would
@@ -504,6 +439,7 @@ function probeRoutingCapability(capability) {
   tiers.push({
     status: 'operationally_verified',
     attained: false,
+    dispatchBasis: 'not-probed',
     reason: capability.operationalNote
       || 'not operationally probed (proving it would run a workflow; doctor probes are read-only)',
   });
@@ -587,7 +523,6 @@ function buildCapabilityReport(options = {}) {
     });
   }
 
-  const receipt = findReceiptForProbe(projectRoot);
   const surfaceResults = surfaces.map(surface => {
     const recorded = recordedOperations(surface.installState);
     const sourceFiles = new Map();
@@ -600,39 +535,17 @@ function buildCapabilityReport(options = {}) {
       recorded,
       sourceFiles,
     });
-    // Operational verification: the read-only lookup probe. Only a surface whose
-    // entry point dispatches delivery can pass; a stale entry point stops lower.
-    let probeResult = { verified: false, reason: 'not probed (prerequisites unmet)', evidence: null };
-    if (options.probeDelivery === true && probed.available
-        && probed.files.every(file => file.recorded.contentSha256 === file.sha256
-          && fs.lstatSync(file.absolute).isFile()
-          && fs.realpathSync(file.absolute) === path.join(fs.realpathSync(surface.root), file.relative))) {
-      probeResult = probeDeliveryLookup({
-        helperPath: path.join(surface.root, 'scripts/lib/work-item/work-item.js'),
-        projectRoot,
-        receipt,
-      });
-    } else {
-      probeResult = {
-        verified: false,
-        reason: options.probeDelivery !== true
-          ? 'delivery probe not authorized in this context — passive inspection only'
-          : 'ownership, provenance or compatibility unmet — lookup not attempted',
-        evidence: null,
-      };
-    }
     const tiers = probed.tiers.concat([{
       status: 'operationally_verified',
-      attained: probeResult.verified,
-      reason: probeResult.verified ? probeResult.reason : probeResult.reason,
+      attained: false,
+      reason: 'passive inspection only — discovered installation code is never executed; no applicable operational evidence',
     }]);
     const status = highestAttained(tiers);
     return {
       surface: surface.label,
       root: surface.root,
       status,
-      operationalEvidence: probeResult.verified ? probeResult.evidence : null,
-      receiptProbeQuery: receipt.commit,
+      operationalEvidence: null,
       files: probed.files.map(file => ({
         path: file.relative,
         present: file.exists,
@@ -652,9 +565,7 @@ function buildCapabilityReport(options = {}) {
     id: 'work-item-delivery',
     label: 'Work-item helper + delivery modules',
     status: deliveryOverall,
-    operationalEvidence: surfaceResults.some(result => result.operationalEvidence)
-      ? surfaceResults.filter(result => result.operationalEvidence).map(result => result.operationalEvidence)
-      : null,
+    operationalEvidence: null,
     surfaces: surfaceResults,
   });
 
@@ -712,7 +623,7 @@ function buildCapabilityReport(options = {}) {
     statusModel: {
       ordered: STATUS_ORDER,
       labels: STATUS_LABEL,
-      note: 'Status is the highest PROVEN tier. operationally_verified requires a read-only probe or recorded evidence; it is never fabricated.',
+      note: 'Status is the highest PROVEN tier. This passive inventory never executes discovered installation code and cannot attain operationally_verified without applicable operational evidence.',
     },
     capabilities,
     profileSurfaces: probeDesignBuildProfiles(repoRoot),
@@ -745,6 +656,10 @@ function buildRoutingCapability(spec) {
     id: spec.id,
     label: spec.label,
     status: highestAttained(probed.tiers),
+    // R1-F06: a routing capability's status ceiling is a static configuration
+    // inspection, never a probed effective dispatch. Consumers must read this
+    // qualifier rather than treating `available` as dispatch authority.
+    dispatchBasis: 'static-configuration-inspection',
     operationalEvidence: null,
     tiers: probed.tiers,
   };
@@ -767,8 +682,6 @@ module.exports = {
   STATUS_LABEL,
   buildCapabilityReport,
   discoverAgySurfaces,
-  findReceiptForProbe,
-  probeDeliveryLookup,
   probeDesignBuildProfiles,
   CapabilityError,
 };

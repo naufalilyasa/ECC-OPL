@@ -32,7 +32,7 @@ test('AUD-05 unsuccessful or unbound approvals never hide a pending gate', t => 
     { outcome: 'fail', plan_sha256: 'a'.repeat(64) },
     { outcome: 'pass', plan_sha256: 'b'.repeat(64) },
     { outcome: 'pass', approval_kind: 'PRD', plan_sha256: 'a'.repeat(64) },
-    { outcome: 'pass', supersedes: 'unrelated', plan_sha256: 'a'.repeat(64) },
+    { outcome: 'pass', workflow: 'tdd', plan_sha256: 'a'.repeat(64) },
   ]) {
     timeline(root, id, [
       { artifact: 'plan', workflow: 'plan', event_id: 'pending', outcome: 'pending_approval', plan_sha256: 'a'.repeat(64) },
@@ -41,6 +41,48 @@ test('AUD-05 unsuccessful or unbound approvals never hide a pending gate', t => 
     const gates = entries(readOwnerDecisions(root), 'gate');
     assert.ok(gates.some(entry => entry.id === id), JSON.stringify(approval));
   }
+});
+
+// AR1-04 (AUD-05): two absent digests are not an identity match. A legacy
+// digestless gate must stay visible, never be silently resolved.
+test('AR1-04 a digestless approval does not resolve a digestless gate', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const id = 'WI-20261211-902-legacy-gate';
+  item(root, id);
+  timeline(root, id, [
+    { artifact: 'plan', workflow: 'plan', event_id: 'pending', outcome: 'pending_approval' },
+    { artifact: 'approval', workflow: 'plan', event_id: 'approval', outcome: 'pass' },
+  ]);
+  const gates = entries(readOwnerDecisions(root), 'gate');
+  assert.ok(gates.some(entry => entry.id === id), 'null === null must not resolve the gate');
+});
+
+// AR1-04: `supersedes` ON an approval means it replaces an earlier event; it does
+// not mean the approval is itself superseded. Direction must not be inverted.
+test('AR1-04 supersedes on an approval does not invert the relation', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sha = 'a'.repeat(64);
+
+  const opened = 'WI-20261211-903-supersedes-carrier';
+  item(root, opened);
+  timeline(root, opened, [
+    { artifact: 'plan', workflow: 'plan', event_id: 'pending', outcome: 'pending_approval', plan_sha256: sha },
+    { artifact: 'approval', workflow: 'plan', event_id: 'approval', outcome: 'pass', plan_sha256: sha, supersedes: 'earlier' },
+  ]);
+  assert.ok(!entries(readOwnerDecisions(root), 'gate').some(entry => entry.id === opened),
+    'an approval that supersedes an earlier event still opens the gate');
+
+  const superseded = 'WI-20261211-904-superseded-approval';
+  item(root, superseded);
+  timeline(root, superseded, [
+    { artifact: 'plan', workflow: 'plan', event_id: 'pending', outcome: 'pending_approval', plan_sha256: sha },
+    { artifact: 'approval', workflow: 'plan', event_id: 'approval', outcome: 'pass', plan_sha256: sha },
+    { artifact: 'evidence', workflow: 'plan', event_id: 'late', supersedes: 'approval' },
+  ]);
+  assert.ok(entries(readOwnerDecisions(root), 'gate').some(entry => entry.id === superseded),
+    'a later event that supersedes the approval closes the gate again');
 });
 
 function item(root, id, { status = 'active', title = id } = {}) {
@@ -72,20 +114,39 @@ test('gate-awaiting-approval: pending_approval with no later approval is surface
   ]);
   item(root, GATE_OPEN);
   timeline(root, GATE_OPEN, [
-    { artifact: 'plan', event_id: 'plan-1', outcome: 'pending_approval' },
-    { artifact: 'approval', event_id: 'appr-1', outcome: 'pass' },
+    { artifact: 'plan', workflow: 'plan', event_id: 'plan-1', outcome: 'pending_approval', plan_sha256: 'a'.repeat(64) },
+    { artifact: 'approval', workflow: 'plan', event_id: 'appr-1', outcome: 'pass', plan_sha256: 'a'.repeat(64) },
   ]);
 
   const decisions = readOwnerDecisions(root);
   const gate = entries(decisions, 'gate');
   const ids = gate.map(entry => entry.id);
   assert.ok(ids.includes(GATE), 'pending gate with no approval is surfaced');
-  assert.ok(!ids.includes(GATE_OPEN), 'a recorded approval after the pending event opens the gate');
+  assert.ok(!ids.includes(GATE_OPEN), 'a recorded approval bound to the same governing workflow and plan identity opens the gate');
   const entry = gate.find(candidate => candidate.id === GATE);
   assert.equal(entry.category, 'gate-awaiting-approval');
   assert.match(entry.reason, /pending_approval/);
   assert.equal(entry.evidence.text, 'outcome: pending_approval');
   assert.match(entry.source, /timeline\.jsonl:1$/, 'entry cites the source file and line');
+});
+
+// R1-F05 (AUD-05): a missing governing workflow is not a match. An approval that
+// names no governing workflow must not silently resolve a gate that names none
+// either — the relation is unknown, so the gate stays fail-visible.
+test('R1-F05 an approval with no governing workflow does not open a gate with none', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const id = 'WI-20261211-907-workflowless-gate';
+  item(root, id);
+  timeline(root, id, [
+    { artifact: 'plan', event_id: 'pending', outcome: 'pending_approval', plan_sha256: 'a'.repeat(64) },
+    { artifact: 'approval', event_id: 'approval', outcome: 'pass', plan_sha256: 'a'.repeat(64) },
+  ]);
+  const gates = entries(readOwnerDecisions(root), 'gate');
+  assert.ok(
+    gates.some(entry => entry.id === id),
+    'a workflowless approval must not resolve a workflowless gate',
+  );
 });
 
 test('partial-blocked-status: a recorded partial/blocked outcome and a report PARTIAL declaration both surface', t => {

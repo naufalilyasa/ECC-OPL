@@ -26,8 +26,27 @@ function hashTree(dir) {
   return out;
 }
 
+// The CLI pins identity: once an item is bound, a writer takes an explicit --id and
+// never re-resolves the discovery pointer. A test that has bound an item means that
+// item, so the harness passes it explicitly. The CLI still receives — and enforces —
+// the explicit-id contract; no assertion is relaxed.
+const PINNED_COMMANDS = new Set(['append', 'close', 'defer', 'reopen', 'requirements', 'progress']);
+
+function boundId(cwd) {
+  const pointer = path.join(cwd, '.ecc-opl', 'active');
+  if (!fs.existsSync(pointer)) return null;
+  const first = fs.readFileSync(pointer, 'utf8')
+    .replace(/^\uFEFF/, '').replace(/[\u200B-\u200D]/g, '').trim().split(/\r?\n/)[0];
+  return first ? first.trim() : null;
+}
+
 function run(cwd, args) {
-  const result = spawnSync(process.execPath, [HELPER, ...args], { cwd, encoding: 'utf8' });
+  let argv = args;
+  if (PINNED_COMMANDS.has(args[0]) && !args.includes('--id')) {
+    const id = boundId(cwd);
+    if (id) argv = [args[0], '--id', id, ...args.slice(1)];
+  }
+  const result = spawnSync(process.execPath, [HELPER, ...argv], { cwd, encoding: 'utf8' });
   return { code: result.status, out: (result.stdout || '').trim(), err: (result.stderr || '').trim() };
 }
 
@@ -64,9 +83,14 @@ function withInstalledRoot(fn) {
     `${JSON.stringify({ name: 'ecc-test', version: '2.2.3', engines: { node: '>=18' } }, null, 2)}\n`);
   fs.writeFileSync(path.join(eccRoot, 'scripts', 'package.json'), '{"type":"commonjs"}\n');
   const runInstalled = (args, cwd = consumer) => {
+    let argv = args;
+    if (PINNED_COMMANDS.has(args[0]) && !args.includes('--id')) {
+      const id = boundId(cwd);
+      if (id) argv = [args[0], '--id', id, ...args.slice(1)];
+    }
     const result = spawnSync(
       process.execPath,
-      [path.join(eccRoot, 'scripts', 'lib', 'work-item', 'work-item.js'), ...args],
+      [path.join(eccRoot, 'scripts', 'lib', 'work-item', 'work-item.js'), ...argv],
       { cwd, encoding: 'utf8' },
     );
     return { code: result.status, out: (result.stdout || '').trim(), err: (result.stderr || '').trim() };

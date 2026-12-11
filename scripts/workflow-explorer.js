@@ -563,6 +563,27 @@ const cell = (recorded, gapLabel, render) => recorded
   ? render(recorded)
   : `<span class="tag gap">${escape(gapLabel)}</span>`;
 
+// AR1-03: the identity state must be READABLE in the Matrix, not only present in
+// the data model. An unknown current identity means a historical verification is
+// not the current status, however strong it once was.
+function identityNote(row) {
+  if (row.identityState === 'UNKNOWN') {
+    return ' <span class="tag gap" data-identity="UNKNOWN">identitas kini tak diketahui — status historis bukan status kini</span>';
+  }
+  if (row.identityState === 'HISTORICAL') {
+    return ' <span class="tag gap" data-identity="HISTORICAL">digest kini berbeda — bukti lama tidak berlaku</span>';
+  }
+  if (row.identityState === 'LEGACY') {
+    // R1-F05: a row with no digest identity is labelled as the latest recorded
+    // relation, never presented as a digest-verified current relation.
+    return ' <span class="tag" data-identity="LEGACY">baris lama — relasi terekam terakhir (tanpa identitas digest)</span>';
+  }
+  if (row.identityChanged) {
+    return ' <span class="tag" data-identity="CHANGED">identitas persyaratan berubah</span>';
+  }
+  return '';
+}
+
 function traceabilityPage(matrix) {
   const itemBlock = item => {
     const rows = item.rows.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Matriks ketertelusuran untuk ${escape(item.id)}">
@@ -572,7 +593,7 @@ function traceabilityPage(matrix) {
         <th scope="row">${escape(row.requirementId || 'tak teridentifikasi')}<small>${row.requirementSha256 ? code(row.requirementSha256.slice(0, 12) + '…') : ''}</small></th>
         <td>${cell(row.test, 'Belum tercatat', test => code(test.sha256.slice(0, 16) + '…'))}</td>
         <td>${cell(row.evidence, 'Belum tercatat', evidence => code(evidence.path))}</td>
-        <td>${cell(row.verificationStatus, 'Belum tercatat', status => labelTag(VERIFICATION_LABELS, status))}</td>
+        <td>${cell(row.verificationStatus, 'Belum tercatat', status => labelTag(VERIFICATION_LABELS, status))}${identityNote(row)}</td>
         <td>${code(row.source)}</td></tr>`).join('')}</tbody></table></div>`
       : `<p class="notice">Belum ada identitas persyaratan yang terekam di berkas item ini (tidak ada kejadian penerimaan dengan id persyaratan, tidak ada berkas rencana/PRD di disk untuk diurai).</p>`;
     const fixture = item.fixture ? `<details class="fixture"><summary><strong>Fixture sintetis</strong>
@@ -657,7 +678,7 @@ function replayPage(item) {
  */
 function buildFleet(root) {
   try {
-    const report = buildCapabilityReport({ repoRoot: root, projectRoot: root, probeDelivery: false });
+    const report = buildCapabilityReport({ repoRoot: root, projectRoot: root });
     const capability = (report.capabilities || []).find(entry => entry.id === 'work-item-delivery');
     return {
       source: 'scripts/lib/doctor-capability.js · buildCapabilityReport (work-item-delivery)',

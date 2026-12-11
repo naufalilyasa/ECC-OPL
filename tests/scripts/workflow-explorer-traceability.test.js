@@ -276,3 +276,103 @@ test('traceability matrix renders over HTTP 200 on loopback with gaps and fixtur
   assert.match(html, /no recorded test|no recorded status|Belum tercatat/);
   assert.match(html, /Hanya-baca · lokal/);
 });
+
+// AR1-03: digestless bookkeeping must not erase a KNOWN identity and resurrect an
+// earlier PASS as current. With no plan/requirements.json the current identity is
+// unknowable, so nothing is current — and that must be visible to the owner.
+test('AR1-03 digestless bookkeeping leaves identity UNKNOWN rather than showing historical PASS as current', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const id = 'WI-20261211-905-digestless-bookkeeping';
+  manifest(root, id);
+  timeline(root, id, [
+    { artifact: 'green', requirement_id: 'REQ-1', requirement_sha256: 'a'.repeat(64),
+      test_sha256: 'c'.repeat(64), implementation_sha256: 'd'.repeat(64), verificationStatus: 'PASS_VERIFIED' },
+    { artifact: 'plan', amends: true, requirement_id: 'REQ-1', requirement_sha256: 'b'.repeat(64) },
+    { artifact: 'evidence', requirement_id: 'REQ-1' },
+  ]);
+  const row = find(readTraceabilityMatrix(root), id).rows.find(entry => entry.requirementId === 'REQ-1');
+  assert.ok(row, 'the requirement row is present');
+  assert.equal(row.requirementSha256, null, 'the current identity is unknown');
+  assert.equal(row.verificationStatus, null, 'historical PASS must not read as the current status');
+  assert.equal(row.identityState, 'UNKNOWN');
+  assert.ok(row.history.length >= 3, 'the full history is retained');
+  assert.ok(row.history.some(entry => entry.verificationStatus === 'PASS_VERIFIED'), 'history keeps the historical PASS');
+});
+
+test('AR1-03 the unknown identity is rendered in the Matrix, not only in the data model', async t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const id = 'WI-20261211-906-digestless-render';
+  manifest(root, id);
+  timeline(root, id, [
+    { artifact: 'green', requirement_id: 'REQ-1', requirement_sha256: 'a'.repeat(64),
+      test_sha256: 'c'.repeat(64), implementation_sha256: 'd'.repeat(64), verificationStatus: 'PASS_VERIFIED' },
+    { artifact: 'plan', amends: true, requirement_id: 'REQ-1', requirement_sha256: 'b'.repeat(64) },
+    { artifact: 'evidence', requirement_id: 'REQ-1' },
+  ]);
+  const server = startExplorer({ root, port: 0 });
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const { port } = server.address();
+  const response = await fetch(`http://127.0.0.1:${port}/?view=traceability`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, new RegExp(id));
+  assert.match(html, /data-identity="UNKNOWN"/);
+});
+
+// R1-F05: a relation is attributed to the event that recorded it. A later
+// bookkeeping event for the same requirement must not lend its path or source to a
+// relation it did not record.
+test('R1-F05 a relation cites the event that recorded it, not later bookkeeping', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, P2);
+  const d = 'a'.repeat(64);
+  timeline(root, P2, [
+    {
+      artifact: 'acceptance', workflow: 'verify', event_id: 'verify-1', outcome: 'pass',
+      requirement_id: 'REQ-1', requirement_sha256: d, test_sha256: 'b'.repeat(64),
+      implementation_sha256: 'c'.repeat(64), path: `${P2}/evidence/verification.json`,
+      verificationStatus: 'PASS_VERIFIED',
+    },
+    {
+      artifact: 'evidence', event_id: 'bookkeeping', requirement_id: 'REQ-1',
+      requirement_sha256: d, path: `${P2}/evidence/later-note.json`,
+    },
+  ]);
+  const row = find(readTraceabilityMatrix(root), P2).rows[0];
+  assert.equal(row.test.sha256, 'b'.repeat(64));
+  assert.equal(
+    row.evidence.path,
+    `${P2}/evidence/verification.json`,
+    'evidence must come from the verifying event, not the later note',
+  );
+  assert.equal(row.recordedIn, 'timeline.jsonl (acceptance event)');
+  assert.equal(row.relationBasis, 'digest-matched');
+});
+
+// R1-F05: a row with no digest identity is labelled as the latest recorded
+// relation in the Matrix, never presented as a digest-verified current relation.
+test('R1-F05 a legacy row is labelled the latest recorded relation in the Matrix', async t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const id = 'WI-20261211-908-legacy-relation';
+  manifest(root, id);
+  timeline(root, id, [
+    { artifact: 'green', requirement_id: 'REQ-1', test_sha256: 'b'.repeat(64), implementation_sha256: 'c'.repeat(64) },
+  ]);
+  const row = find(readTraceabilityMatrix(root), id).rows[0];
+  assert.equal(row.identityState, 'LEGACY');
+  assert.equal(row.relationBasis, 'latest recorded relation');
+
+  const server = startExplorer({ root, port: 0 });
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const { port } = server.address();
+  const response = await fetch(`http://127.0.0.1:${port}/?view=traceability`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /data-identity="LEGACY"/);
+});

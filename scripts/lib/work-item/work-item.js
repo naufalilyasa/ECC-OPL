@@ -629,8 +629,33 @@ function requireId(flag) {
  * Writers must never re-resolve identity from the ambient pointer: the pointer
  * is discovery-only, and another session can move it between a `bind` and the
  * write. Readers keep the pointer fallback through `requireId`.
+ *
+ * Pinning identity does NOT replace the lifecycle guard for SUBSTANTIVE evidence
+ * writers (`append`, `requirements --write`): a closed or deferred item must still
+ * refuse to record new evidence until an explicit `reopen`, otherwise naming the
+ * id explicitly would be a way around the lifecycle rather than a way to target
+ * it. Lifecycle transitions themselves (`close`, `defer`, `reopen`, `progress`)
+ * take `requirePinnedIdUnchecked`: closing or deferring is the transition, so it
+ * must be reachable while the item is not active.
  */
 function requirePinnedId(flag, command) {
+  const id = requirePinnedIdUnchecked(flag, command);
+  const manifest = readManifest(id);
+  if (manifest.status !== 'active') {
+    throw new UsageError(`${id} is ${manifest.status}; run reopen --id ${id} before recording work`);
+  }
+  return id;
+}
+
+/**
+ * Explicit identity without the active-only guard. Lifecycle transitions must be
+ * able to name a non-active item: `reopen` un-closes it, `close` retires it (a
+ * deferred item must be closable with `--id --abandon` without a forced reopen),
+ * `defer` enforces active-only through its own check, and the derived `progress`
+ * cache may be rebuilt for a non-active item. Substantive evidence writers
+ * (`append`, `requirements --write`) take the guarded `requirePinnedId` above.
+ */
+function requirePinnedIdUnchecked(flag, command) {
   const explicit = value(flag, 'id');
   if (!explicit) {
     throw new UsageError(
@@ -1597,7 +1622,7 @@ function buildProgress(id, events, manifestArg) {
 
 function cmdProgress(flag) {
   return withWorkspaceLock(() => {
-    const id = requirePinnedId(flag, 'progress');
+    const id = requirePinnedIdUnchecked(flag, 'progress');
     const manifest = readManifest(id);
     const events = readTimeline(id);
     const progress = buildProgress(id, events, manifest);
@@ -1876,7 +1901,9 @@ function cmdSummary(flag) {
 
 function cmdClose(flag) {
   return withWorkspaceLock(() => {
-    const id = requirePinnedId(flag, 'close');
+    // close is a lifecycle transition, not a substantive write: a deferred (or
+    // closed) item must be closable with `--id --abandon` without a forced reopen.
+    const id = requirePinnedIdUnchecked(flag, 'close');
     const manifest = readManifest(id);
     const abandon = flag.abandon === true;
     const disposition = abandon ? 'abandoned' : 'closed';
@@ -1897,7 +1924,10 @@ function cmdClose(flag) {
 
 function cmdDefer(flag) {
   return withWorkspaceLock(() => {
-    const id = requirePinnedId(flag, 'defer');
+    // defer is a lifecycle transition: identity is pinned explicitly, but the
+    // active-only rule is enforced by the explicit check below (a deferred item
+    // cannot be deferred again) rather than by the writer guard.
+    const id = requirePinnedIdUnchecked(flag, 'defer');
     const manifest = readManifest(id);
     if (manifest.status !== 'active') {
       throw new UsageError(`${id} is ${manifest.status}; only an active work item can be deferred`);
@@ -1917,7 +1947,7 @@ function cmdDefer(flag) {
 
 function cmdReopen(flag) {
   return withWorkspaceLock(() => {
-    const id = requirePinnedId(flag, 'reopen');
+    const id = requirePinnedIdUnchecked(flag, 'reopen');
     reopenRaw(id, 'reopened');
     writePointerRaw(id);
     return id;

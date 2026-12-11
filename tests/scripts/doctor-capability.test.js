@@ -5,8 +5,7 @@
  *
  * Locks the truth conditions the owner gate will test:
  *   - a HEALTHY surface (repo-matching helper + delivery modules, recorded managed,
- *     entry point dispatches delivery) reaches `operationally_verified` via the
- *     read-only delivery lookup probe;
+ *     entry point declares delivery) stops at static `available`;
  *   - a STALE surface (pre-delivery entry point, delivery modules present but the
  *     entry point is not recorded / does not dispatch delivery — the cc-reminder
  *     situation since Round A) STOPS at `installed` and never reports
@@ -16,7 +15,7 @@
  *   - the capability section is ajv-independent (it emits even when the legacy
  *     drift-report cannot run) and the doctor CLI always emits it.
  *
- * All probes here are read-only / non-mutating. No workflow is executed.
+ * Discovered executables never run, including with obsolete opt-in options.
  */
 
 const test = require('node:test');
@@ -28,7 +27,69 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const { buildCapabilityReport, probeDeliveryLookup } = require('../../scripts/lib/doctor-capability');
+const { buildCapabilityReport } = require('../../scripts/lib/doctor-capability');
+
+test('FIN-04 active delivery lookup export is removed', () => {
+  const capability = require('../../scripts/lib/doctor-capability');
+  assert.equal(capability.probeDeliveryLookup, undefined);
+  assert.equal(capability.findReceiptForProbe, undefined);
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, 'scripts/lib/resolve-trace-hook.js')), false);
+});
+
+test('FIN-01 old active-probe CLI option is rejected', () => {
+  const run = spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts/doctor.js'), '--probe-root', REPO_ROOT], {
+    encoding: 'utf8', timeout: 20000,
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /Unknown argument: --probe-root/);
+});
+
+test('FIN-03 outside-root dependency marker stays absent through doctor and Explorer', async t => {
+  const root = makeTemp('ecc-fin-outside-');
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const projectRoot = path.join(root, 'project');
+  fs.mkdirSync(projectRoot);
+  seedReceipt(projectRoot);
+  const surfaceRoot = buildAgySurface(projectRoot, 'outside-surface', 'healthy');
+  const marker = path.join(root, 'outside-executed');
+  const dependency = path.join(root, 'outside.js');
+  fs.writeFileSync(dependency, `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'executed');`);
+  const helper = path.join(surfaceRoot, 'scripts/lib/work-item/work-item.js');
+  fs.writeFileSync(helper, `require(${JSON.stringify(dependency)});\n// require('./delivery')\n// 'delivery':\n`);
+  // Make this an otherwise fully matching, managed entry point so legacy opt-in
+  // arguments cannot rely on hash drift to prevent its side effect.
+  const fixtureRepo = path.join(root, 'repo');
+  fs.cpSync(path.join(REPO_ROOT, 'scripts/lib'), path.join(fixtureRepo, 'scripts/lib'), { recursive: true });
+  fs.copyFileSync(helper, path.join(fixtureRepo, 'scripts/lib/work-item/work-item.js'));
+  const statePath = path.join(surfaceRoot, 'ecc-install-state.json');
+  const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  state.operations.find(operation => operation.destinationPath === helper).contentSha256 = sha256(fs.readFileSync(helper));
+  writeJson(statePath, state);
+  const report = buildCapabilityReport({ repoRoot: fixtureRepo, projectRoot, homeDir: path.join(root, 'home'), env: {},
+    probeDelivery: true, authorizedProbeRoots: [surfaceRoot] });
+  const surface = report.capabilities[0].surfaces.find(entry => entry.root === surfaceRoot);
+  assert.equal(fs.existsSync(marker), false, 'doctor never loads the outside dependency');
+  assert.equal(surface.status, 'available');
+  assert.equal(surface.operationalEvidence, null);
+  const cli = spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts/doctor.js'), '--json'], {
+    cwd: projectRoot, env: { ...process.env, HOME: path.join(root, 'home') }, encoding: 'utf8', timeout: 20000,
+  });
+  assert.ok(JSON.parse(cli.stdout).capability, 'CLI inventory remains available');
+  assert.equal(fs.existsSync(marker), false, 'doctor CLI never loads the outside dependency');
+  const { startExplorer } = require('../../scripts/workflow-explorer');
+  const server = startExplorer({ root: projectRoot, port: 0 });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  if (!server.listening) await new Promise(resolve => server.once('listening', resolve));
+  const http = require('node:http');
+  await new Promise((resolve, reject) => {
+    const port = server.address().port;
+    http.get({ host: '127.0.0.1', port, path: '/?view=analytics', headers: { host: `127.0.0.1:${port}` } }, res => {
+      assert.equal(res.statusCode, 200);
+      res.resume(); res.on('end', resolve);
+    }).on('error', reject);
+  });
+  assert.equal(fs.existsSync(marker), false, 'Explorer never loads the outside dependency');
+});
 
 const PROBE_COMMIT = 'a'.repeat(40);
 const PROBE_WORK_ITEM = 'WI-20261210-999-capability-fixture';
@@ -60,7 +121,7 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-/** Seed a delivery receipt the probe can look up under `<projectRoot>/.ecc-opl`. */
+/** Existing receipt must not turn passive inventory into operational evidence. */
 function seedReceipt(projectRoot) {
   const dir = path.join(projectRoot, '.ecc-opl', 'work-items', PROBE_WORK_ITEM);
   writeJson(path.join(dir, 'deliveries.json'), {
@@ -96,7 +157,8 @@ function buildAgySurface(projectRoot, name, mode) {
     fs.cpSync(path.join(REPO_ROOT, 'scripts', 'lib'), path.join(surfaceRoot, 'scripts', 'lib'), {
       recursive: true,
     });
-    for (const file of ['work-item.js', 'delivery.js', 'delivery-verify.js']) {
+    // Keep the previously managed dependency fixtures for non-execution controls.
+    for (const file of ['work-item.js', 'delivery.js', 'delivery-verify.js', 'acceptance.js']) {
       const destination = path.join(helperDir, file);
       const bytes = fs.readFileSync(destination);
       managedFiles.push({
@@ -107,6 +169,15 @@ function buildAgySurface(projectRoot, name, mode) {
         contentSha256: sha256(bytes),
       });
     }
+    // A fully managed dependency is still not authorization to load it.
+    const lockDestination = path.join(surfaceRoot, 'scripts', 'lib', 'state-store', 'file-lock.js');
+    managedFiles.push({
+      kind: 'copy-file',
+      sourceRelativePath: 'scripts/lib/state-store/file-lock.js',
+      destinationPath: lockDestination,
+      ownership: 'managed',
+      contentSha256: sha256(fs.readFileSync(lockDestination)),
+    });
   } else {
     // Stale pre-delivery entry point: dispatches only the legacy subcommands.
     const staleEntryPoint = [
@@ -154,16 +225,17 @@ function buildAgySurface(projectRoot, name, mode) {
   return surfaceRoot;
 }
 
-test('healthy surface (repo helper + delivery, recorded managed) is operationally verified', () => {
+test('FIN-02 healthy managed surface is statically available, never operationally verified', () => {
   const root = makeTemp('ecc-cap-healthy-');
   try {
     const projectRoot = path.join(root, 'project');
     fs.mkdirSync(projectRoot, { recursive: true });
     seedReceipt(projectRoot);
-    buildAgySurface(projectRoot, 'healthy-surface', 'healthy');
+    const surfaceRoot = buildAgySurface(projectRoot, 'healthy-surface', 'healthy');
 
     const report = buildCapabilityReport({
       probeDelivery: true,
+      authorizedProbeRoots: [surfaceRoot],
       repoRoot: REPO_ROOT,
       homeDir: path.join(root, 'home'),
       projectRoot,
@@ -174,11 +246,11 @@ test('healthy surface (repo helper + delivery, recorded managed) is operationall
     assert.ok(delivery, 'delivery capability present');
     const surface = delivery.surfaces.find(entry => entry.surface.includes('healthy-surface'));
     assert.ok(surface, 'healthy surface discovered');
-    assert.equal(surface.status, 'operationally_verified');
-    assert.ok(surface.operationalEvidence, 'probe evidence recorded');
-    assert.equal(surface.operationalEvidence.receipt, PROBE_WORK_ITEM);
+    assert.equal(surface.status, 'available');
+    assert.equal(surface.operationalEvidence, null);
     const verifiedTier = surface.tiers.find(tier => tier.status === 'operationally_verified');
-    assert.equal(verifiedTier.attained, true);
+    assert.equal(verifiedTier.attained, false);
+    assert.match(verifiedTier.reason, /passive/i);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -235,14 +307,21 @@ function buildHealthyGlobalSurface(homeDir) {
   });
   const helperDir = path.join(globalRoot, 'scripts', 'lib', 'work-item');
   const operations = [];
-  for (const file of ['work-item.js', 'delivery.js', 'delivery-verify.js']) {
-    const destination = path.join(helperDir, file);
+  const closure = [
+    { relative: 'scripts/lib/work-item/work-item.js', destination: path.join(helperDir, 'work-item.js') },
+    { relative: 'scripts/lib/work-item/delivery.js', destination: path.join(helperDir, 'delivery.js') },
+    { relative: 'scripts/lib/work-item/delivery-verify.js', destination: path.join(helperDir, 'delivery-verify.js') },
+    { relative: 'scripts/lib/work-item/acceptance.js', destination: path.join(helperDir, 'acceptance.js') },
+     // Retained managed load-time dependency fixture.
+    { relative: 'scripts/lib/state-store/file-lock.js', destination: path.join(globalRoot, 'scripts', 'lib', 'state-store', 'file-lock.js') },
+  ];
+  for (const entry of closure) {
     operations.push({
       kind: 'copy-file',
-      sourceRelativePath: `scripts/lib/work-item/${file}`,
-      destinationPath: destination,
+      sourceRelativePath: entry.relative,
+      destinationPath: entry.destination,
       ownership: 'managed',
-      contentSha256: sha256(fs.readFileSync(destination)),
+      contentSha256: sha256(fs.readFileSync(entry.destination)),
     });
   }
   writeJson(path.join(globalRoot, 'ecc-install-state.json'), {
@@ -266,12 +345,13 @@ test('overall delivery capability is the weakest surface (stale drags it down)',
     fs.mkdirSync(projectRoot, { recursive: true });
     fs.mkdirSync(homeDir, { recursive: true });
     seedReceipt(projectRoot);
-    buildHealthyGlobalSurface(homeDir);
-    buildAgySurface(projectRoot, 'healthy-surface', 'healthy');
+    const globalRoot = buildHealthyGlobalSurface(homeDir);
+    const healthyRoot = buildAgySurface(projectRoot, 'healthy-surface', 'healthy');
     buildAgySurface(projectRoot, 'cc-like-surface', 'stale');
 
     const report = buildCapabilityReport({
       probeDelivery: true,
+      authorizedProbeRoots: [globalRoot, healthyRoot],
       repoRoot: REPO_ROOT,
       homeDir,
       projectRoot,
@@ -279,10 +359,10 @@ test('overall delivery capability is the weakest surface (stale drags it down)',
     });
     const delivery = report.capabilities.find(capability => capability.id === 'work-item-delivery');
     // Weakest-link: the stale surface caps the overall delivery capability, even
-    // though the global + healthy AGY surfaces are individually verified.
+    // though the global + healthy AGY surfaces are statically available.
     assert.equal(delivery.status, 'installed');
     const verified = delivery.surfaces.filter(entry => entry.status === 'operationally_verified');
-    assert.equal(verified.length, 2, 'global + healthy AGY are verified');
+    assert.equal(verified.length, 0, 'even healthy managed surfaces remain passive');
     const stale = delivery.surfaces.find(entry => entry.surface.includes('cc-like-surface'));
     assert.equal(stale.status, 'installed');
   } finally {
@@ -385,55 +465,6 @@ test('npm publication fails safe to HOLD when the CL-05 guard is absent', () => 
   }
 });
 
-test('delivery lookup probe reports verified only when the receipt comes back', () => {
-  const root = makeTemp('ecc-cap-probe-');
-  try {
-    const projectRoot = path.join(root, 'project');
-    fs.mkdirSync(projectRoot, { recursive: true });
-    seedReceipt(projectRoot);
-
-    // A fake helper that mimics the delivery lookup read path (prints the receipt).
-    const helper = path.join(root, 'fake-helper.js');
-    fs.writeFileSync(helper, [
-      '#!/usr/bin/env node',
-      "const wanted = process.argv[process.argv.indexOf('--result-commit') + 1];",
-      "if (wanted === '" + PROBE_COMMIT + "') {",
-      "  console.log(JSON.stringify([{ work_item: '" + PROBE_WORK_ITEM + "' }]));",
-      '} else {',
-      "  console.log('[]');",
-      '}',
-      '',
-    ].join('\n'));
-
-    const hit = probeDeliveryLookup({
-      helperPath: helper,
-      projectRoot,
-      receipt: { commit: PROBE_COMMIT, workItem: PROBE_WORK_ITEM },
-    });
-    assert.equal(hit.verified, true);
-    assert.equal(hit.evidence.receipt, PROBE_WORK_ITEM);
-
-    // A stale helper (unknown subcommand) must NOT verify.
-    const staleHelper = path.join(root, 'stale-helper.js');
-    fs.writeFileSync(staleHelper, [
-      '#!/usr/bin/env node',
-      "console.error('unknown subcommand: delivery');",
-      'process.exit(1);',
-      '',
-    ].join('\n'));
-    const miss = probeDeliveryLookup({
-      helperPath: staleHelper,
-      projectRoot,
-      receipt: { commit: PROBE_COMMIT, workItem: PROBE_WORK_ITEM },
-    });
-    assert.equal(miss.verified, false);
-    assert.equal(miss.evidence.receipt, undefined, 'no receipt matched for a stale helper');
-    assert.match(miss.reason, /did not confirm|exit 1|unknown subcommand/i);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
 test('capability section is ajv-independent (no ajv in its module graph)', () => {
   const source = fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'lib', 'doctor-capability.js'), 'utf8');
   assert.equal(source.includes("require('ajv')"), false, 'doctor-capability must not require ajv');
@@ -523,6 +554,288 @@ test('doctor human output includes the design-build profile projection', () => {
     assert.match(run.stdout, /Design-build availability per profile/);
     assert.match(run.stdout, /opencode: entrypoint=yes helper=yes skill=no/);
     assert.match(run.stdout, /skill-authoritative/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// AR1-05 (AUD-09): a route that cannot actually run must never be reported as
+// `available`. The tier is a static configuration inspection, so a disabling or
+// invalid configuration has to show through it.
+function writeRolesConfig(homeDir, body) {
+  fs.mkdirSync(path.join(homeDir, '.config', 'ecc-opl'), { recursive: true });
+  fs.writeFileSync(path.join(homeDir, '.config', 'ecc-opl', 'config.jsonc'), body);
+}
+
+test('AR1-05 a role with delegation:"none" must not be an available route', () => {
+  const root = makeTemp('ecc-cap-nodeleg-');
+  try {
+    const homeDir = path.join(root, 'home');
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    writeRolesConfig(homeDir, `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "opencode", "delegation": "none" },
+        "plan-reviewer": { "runtime": "opencode" }
+      }
+    }\n`);
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    assert.notEqual(plan.status, 'available', 'delegation:"none" must not resolve to an available route');
+    assert.equal(plan.tiers.find(tier => tier.status === 'available').attained, false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('AR1-05 an incompatible runtime must not be an available route', () => {
+  const root = makeTemp('ecc-cap-badrt-');
+  try {
+    const homeDir = path.join(root, 'home');
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    writeRolesConfig(homeDir, `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "msdos" },
+        "plan-reviewer": { "runtime": "opencode" }
+      }
+    }\n`);
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    assert.notEqual(plan.status, 'available', 'an unknown runtime must not resolve to an available route');
+    assert.equal(plan.tiers.find(tier => tier.status === 'available').attained, false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('AR1-05 a malformed canonical config must not be an available route', () => {
+  const root = makeTemp('ecc-cap-malformed-');
+  try {
+    const homeDir = path.join(root, 'home');
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    writeRolesConfig(homeDir, '{ "version": 1, "roles": { "planner": { "runtime": ');
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    assert.notEqual(plan.status, 'available', 'an unreadable config must not resolve to an available route');
+    assert.equal(plan.tiers.find(tier => tier.status === 'available').attained, false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// R1-F06 (AUD-09): the available tier is a static configuration inspection, and a
+// delegation string outside the known vocabulary must not resolve to a route.
+test('F06 an unknown delegation string is not a valid route', () => {
+  const root = makeTemp('ecc-cap-f06-deleg-');
+  try {
+    const homeDir = path.join(root, 'home');
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    writeRolesConfig(homeDir, `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "opencode", "delegation": "bogus" },
+        "plan-reviewer": { "runtime": "opencode" }
+      }
+    }\n`);
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    assert.notEqual(plan.status, 'available', 'an unknown delegation must not resolve to an available route');
+    assert.equal(plan.tiers.find(tier => tier.status === 'available').attained, false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('F06 a non-string delegation is not a valid route', () => {
+  const root = makeTemp('ecc-cap-f06-deleg-type-');
+  try {
+    const homeDir = path.join(root, 'home');
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    writeRolesConfig(homeDir, `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "opencode", "delegation": 42 },
+        "plan-reviewer": { "runtime": "opencode" }
+      }
+    }\n`);
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    assert.notEqual(plan.status, 'available', 'a schema-invalid delegation must not resolve to a route');
+    assert.equal(plan.tiers.find(tier => tier.status === 'available').attained, false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('F06 an available routing capability carries a static-inspection qualifier', () => {
+  const root = makeTemp('ecc-cap-f06-qualifier-');
+  try {
+    const homeDir = path.join(root, 'home');
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    writeRolesConfig(homeDir, `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "opencode" },
+        "plan-reviewer": { "runtime": "opencode" }
+      }
+    }\n`);
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    assert.equal(plan.status, 'available');
+    assert.equal(plan.dispatchBasis, 'static-configuration-inspection');
+    const available = plan.tiers.find(tier => tier.status === 'available');
+    assert.equal(available.attained, true);
+    assert.equal(available.dispatchBasis, 'static-configuration-inspection');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// AR1-01 negative intent retained under FIN: a tampered dependency never runs.
+test('AR1-01 a tampered load-time dependency in the closure is refused, not executed', () => {
+  const root = makeTemp('ecc-cap-closure-');
+  try {
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    seedReceipt(projectRoot);
+    const surfaceRoot = buildAgySurface(projectRoot, 'tampered-dep', 'healthy');
+    // Tamper with a dependency the three surface files do not cover.
+    const lock = path.join(surfaceRoot, 'scripts', 'lib', 'state-store', 'file-lock.js');
+    const marker = path.join(root, 'tampered-executed');
+    fs.appendFileSync(lock, `\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)}, 'executed');\n`);
+
+    const report = buildCapabilityReport({
+      probeDelivery: true,
+      authorizedProbeRoots: [surfaceRoot],
+      repoRoot: REPO_ROOT,
+      homeDir: path.join(root, 'home'),
+      projectRoot,
+      env: {},
+    });
+    const delivery = report.capabilities.find(capability => capability.id === 'work-item-delivery');
+    const surface = delivery.surfaces.find(entry => entry.surface.includes('tampered-dep'));
+    assert.ok(surface, 'tampered surface discovered');
+    assert.notEqual(surface.status, 'operationally_verified', 'a tampered dependency must not be probed');
+    assert.equal(fs.existsSync(marker), false, 'tampered dependency never executed');
+    assert.match(
+      surface.tiers.find(tier => tier.status === 'operationally_verified').reason,
+      /passive/i,
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// R1-F01 negative intent retained: managed provenance never authorizes execution.
+test('F01 a managed surface whose root is not authorized is never executed', () => {
+  const root = makeTemp('ecc-cap-f01-');
+  try {
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    seedReceipt(projectRoot);
+    buildAgySurface(projectRoot, 'unauthorized-surface', 'healthy');
+
+    const report = buildCapabilityReport({
+      probeDelivery: true,
+      authorizedProbeRoots: [],
+      repoRoot: REPO_ROOT,
+      homeDir: path.join(root, 'home'),
+      projectRoot,
+      env: {},
+    });
+    const delivery = report.capabilities.find(capability => capability.id === 'work-item-delivery');
+    const surface = delivery.surfaces.find(entry => entry.surface.includes('unauthorized-surface'));
+    assert.ok(surface, 'managed surface discovered');
+    assert.notEqual(surface.status, 'operationally_verified');
+    assert.equal(surface.operationalEvidence, null, 'an unauthorized root yields no operational evidence');
+    assert.match(
+      surface.tiers.find(tier => tier.status === 'operationally_verified').reason,
+      /passive/i,
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// R1-F02 marker control retained: computed load-time dependencies never run.
+test('F02 an unverified load-time dependency is refused before execution (marker absent)', () => {
+  const root = makeTemp('ecc-cap-f02-');
+  try {
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot, { recursive: true });
+    seedReceipt(projectRoot);
+    const surfaceRoot = buildAgySurface(projectRoot, 'f02-surface', 'healthy');
+
+    // Replace state-store/file-lock.js — loaded at module top through
+    // `require(path.join(__dirname, '..', 'state-store', 'file-lock.js'))` — with a
+    // side-effect marker writer, and drop it from the managed set so it is exactly
+    // the "unverified dependency that resolution still loads" counterexample.
+    const marker = path.join(root, 'dependency-executed');
+    const lockRelative = path.join('scripts', 'lib', 'state-store', 'file-lock.js');
+    fs.writeFileSync(
+      path.join(surfaceRoot, lockRelative),
+      `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'executed');\n`,
+    );
+    const statePath = path.join(surfaceRoot, 'ecc-install-state.json');
+    const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+    state.operations = state.operations.filter(operation => !operation.destinationPath.endsWith(lockRelative));
+    fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
+
+    const report = buildCapabilityReport({
+      probeDelivery: true,
+      authorizedProbeRoots: [surfaceRoot],
+      repoRoot: REPO_ROOT,
+      homeDir: path.join(root, 'home'),
+      projectRoot,
+      env: {},
+    });
+    const delivery = report.capabilities.find(capability => capability.id === 'work-item-delivery');
+    const surface = delivery.surfaces.find(entry => entry.surface.includes('f02-surface'));
+    assert.ok(surface, 'surface discovered');
+    // Non-execution, not just a lower status: the marker must be absent.
+    assert.equal(fs.existsSync(marker), false, 'the unverified dependency must never execute');
+    assert.notEqual(surface.status, 'operationally_verified');
+    assert.match(
+      surface.tiers.find(tier => tier.status === 'operationally_verified').reason,
+      /passive/i,
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// FIN amendment supersedes active receipt lookup: even exact helper output is
+// not applicable operational evidence when no helper is executed.
+test('FIN-02 receipt-looking helper output never supplies operational evidence', () => {
+  const root = makeTemp('ecc-cap-f03-');
+  try {
+    const projectRoot = path.join(root, 'project');
+    fs.mkdirSync(projectRoot);
+    seedReceipt(projectRoot);
+    for (const [name, output] of Object.entries({
+      substring: `noise mentioning ${PROBE_WORK_ITEM}`,
+      idOnly: [{ work_item: PROBE_WORK_ITEM }],
+      wrongCommit: [{ work_item: PROBE_WORK_ITEM, receipt: { result_commit: 'b'.repeat(40) } }],
+      exact: [{ work_item: PROBE_WORK_ITEM, receipt: { result_commit: PROBE_COMMIT } }],
+    })) {
+      const surfaceRoot = buildAgySurface(projectRoot, name, 'healthy');
+      const marker = path.join(root, `${name}-executed`);
+      fs.writeFileSync(path.join(surfaceRoot, 'scripts/lib/work-item/work-item.js'),
+        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'executed');\nconsole.log(${JSON.stringify(JSON.stringify(output))});`);
+      const report = buildCapabilityReport({ repoRoot: REPO_ROOT, projectRoot, homeDir: path.join(root, 'home'), env: {},
+        probeDelivery: true, authorizedProbeRoots: [surfaceRoot] });
+      const surface = report.capabilities[0].surfaces.find(entry => entry.root === surfaceRoot);
+      assert.equal(surface.operationalEvidence, null, name);
+      assert.notEqual(surface.status, 'operationally_verified', name);
+      assert.equal(fs.existsSync(marker), false, name);
+    }
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

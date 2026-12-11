@@ -367,16 +367,35 @@ function readOwnerDecisions(root) {
     // historical partial/blocked outcomes are not live owner decisions).
     if ((summary.status || '').toLowerCase() === 'closed') continue;
 
-    // A later approval resolves a pending gate ONLY when it is successful and bound
-    // to the same plan identity. A failed approval, a different plan digest, a
-    // non-plan approval kind, or a superseded approval is not a decision.
-    const approvalOpens = (approval, pending) => approval.artifact === 'approval'
-      && approval.outcome === 'pass'
-      && (!text(approval.approval_kind) || approval.approval_kind === 'plan')
-      && !text(approval.supersedes)
-      // Identity equality: a legacy gate with no digest can only be opened by a
-      // legacy approval with no digest; a digest-bearing approval never opens it.
-      && digest(approval.plan_sha256) === digest(pending.plan_sha256);
+    // A later approval opens a pending gate ONLY when it is a successful plan
+    // approval bound to the SAME governing workflow AND the SAME plan identity.
+    // Identity equality requires a digest that is actually PRESENT on both sides:
+    // two absent digests are not an identity match, so a legacy digestless gate is
+    // never silently resolved.
+    const approvalOpens = (approval, pending, approvalIndex) => {
+      if (approval.artifact !== 'approval') return false;
+      if (approval.outcome !== 'pass') return false;
+      if (text(approval.approval_kind) && approval.approval_kind !== 'plan') return false;
+      const approvalWorkflow = text(approval.workflow);
+      const pendingWorkflow = text(pending.workflow);
+      // R1-F05: a missing governing workflow is not an identity match. Without a
+      // recorded governing workflow on BOTH sides the relation is unknown, so the
+      // gate stays fail-visible instead of being silently resolved by an approval
+      // that names no governing workflow.
+      if (!approvalWorkflow || !pendingWorkflow || approvalWorkflow !== pendingWorkflow) return false;
+      // `supersedes` ON an approval means the approval replaces an earlier event; it
+      // does not mean the approval is itself superseded. Only a LATER event that
+      // names this approval's event id in `supersedes` closes it again.
+      const approvalEventId = text(approval.event_id);
+      if (approvalEventId) {
+        const laterSupersede = events.some((event, index) => index > approvalIndex
+          && text(event.data.supersedes) === approvalEventId);
+        if (laterSupersede) return false;
+      }
+      const approvalDigest = digest(approval.plan_sha256);
+      const pendingDigest = digest(pending.plan_sha256);
+      return Boolean(approvalDigest) && Boolean(pendingDigest) && approvalDigest === pendingDigest;
+    };
     const approvalEvents = events
       .map((event, index) => ({ data: event.data, index }));
 
@@ -387,12 +406,12 @@ function readOwnerDecisions(root) {
         && ['plan', 'prd'].includes(event.data.artifact));
     for (const { event, index } of pending) {
       const laterApproval = approvalEvents
-        .some(approval => approval.index > index && approvalOpens(approval.data, event.data));
-      if (laterApproval) continue; // The gate was opened by a recorded, digest-bound approval.
+        .some(approval => approval.index > index && approvalOpens(approval.data, event.data, approval.index));
+      if (laterApproval) continue; // The gate was opened by a recorded, identity-bound approval.
       decisions.gate.push({
         ...base,
         category: DECISION_CATEGORIES.gate,
-        reason: `A ${event.data.artifact} event is recorded with outcome "pending_approval" and no approval event follows it.`,
+        reason: `A ${event.data.artifact} event is recorded with outcome "pending_approval"; no later plan approval bound to the same governing workflow and plan identity opens it.`,
         evidence: excerpt({ 0: `outcome: pending_approval` }, `${timelineSource}:${event.source.split(':').pop()}`),
         source: `${timelineSource}:${event.source.split(':').pop()}`,
         link: id,
@@ -644,17 +663,20 @@ function readTraceabilityMatrix(root) {
     const relations = new Map();
     for (const row of acceptanceRows) {
       const prior = relations.get(row.requirementId);
-      const history = [...(prior?.history || []), {
+      const entry = {
         requirementSha256: row.requirementSha256,
         verificationStatus: row.verificationStatus,
         test: row.test,
         implementation: row.implementation,
+        evidence: row.evidence,
+        outcome: row.outcome,
         source: row.source,
-      }];
+        recordedIn: row.recordedIn,
+      };
       relations.set(row.requirementId, {
         ...(prior || {}),
         ...row,
-        history,
+        history: [...(prior?.history || []), entry],
         sources: prior ? [...(prior.sources || [prior.source]), row.source] : [row.source],
       });
     }
@@ -664,24 +686,57 @@ function readTraceabilityMatrix(root) {
     const identityDigestById = new Map(identityRows.map(row => [row.requirementId, row.requirementSha256]));
     const collapsedRows = [...relations.values()].map(row => {
       const identityDigest = identityDigestById.get(row.requirementId) ?? null;
-      const currentDigest = identityDigest ?? row.requirementSha256;
+      const lastDigest = digest(row.requirementSha256);
+      const historicalDigests = [...new Set(
+        row.history.map(entry => digest(entry.requirementSha256)).filter(Boolean),
+      )];
+      const currentDigest = identityDigest ?? lastDigest;
+      // A row is LEGACY only when no event ever recorded a digest. A row whose
+      // digest was known and then erased by digestless bookkeeping has an UNKNOWN
+      // current identity: its historical verification must not read as current.
+      const identityUnknown = currentDigest === null && historicalDigests.length > 0;
       const carriesEvidence = entry => Boolean(entry.verificationStatus
         || (entry.test && entry.implementation));
       // With a current digest, only same-digest evidence counts. Legacy rows that
-      // never recorded a digest keep their latest complete relation, which is the
-      // documented pre-identity behaviour.
-      const currentRow = [...row.history].reverse().find(entry => (currentDigest === null
-        ? carriesEvidence(entry)
-        : digest(entry.requirementSha256) === currentDigest && carriesEvidence(entry))) || null;
+      // never recorded a digest keep their latest complete relation (the documented
+      // pre-identity behaviour); a row with an UNKNOWN identity resolves nothing.
+      const currentRow = identityUnknown
+        ? null
+        : [...row.history].reverse().find(entry => (currentDigest === null
+          ? carriesEvidence(entry)
+          : digest(entry.requirementSha256) === currentDigest && carriesEvidence(entry))) || null;
+      const relationBasis = currentRow
+        ? (currentDigest !== null && digest(currentRow.requirementSha256) === currentDigest
+          ? 'digest-matched'
+          : 'latest recorded relation')
+        : null;
       return {
         ...row,
         requirementSha256: currentDigest,
         verificationStatus: currentRow ? currentRow.verificationStatus : null,
         test: currentRow ? currentRow.test : null,
         implementation: currentRow ? currentRow.implementation : null,
-        identityChanged: identityDigest !== null
-          && digest(row.requirementSha256) !== null
-          && row.requirementSha256 !== identityDigest,
+        // R1-F05: attribute the row to the SAME recorded event that supplied the
+        // relation. A later bookkeeping event must never lend its path/source to a
+        // relation it did not record — or, when no digest identifies the current
+        // relation, `relationBasis` says so explicitly.
+        evidence: currentRow ? currentRow.evidence : row.evidence,
+        outcome: currentRow ? currentRow.outcome : null,
+        source: currentRow ? currentRow.source : row.source,
+        recordedIn: currentRow ? currentRow.recordedIn : row.recordedIn,
+        relationBasis,
+        identityChanged: identityUnknown
+          || (identityDigest !== null
+            && digest(row.requirementSha256) !== null
+            && row.requirementSha256 !== identityDigest),
+        // Owner-readable identity state, rendered by the Matrix (not only modelled):
+        // CURRENT   - a known digest with matching evidence
+        // HISTORICAL- a known digest whose evidence does not match it
+        // UNKNOWN   - identity was recorded and then erased; nothing is current
+        // LEGACY    - no digest was ever recorded
+        identityState: currentDigest === null
+          ? (identityUnknown ? 'UNKNOWN' : 'LEGACY')
+          : (currentRow ? 'CURRENT' : 'HISTORICAL'),
         history: row.history,
       };
     });

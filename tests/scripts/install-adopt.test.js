@@ -87,6 +87,65 @@ test('AUD-08 receipt persistence failure restores replacement without claiming o
   assert.deepEqual(fs.readFileSync(installStatePath), before);
 });
 
+// AR1-06: the manual-recovery branch must be covered by a committed regression,
+// not only described in a report. A receipt failure whose backup can no longer be
+// trusted as the pre-override bytes has no safe rollback source.
+test('AR1-06 owner override reports manual recovery when the backup no longer matches after a receipt failure', ({ root }) => {
+  const targetRoot = path.join(root, 'target');
+  const sourceRoot = path.join(root, 'source');
+  const installStatePath = writeState(targetRoot, sourceRoot);
+  const destination = makeFile(targetRoot, 'scripts/example.js', 'owner bytes');
+  makeFile(sourceRoot, 'scripts/example.js', 'replacement');
+  const backupPath = path.join(root, 'backup');
+  const before = fs.readFileSync(installStatePath);
+
+  assert.throws(() => ownerOverrideFile({ installStatePath, sourceRoot, relativePath: 'scripts/example.js',
+    ownerDecision: 'fixture authorization', reason: 'AR1-06', backupPath }, {
+    writeInstallState() {
+      // The override already replaced the live file; the backup is now no longer
+      // the pre-override bytes, so no trustworthy rollback source exists.
+      fs.writeFileSync(backupPath, 'corrupted after the fact');
+      throw new Error('injected receipt persistence failure');
+    },
+  }), /Manual recovery required/);
+
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'replacement',
+    'the replacement stays in place for manual recovery');
+  assert.deepEqual(fs.readFileSync(installStatePath), before, 'no ownership is claimed');
+});
+
+// AR1-06: a concurrent destination edit during the receipt failure must never be
+// overwritten by the compensation. The CAS refuses and the outcome is explicit.
+test('AR1-06 compensation refuses to overwrite a concurrent destination edit and reports a partial operation', ({ root }) => {
+  const targetRoot = path.join(root, 'target');
+  const sourceRoot = path.join(root, 'source');
+  const installStatePath = writeState(targetRoot, sourceRoot);
+  const destination = makeFile(targetRoot, 'scripts/example.js', 'owner bytes');
+  makeFile(sourceRoot, 'scripts/example.js', 'replacement');
+  const before = fs.readFileSync(installStatePath);
+
+  let caught = null;
+  try {
+    ownerOverrideFile({ installStatePath, sourceRoot, relativePath: 'scripts/example.js',
+      ownerDecision: 'fixture authorization', reason: 'AR1-06', backupPath: path.join(root, 'backup') }, {
+      writeInstallState() {
+        // The owner edits the destination between the replacement and the receipt.
+        fs.writeFileSync(destination, 'owner concurrent edit');
+        throw new Error('injected receipt persistence failure');
+      },
+    });
+  } catch (error) { caught = error; }
+
+  assert.ok(caught, 'a compensation refusal must throw');
+  assert.match(caught.message, /PARTIAL OPERATION/);
+  assert.match(caught.message, /retained/);
+  assert.equal(caught.partialOperation.compensated, false);
+  assert.equal(caught.partialOperation.ownershipClaimed, false);
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'owner concurrent edit',
+    'the concurrent edit must be preserved');
+  assert.deepEqual(fs.readFileSync(installStatePath), before, 'no ownership is claimed');
+});
+
 // --- adoption happy path ---------------------------------------------------
 test('adopts a byte-identical destination with full provenance', ({ root }) => {
   const targetRoot = path.join(root, 'target');
