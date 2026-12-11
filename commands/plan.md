@@ -9,6 +9,8 @@ This command creates a comprehensive implementation plan before writing any code
 
 Run inline by default. Do not call the Task tool or any subagent by default. This keeps `/plan` usable from plugin installs that ship commands without agent files.
 
+When a harness-specific override such as `.opencode/commands/plan.md` is installed, that override governs; this file is the generic inline surface.
+
 ## Binding (work-item routing)
 
 Resolve the workspace helper, then decide bound vs standalone. Precedence:

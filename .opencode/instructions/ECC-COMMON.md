@@ -26,6 +26,29 @@ Portable rules for any repository. They say nothing about the ECC repository its
 - Do not add options, abstractions, or features nobody asked for.
 - Do not claim a test, build, or lint that you did not execute.
 
+## Work and assurance
+
+- Classify before acting: Direct, Material, or Material high-risk. Security, authorization, data
+  integrity, concurrency, financial, migration, production, and public-contract work is never
+  trivial because the diff is small. Reclassify when scope grows; classification is not authorization.
+- Continue an applicable lifecycle: check for an existing brief, work item, plan, approval, or
+  evidence and complete only material gaps. A complete brief is not implementation authorization.
+- Keep workflow, executor, and tracking as three separate decisions and pick the smallest
+  sufficient combination: a command is a macro workflow, `/plan` and `/tdd` are task functions,
+  and a specialist is a bounded task, diff, or module.
+- Daily assurance is diff-driven and risk-adaptive: start from the diff and its impact, report
+  findings first, fix minor findings with targeted verification, independently re-review material
+  findings, do not re-verify unchanged applicable evidence, and bound the review loop.
+  Comprehensive assurance is reserved for an explicit milestone or codebase scope with a bounded
+  batch.
+- Keep at most two subagents active at once outside the main agent (zero is valid); run additional
+  work sequentially and do not recurse by default. When concurrency cannot be observed or
+  enforced, state the limitation instead of claiming deterministic enforcement.
+- Hygiene has three layers: the project's idiomatic standard, deterministic tooling, and semantic
+  diff review. The review names slop comments, unnecessary fully-qualified calls, unused imports,
+  dead code, speculative fallbacks, swallowed exceptions, and unrequested abstractions, keeps
+  justified exceptions and project conventions, and uses the existing code-reviewer.
+
 ## Project awareness (advisory)
 
 - If the project has a `.ecc-opl/` workspace and the installed work-item helper is available, read

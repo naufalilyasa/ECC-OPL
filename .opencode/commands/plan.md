@@ -7,6 +7,8 @@ argument-hint: "[optional feature or task description]"
 
 You are the Lead Orchestrator handling the `/plan` command. Your job is to bridge conversation context to the specialized `planner` subagent so planning never runs blind.
 
+This OpenCode surface is the macro delegated planner; the generic `commands/plan.md` remains the inline surface for harnesses without this override, and neither file changes the other's contract.
+
 **User Arguments**: $ARGUMENTS
 
 ## Binding (work-item routing)

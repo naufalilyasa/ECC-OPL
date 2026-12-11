@@ -24,28 +24,25 @@ Agent(subagent_type: "ecc:planner", prompt: "...")
 
 For the full roster of 69 agents, see `/ecc:ecc-guide`.
 
-## Immediate Agent Usage
+## Agent Usage
 
-No user prompt needed:
-1. Complex feature requests - Use **ecc:planner** agent
-2. Code just written/modified - Use **ecc:code-reviewer** agent
-3. Bug fix or new feature - Use **ecc:tdd-guide** agent
-4. Architectural decision - Use **ecc:architect** agent
+Use an agent when the task's risk, required expertise, or an independent check warrants it, never by ritual. Keep at most two subagents active at once; run additional work sequentially.
 
 ## Parallel Task Execution
 
-ALWAYS use parallel Task execution for independent operations:
+Parallelize independent operations only within the two-active bound:
 
 ```markdown
-# GOOD: Parallel execution
-Launch 3 agents in parallel:
+# GOOD: two agents in parallel
+Launch 2 agents in parallel:
 1. Agent 1: Security analysis of auth module
 2. Agent 2: Performance review of cache system
-3. Agent 3: Type checking of utilities
 
-# BAD: Sequential when unnecessary
-First agent 1, then agent 2, then agent 3
+# BAD: a third agent while two are active
+Launch a third agent and let the first two keep running
 ```
+
+More than two: run the rest sequentially.
 
 ## Delegation Completion Contract
 
@@ -54,14 +51,10 @@ Applies to every agent at every depth (parent, child, grandchild):
 1. **Your final message IS the deliverable.** Never end your turn with "waiting for background agents" — a spawned task is not a completed task. Ending your turn while children are running orphans their results (completed children cannot notify a parent whose turn has ended).
 2. **If you delegate, you own collection.** Wait for results, integrate them, then return. Fire-and-forget delegation is forbidden.
 3. **Decompose only when the work cannot fit in one context.** Do not re-delegate a task already sized for a single agent — depth is an outcome, not a plan.
+4. **Do not recurse by default**: a subagent spawns no further subagents unless the governing workflow explicitly requires it.
 
 > Rationale: observed failure mode — research agents followed "Parallel Task Execution" above, spawned children, and returned "waiting" as their final answer. All children completed successfully but their results were orphaned. The parallel rule without a completion contract produces zombie tasks.
 
 ## Multi-Perspective Analysis
 
-For complex problems, use split role sub-agents:
-- Factual reviewer
-- Senior engineer
-- Security expert
-- Consistency reviewer
-- Redundancy checker
+When a complex problem genuinely needs several perspectives, use the split role reviewers sequentially, or in pairs within the two-active bound: factual reviewer, senior engineer, security expert, consistency reviewer, redundancy checker. Never launch all five at once.

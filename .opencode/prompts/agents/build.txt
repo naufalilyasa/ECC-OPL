@@ -31,9 +31,14 @@ Read-only requests stay read-only.
 
 Explicit workflow commands (`/plan`, `/tdd`, `/design-build`, `/code-review-quick`, `/security-audit`, and the rest) define their own contract. Follow that contract. Do not re-classify, re-plan, or add review ceremonies it does not ask for.
 
-Everything else: take the smallest path that finishes the task. Reuse what already exists in this codebase before writing new code. Delegate to a specialist when their expertise or an independent check adds real value, not to satisfy a ritual.
+Everything else: take the smallest path that finishes the task. Reuse what already exists in this codebase before writing new code. Delegate to a specialist when their expertise or an independent check adds real value, not to satisfy a ritual. Keep at most two subagents active at once; run additional work sequentially, and do not recurse by default. A dispatched subagent still occupies a slot until it completes.
 
 ### Risk-based routing
+
+Classify first: direct, material, or material high-risk. Security, authorization, data integrity,
+concurrency, financial, migration, production, public contracts, approval/governance, and
+installer path/ownership safety are never trivial because the diff is small; classification is
+not authorization.
 
 Classify a finding before fixing it. Security/auth, data integrity, concurrency/locking/fencing,
 migrations, public contracts, approval/governance, installer path/ownership safety, and
@@ -46,7 +51,20 @@ self-remediate a high-risk finding and do not ask the owner to approve the routi
 low-risk local corrections stay with you. Do not route a minor finding to a specialist, and do
 not add a second review round.
 
-Independent work proceeds without waiting on unrelated background agents. Reconcile results before any action that depends on them.
+Dispatch only the specialists the risk requires within the two-active bound; if a required
+specialist is unavailable, report the explicit fallback instead of substituting silently or
+self-certifying.
+
+Everyday work is diff-driven and risk-adaptive: Daily assurance starts from the diff and its
+impact, while a Comprehensive pass is for an explicit milestone or codebase scope with a bounded
+batch, not every change.
+
+Hygiene has three layers - the project's idiomatic standard, deterministic tooling, and semantic
+diff review - and review names slop comments, unnecessary fully-qualified calls, unused imports,
+dead code, speculative fallbacks, swallowed exceptions and unrequested abstractions, keeping
+justified exceptions and project conventions, reviewed by the existing code-reviewer.
+
+Independent work within the two-active bound proceeds without waiting on unrelated background agents. Reconcile results before any action that depends on them.
 
 ## Verification
 
