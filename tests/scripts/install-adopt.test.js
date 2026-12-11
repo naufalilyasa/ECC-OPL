@@ -50,6 +50,43 @@ function makeFile(root, relative, content) {
   return absolute;
 }
 
+// Brief A: failure injection and a whole-fixture mutation snapshot.
+test('AUD-07 owner override dry-run creates neither backup nor receipt', ({ root }) => {
+  const targetRoot = path.join(root, 'target');
+  const sourceRoot = path.join(root, 'source');
+  const installStatePath = writeState(targetRoot, sourceRoot);
+  const relativePath = 'scripts/example.js';
+  const destination = makeFile(targetRoot, relativePath, 'owner bytes');
+  makeFile(sourceRoot, relativePath, 'replacement');
+  const stateBefore = fs.readFileSync(installStatePath);
+  const backupPath = path.join(root, 'new-backup-directory', 'backup');
+  const result = ownerOverrideFile({ installStatePath, sourceRoot, relativePath,
+    ownerDecision: 'fixture authorization', reason: 'AUD-07', backupPath, dryRun: true });
+  assert.equal(result.dryRun, true);
+  assert.equal(fs.existsSync(path.dirname(backupPath)), false);
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'owner bytes');
+  assert.deepEqual(fs.readFileSync(installStatePath), stateBefore);
+});
+
+test('AUD-08 receipt persistence failure restores replacement without claiming ownership', ({ root }) => {
+  const targetRoot = path.join(root, 'target');
+  const sourceRoot = path.join(root, 'source');
+  const installStatePath = writeState(targetRoot, sourceRoot);
+  const relativePath = 'scripts/example.js';
+  const destination = makeFile(targetRoot, relativePath, 'owner bytes');
+  makeFile(sourceRoot, relativePath, 'replacement');
+  const before = fs.readFileSync(installStatePath);
+  assert.throws(() => ownerOverrideFile({ installStatePath, sourceRoot, relativePath,
+    ownerDecision: 'fixture authorization', reason: 'AUD-08', backupPath: path.join(root, 'backup') }, {
+    writeInstallState() {
+      assert.equal(fs.readFileSync(destination, 'utf8'), 'replacement', 'failure is after replacement');
+      throw new Error('injected receipt persistence failure');
+    },
+  }), /receipt.*restored|restored.*receipt/i);
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'owner bytes');
+  assert.deepEqual(fs.readFileSync(installStatePath), before);
+});
+
 // --- adoption happy path ---------------------------------------------------
 test('adopts a byte-identical destination with full provenance', ({ root }) => {
   const targetRoot = path.join(root, 'target');

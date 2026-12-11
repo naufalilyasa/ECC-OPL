@@ -33,6 +33,20 @@ const { buildCapabilityReport, probeDeliveryLookup } = require('../../scripts/li
 const PROBE_COMMIT = 'a'.repeat(40);
 const PROBE_WORK_ITEM = 'WI-20261210-999-capability-fixture';
 
+test('AUD-01 default analytics inspection never executes a discovered sibling helper', t => {
+  const root = makeTemp('audit-helper-');
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const projectRoot = path.join(root, 'project');
+  fs.mkdirSync(projectRoot);
+  seedReceipt(projectRoot);
+  const surface = buildAgySurface(projectRoot, 'untrusted', 'healthy');
+  const marker = path.join(root, 'executed-marker');
+  const helper = path.join(surface, 'scripts/lib/work-item/work-item.js');
+  fs.writeFileSync(helper, `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'executed');\n// require('./delivery')\n// 'delivery':\n`);
+  buildCapabilityReport({ repoRoot: REPO_ROOT, projectRoot, homeDir: path.join(root, 'home'), env: {} });
+  assert.equal(fs.existsSync(marker), false);
+});
+
 function makeTemp(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
@@ -149,6 +163,7 @@ test('healthy surface (repo helper + delivery, recorded managed) is operationall
     buildAgySurface(projectRoot, 'healthy-surface', 'healthy');
 
     const report = buildCapabilityReport({
+      probeDelivery: true,
       repoRoot: REPO_ROOT,
       homeDir: path.join(root, 'home'),
       projectRoot,
@@ -256,6 +271,7 @@ test('overall delivery capability is the weakest surface (stale drags it down)',
     buildAgySurface(projectRoot, 'cc-like-surface', 'stale');
 
     const report = buildCapabilityReport({
+      probeDelivery: true,
       repoRoot: REPO_ROOT,
       homeDir,
       projectRoot,
@@ -269,6 +285,52 @@ test('overall delivery capability is the weakest surface (stale drags it down)',
     assert.equal(verified.length, 2, 'global + healthy AGY are verified');
     const stale = delivery.surfaces.find(entry => entry.surface.includes('cc-like-surface'));
     assert.equal(stale.status, 'installed');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('AUD-09 capability report honours the project config.jsonc override', () => {
+  const root = makeTemp('ecc-cap-project-config-');
+  try {
+    const projectRoot = path.join(root, 'project');
+    const homeDir = path.join(root, 'home');
+    fs.mkdirSync(path.join(homeDir, '.config', 'ecc-opl'), { recursive: true });
+    fs.mkdirSync(path.join(projectRoot, '.ecc-opl'), { recursive: true });
+    // Global layer: a role resolved on an unconfigured runtime, plus a role the
+    // project layer never mentions.
+    fs.writeFileSync(path.join(homeDir, '.config', 'ecc-opl', 'config.jsonc'), `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "unconfigured-runtime" },
+        "plan-reviewer": { "runtime": "opencode" }
+      }
+    }\n`);
+    // Project override: repairs `planner` fieldwise and adds a project-only role.
+    fs.writeFileSync(path.join(projectRoot, '.ecc-opl', 'config.jsonc'), `{
+      "version": 1,
+      "roles": {
+        "planner": { "runtime": "opencode" },
+        "tdd-guide": { "runtime": "opencode" }
+      }
+    }\n`);
+
+    const report = buildCapabilityReport({ repoRoot: REPO_ROOT, homeDir, projectRoot, env: {} });
+    const plan = report.capabilities.find(capability => capability.id === 'plan-workflow');
+    const tdd = report.capabilities.find(capability => capability.id === 'tdd-gate');
+
+    // With only the global layer the project-only role would be missing and the
+    // repaired runtime would still read as unconfigured: both must show here.
+    assert.equal(plan.status, 'available', 'project override repairs the planner runtime');
+    const compatible = plan.tiers.find(tier => tier.status === 'compatible');
+    assert.equal(compatible.attained, true, 'both plan roles resolve through the merged layers');
+    const tddCompatible = tdd.tiers.find(tier => tier.status === 'compatible');
+    assert.equal(tddCompatible.attained, true, 'a project-only role registration is visible');
+
+    // The global layer is still honoured for roles it alone declares.
+    const external = report.capabilities.find(capability => capability.id === 'external-agy-review-route');
+    const externalCompatible = external.tiers.find(tier => tier.status === 'compatible');
+    assert.equal(externalCompatible.attained, false, 'external route needs herdr delegation, not just a role');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

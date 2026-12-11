@@ -23,6 +23,26 @@ function makeRoot() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'explorer-decision-'));
 }
 
+test('AUD-05 unsuccessful or unbound approvals never hide a pending gate', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const id = 'WI-20261211-901-approval-control';
+  item(root, id);
+  for (const approval of [
+    { outcome: 'fail', plan_sha256: 'a'.repeat(64) },
+    { outcome: 'pass', plan_sha256: 'b'.repeat(64) },
+    { outcome: 'pass', approval_kind: 'PRD', plan_sha256: 'a'.repeat(64) },
+    { outcome: 'pass', supersedes: 'unrelated', plan_sha256: 'a'.repeat(64) },
+  ]) {
+    timeline(root, id, [
+      { artifact: 'plan', workflow: 'plan', event_id: 'pending', outcome: 'pending_approval', plan_sha256: 'a'.repeat(64) },
+      { artifact: 'approval', workflow: 'plan', event_id: 'approval', ...approval },
+    ]);
+    const gates = entries(readOwnerDecisions(root), 'gate');
+    assert.ok(gates.some(entry => entry.id === id), JSON.stringify(approval));
+  }
+});
+
 function item(root, id, { status = 'active', title = id } = {}) {
   put(root, `.ecc-opl/work-items/${id}/manifest.json`, { id, title, status });
 }

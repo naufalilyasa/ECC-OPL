@@ -98,19 +98,74 @@ function statusRank(status) {
   return index;
 }
 
-/** Read the canonical global agent-config roles, ajv-free. Returns null when absent/unparsable. */
-function readCanonicalRoles({ homeDir, env }) {
+/**
+ * Read the canonical agent-config roles, ajv-free. Two layers, in the documented
+ * precedence order: the global `<XDG_CONFIG_HOME or ~/.config>/ecc-opl/config.jsonc`
+ * first, then the project override `<projectRoot>/.ecc-opl/config.jsonc`. Precedence
+ * is fieldwise per role, so a project role resolution wins field-by-field over the
+ * global one instead of replacing the whole map.
+ *
+ * An absent layer is not an error (a project may configure roles the global layer
+ * never declares). A layer that exists but cannot be parsed is an error: reporting
+ * `compatible` from a partially-readable config would overstate the routing surface.
+ */
+function readCanonicalRoles({ homeDir, env, projectRoot }) {
   const configRoot = env.XDG_CONFIG_HOME || path.join(homeDir, '.config');
-  const configPath = path.join(configRoot, 'ecc-opl', 'config.jsonc');
-  if (!fs.existsSync(configPath)) {
-    return { path: configPath, roles: null, error: 'config not found' };
-  }
+  const globalPath = path.join(configRoot, 'ecc-opl', 'config.jsonc');
+  const projectPath = projectRoot
+    ? path.join(path.resolve(projectRoot), '.ecc-opl', 'config.jsonc')
+    : null;
+
+  const readLayer = (filePath, label) => {
+    if (!fs.existsSync(filePath)) return { present: false, roles: {} };
+    const config = parseJsoncConfig(fs.readFileSync(filePath, 'utf8'), label);
+    return { present: true, roles: isPlainObject(config.roles) ? config.roles : {} };
+  };
+
+  let globalLayer;
+  let projectLayer;
   try {
-    const config = parseJsoncConfig(fs.readFileSync(configPath, 'utf8'), 'config.jsonc');
-    return { path: configPath, roles: isPlainObject(config.roles) ? config.roles : {}, error: null };
+    globalLayer = readLayer(globalPath, 'config.jsonc');
+    projectLayer = projectPath
+      ? readLayer(projectPath, 'project config.jsonc')
+      : { present: false, roles: {} };
   } catch (error) {
-    return { path: configPath, roles: null, error: error.message };
+    return {
+      path: globalPath,
+      projectPath,
+      roles: null,
+      error: error.message,
+      layers: { global: fs.existsSync(globalPath), project: Boolean(projectPath && fs.existsSync(projectPath)) },
+    };
   }
+
+  if (!globalLayer.present && !projectLayer.present) {
+    return {
+      path: globalPath,
+      projectPath,
+      roles: null,
+      error: 'config not found',
+      layers: { global: false, project: false },
+    };
+  }
+
+  const roles = {};
+  for (const [role, resolution] of Object.entries(globalLayer.roles)) {
+    roles[role] = isPlainObject(resolution) ? { ...resolution } : resolution;
+  }
+  for (const [role, resolution] of Object.entries(projectLayer.roles)) {
+    roles[role] = isPlainObject(resolution) && isPlainObject(roles[role])
+      ? { ...roles[role], ...resolution }
+      : resolution;
+  }
+
+  return {
+    path: globalPath,
+    projectPath,
+    roles,
+    error: null,
+    layers: { global: globalLayer.present, project: projectLayer.present },
+  };
 }
 
 /**
@@ -333,7 +388,7 @@ function probeWorkItemSurface(surface) {
       : (entryPointNote || 'entry point cannot dispatch delivery') },
   ];
 
-  return { files, tiers, reasons, dispatchesDelivery, receiptProbe: null };
+  return { files, tiers, reasons, available, dispatchesDelivery, receiptProbe: null };
 }
 
 /** Probe the npm publication capability (CL-05 hold). Read-only; never probes a publish. */
@@ -510,7 +565,7 @@ function buildCapabilityReport(options = {}) {
   const capabilities = [];
 
   // 1. Work-item helper + delivery — across the three surfaces.
-  const configRoles = readCanonicalRoles({ homeDir, env });
+  const configRoles = readCanonicalRoles({ homeDir, env, projectRoot });
   const globalRoot = path.join(homeDir, '.config', 'opencode');
   const globalStatePath = path.join(globalRoot, 'ecc-install-state.json');
   const surfaces = [
@@ -548,7 +603,10 @@ function buildCapabilityReport(options = {}) {
     // Operational verification: the read-only lookup probe. Only a surface whose
     // entry point dispatches delivery can pass; a stale entry point stops lower.
     let probeResult = { verified: false, reason: 'not probed (prerequisites unmet)', evidence: null };
-    if (probed.dispatchesDelivery) {
+    if (options.probeDelivery === true && probed.available
+        && probed.files.every(file => file.recorded.contentSha256 === file.sha256
+          && fs.lstatSync(file.absolute).isFile()
+          && fs.realpathSync(file.absolute) === path.join(fs.realpathSync(surface.root), file.relative))) {
       probeResult = probeDeliveryLookup({
         helperPath: path.join(surface.root, 'scripts/lib/work-item/work-item.js'),
         projectRoot,
@@ -557,7 +615,9 @@ function buildCapabilityReport(options = {}) {
     } else {
       probeResult = {
         verified: false,
-        reason: 'entry point cannot dispatch delivery — lookup not attempted',
+        reason: options.probeDelivery !== true
+          ? 'delivery probe not authorized in this context — passive inspection only'
+          : 'ownership, provenance or compatibility unmet — lookup not attempted',
         evidence: null,
       };
     }

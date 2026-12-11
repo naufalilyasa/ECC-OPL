@@ -201,6 +201,21 @@ function ownerOverrideFile(options, dependencies = {}) {
     );
   }
 
+  // A dry run is a pure preview: no backup directory, no backup file, no
+  // destination write, no ownership receipt. Report the planned hashes instead.
+  if (options.dryRun) {
+    return {
+      overridden: true,
+      dryRun: true,
+      relative,
+      destinationPath,
+      backupPath,
+      previousSha256: liveSha256,
+      newSha256: sourceSha256,
+      installStatePath,
+    };
+  }
+
   // Verify a byte-identical backup BEFORE touching the live file.
   fs.mkdirSync(path.dirname(backupPath), { recursive: true });
   if (fs.existsSync(backupPath)) {
@@ -219,19 +234,6 @@ function ownerOverrideFile(options, dependencies = {}) {
     throw new Error(
       `Refusing override ${relative}: backup at ${backupPath} is not byte-identical to the live file.`
     );
-  }
-
-  if (options.dryRun) {
-    return {
-      overridden: true,
-      dryRun: true,
-      relative,
-      destinationPath,
-      backupPath,
-      previousSha256: liveSha256,
-      newSha256: sourceSha256,
-      installStatePath,
-    };
   }
 
   // Compare-and-swap on the live digest so a concurrent edit is never lost.
@@ -260,8 +262,46 @@ function ownerOverrideFile(options, dependencies = {}) {
     },
   };
 
-  const nextState = upsertOperation(state, operation);
-  persist(installStatePath, nextState);
+  // Replacement and receipt are one contract: if the receipt cannot be
+  // persisted, the destination is restored from the verified backup and no
+  // ownership is claimed. A corrupt backup is reported as manual recovery
+  // instead of being silently treated as success.
+  try {
+    const nextState = upsertOperation(state, operation);
+    persist(installStatePath, nextState);
+  } catch (error) {
+    let restoredBytes = null;
+    try {
+      restoredBytes = fs.readFileSync(backupPath);
+    } catch {
+      restoredBytes = null;
+    }
+    if (!restoredBytes || sha256(restoredBytes) !== liveSha256) {
+      const manual = new Error(
+        `Owner override ${relative} replaced the live file but the install-state receipt failed `
+        + `(${error.message}), and the backup at ${backupPath} no longer matches the pre-override bytes. `
+        + 'Manual recovery required; do not treat this file as managed.'
+      );
+      manual.cause = error;
+      throw manual;
+    }
+    writeFile(destinationPath, restoredBytes, {
+      action: 'restore pre-override bytes after receipt failure',
+      expectedContent: { kind: 'sha256', digest: sourceSha256 },
+      validateDestination(candidate) {
+        assertWithinTrustedRoot(candidate, targetRoot, 'restore owner override');
+        return candidate;
+      },
+    });
+    const rolledBack = new Error(
+      `Owner override ${relative} was rolled back: the install-state receipt could not be persisted `
+      + `(${error.message}). The destination was restored to its pre-override bytes `
+      + `(${liveSha256.slice(0, 12)}…); no ownership is claimed and the backup was retained.`
+    );
+    rolledBack.cause = error;
+    throw rolledBack;
+  }
+
   return {
     overridden: true,
     dryRun: false,

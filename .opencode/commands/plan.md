@@ -121,7 +121,7 @@ Once the `planner` subagent returns:
    If binding or append fails, stop executable handoff and report the failure;
    do not silently reclassify a bound plan as legacy/unbound.
    Then generate the requirement identity from the exact plan bytes in the same step —
-   `node "$WI" requirements --plan <plan path> --write` — and report the requirement id count.
+   `node "$WI" requirements --id "$ITEM" --plan <plan path> --write` — and report the requirement id count.
    Identity is produced at plan finalization; it is never deferred to the implementation approval,
    and a plan with zero parsed requirements is reported, not silently accepted.
 1. Present the plan overview, intent announcement, and the path to the written `.plan.md` file to the user.
@@ -255,7 +255,7 @@ Once the `planner` subagent returns:
        resubmission.
 
 3. Owner implementation confirmation is a separate native interaction, not a chat acknowledgement. When bound, first generate the requirement identity from the exact plan bytes being approved:
-   `node "$WI" requirements --plan <plan path> --write`
+   `node "$WI" requirements --id "$ITEM" --plan <plan path> --write`
    Require its `planSha256` to equal the plan digest in the token below; if it differs, stop and report the stale plan. Present the requirement ids with their `contentSha256` so the owner sees which executable criteria the approval covers. After the independent review is `APPROVE` with zero blockers bound to the exact plan digest, print exactly:
    - bound: `CONFIRM IMPLEMENTATION <plan sha256> FOR <workItemId>`
    - unbound: `CONFIRM IMPLEMENTATION <plan sha256>`

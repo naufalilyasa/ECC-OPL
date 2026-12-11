@@ -253,14 +253,17 @@ function analyticsPage(analytics) {
 
   const limitationList = entries => `<ul>${entries.map(entry => `<li>${escape(entry)}</li>`).join('')}</ul>`;
 
-  const eventBearing = totals.realItems - totals.manifestOnly;
   const fixtureIds = items.filter(item => item.fixture).map(item => item.id);
   const fixtureLabel = fixtureIds.length ? fixtureIds.join(', ') : 'tidak ada';
-  const coverage = `${eventBearing} dari ${totals.realItems} work item nyata memiliki setidaknya satu kejadian linimasa tercatat; `
-    + `${totals.manifestOnly} hanya manifest. Item simulasi: ${totals.fixtureItems} · Item nyata: ${totals.realItems}. `
+  // Every coverage state is stated separately: a missing, empty, or unreadable
+  // timeline is never folded into "no events" as if it were measured zero activity.
+  const coverage = `${totals.substantiveTimeline} dari ${totals.realItems} work item nyata memiliki linimasa substantif; `
+    + `${totals.manifestOnly} hanya manifest · ${totals.emptyTimeline} kosong · `
+    + `${totals.missingTimeline} hilang · ${totals.unreadableTimeline} tidak terbaca. `
+    + `Item simulasi: ${totals.fixtureItems} · Item nyata: ${totals.realItems}. `
     + `Id item simulasi: ${fixtureLabel}. `
-    + 'Agregat hanya mencakup item nyata; '
-    + `${totals.fixtureEvents} kejadian simulasi dikecualikan dari semua agregat di atas.`;
+    + 'Status hilang/kosong/tidak terbaca adalah fakta rekaman, bukan bukti nol aktivitas. '
+    + `Agregat hanya mencakup item nyata; ${totals.fixtureEvents} kejadian simulasi dikecualikan dari semua agregat di atas.`;
 
   return `<section class="heading"><p class="kicker">RUANG KERJA LOKAL / .ecc-opl · ANALITIK</p>
     <h1>Intelijen operasional</h1>
@@ -654,7 +657,7 @@ function replayPage(item) {
  */
 function buildFleet(root) {
   try {
-    const report = buildCapabilityReport({ repoRoot: root, projectRoot: root });
+    const report = buildCapabilityReport({ repoRoot: root, projectRoot: root, probeDelivery: false });
     const capability = (report.capabilities || []).find(entry => entry.id === 'work-item-delivery');
     return {
       source: 'scripts/lib/doctor-capability.js · buildCapabilityReport (work-item-delivery)',

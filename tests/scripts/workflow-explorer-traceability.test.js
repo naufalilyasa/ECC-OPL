@@ -40,6 +40,25 @@ function find(matrix, id) {
   return matrix.items.find(item => item.id === id);
 }
 
+test('AUD-04 changed current digest never inherits historical PASS_VERIFIED', t => {
+  const root = makeRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  manifest(root, P2);
+  const current = 'd'.repeat(64);
+  put(root, `.ecc-opl/work-items/${P2}/plan/requirements.json`, {
+    requirements: [{ id: 'REQ-1', contentSha256: current, content: 'amended requirement' }],
+  });
+  timeline(root, P2, [
+    { artifact: 'green', requirement_id: 'REQ-1', requirement_sha256: 'a'.repeat(64),
+      test_sha256: 'b'.repeat(64), implementation_sha256: 'c'.repeat(64), verificationStatus: 'PASS_VERIFIED' },
+    { artifact: 'evidence', requirement_id: 'REQ-1' },
+  ]);
+  const row = find(readTraceabilityMatrix(root), P2).rows[0];
+  assert.equal(row.requirementSha256, current);
+  assert.equal(row.verificationStatus, null);
+  assert.ok(row.history.some(event => event.verificationStatus === 'PASS_VERIFIED'));
+});
+
 test('requirement recorded with test + verificationStatus links without invention', t => {
   const root = makeRoot();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

@@ -52,6 +52,24 @@ function run(cwd, args) {
   return { code: result.status, out: result.stdout, err: result.stderr, json };
 }
 
+test('AUD-02 bound writer A remains A when active pointer moves to B', t => {
+  const dir = tempDir('audit-bound-writer-');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const a = run(dir, ['bind', '--slug', 'bound-a']).out.trim();
+  const plan = path.join(dir, '.ecc-opl', 'work-items', a, 'plan', 'a.plan.md');
+  fs.writeFileSync(plan, PLAN);
+  const b = run(dir, ['bind', '--slug', 'bound-b']).out.trim();
+  const bDir = path.join(dir, '.ecc-opl', 'work-items', b);
+  const before = fs.readFileSync(path.join(bDir, 'timeline.jsonl'));
+  const unbound = run(dir, ['requirements', '--plan', plan, '--write']);
+  assert.notEqual(unbound.code, 0, 'a bound plan must not be written through pointer B');
+  const written = run(dir, ['requirements', '--id', a, '--plan', plan, '--write']);
+  assert.equal(written.code, 0, written.err);
+  assert.equal(written.json.workItem, a);
+  assert.equal(fs.existsSync(path.join(bDir, 'plan', 'requirements.json')), false);
+  assert.deepEqual(fs.readFileSync(path.join(bDir, 'timeline.jsonl')), before);
+});
+
 test('a plan is decomposed into identified executable criteria', () => {
   const dir = tempDir('ecc-req-');
   try {
@@ -112,7 +130,7 @@ test('--write persists the identity under the bound work item', () => {
     const plan = path.join(dir, 'x.plan.md');
     fs.writeFileSync(plan, PLAN);
     const id = run(dir, ['bind', '--slug', 'requirement-identity']).out.trim();
-    const result = run(dir, ['requirements', '--plan', plan, '--write', '--json']);
+    const result = run(dir, ['requirements', '--id', id, '--plan', plan, '--write', '--json']);
     assert.equal(result.code, 0, result.err);
     const stored = path.join(dir, '.ecc-opl', 'work-items', id, 'plan', 'requirements.json');
     assert.ok(fs.existsSync(stored));
@@ -140,8 +158,8 @@ test('recorded evidence is re-validated against current source bytes', () => {
     fs.writeFileSync(requirement, 'the stale session is rejected.\n');
     fs.writeFileSync(testFile, 'test("reject", () => {});\n');
     fs.writeFileSync(implFile, 'module.exports = 1;\n');
-    run(dir, ['bind', '--slug', 'validate-evidence']);
-    const append = run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green',
+    const boundId = run(dir, ['bind', '--slug', 'validate-evidence']).out.trim();
+    const append = run(dir, ['append', '--id', boundId, '--workflow', 'tdd', '--artifact', 'green',
       '--path', 'record.md', '--outcome', 'pass', '--event-id', 'ev-1',
       '--requirement-id', 'AUTH-7', '--requirement-sha256', digest(requirement),
       '--test-sha256', digest(testFile), '--implementation-sha256', digest(implFile)]);
@@ -172,11 +190,11 @@ test('the CLI can validate against a stored identity without a module cycle', ()
     const plan = path.join(dir, 'x.plan.md');
     fs.writeFileSync(plan, PLAN);
     const id = run(dir, ['bind', '--slug', 'requirement-identity']).out.trim();
-    run(dir, ['requirements', '--plan', plan, '--write', '--json']);
+    run(dir, ['requirements', '--id', id, '--plan', plan, '--write', '--json']);
     const stored = path.join(dir, '.ecc-opl', 'work-items', id, 'plan', 'requirements.json');
     const identity = JSON.parse(fs.readFileSync(stored, 'utf8'));
     const entry = identity.requirements.find(r => r.id === 'T1-A1');
-    const append = run(dir, ['append', '--workflow', 'tdd', '--artifact', 'green', '--path', 'x.tdd.md',
+    const append = run(dir, ['append', '--id', id, '--workflow', 'tdd', '--artifact', 'green', '--path', 'x.tdd.md',
       '--outcome', 'pass', '--event-id', 'green-T1', '--requirement-id', entry.id, '--requirement-sha256', entry.contentSha256]);
     assert.equal(append.code, 0, append.err);
     const validated = run(dir, ['validate', '--event-id', 'green-T1', '--requirement', stored]);

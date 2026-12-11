@@ -12,6 +12,19 @@ const { startExplorer } = require('../../scripts/workflow-explorer');
 const ID_A = 'WI-20261209-001-analytics-a';
 const ID_B = 'WI-20261209-002-analytics-b';
 
+test('AUD-06 coverage separates manifest-only, empty, missing, unreadable and substantive timeline', t => {
+  const { root, put } = workspace(t);
+  for (const [index, content] of [undefined, '', '{"artifact":"manifest"}', '{"artifact":"plan"}', '{broken'].entries()) {
+    const id = `WI-20261211-90${index}-coverage`;
+    put(`.ecc-opl/work-items/${id}/manifest.json`, { id, status: 'active' });
+    if (content !== undefined) put(`.ecc-opl/work-items/${id}/timeline.jsonl`, content);
+  }
+  const data = readAnalytics(root);
+  const states = data.items.filter(item => item.id.endsWith('-coverage')).map(item => item.evidenceCoverage).sort();
+  assert.deepEqual(states, ['empty', 'manifest-only', 'missing', 'substantive', 'unreadable']);
+  assert.equal(data.totals.manifestOnly, 2, 'includes existing manifest-only timeline event');
+});
+
 // A fixture whose timeline carries a KNOWN number of plan/review/approval/
 // acceptance/evidence events. The assertions below recompute those counts from
 // the fixture; the view must show exactly these, never more.
@@ -149,7 +162,9 @@ test('renders the analytics view with correct fixture counts, fleet, and limitat
   assert.match(body, /Kejadian penerimaan \/ bukti tercatat/u);
   // The coverage indicator is present and fixture coverage is not rendered as zero.
   assert.match(body, /Cakupan data/u);
-  assert.match(body, /2 dari 2 work item nyata memiliki setidaknya satu kejadian linimasa tercatat; 0 hanya manifest/u);
+  // AUD-06: coverage states are reported separately. Item A is substantive,
+  // item B records only its manifest event; neither is folded into "no events".
+  assert.match(body, /1 dari 2 work item nyata memiliki linimasa substantif; 1 hanya manifest · 0 kosong · 0 hilang · 0 tidak terbaca/u);
   assert.match(body, /Item simulasi: 0 · Item nyata: 2/u);
   assert.match(body, /Id item simulasi: tidak ada/u);
   assert.match(body, /Agregat hanya mencakup item nyata/u);

@@ -94,7 +94,7 @@ node "$WI" append --id "$ITEM" --workflow plan-prd --artifact prd --path "<PRD_D
   --run "<run-id>" --outcome pending_approval
 ```
 
-Then `node "$WI" progress`, and re-append with `--outcome pass` once the owner approves.
+Then `node "$WI" progress --id "$ITEM"`, and re-append with `--outcome pass` once the owner approves.
 
 ## Report to user
 

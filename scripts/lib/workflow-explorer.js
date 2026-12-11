@@ -367,10 +367,18 @@ function readOwnerDecisions(root) {
     // historical partial/blocked outcomes are not live owner decisions).
     if ((summary.status || '').toLowerCase() === 'closed') continue;
 
-    const approvalIndexes = events
-      .map((event, index) => ({ event, index }))
-      .filter(({ event }) => event.data.artifact === 'approval')
-      .map(({ index }) => index);
+    // A later approval resolves a pending gate ONLY when it is successful and bound
+    // to the same plan identity. A failed approval, a different plan digest, a
+    // non-plan approval kind, or a superseded approval is not a decision.
+    const approvalOpens = (approval, pending) => approval.artifact === 'approval'
+      && approval.outcome === 'pass'
+      && (!text(approval.approval_kind) || approval.approval_kind === 'plan')
+      && !text(approval.supersedes)
+      // Identity equality: a legacy gate with no digest can only be opened by a
+      // legacy approval with no digest; a digest-bearing approval never opens it.
+      && digest(approval.plan_sha256) === digest(pending.plan_sha256);
+    const approvalEvents = events
+      .map((event, index) => ({ data: event.data, index }));
 
     // Category 1 — a plan/prd awaiting approval with no later approval recorded.
     const pending = events
@@ -378,8 +386,9 @@ function readOwnerDecisions(root) {
       .filter(({ event }) => event.data.outcome === 'pending_approval'
         && ['plan', 'prd'].includes(event.data.artifact));
     for (const { event, index } of pending) {
-      const laterApproval = approvalIndexes.some(approvalIndex => approvalIndex > index);
-      if (laterApproval) continue; // The gate was opened by a recorded approval.
+      const laterApproval = approvalEvents
+        .some(approval => approval.index > index && approvalOpens(approval.data, event.data));
+      if (laterApproval) continue; // The gate was opened by a recorded, digest-bound approval.
       decisions.gate.push({
         ...base,
         category: DECISION_CATEGORIES.gate,
@@ -626,24 +635,56 @@ function readTraceabilityMatrix(root) {
       }
     }
 
-    // One relation per requirement id: several events may record the same
-    // requirement (red then green then an amendment), and the matrix reports the
-    // latest relation that carries both a test and an implementation digest,
-    // falling back to the latest relation when none is complete. Counts then
-    // never inflate with re-runs, and a later bookkeeping event cannot erase a
-    // verified relation it does not replace.
+    // One relation per requirement id. Several events may record the same
+    // requirement id (red then green then an amendment), and identity is the
+    // requirement DIGEST, not the id: when the current digest differs from the
+    // digest a verification was recorded against, the historical verification is
+    // not current. It stays visible in `history` and never supplies the current
+    // status. Counts do not inflate with re-runs.
     const relations = new Map();
-    const complete = new Map();
     for (const row of acceptanceRows) {
       const prior = relations.get(row.requirementId);
-      const merged = prior
-        ? { ...prior, ...row, sources: [...(prior.sources || [prior.source]), row.source] }
-        : row;
-      relations.set(row.requirementId, merged);
-      if (row.test && row.implementation) complete.set(row.requirementId, merged);
+      const history = [...(prior?.history || []), {
+        requirementSha256: row.requirementSha256,
+        verificationStatus: row.verificationStatus,
+        test: row.test,
+        implementation: row.implementation,
+        source: row.source,
+      }];
+      relations.set(row.requirementId, {
+        ...(prior || {}),
+        ...row,
+        history,
+        sources: prior ? [...(prior.sources || [prior.source]), row.source] : [row.source],
+      });
     }
-    const collapsedRows = [...relations.entries()]
-      .map(([requirementId, latest]) => complete.get(requirementId) || latest);
+    // The generated identity file, when present, states the CURRENT digest for an
+    // id. It wins over whatever digest older events recorded, so a regenerated
+    // requirements.json is visible instead of being masked by stale history.
+    const identityDigestById = new Map(identityRows.map(row => [row.requirementId, row.requirementSha256]));
+    const collapsedRows = [...relations.values()].map(row => {
+      const identityDigest = identityDigestById.get(row.requirementId) ?? null;
+      const currentDigest = identityDigest ?? row.requirementSha256;
+      const carriesEvidence = entry => Boolean(entry.verificationStatus
+        || (entry.test && entry.implementation));
+      // With a current digest, only same-digest evidence counts. Legacy rows that
+      // never recorded a digest keep their latest complete relation, which is the
+      // documented pre-identity behaviour.
+      const currentRow = [...row.history].reverse().find(entry => (currentDigest === null
+        ? carriesEvidence(entry)
+        : digest(entry.requirementSha256) === currentDigest && carriesEvidence(entry))) || null;
+      return {
+        ...row,
+        requirementSha256: currentDigest,
+        verificationStatus: currentRow ? currentRow.verificationStatus : null,
+        test: currentRow ? currentRow.test : null,
+        implementation: currentRow ? currentRow.implementation : null,
+        identityChanged: identityDigest !== null
+          && digest(row.requirementSha256) !== null
+          && row.requirementSha256 !== identityDigest,
+        history: row.history,
+      };
+    });
 
     const eventIds = new Set(collapsedRows.map(row => row.requirementId));
     const identityIds = new Set(identityRows.map(row => row.requirementId));
@@ -702,6 +743,7 @@ const ANALYTICS_LIMITATIONS = Object.freeze({
     'Biaya atau pemakaian token per ronde — tidak tercatat di sumber mana pun yang diizinkan.',
     'Durasi waktu nyata di luar rentang antar stempel waktu kejadian tercatat (celah idle tidak diketahui).',
     'Riwayat kejadian lengkap untuk setiap item — sebagian item hanya mencatat pembuatan manifest, sehingga hitungan rencana/tinjauan/persetujuan 0 karena tidak ada rekaman, bukan bukti bahwa tidak pernah terjadi.',
+    'Berkas linimasa yang hilang, kosong, atau tidak terbaca dilaporkan sebagai status cakupan tersendiri dan tidak pernah diperlakukan sebagai nol aktivitas.',
     'Penambahan mundur spekulatif — tidak ada kejadian yang dikarang untuk mengisi celah.',
     'Klaim produktivitas — hitungan kejadian tercatat bukan ukuran produktivitas.',
   ],
@@ -712,6 +754,22 @@ function parseTimestamp(value) {
   if (!text(value)) return null;
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+// Coverage states for an item's recorded timeline. "eventCount === 0" conflates a
+// missing file, an empty file, a manifest-only file, and a file whose every line
+// is invalid; each is a different fact about the record and is reported apart.
+function timelineCoverage(root, source) {
+  let size;
+  try {
+    size = fs.lstatSync(plainPath(root, source)).size;
+  } catch (error) {
+    return error.code === 'ENOENT' ? 'missing' : 'unreadable';
+  }
+  if (size === 0) return 'empty';
+  const events = readEvents(root, source, []);
+  if (!events.length) return 'unreadable';
+  return events.some(({ data }) => text(data.artifact) !== 'manifest') ? 'substantive' : 'manifest-only';
 }
 
 function summarizeAnalyticsItem(root, id) {
@@ -735,6 +793,7 @@ function summarizeAnalyticsItem(root, id) {
     lastEvent: lastTs !== null ? new Date(lastTs).toISOString() : null,
     durationMs: createdTs !== null && lastTs !== null ? lastTs - createdTs : null,
     eventCount: events.length,
+    evidenceCoverage: timelineCoverage(root, `${prefix}/timeline.jsonl`),
     counts,
     sources: { manifest: `${prefix}/manifest.json`, timeline: `${prefix}/timeline.jsonl` },
     issues,
@@ -760,7 +819,13 @@ function readAnalytics(root, { fleet = null } = {}) {
     fixtureItems: fixtureItems.length,
     events: 0,
     fixtureEvents: 0,
-    manifestOnly: realItems.filter(item => item.eventCount === 0).length,
+    // Only a manifest-only timeline counts here. A missing, empty, or unreadable
+    // timeline is a different recorded-state fact and is counted separately.
+    manifestOnly: realItems.filter(item => item.evidenceCoverage === 'manifest-only').length,
+    missingTimeline: realItems.filter(item => item.evidenceCoverage === 'missing').length,
+    emptyTimeline: realItems.filter(item => item.evidenceCoverage === 'empty').length,
+    unreadableTimeline: realItems.filter(item => item.evidenceCoverage === 'unreadable').length,
+    substantiveTimeline: realItems.filter(item => item.evidenceCoverage === 'substantive').length,
   };
   for (const name of ANALYTICS_ARTIFACTS) totals[name] = 0;
   // Aggregate counts cover real work; fixture activity is reported separately so

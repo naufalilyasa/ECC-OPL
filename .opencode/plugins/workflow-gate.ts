@@ -801,13 +801,25 @@ export function checkGuards(
             state.mode_authorization?.mode === "CHARACTERIZATION_REFACTOR" &&
             typeof state.mode_authorization?.confirmed_by === "string" &&
             state.mode_authorization.confirmed_by.trim() !== "";
-          const targetVerified =
-            !charAuth &&
-            red?.outcome === "RED_VALID" &&
-            (taskId === null || red.task_id === taskId) &&
-            sameTargetSet(red, green);
-          if (!charAuth && !targetVerified) {
-            problems.push("green_evidence has no verifiable RED target identity (matching non-empty test ids required)");
+          // In a characterization refactor there is no RED to compare against: the captured
+          // PASS baseline is the authority. Authorization alone never waives verification,
+          // and an identityless or foreign baseline cannot authorise completion.
+          const charBaselineVerified =
+            charAuth &&
+            state.baseline_evidence?.outcome === "PASS" &&
+            state.baseline_evidence?.task_id === taskId &&
+            sameTargetSet(state.baseline_evidence, green);
+          const targetVerified = charAuth
+            ? charBaselineVerified
+            : red?.outcome === "RED_VALID" &&
+              (taskId === null || red.task_id === taskId) &&
+              sameTargetSet(red, green);
+          if (!targetVerified) {
+            problems.push(
+              charAuth
+                ? "characterization green_evidence does not match a task-bound PASS baseline (matching non-empty test ids required)"
+                : "green_evidence has no verifiable RED target identity (matching non-empty test ids required)",
+            );
           }
         }
         if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) problems.push(`${state.pending_tasks.length} task(s) still pending`);
@@ -1269,13 +1281,27 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
           const baselineForTask =
             !!base && base.task_id === taskId && base.outcome === "PASS";
           const passedSome = (classification.counts.passed ?? 0) > 0;
-          const reportedSkip = (classification.counts.skipped ?? 0) > 0;
+
+          // A baseline captured for another task authorises nothing here, and it must
+          // not be overwritten by this run: refuse and drop any stale green claim.
+          if (base && base.task_id !== taskId) {
+            writeState(root, {
+              ...state,
+              green_evidence: { ...evidence, outcome: "UNVERIFIED" },
+              last_test_run: evidence as unknown as Record<string, unknown>,
+              updatedAt: new Date().toISOString(),
+              note: `GREEN refused: the recorded baseline belongs to "${base.task_id}", not "${taskId ?? "(no current task)"}".`,
+            });
+            log("characterization green refused: baseline belongs to another task");
+            return;
+          }
 
           if (baselineForTask) {
-            const baseIds = Array.isArray(base!.test_ids) ? base!.test_ids! : [];
-            const greenIds = classification.testIds;
-            const missingTargets = baseIds.length > 0 && !baseIds.every((id) => greenIds.includes(id));
-            const targetsPreserved = passedSome && !(missingTargets && reportedSkip) && !(baseIds.length === 0 && reportedSkip);
+            // SP-02 set equality: an unrelated green run, an extra target, a dropped
+            // target, or an identityless baseline must never be recorded as the
+            // post-refactor GREEN. A skip is only an explanatory signal, never a
+            // substitute for target identity.
+            const targetsPreserved = passedSome && sameTargetSet(base as TestEvidence, evidence);
             if (targetsPreserved) {
               writeState(root, {
                 ...state,
@@ -1284,8 +1310,11 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
               });
               log("characterization post-refactor green recorded");
             } else {
+              // A refused run must not leave an earlier PASS standing: downgrade the
+              // stored green evidence so completion cannot cite a stale claim.
               writeState(root, {
                 ...state,
+                green_evidence: { ...evidence, outcome: "UNVERIFIED" },
                 last_test_run: evidence as unknown as Record<string, unknown>,
                 updatedAt: new Date().toISOString(),
                 note: `GREEN refused: the post-refactor run did not preserve the baseline target test(s).`,

@@ -9,6 +9,36 @@ const path = require('node:path');
 const typescriptSupported = Boolean(process.features?.typescript);
 const test = typescriptSupported ? nodeTest : nodeTest.skip;
 
+test('AUD-03 characterization preserves nonempty task-bound baseline targets for GREEN and done', async t => {
+  const { WorkflowGatePlugin, checkGuards } = await import('../../.opencode/plugins/workflow-gate.ts');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-characterization-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, '.opencode/workflows/active.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const plugin = await WorkflowGatePlugin({ worktree: root });
+  const state = { workflow: 'tdd', phase: 'refactor', current_task: 'T1',
+    mode: 'CHARACTERIZATION_REFACTOR', mode_authorization: { mode: 'CHARACTERIZATION_REFACTOR', confirmed_by: 'fixture owner' },
+    updatedAt: new Date().toISOString(), pending_tasks: [], coverage: { status: 'NOT_MEASURED' }, ac_status: { AC1: 'VERIFIED' } };
+  const evidence = (ids, task = 'T1') => ({ task_id: task, outcome: 'PASS', test_ids: ids, counts: { passed: 1 } });
+  for (const [label, baseline, ids] of [
+    ['different target without skips', evidence(['alpha']), ['beta']],
+    ['empty baseline identity', evidence([]), ['alpha']],
+    ['foreign baseline', evidence(['alpha'], 'other'), ['alpha']],
+    ['extra target', evidence(['alpha']), ['alpha', 'beta']],
+  ]) {
+    fs.writeFileSync(file, JSON.stringify({ ...state, baseline_evidence: baseline, green_evidence: evidence(['alpha']) }));
+    await plugin['tool.execute.after']({ tool: 'shell', args: { command: 'bun test sample.test.js' } },
+      { output: ids.map(id => `(pass) ${id}`).join('\n') + `\n${ids.length} pass\n0 fail\n${ids.length} tests`, metadata: { exitCode: 0 } });
+    const result = JSON.parse(fs.readFileSync(file));
+    assert.notEqual(result.green_evidence?.outcome, 'PASS', label);
+    const done = checkGuards({ ...state, baseline_evidence: baseline, green_evidence: evidence(ids) }, root,
+      'write', { filePath: file, content: '{"phase":"done"}' });
+    assert.ok(done, `${label}: completion refused`);
+  }
+  const valid = { ...state, baseline_evidence: evidence(['alpha']), green_evidence: evidence(['alpha']) };
+  assert.equal(checkGuards(valid, root, 'write', { filePath: file, content: '{"phase":"done"}' }), null);
+});
+
 test('GREEN with an unexecuted RED target is UNVERIFIED; the exact target set stays GREEN', async t => {
   const { WorkflowGatePlugin, checkGuards } = await import('../../.opencode/plugins/workflow-gate.ts');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p2-green-'));

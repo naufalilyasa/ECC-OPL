@@ -181,7 +181,9 @@ function main() {
   // without node_modules). Compute it independently and capture legacy failure.
   let capability;
   try {
-    capability = buildCapabilityReport({ repoRoot, homeDir, projectRoot, env: process.env });
+    // An explicit doctor invocation authorizes a bounded read-only lookup, but
+    // the capability builder still verifies ownership and source compatibility.
+    capability = buildCapabilityReport({ repoRoot, homeDir, projectRoot, env: process.env, probeDelivery: true });
   } catch (error) {
     console.error(`Error: capability report failed: ${error.message}`);
     process.exit(1);

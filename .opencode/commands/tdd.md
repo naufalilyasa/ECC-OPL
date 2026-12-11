@@ -78,7 +78,7 @@ Gather the target specification from the active session:
 - **Interfaces & Types**: Include any schemas, types, or data models established in recent turns.
 - **Plan Artifact**: resolve the plan in this order and stop at the first hit: explicit path in `$ARGUMENTS` → `plan_ref.path` in `.opencode/workflows/active.json` (read it; do not guess) → `.ecc-opl/work-items/<ITEM>/plan/*.plan.md` when bound → `docs/plans/<slug>.plan.md` (legacy). If it exists, read it. Take each task's Acceptance and its happy + failure QA scenarios as the required test list, and its GAP rows as the behavior to prove. Do not invent a test list the plan already specifies.
 - **Requirement Identity**: when bound, consume `.ecc-opl/work-items/<ITEM>/plan/requirements.json` next to the plan:
-  - Missing: generate it from the resolved plan (`node "$WI" requirements --plan <plan path> --write`) and report the generated ids.
+  - Missing: generate it from the resolved plan (`node "$WI" requirements --id "$ITEM" --plan <plan path> --write`) and report the generated ids.
   - `planSha256` not equal to the sha256 of the current plan file: STOP. The plan changed after approval; do not silently re-bind the new content. Report the stale identity and ask the owner to re-approve.
   - Map every Acceptance/QA criterion you implement to its id (`T<n>-A<m>` / `T<n>-Q<m>`; an explicit `[REQ:<id>]` marker wins). A criterion with no identity entry is an unfinished mapping, not an optional extra.
 - **Test Runner Context**: Detect the project test runner (npm, Bun, pnpm, Vitest, Jest, pytest, cargo test) and note it.
@@ -145,7 +145,7 @@ Present the test results, created test files, implementation summary, and covera
 When bound, persist the TDD record instead of leaving it in chat:
 - Record path: `.ecc-opl/work-items/<ITEM>/implementation/<name>.tdd.md` (standalone keeps the legacy record locations from the `tdd-workflow` skill).
 - If the bound item has a recorded plan but no `plan/requirements.json`, generate the identity once
-  before the first append: `node "$WI" requirements --plan <plan path> --write`. A plan without
+  before the first append: `node "$WI" requirements --id "$ITEM" --plan <plan path> --write`. A plan without
   identity is a capture gap to close, not a reason to append unbound events.
 - Append a timeline event at each checkpoint:
   `node "$WI" append --id "$ITEM" --workflow tdd --artifact red|green|refactor --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.

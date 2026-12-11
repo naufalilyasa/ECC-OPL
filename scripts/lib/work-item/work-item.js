@@ -626,6 +626,24 @@ function requireId(flag) {
 }
 
 /**
+ * Writers must never re-resolve identity from the ambient pointer: the pointer
+ * is discovery-only, and another session can move it between a `bind` and the
+ * write. Readers keep the pointer fallback through `requireId`.
+ */
+function requirePinnedId(flag, command) {
+  const explicit = value(flag, 'id');
+  if (!explicit) {
+    throw new UsageError(
+      `${command} requires an explicit --id once a work item is bound; the active pointer is `
+      + 'discovery-only and must not retarget a writer.'
+    );
+  }
+  assertItemId(explicit);
+  safeItemDir(explicit);
+  return explicit;
+}
+
+/**
  * Minimal consumer ignore setup. The whole `.ecc-opl/` workspace stays out of
  * Git — every working artifact, manifest, timeline, approval, evidence, archived
  * item and report is local-only.
@@ -909,7 +927,7 @@ function cmdAppend(flag) {
   }
   const extra = validateAdditive(flag);
   return withWorkspaceLock(() => {
-    const id = requireActiveId(flag);
+    const id = requirePinnedId(flag, 'append');
     validateLineage(readTimeline(id), extra, outcome, workflow, artifact);
     appendEventRaw(id, {
       ts: new Date().toISOString(),
@@ -1579,7 +1597,7 @@ function buildProgress(id, events, manifestArg) {
 
 function cmdProgress(flag) {
   return withWorkspaceLock(() => {
-    const id = requireId(flag);
+    const id = requirePinnedId(flag, 'progress');
     const manifest = readManifest(id);
     const events = readTimeline(id);
     const progress = buildProgress(id, events, manifest);
@@ -1858,7 +1876,7 @@ function cmdSummary(flag) {
 
 function cmdClose(flag) {
   return withWorkspaceLock(() => {
-    const id = requireId(flag);
+    const id = requirePinnedId(flag, 'close');
     const manifest = readManifest(id);
     const abandon = flag.abandon === true;
     const disposition = abandon ? 'abandoned' : 'closed';
@@ -1879,7 +1897,7 @@ function cmdClose(flag) {
 
 function cmdDefer(flag) {
   return withWorkspaceLock(() => {
-    const id = requireId(flag);
+    const id = requirePinnedId(flag, 'defer');
     const manifest = readManifest(id);
     if (manifest.status !== 'active') {
       throw new UsageError(`${id} is ${manifest.status}; only an active work item can be deferred`);
@@ -1899,7 +1917,7 @@ function cmdDefer(flag) {
 
 function cmdReopen(flag) {
   return withWorkspaceLock(() => {
-    const id = requireId(flag);
+    const id = requirePinnedId(flag, 'reopen');
     reopenRaw(id, 'reopened');
     writePointerRaw(id);
     return id;
@@ -2060,7 +2078,7 @@ function cmdRequirements(flag) {
   if (!plan) throw new UsageError('requirements requires --plan <path>');
   const identity = buildRequirementIdentity(plan);
   if (flag.write) {
-    const id = requireActiveId(flag);
+    const id = requirePinnedId(flag, 'requirements');
     const dir = path.join(itemDir(id), 'plan');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, 'requirements.json');
