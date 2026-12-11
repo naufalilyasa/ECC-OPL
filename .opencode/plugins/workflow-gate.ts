@@ -303,7 +303,7 @@ export interface GateResult {
  * `sessionWorkItem` is an explicit session/work-item identity when the harness supplies
  * one. It is never fabricated: an absent identity falls back to the project semantics above.
  */
-export function gateState(root: string, opts: { sessionWorkItem?: string } = {}): GateResult {
+export function gateState(root: string, opts: SessionScope = {}): GateResult {
   const info = inspectState(root);
   const bound = info.bound ?? "";
   const active = info.active ?? "";
@@ -317,6 +317,25 @@ export function gateState(root: string, opts: { sessionWorkItem?: string } = {})
 }
 
 /**
+ * Explicit identity supplied by the harness for this run. `sessionId` is the
+ * runtime session id (OpenCode exposes it on its tool events); it is never
+ * fabricated when absent.
+ */
+export interface SessionScope {
+  sessionWorkItem?: string;
+  sessionId?: string;
+}
+
+function liveSessionId(opts: SessionScope): string {
+  return typeof opts.sessionId === "string" ? opts.sessionId.trim() : "";
+}
+
+/** The session a state declares as its owner, or "" for an unbound legacy state. */
+function ownerSessionId(state: WorkflowState | null | undefined): string {
+  return typeof state?.conversationId === "string" ? state.conversationId.trim() : "";
+}
+
+/**
  * D5-E — evidence mutation authority.
  *
  * Evidence may be written only to the project's own state. A payload bound to a different
@@ -324,9 +343,16 @@ export function gateState(root: string, opts: { sessionWorkItem?: string } = {})
  * receive this session's evidence. Freshness does not gate this — a matching, old state is
  * recoverable by recording a new run.
  */
-export function evidenceState(root: string, opts: { sessionWorkItem?: string } = {}): GateResult {
+export function evidenceState(root: string, opts: SessionScope = {}): GateResult {
   const g = gateState(root, opts);
   if (!g.state) return g;
+  // HT-11/12: a state that names its owning runtime session accepts evidence
+  // only from that exact session. Without a live identity ownership cannot be
+  // proven, so a bound state refuses rather than trusting an anonymous writer.
+  const sessionOwner = ownerSessionId(g.state);
+  if (sessionOwner && liveSessionId(opts) !== sessionOwner) {
+    return { state: null, bound: g.bound, active: g.active, reason: "foreign-session" };
+  }
   if (g.bound && tracksWorkItems(root)) {
     // F02: an explicit identity that already passed gateState is authoritative for this
     // session. The global pointer may lag behind (or point at a sibling work item) without
@@ -375,7 +401,7 @@ function forgetReports(file: string): void {
 /** Decide what the injection hook may push. A malformed payload never escapes as a throw. */
 export function stateForInjection(
   root: string,
-  opts: { sessionWorkItem?: string } = {},
+  opts: SessionScope = {},
 ): { text: string | null; diagnostic: string | null } {
   try {
     return computeInjection(root, opts);
@@ -387,11 +413,13 @@ export function stateForInjection(
 
 function computeInjection(
   root: string,
-  opts: { sessionWorkItem?: string } = {},
+  opts: SessionScope = {},
 ): { text: string | null; diagnostic: string | null } {
   const info = inspectState(root);
   const { reason, file, bound = "", active = "", payload = null, fresh = false, foreign = false } = info;
   const sessionItem = typeof opts.sessionWorkItem === "string" ? opts.sessionWorkItem.trim() : "";
+  const ownerSession = ownerSessionId(payload);
+  const liveSession = liveSessionId(opts);
 
   if (!payload) {
     if (!reason || reason === "missing" || reason === "done") return { text: null, diagnostic: null };
@@ -409,13 +437,20 @@ function computeInjection(
   // rejected solely because the pointer drifted. Freshness keeps its own policy: stale
   // context is suppressed, while an unbound legacy payload carries no positive foreign
   // evidence and stays injectable under the existing ambiguity rule.
+  // HT-11/12: the same rule applies to the runtime session id the state declares. A
+  // positively foreign session never receives the owner's lifecycle reminder.
   const foreignBySession = !!sessionItem && !!bound && sessionItem !== bound;
+  const foreignByRuntimeSession = !!ownerSession && !!liveSession && ownerSession !== liveSession;
   const foreignByPointer = foreign && !sessionItem;
-  if (!fresh || foreignBySession || foreignByPointer) {
-    const why = !fresh ? "stale" : foreignBySession ? "foreign-session" : "foreign";
+  if (!fresh || foreignBySession || foreignByPointer || foreignByRuntimeSession) {
+    const why = !fresh
+      ? "stale"
+      : foreignByRuntimeSession || foreignBySession
+        ? "foreign-session"
+        : "foreign";
     const key =
       why === "foreign-session"
-        ? `${file}:${why}:${bound}:${sessionItem}`
+        ? `${file}:${why}:${bound}:${sessionItem}:${ownerSession}:${liveSession}`
         : why === "foreign"
           ? `${file}:${why}:${bound}:${active}`
           : `${file}:${why}`;
@@ -424,7 +459,7 @@ function computeInjection(
     const where = `file=${relative(root, file) || file}`;
     const detail =
       why === "foreign-session"
-        ? ` bound=${bound} session=${sessionItem}`
+        ? ` bound=${bound} session=${sessionItem || "(none)"} owner=${ownerSession || "(none)"} live=${liveSession || "(none)"}`
         : why === "foreign"
           ? ` bound=${bound} active=${active || "(none)"}`
           : "";
@@ -1167,7 +1202,8 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
     "experimental.chat.system.transform": async (input: any, output: any) => {
       if (off()) return;
       if (!Array.isArray(output?.system)) return;
-      const { text, diagnostic } = stateForInjection(root, { sessionWorkItem });
+      const sessionId = input?.sessionID ?? input?.sessionId;
+      const { text, diagnostic } = stateForInjection(root, { sessionWorkItem, sessionId });
       if (text) {
         output.system.push(text);
         log("injected workflow state");
@@ -1202,8 +1238,8 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
       const text = String(output?.output ?? "");
 
       // D5-E: evidence may only be written to this project's own state, never to a
-      // foreign work item's state file.
-      const { state } = evidenceState(root, { sessionWorkItem });
+      // foreign work item's state. HT-11/12 adds the runtime session binding.
+      const { state } = evidenceState(root, { sessionWorkItem, sessionId: input?.sessionID ?? input?.sessionId });
       if (!state) return;
       if (state.workflow !== "tdd") return;
 
@@ -1470,7 +1506,10 @@ const V2_PLUGIN: { id: string; setup: (ctx: any) => Promise<void> } = {
       const sess = await ctx.session.hook("context", async (event: any) => {
         if (off()) return;
         if (!Array.isArray(event?.system)) return;
-        const { text, diagnostic } = stateForInjection(root, { sessionWorkItem });
+        const { text, diagnostic } = stateForInjection(root, {
+          sessionWorkItem,
+          sessionId: event?.sessionID ?? event?.sessionId,
+        });
         if (text) event.system.push({ type: "text", text });
         else if (diagnostic) {
           event.system.push({ type: "text", text: diagnostic });
