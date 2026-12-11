@@ -30,6 +30,11 @@ const {
 } = require('../../scripts/lib/install/claude-settings');
 const { readHooksConfig } = require('../../scripts/lib/hooks-config');
 const { getDisabledOpenCodePluginContent } = require('../../scripts/lib/install/hook-consent');
+const { prepareUserOwnedFileGuard } = require('../../scripts/lib/install/ownership-guard');
+const {
+  describeManagedBlockRecord,
+  renderManagedBlock,
+} = require('../../scripts/lib/install/agents-block');
 
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const CURRENT_PACKAGE_VERSION = JSON.parse(
@@ -4182,6 +4187,146 @@ function runTests() {
     } finally {
       cleanup(homeDir);
       cleanup(projectRoot);
+    }
+  })) passed++; else failed++;
+
+  // --- Managed OpenCode AGENTS.md discovery block -------------------------
+  const agentsBlockPlan = (homeDir, targetRoot) => createInstallPlanFromRequest(
+    { mode: 'manifest', target: 'opencode', moduleIds: ['platform-configs'] },
+    {
+      sourceRoot: REPO_ROOT,
+      homeDir,
+      projectRoot: homeDir,
+      env: { OPENCODE_CONFIG_DIR: targetRoot },
+      exemptValidationCodes: ['opencode-plugin-not-built'],
+    }
+  );
+
+  if (test('managed discovery block: an identity-less record is unverified, repair refuses and keeps it', () => {
+    const homeDir = createTempDir('install-lifecycle-agents-block-');
+    try {
+      const targetRoot = path.join(homeDir, '.config', 'opencode');
+      fs.mkdirSync(targetRoot, { recursive: true });
+      const agentsPath = path.join(targetRoot, 'AGENTS.md');
+      fs.writeFileSync(agentsPath, 'owner instructions\n');
+      applyInstallPlan(agentsBlockPlan(homeDir, targetRoot));
+      const installStatePath = path.join(targetRoot, 'ecc-install-state.json');
+      const state = JSON.parse(fs.readFileSync(installStatePath, 'utf8'));
+      const index = state.operations.findIndex(operation => operation.destinationPath === agentsPath);
+      assert.ok(index >= 0, 'the block is recorded');
+      delete state.operations[index].managedBlock;
+      fs.writeFileSync(installStatePath, `${JSON.stringify(state, null, 2)}\n`);
+
+      const options = {
+        repoRoot: REPO_ROOT, homeDir, projectRoot: homeDir, targets: ['opencode'],
+        env: { OPENCODE_CONFIG_DIR: targetRoot },
+      };
+      const doctor = buildDoctorReport(options);
+      const doctorResult = doctor.results.find(entry => entry.adapter.target === 'opencode');
+      assert.ok(doctorResult.issues.some(issue => issue.code === 'unverified-managed-operations'),
+        'doctor reports the block as unverified, never as adopted drift');
+
+      const repair = repairInstalledStates(options);
+      const repairResult = repair.results.find(entry => entry.adapter.target === 'opencode');
+      assert.strictEqual(repairResult.status, 'error');
+      assert.deepStrictEqual(repairResult.plannedRepairs, []);
+      assert.strictEqual(repairResult.stateRefreshed, false);
+      const after = JSON.parse(fs.readFileSync(installStatePath, 'utf8'));
+      assert.ok(after.operations.some(operation => operation.destinationPath === agentsPath),
+        'the ledger entry is retained');
+      assert.strictEqual(fs.readFileSync(agentsPath, 'utf8').endsWith('owner instructions\n'), true);
+    } finally {
+      cleanup(homeDir);
+    }
+  })) passed++; else failed++;
+
+  if (test('managed discovery block: uninstall retains a symlinked AGENTS.md as partial, not error', () => {
+    const homeDir = createTempDir('install-lifecycle-agents-block-link-');
+    try {
+      const targetRoot = path.join(homeDir, '.config', 'opencode');
+      fs.mkdirSync(targetRoot, { recursive: true });
+      const agentsPath = path.join(targetRoot, 'AGENTS.md');
+      fs.writeFileSync(agentsPath, 'owner instructions\n');
+      applyInstallPlan(agentsBlockPlan(homeDir, targetRoot));
+      const victimPath = path.join(targetRoot, 'victim.md');
+      fs.writeFileSync(victimPath, 'victim\n');
+      fs.rmSync(agentsPath);
+      fs.symlinkSync(victimPath, agentsPath, 'file');
+
+      const uninstall = uninstallInstalledStates({
+        repoRoot: REPO_ROOT, homeDir, projectRoot: homeDir, targets: ['opencode'],
+        env: { OPENCODE_CONFIG_DIR: targetRoot },
+      });
+      const result = uninstall.results.find(entry => entry.adapter.target === 'opencode');
+      assert.strictEqual(result.status, 'partial');
+      assert.strictEqual(result.error, null);
+      assert.ok(result.retainedPaths.includes(agentsPath));
+      assert.strictEqual(fs.readlinkSync(agentsPath), victimPath);
+      assert.strictEqual(fs.readFileSync(victimPath, 'utf8'), 'victim\n');
+    } finally {
+      cleanup(homeDir);
+    }
+  })) passed++; else failed++;
+
+  if (test('managed discovery block: a shared record survives a selective reinstall', () => {
+    const root = createTempDir('install-lifecycle-agents-block-selective-');
+    try {
+      const agentsPath = path.join(root, 'AGENTS.md');
+      const block = renderManagedBlock('## ECC\n\nbody\n');
+      const installed = `${block}\nowner\n`;
+      fs.writeFileSync(agentsPath, installed);
+      const installStatePath = path.join(root, 'ecc-install-state.json');
+      const recorded = {
+        kind: 'copy-file',
+        moduleId: 'platform-configs',
+        sourceRelativePath: 'manifests/install-assets/opencode-agents-discovery-block.md',
+        sourcePath: path.join(REPO_ROOT, 'manifests', 'install-assets', 'opencode-agents-discovery-block.md'),
+        destinationPath: agentsPath,
+        strategy: 'preserve-relative-path',
+        ownership: 'shared',
+        scaffoldOnly: false,
+        contentTransform: 'opencode-home-agents-block-merge',
+        contentSha256: crypto.createHash('sha256').update(installed).digest('hex'),
+        managedBlock: describeManagedBlockRecord(installed),
+      };
+      writeState(installStatePath, {
+        adapter: { id: 'opencode-home', target: 'opencode', kind: 'home' },
+        targetRoot: root,
+        installStatePath,
+        request: {
+          profile: null, modules: [], includeComponents: [], excludeComponents: [],
+          legacyLanguages: [], legacyMode: false,
+        },
+        resolution: { selectedModules: [], skippedModules: [] },
+        operations: [recorded],
+        source: {
+          repoVersion: CURRENT_PACKAGE_VERSION, repoCommit: 'abc123',
+          manifestVersion: CURRENT_MANIFEST_VERSION,
+        },
+      });
+      // A selective reinstall plans no block operation this run.
+      const migration = {
+        appliedOperations: [],
+        finalState: { operations: [{ ...recorded }] },
+        bridgeState: { operations: [{ ...recorded }] },
+        requiresBridgeState: false,
+        warnings: [],
+      };
+      const plan = {
+        targetRoot: root,
+        installStatePath,
+        adapter: { id: 'opencode-home', target: 'opencode', kind: 'home' },
+      };
+      const result = prepareUserOwnedFileGuard(plan, migration);
+      const final = result.finalState.operations.find(operation => (
+        operation.destinationPath === agentsPath
+      ));
+      assert.ok(final, 'the shared record survives');
+      assert.strictEqual(final.ownership, 'shared');
+      assert.deepStrictEqual(final.managedBlock, recorded.managedBlock);
+      assert.strictEqual(result.skippedOperations, undefined);
+    } finally {
+      cleanup(root);
     }
   })) passed++; else failed++;
 

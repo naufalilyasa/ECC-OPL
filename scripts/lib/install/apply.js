@@ -61,8 +61,21 @@ const {
   withoutStaleOperations,
 } = require('./stale-operations-reconciliation');
 const { buildInstallIndex, rewriteRelativeLinks } = require('./link-rewrite');
+const {
+  removeContainedPath,
+} = require('./contained-fs');
 const { transformInstallContent } = require('./content-transform');
 const { assertScriptBoundary, isScriptBoundary } = require('./opencode-script-boundary');
+const { writeFileAtomic } = require('../atomic-write');
+const {
+  assertAgentsBlockSnapshotUnchanged,
+  describeManagedBlockRecord,
+  hasManagedBlockRecord,
+  inspectManagedBlock,
+  isManagedBlockOperation,
+  mergeManagedBlock,
+  readAgentsBlockSnapshot,
+} = require('./agents-block');
 
 function isMarkdownPath(filePath) {
   return /\.(md|mdx|markdown)$/i.test(String(filePath || ''));
@@ -172,15 +185,31 @@ function stateWithContentDigests(state, plan) {
       if (!currentDestinations.has(destinationKey)) {
         return { ...operation };
       }
+      // An active conflict already carries the previous record and its marker;
+      // `plan` here has no migration, so nothing may be re-derived from the
+      // edited file.
+      if (isManagedBlockOperation(operation) && operation.managedBlockConflict) {
+        return { ...operation };
+      }
       const installedContent = readInstalledFileNoFollow(plan, operation);
       if (installedContent === null) {
+        // Never delete an existing block identity because the file is gone.
         return { ...operation };
+      }
+      const contentSha256 = crypto.createHash('sha256')
+        .update(installedContent)
+        .digest('hex');
+      if (isManagedBlockOperation(operation)) {
+        const managedBlock = describeManagedBlockRecord(installedContent) ?? operation.managedBlock;
+        return {
+          ...operation,
+          contentSha256,
+          ...(managedBlock ? { managedBlock } : {}),
+        };
       }
       return {
         ...operation,
-        contentSha256: crypto.createHash('sha256')
-          .update(installedContent)
-          .digest('hex'),
+        contentSha256,
       };
     }),
   };
@@ -324,6 +353,126 @@ function readPreviousInstallState(plan) {
     return null;
   }
   return readInstallState(plan.installStatePath);
+}
+
+function getRecordedBlockOperation(operation, recordedState) {
+  const destination = comparablePath(operation.destinationPath);
+  return ((recordedState && recordedState.operations) || [])
+    .find(candidate => candidate && candidate.destinationPath
+      && comparablePath(candidate.destinationPath) === destination) || null;
+}
+
+/**
+ * Capture the exact bytes and identity of every applied block destination once,
+ * before any write. The same snapshot is the publication guard, so an owner edit
+ * between preflight and publication is rejected instead of silently accepted.
+ * `recordedState` is the post-guard ledger view (migration.finalState): the raw
+ * plan's preview does not carry the block identity the guard restored.
+ */
+function assertAgentsBlockMergeReady(plan, recordedState = plan.statePreview) {
+  const snapshots = new Map();
+  for (const operation of (plan.operations || []).filter(isManagedBlockOperation)) {
+    assertSafeInstallOperation(plan, operation);
+    assertSafeClaudeSkillOperation(plan, operation);
+    const snapshot = readAgentsBlockSnapshot(operation.destinationPath);
+    const recordedOperation = getRecordedBlockOperation(operation, recordedState);
+    const inspection = inspectManagedBlock({
+      currentContent: snapshot.exists ? snapshot.raw.toString('utf8') : '',
+      templateBody: fs.readFileSync(operation.sourcePath, 'utf8'),
+      recordedOperation: hasManagedBlockRecord(recordedOperation) ? recordedOperation : null,
+      ownership: operation.ownership,
+      destinationExists: snapshot.exists,
+    });
+    if (inspection.action !== 'merge') {
+      throw new Error(inspection.message
+        || `Refusing to write managed discovery block ${operation.destinationPath}: ${inspection.code}.`);
+    }
+    snapshots.set(comparablePath(operation.destinationPath), {
+      snapshot,
+      recordedBlock: recordedOperation && recordedOperation.managedBlock || null,
+    });
+  }
+  return snapshots;
+}
+
+/**
+ * Atomic publication of the discovery block. The staged temp file is fsynced
+ * and renamed, so a failed write keeps the old bytes; the parent identity and
+ * the preflight snapshot are rechecked immediately before every rename.
+ */
+function writeAgentsBlockAtomic(destinationPath, content, snapshot, options = {}) {
+  const action = options.action || 'write managed discovery block';
+  const validateDestination = options.validateDestination;
+  const resolvedPath = path.resolve(destinationPath);
+  const parentDir = path.dirname(resolvedPath);
+  const initialParent = fs.lstatSync(parentDir, { bigint: true });
+  if (!initialParent.isDirectory() || initialParent.isSymbolicLink()) {
+    throw new Error(`Refusing to ${action}: destination parent is not a trusted directory.`);
+  }
+  const validateParent = () => {
+    const currentParent = fs.lstatSync(parentDir, { bigint: true });
+    if (!currentParent.isDirectory() || currentParent.isSymbolicLink()
+      || currentParent.dev !== initialParent.dev || currentParent.ino !== initialParent.ino) {
+      throw new Error(`Refusing to ${action}: destination parent changed during the write.`);
+    }
+  };
+  if (typeof validateDestination === 'function') {
+    validateDestination(resolvedPath);
+  }
+  return writeFileAtomic(resolvedPath, content, {
+    mode: options.mode !== undefined ? options.mode : (snapshot.exists ? snapshot.mode : 0o644),
+    validateParent,
+    beforeRename() {
+      if (typeof validateDestination === 'function') {
+        validateDestination(resolvedPath);
+      }
+      assertAgentsBlockSnapshotUnchanged(resolvedPath, snapshot);
+    },
+  });
+}
+
+function assertAgentsBlockUnchanged(plan, operation, snapshot) {
+  assertSafeInstallOperation(plan, { destinationPath: operation.destinationPath });
+  assertAgentsBlockSnapshotUnchanged(operation.destinationPath, snapshot);
+}
+
+function digestBuffer(buffer) {
+  return buffer === null ? null : crypto.createHash('sha256').update(buffer).digest('hex');
+}
+
+/**
+ * Restore the bytes this run published, or report that a concurrent edit made
+ * that unsafe. Never overwrites an edit to make rollback look successful.
+ */
+function rollbackAgentsBlockWrite(plan, entry) {
+  const current = readAgentsBlockSnapshot(entry.destinationPath);
+  if (entry.prior.exists) {
+    if (current.exists && current.raw.equals(entry.prior.raw)) {
+      return;
+    }
+  } else if (!current.exists) {
+    return;
+  }
+  if (!entry.published.exists || !current.exists || !current.raw.equals(entry.published.raw)) {
+    throw new Error('concurrent owner edit detected; the file was left untouched');
+  }
+  assertSafeInstallOperation(plan, { destinationPath: entry.destinationPath });
+  if (entry.prior.exists) {
+    writeAgentsBlockAtomic(entry.destinationPath, entry.prior.raw, entry.published, {
+      action: 'roll back managed discovery block',
+      // The guard stays against the published snapshot, but the restored bytes
+      // keep their own prior mode rather than whatever the write published.
+      mode: entry.prior.mode,
+      validateDestination: destinationPath => {
+        assertSafeInstallOperation(plan, { destinationPath });
+        return destinationPath;
+      },
+    });
+  } else {
+    removeContainedPath(entry.destinationPath, plan.targetRoot, 'roll back managed discovery block', {
+      force: true,
+    });
+  }
 }
 
 function assertOpenCodeScriptBoundary(plan, writtenDestinations = new Set()) {
@@ -783,6 +932,7 @@ function previewInstallPlan(rawPlan) {
     ...plan,
     operations: migration.appliedOperations,
   };
+  assertAgentsBlockMergeReady(appliedPlan, migration.finalState);
   preflightClaudeSettingsOperations(appliedPlan);
   const hookConsentWarnings = planMaterializesHookRuntime(plan) && plan.hookConsent !== 'enabled'
     ? ['Applying this plan requires an explicit hook decision: --enable-hooks or --no-hooks.']
@@ -863,6 +1013,7 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
     ...plan,
     operations: migration.appliedOperations,
   };
+  const agentsBlockSnapshots = assertAgentsBlockMergeReady(appliedPlan, migration.finalState);
   const preparedClaudeSettings = preflightClaudeSettingsOperations(appliedPlan);
   const linkIndex = buildLinkIndexForPlan(appliedPlan);
   const hasLegacyMigration = migration.legacyOperationsToRemove.length > 0;
@@ -871,6 +1022,7 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
   )).length;
   let completedHookRemovalCount = 0;
   const writtenDestinations = new Set();
+  const blockRollbacks = [];
     if (migration.requiresBridgeState) {
       // Own every operation that may be written during a flat-skill migration
       // before the first copy. A later failure is retryable and uninstall can
@@ -970,7 +1122,38 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
         linkIndex
         && operation.sourceRelativePath
         && isMarkdownPath(operation.destinationPath)
+        && !isManagedBlockOperation(operation)
       );
+      if (operation.kind === 'copy-file' && isManagedBlockOperation(operation)) {
+        const entry = agentsBlockSnapshots.get(comparablePath(operation.destinationPath));
+        if (!entry) {
+          throw new Error(`Missing discovery block snapshot for ${operation.destinationPath}`);
+        }
+        const template = fs.readFileSync(operation.sourcePath, 'utf8');
+        const currentContent = entry.snapshot.exists
+          ? entry.snapshot.raw.toString('utf8')
+          : '';
+        const merged = mergeManagedBlock(currentContent, template);
+        if (merged.content !== currentContent) {
+          writeAgentsBlockAtomic(operation.destinationPath, merged.content, entry.snapshot, {
+            action: 'install managed discovery block',
+            validateDestination: destinationPath => {
+              assertSafeInstallOperation(appliedPlan, { destinationPath });
+              assertSafeClaudeSkillOperation(appliedPlan, { destinationPath });
+              return destinationPath;
+            },
+          });
+          const published = readAgentsBlockSnapshot(operation.destinationPath);
+          blockRollbacks.push({
+            destinationPath: operation.destinationPath,
+            prior: entry.snapshot,
+            published,
+            writtenSha256: digestBuffer(Buffer.from(merged.content, 'utf8')),
+          });
+          writtenDestinations.add(operation.destinationPath);
+        }
+        continue;
+      }
       if (operation.kind === 'copy-file' && (operation.contentTransform || needsLinkRewrite)) {
         const transformed = transformInstallContent(
           operation,
@@ -1035,6 +1218,21 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
           error.rollbackError = rollbackError;
           error.message += ` Retirement rollback incomplete: ${rollbackError.message}`;
         }
+      }
+      const rollbackWarnings = [];
+      for (const entry of [...blockRollbacks].reverse()) {
+        try {
+          rollbackAgentsBlockWrite(appliedPlan, entry);
+          writtenDestinations.delete(entry.destinationPath);
+        } catch (rollbackError) {
+          rollbackWarnings.push(
+            `rollback-unrecovered: ${entry.destinationPath}: ${rollbackError.message}`
+          );
+        }
+      }
+      if (rollbackWarnings.length > 0) {
+        error.rollbackWarnings = rollbackWarnings;
+        error.message += ` ${rollbackWarnings.join(' ')}`;
       }
       if (migration.requiresBridgeState) {
         try {
@@ -1159,6 +1357,8 @@ function applyInstallPlanLocked(rawPlan, dependencies = {}, settingsLockHeld = f
 
 module.exports = {
   applyInstallPlan,
+  assertAgentsBlockMergeReady,
+  assertAgentsBlockUnchanged,
   assertOpenCodeScriptBoundary,
   assertOpenCodeActivationUnchanged,
   assertOpenCodeLeaseCoverage,
@@ -1169,4 +1369,5 @@ module.exports = {
   assertSafeInstallOperation,
   prepareHookConsentMigration,
   previewInstallPlan,
+  writeAgentsBlockAtomic,
 };

@@ -129,6 +129,7 @@ test('a matching managed config is merged and its retired entries reported', () 
     sourcePath: templatePath,
     destinationPath: configPath,
     ownership: 'managed',
+    contentTransform: 'opencode-home-config-merge',
     allowUnrecordedMerge: true,
   };
   const { plan, installStatePath, migration } = guardPlan(root, operation);
@@ -163,6 +164,73 @@ test('an unrecorded non-merge destination is still skipped and never adopted', (
   const result = prepareUserOwnedFileGuard(plan, migration, null);
   assert.strictEqual(result.skippedOperations.length, 1);
   assert.match(result.warnings.join('\n'), /Skipped user-owned file/);
+});
+
+function planHomeOperations(root, modulePaths) {
+  return planInstallTargetScaffold({
+    target: 'opencode',
+    repoRoot,
+    homeDir: root,
+    env: { OPENCODE_CONFIG_DIR: root },
+    modules: [{ id: 'platform-configs', paths: modulePaths }],
+    exemptValidationCodes: ['opencode-plugin-not-built'],
+  }).operations;
+}
+
+function blockOperations(root, modulePaths) {
+  return planHomeOperations(root, modulePaths)
+    .filter(operation => operation.destinationPath === path.join(root, 'AGENTS.md'));
+}
+
+test('the OpenCode home plans exactly one AGENTS.md discovery block', () => {
+  const root = path.join(tmpRoot, 'agents-block');
+  fs.mkdirSync(root, { recursive: true });
+  const operations = blockOperations(root, ['.opencode']);
+  assert.strictEqual(operations.length, 1);
+  assert.ok(['copy-path', 'copy-file'].includes(operations[0].kind), 'scaffold file operation');
+  assert.strictEqual(operations[0].contentTransform, 'opencode-home-agents-block-merge');
+  assert.strictEqual(operations[0].ownership, 'managed');
+  assert.strictEqual(operations[0].allowUnrecordedMerge, undefined);
+});
+
+test('the block is planned without a scripts source and stays before the boundary', () => {
+  const root = path.join(tmpRoot, 'agents-block-no-scripts');
+  fs.mkdirSync(root, { recursive: true });
+  assert.strictEqual(blockOperations(root, ['.opencode']).length, 1);
+  const withScripts = planHomeOperations(root, ['.opencode', 'scripts/lib/install/apply.js']);
+  const blockIndex = withScripts.findIndex(operation => (
+    operation.destinationPath === path.join(root, 'AGENTS.md')
+  ));
+  const boundaryIndex = withScripts.findIndex(operation => (
+    operation.destinationPath === path.join(root, 'scripts', 'package.json')
+  ));
+  assert.ok(blockIndex >= 0, 'block is planned alongside scripts');
+  assert.ok(boundaryIndex > blockIndex, 'the CommonJS boundary stays last');
+});
+
+test('a pre-existing AGENTS.md plans the block as shared', () => {
+  const root = path.join(tmpRoot, 'agents-block-shared');
+  fs.mkdirSync(root, { recursive: true });
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), 'owner instructions\n');
+  assert.strictEqual(blockOperations(root, ['.opencode'])[0].ownership, 'shared');
+});
+
+test('a recorded AGENTS.md ownership is kept on reinstall', () => {
+  const root = path.join(tmpRoot, 'agents-block-recorded');
+  fs.mkdirSync(root, { recursive: true });
+  const agentsPath = path.join(root, 'AGENTS.md');
+  fs.writeFileSync(agentsPath, 'owner instructions\n');
+  fs.writeFileSync(path.join(root, 'ecc-install-state.json'), JSON.stringify({
+    target: { id: 'opencode-home', root, installStatePath: path.join(root, 'ecc-install-state.json') },
+    operations: [{ ownership: 'shared', destinationPath: agentsPath }],
+  }));
+  assert.strictEqual(blockOperations(root, ['.opencode'])[0].ownership, 'shared');
+});
+
+test('without .opencode no AGENTS.md block is planned', () => {
+  const root = path.join(tmpRoot, 'agents-block-absent');
+  fs.mkdirSync(root, { recursive: true });
+  assert.strictEqual(blockOperations(root, ['rules']).length, 0);
 });
 
 console.log(`Passed: ${passed}, Failed: ${failed}`);
