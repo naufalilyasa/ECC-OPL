@@ -26,6 +26,11 @@ const IGNORED_DIRECTORY_NAMES = new Set([
   '__pycache__',
   '.pytest_cache',
 ]);
+// Live workflow state is runtime data, not install content. It is recorded so a
+// stale reconciliation keeps it, but it is never planned or overwritten.
+const NEVER_INSTALL_SOURCE_PATHS = new Set([
+  '.opencode/workflows/active.json',
+]);
 const IGNORED_FILE_EXTENSIONS = new Set(['.pyc', '.pyo', '.pyd']);
 
 function getSourceRoot() {
@@ -224,7 +229,9 @@ function materializeScaffoldOperation(sourceRoot, operation) {
 
   const relativeFiles = listFilesRecursive(sourcePath).filter(relativeFile => {
     const sourceRelativePath = path.join(operation.sourceRelativePath, relativeFile);
-    return !isGeneratedRuntimeSourcePath(sourceRelativePath);
+    const normalized = sourceRelativePath.replace(/\\/g, '/');
+    return !isGeneratedRuntimeSourcePath(sourceRelativePath)
+      && !NEVER_INSTALL_SOURCE_PATHS.has(normalized);
   });
   return relativeFiles.map(relativeFile => {
     const sourceRelativePath = path.join(operation.sourceRelativePath, relativeFile);

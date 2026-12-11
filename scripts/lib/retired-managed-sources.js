@@ -37,7 +37,8 @@ const RETIRED = new Set([
 function classifyMissingSource(relative) {
   if (RETIRED.has(relative)) return 'retired-managed-source';
   if (isPackagingOnlySource(relative)) return 'packaging-only-metadata';
-  if (relative === '.opencode/markers/code-review-quick.md') return 'runtime-only-marker';
+  if (relative === '.opencode/markers/code-review-quick.md'
+    || relative === '.opencode/workflows/active.json') return 'runtime-only-marker';
   return 'missing-source-files';
 }
 
