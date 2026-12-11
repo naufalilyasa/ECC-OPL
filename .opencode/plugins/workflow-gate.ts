@@ -1,6 +1,7 @@
 import type { Plugin } from "@opencode-ai/plugin";
 import { createHash } from "node:crypto";
 import {
+  appendFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -146,6 +147,10 @@ export interface WorkflowState {
   // conversationId binds the state to the session that owns it.
   target?: string;
   conversationId?: string;
+  // HT-08: an explicit declaration that the current task is Material. Never
+  // inferred from the diff; shadow-only until the catalog's control evidence
+  // exists and the owner promotes it.
+  material_declared?: boolean;
 }
 
 function log(msg: string): void {
@@ -772,6 +777,43 @@ export interface Denial {
   reason: string;
 }
 
+// HT-08 (class C, shadow only): a declared-Material task with no lifecycle
+// attachment is a would-deny, recorded and never enforced. The declaration is
+// explicit state, never inferred from the diff or the session.
+const MATERIAL_SHADOW_LOG = join(".opencode", "workflows", "material-shadow.jsonl");
+
+function hasLifecycleAttachment(state: WorkflowState): boolean {
+  return Boolean(state.workItemId || state.workItem || state.work_item || state.plan_ref);
+}
+
+function recordMaterialShadow(
+  root: string,
+  sessionId: string,
+  tool: string,
+  target: string,
+): void {
+  try {
+    const file = join(root, MATERIAL_SHADOW_LOG);
+    mkdirSync(dirname(file), { recursive: true });
+    appendFileSync(
+      file,
+      `${JSON.stringify({
+        at: new Date().toISOString(),
+        kind: "material-shadow",
+        would_deny: true,
+        reason: "declared Material without lifecycle attachment",
+        session_id: sessionId || null,
+        tool,
+        target,
+      })}\n`,
+      "utf8",
+    );
+  } catch (error) {
+    // Shadow observation may never change execution.
+    log(`material shadow not recorded: ${String(error)}`);
+  }
+}
+
 export function checkGuards(
   state: WorkflowState,
   root: string,
@@ -881,6 +923,13 @@ export function checkGuards(
       }
     }
     return null;
+  }
+
+  // HT-08 shadow: record only, never deny. Read-only tools never reach this
+  // point (they are not write tools), and lifecycle-admin state paths returned
+  // above, so both always pass untouched.
+  if (WRITE_TOOLS.has(name) && state.material_declared === true && !hasLifecycleAttachment(state)) {
+    recordMaterialShadow(root, sessionId ?? "", name, target);
   }
 
   // A05-B: narrow shell guard (see STATE_MUTATION comment). Runs before the write-tool check
