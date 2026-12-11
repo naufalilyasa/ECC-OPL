@@ -39,15 +39,6 @@ const {
 } = require('./install/claude-settings');
 const { transformInstallContent } = require('./install/content-transform');
 const { buildInstallIndex, rewriteRelativeLinks } = require('./install/link-rewrite');
-const {
-  describeManagedBlockRecord,
-  hasManagedBlockRecord,
-  isManagedBlockOperation,
-  mergeManagedBlock,
-  parseManagedBlock,
-  readAgentsBlockSnapshot,
-  removeManagedBlock,
-} = require('./install/agents-block');
 const { getInstallTargetAdapter, listInstallTargetAdapters } = require('./install-targets/registry');
 const { resolveInvocationEnvironment } = require('./invocation-environment');
 const {
@@ -170,14 +161,7 @@ function formatBuildErrorMessage(error) {
 }
 
 function getManagedOperations(state) {
-  // A pre-existing owner AGENTS.md is deliberately recorded as `shared`; the
-  // discovery block is the only shared record the lifecycle must still inspect,
-  // repair and uninstall. Every other shared file stays invisible here.
-  return Array.isArray(state && state.operations)
-    ? state.operations.filter(operation => (
-      operation.ownership === 'managed' || isManagedBlockOperation(operation)
-    ))
-    : [];
+  return Array.isArray(state && state.operations) ? state.operations.filter(operation => operation.ownership === 'managed') : [];
 }
 
 function createUnsafeRepairSourceError() {
@@ -270,10 +254,7 @@ function buildLinkIndexForOperations(operations, trustedRoot) {
 
 function getExpectedCopyFileContent(operation, content, linkIndex) {
   const transformed = transformInstallContent(operation, content);
-  // Block operations must never pass through markdown link rewriting: the
-  // owner region outside the markers is not ECC's to rewrite.
-  if (!linkIndex || !operation.sourceRelativePath || !isMarkdownPath(operation.destinationPath)
-    || isManagedBlockOperation(operation)) {
+  if (!linkIndex || !operation.sourceRelativePath || !isMarkdownPath(operation.destinationPath)) {
     return transformed;
   }
   return rewriteRelativeLinks(transformed, {
@@ -335,47 +316,6 @@ function repairCopyFile(repoRoot, operation, trustedRoot, options) {
   const sourcePath = resolveOperationSourcePath(repoRoot, operation);
   if (!sourcePath || !fs.existsSync(sourcePath)) {
     throw new Error(`Missing source file for repair: ${sourcePath || operation.sourceRelativePath}`);
-  }
-
-  if (isManagedBlockOperation(operation)) {
-    // Use the snapshot captured at repair preflight; re-capturing here would
-    // accept an owner change that landed between the assertion and publication.
-    const snapshot = options.agentsBlockSnapshot;
-    if (!snapshot) {
-      throw new Error(`Refusing to repair managed discovery block ${operation.destinationPath}: no preflight snapshot was provided.`);
-    }
-    const currentContent = snapshot.exists ? snapshot.raw.toString('utf8') : '';
-    if (snapshot.exists) {
-      // Identity comes only from the ledger; an existing block is never adopted.
-      if (!hasManagedBlockRecord(operation)) {
-        throw new Error(`Refusing to repair managed discovery block ${operation.destinationPath}: no managed block identity is recorded.`);
-      }
-      const parsed = parseManagedBlock(currentContent);
-      if (parsed.status !== 'valid') {
-        throw new Error(`Refusing to repair managed discovery block ${operation.destinationPath}: markers are ${parsed.status}.`);
-      }
-      if (parsed.blockSha256 !== operation.managedBlock.blockSha256) {
-        throw new Error(`Refusing to repair managed discovery block ${operation.destinationPath}: the block differs from the recorded identity.`);
-      }
-    }
-    // A genuinely missing file is recreated from the template (mode 0644), the
-    // same result a fresh install produces; otherwise only the block region
-    // changes.
-    const merged = mergeManagedBlock(currentContent, readFileNoFollow(sourcePath, 'utf8'));
-    if (merged.content !== currentContent) {
-      require('./install/apply').writeAgentsBlockAtomic(
-        operation.destinationPath,
-        merged.content,
-        snapshot,
-        {
-          action: 'repair managed discovery block',
-          validateDestination: destinationPath => (
-            getManagedDestination(destinationPath, trustedRoot, 'repair').managedPath
-          ),
-        }
-      );
-    }
-    return operation.destinationPath;
   }
 
   if (operation.contentTransform || isMarkdownPath(operation.destinationPath)) {
@@ -474,9 +414,8 @@ function executeRepairOperation(repoRoot, operation, trustedRoot, options = {}) 
     target = null,
     settingsLockHeld = false,
     writeOptions = {},
-    agentsBlockSnapshot = null,
   } = options;
-  const resolved = { linkIndex, target, settingsLockHeld, writeOptions, agentsBlockSnapshot };
+  const resolved = { linkIndex, target, settingsLockHeld, writeOptions };
 
   switch (operation.kind) {
     case 'copy-file':
@@ -568,93 +507,7 @@ function retainDriftedCopy(operation, trustedRoot) {
   return null;
 }
 
-// Read-only classification of a recorded discovery block for uninstall. A
-// block can be removed only when ECC can prove it owns exactly the bytes on
-// disk; everything else is retained for review.
-function inspectAgentsBlockUninstall(operation, trustedRoot) {
-  let existingDestination;
-  try {
-    existingDestination = getContainedExistingPath(
-      operation.destinationPath,
-      trustedRoot,
-      'uninstall',
-      { allowFinalSymlink: true }
-    );
-  } catch (_error) {
-    return { removable: false, present: true, reason: 'the path could not be read safely' };
-  }
-  if (!existingDestination) {
-    return { removable: false, present: false, reason: 'the file is absent' };
-  }
-  if (fs.lstatSync(existingDestination).isSymbolicLink()) {
-    return { removable: false, present: true, reason: 'the destination is a symlink' };
-  }
-  if (!hasManagedBlockRecord(operation)) {
-    return { removable: false, present: true, reason: 'no managed block identity is recorded' };
-  }
-  let snapshot;
-  try {
-    snapshot = readAgentsBlockSnapshot(operation.destinationPath);
-  } catch (_error) {
-    return { removable: false, present: true, reason: 'the file could not be read without following a link' };
-  }
-  if (!snapshot.exists) {
-    return { removable: false, present: false, reason: 'the file is absent' };
-  }
-  const parsed = parseManagedBlock(snapshot.raw.toString('utf8'));
-  if (parsed.status !== 'valid') {
-    return { removable: false, present: true, reason: `markers are ${parsed.status}` };
-  }
-  if (parsed.blockSha256 !== operation.managedBlock.blockSha256) {
-    return { removable: false, present: true, reason: 'the block differs from the recorded identity' };
-  }
-  return { removable: true, present: true, reason: null, snapshot };
-}
-
-// Removes only the recorded block region. The owner bytes outside it are
-// restored atomically with the original mode and a snapshot guard; a
-// concurrent change is retained (`partial`), never a generic error.
-function uninstallAgentsBlock(operation, trustedRoot) {
-  const inspection = inspectAgentsBlockUninstall(operation, trustedRoot);
-  if (!inspection.present) return uninstallNoop();
-  if (!inspection.removable) return uninstallRetained(operation);
-  const snapshot = inspection.snapshot;
-  const currentContent = snapshot.raw.toString('utf8');
-  const removal = removeManagedBlock(currentContent, operation.managedBlock);
-  if (removal.status !== 'removed') return uninstallRetained(operation);
-  if (operation.ownership === 'managed' && removal.content === '') {
-    const removedPath = removeContainedPath(
-      operation.destinationPath,
-      trustedRoot,
-      'uninstall',
-      { force: true }
-    );
-    return removedPath
-      ? { removedPaths: [operation.destinationPath], cleanupTargets: [removedPath] }
-      : uninstallNoop();
-  }
-  try {
-    require('./install/apply').writeAgentsBlockAtomic(
-      operation.destinationPath,
-      removal.content,
-      snapshot,
-      {
-        action: 'uninstall managed discovery block',
-        validateDestination: destinationPath => (
-          getManagedDestination(destinationPath, trustedRoot, 'uninstall').managedPath
-        ),
-      }
-    );
-  } catch (_error) {
-    return uninstallRetained(operation);
-  }
-  return uninstallNoop();
-}
-
 function uninstallCopyFile(operation, trustedRoot, options) {
-  if (isManagedBlockOperation(operation)) {
-    return uninstallAgentsBlock(operation, trustedRoot);
-  }
   if (options.preserveDriftedCopies) {
     const retained = retainDriftedCopy(operation, trustedRoot);
     if (retained) return retained;
@@ -771,17 +624,6 @@ function inspectionResult(status, operation, destinationPath, extra = {}) {
 // Compare installed bytes with what the recorded copy operation should have
 // written. Throws when either side cannot be read.
 function copyFileContentMatches(operation, inspectedPath, copySourcePath, linkIndex) {
-  // The discovery block is compared by its own region: an owner edit outside the
-  // markers is not drift, and a full-file digest would make doctor report
-  // perpetual drift after the very edits the block contract allows.
-  if (isManagedBlockOperation(operation)) {
-    if (!hasManagedBlockRecord(operation)) {
-      throw new Error(`Missing managed discovery block identity for ${operation.destinationPath}`);
-    }
-    const parsed = parseManagedBlock(readFileNoFollow(inspectedPath, 'utf8'));
-    return parsed.status === 'valid'
-      && parsed.blockSha256 === operation.managedBlock.blockSha256;
-  }
   // A deactivation transform changes the desired bytes. A historical
   // active-file digest proves ownership, not completion of that transition.
   const deactivatesOpenCode = operation.contentTransform === 'opencode-disable-ecc-hooks'
@@ -1012,31 +854,6 @@ function getUnsafeOperationResult(record, operationHealth) {
     plannedRepairs: [],
     stateRefreshed: false,
     error
-  };
-}
-
-function getBlockRepairRefusal(operations) {
-  for (const operation of operations || []) {
-    if (!isManagedBlockOperation(operation)) continue;
-    if (operation.managedBlockConflict) {
-      return `Refusing to repair managed discovery block ${operation.destinationPath}: an unresolved conflict is recorded. Restore the block or remove it manually, then rerun.`;
-    }
-    if (!hasManagedBlockRecord(operation) && fs.existsSync(operation.destinationPath)) {
-      return `Refusing to repair managed discovery block ${operation.destinationPath}: no managed block identity is recorded.`;
-    }
-  }
-  return null;
-}
-
-function getBlockRefusalResult(record, error) {
-  return {
-    adapter: record.adapter,
-    status: 'error',
-    installStatePath: record.installStatePath,
-    repairedPaths: [],
-    plannedRepairs: [],
-    stateRefreshed: false,
-    error,
   };
 }
 
@@ -1574,50 +1391,13 @@ function writeRefreshedInstallState(record, statePreview, writtenPaths = []) {
       if (!operation.destinationPath) {
         return { ...operation };
       }
-      const wasWritten = writtenPaths.some(
-        writtenPath => path.relative(writtenPath, operation.destinationPath) === ''
-      );
-      // A discovery block keeps its ledger identity across a refresh: when it
-      // was not written, the previous digest and block record stay, and a
-      // conflict marker is kept only because the current operation still has
-      // one (it is never re-attached from the previous record).
-      if (isManagedBlockOperation(operation)) {
-        const previousOperation = (record.state.operations || []).find(previous => (
-          previous.destinationPath
-          && path.relative(previous.destinationPath, operation.destinationPath) === ''
-        ));
-        if (!wasWritten) {
-          const next = { ...operation };
-          delete next.contentSha256;
-          if (previousOperation && previousOperation.contentSha256) {
-            next.contentSha256 = previousOperation.contentSha256;
-          }
-          if (previousOperation && previousOperation.managedBlock) {
-            next.managedBlock = previousOperation.managedBlock;
-          }
-          if (!operation.managedBlockConflict) {
-            delete next.managedBlockConflict;
-          }
-          return next;
-        }
-        const installedContent = readFileNoFollow(operation.destinationPath);
-        const managedBlock = describeManagedBlockRecord(installedContent);
-        const next = {
-          ...operation,
-          contentSha256: crypto.createHash('sha256').update(installedContent).digest('hex'),
-        };
-        delete next.managedBlockConflict;
-        if (managedBlock) next.managedBlock = managedBlock;
-        else delete next.managedBlock;
-        return next;
-      }
       // Refreshing a ledger is not a file write. Keep the last installed digest
       // for untouched shared configs and OpenCode activations so a concurrent
       // user edit is never claimed, even by a partial repair checkpoint.
       if ((isCodexUserConfig(record, operation)
         || (record.adapter.target === 'opencode'
           && require('./install/apply').getOpenCodeActivationKind(record, operation)))
-        && !wasWritten) {
+        && !writtenPaths.some(writtenPath => path.relative(writtenPath, operation.destinationPath) === '')) {
         const previousOperation = (record.state.operations || []).find(previous => (
           previous.destinationPath
           && path.relative(previous.destinationPath, operation.destinationPath) === ''
@@ -1830,9 +1610,6 @@ function planOpencodeBuildRepair(repair, build) {
   const unsafeOperationResult = getUnsafeOperationResult(record, operationHealth);
   if (unsafeOperationResult) return unsafeOperationResult;
 
-  const blockRefusal = getBlockRepairRefusal(desiredPlan.operations);
-  if (blockRefusal) return getBlockRefusalResult(record, blockRefusal);
-
   const repairOperations = [
     ...operationHealth.missing.map(entry => ({ ...entry.operation })),
     ...operationHealth.drifted.map(entry => ({ ...entry.operation })),
@@ -1875,7 +1652,7 @@ function collectRepairOperations(operationHealth, desiredPlan) {
 
 function executeGuardedRepairOperation(repair, plan, operation, repairedPaths) {
   const { record, context, settingsLockHeld } = repair;
-  const { desiredPlan, migration, activationSnapshot, agentsBlockSnapshots, repairLinkIndex } = plan;
+  const { desiredPlan, migration, activationSnapshot, repairLinkIndex } = plan;
   const apply = require('./install/apply');
   if (operation.sourceRelativePath === 'manifests/install-assets/commonjs-scripts-package.json') {
     apply.assertOpenCodeScriptBoundary(desiredPlan, new Set(repairedPaths));
@@ -1883,22 +1660,12 @@ function executeGuardedRepairOperation(repair, plan, operation, repairedPaths) {
   if (desiredPlan.target === 'opencode') {
     apply.assertOpenCodeActivationUnchanged(desiredPlan, operation, activationSnapshot);
   }
-  if (isManagedBlockOperation(operation)) {
-    const snapshot = agentsBlockSnapshots.get(path.resolve(operation.destinationPath));
-    if (!snapshot) {
-      throw new Error(`Missing discovery block snapshot for ${operation.destinationPath}`);
-    }
-    apply.assertAgentsBlockUnchanged(desiredPlan, operation, snapshot);
-  }
   assertNoNewUserOwnedFile(migration, operation, desiredPlan);
   const repairedPath = executeRepairOperation(context.repoRoot, operation, record.targetRoot, {
     linkIndex: repairLinkIndex,
     target: record.adapter.target,
     settingsLockHeld,
     writeOptions: apply.getOpenCodeActivationWriteOptions(operation, activationSnapshot),
-    agentsBlockSnapshot: isManagedBlockOperation(operation)
-      ? agentsBlockSnapshots.get(path.resolve(operation.destinationPath))
-      : null,
   });
   if (repairedPath) {
     repairedPaths.push(repairedPath);
@@ -1989,13 +1756,6 @@ function repairManagedRecord(repair, build) {
   const unsafeOperationResult = getUnsafeOperationResult(record, operationHealth);
   if (unsafeOperationResult) return unsafeOperationResult;
 
-  // Refuse a block conflict or an identity-less block before anything is
-  // collected, planned or refreshed: an unverified block must not become
-  // status ok plus a ledger write, and an edited block must not appear in
-  // plannedRepairs in dry-run.
-  const blockRefusal = getBlockRepairRefusal(desiredPlan.operations);
-  if (blockRefusal) return getBlockRefusalResult(record, blockRefusal);
-
   if (operationHealth.missingSource.length > 0) {
     return {
       adapter: record.adapter,
@@ -2036,12 +1796,6 @@ function repairManagedRecord(repair, build) {
     desiredPlan,
     migration,
     activationSnapshot,
-    agentsBlockSnapshots: new Map(
-      desiredPlan.operations.filter(isManagedBlockOperation).map(operation => [
-        path.resolve(operation.destinationPath),
-        readAgentsBlockSnapshot(operation.destinationPath),
-      ])
-    ),
     repairOperations,
     repairLinkIndex,
   });
@@ -2209,24 +1963,12 @@ function uninstallInstalledStates(options = {}) {
     ]));
 
     if (options.dryRun) {
-      const excludedBlockPaths = new Set();
-      const blockWarnings = [];
-      for (const operation of managedOperations.filter(isManagedBlockOperation)) {
-        const inspection = inspectAgentsBlockUninstall(operation, record.targetRoot);
-        if (inspection.removable) {
-          blockWarnings.push(`Managed block in ${operation.destinationPath} will be removed from the file; the file itself is kept while owner content remains.`);
-        } else {
-          excludedBlockPaths.add(operation.destinationPath);
-          blockWarnings.push(`Managed block in ${operation.destinationPath} will be retained: ${inspection.reason}.`);
-        }
-      }
       return {
         adapter: record.adapter,
         status: 'planned',
         installStatePath: record.installStatePath,
         removedPaths: [],
-        plannedRemovals: plannedRemovals.filter(removal => !excludedBlockPaths.has(removal)),
-        warning: blockWarnings.length > 0 ? blockWarnings.join(' ') : null,
+        plannedRemovals,
         error: null
       };
     }

@@ -247,20 +247,6 @@ test('Windows reader does not retry missing files', ({ root }) => {
   assert.strictEqual(helper.waits(), 0);
 });
 
-test('requested mode is exact under a restrictive umask', ({ root, destination }) => {
-  const { writeFileAtomic } = require('../../scripts/lib/atomic-write');
-  const previousUmask = process.umask(0o077);
-  try {
-    writeFileAtomic(destination, 'new', { mode: 0o640 });
-    assert.strictEqual(fs.statSync(destination).mode & 0o777, 0o640);
-    const fresh = path.join(root, 'fresh.json');
-    writeFileAtomic(fresh, 'new', { mode: 0o644 });
-    assert.strictEqual(fs.statSync(fresh).mode & 0o777, 0o644);
-  } finally {
-    process.umask(previousUmask);
-  }
-});
-
 test('Windows reader does not retry unrelated IO or JSON parse failures', ({ destination }) => {
   const expected = sharingError('EIO');
   const denied = loadHelper('win32', fs.renameSync, { read() { throw expected; } });

@@ -67,10 +67,6 @@ function writeFileAtomic(filePath, content, options = {}) {
   try {
     if (options.validateParent) options.validateParent();
     descriptor = fs.openSync(tempPath, 'wx', mode);
-    // `wx` creation is still filtered by the process umask (e.g. 077 would turn
-    // 0640 into 0600). The requested mode is a contract, so set it exactly on
-    // the descriptor before anything is published.
-    fs.fchmodSync(descriptor, mode);
     if (options.validateParent) options.validateParent();
     fs.writeFileSync(descriptor, content, { encoding: options.encoding || 'utf8' });
     fs.fsyncSync(descriptor);

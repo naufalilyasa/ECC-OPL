@@ -3,7 +3,6 @@
 const fs = require('fs');
 const path = require('path');
 
-const { mergeManagedBlockDestination } = require('./agents-block');
 const { stripPluginNamespace } = require('./plugin-namespace');
 const { adaptAntigravityAgent, adaptAntigravityCommandToSkill, adaptAntigravityPromptToAgent, rewriteAntigravityStatePaths } = require('./antigravity-agent');
 const { adaptAntigravityRule } = require('./antigravity-rule');
@@ -61,9 +60,6 @@ function transformInstallContent(operation, content) {
   if (operation.contentTransform === 'opencode-home-config-merge') {
     return mergeOpenCodeHomeConfig(content, operation.destinationPath);
   }
-  if (operation.contentTransform === 'opencode-home-agents-block-merge') {
-    return mergeManagedBlockDestination(operation, content);
-  }
   throw new Error(`Unknown install content transform: ${operation.contentTransform}`);
 }
 
@@ -92,7 +88,7 @@ function mergeOpenCodeHomeConfig(content, destinationPath) {
     existing = fs.readFileSync(destinationPath, 'utf8');
     try {
       installed = JSON.parse(existing);
-    } catch (_error) {
+    } catch (error) {
       // Comments and owner formatting cannot survive a rewrite, so a JSONC
       // destination is left byte-identical instead of being merged. Preflight
       // skips it with a warning; this branch is the defensive backstop.
@@ -240,7 +236,7 @@ function inspectOpenCodeHomeConfigMerge(sourceContent, destinationPath) {
   let installed;
   try {
     installed = JSON.parse(existing);
-  } catch (_error) {
+  } catch (error) {
     parseJsoncConfig(existing, path.basename(destinationPath));
     result.skip = 'jsonc';
     return result;

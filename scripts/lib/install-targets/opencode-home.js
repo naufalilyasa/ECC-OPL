@@ -61,7 +61,7 @@ function recordedHomeConfigOwnership(installStatePath, homeConfigPath) {
   let state;
   try {
     state = JSON.parse(fs.readFileSync(installStatePath, 'utf8'));
-  } catch (_error) {
+  } catch (error) {
     return null;
   }
   const recorded = (state && Array.isArray(state.operations) ? state.operations : [])
@@ -165,32 +165,13 @@ module.exports = createInstallTargetAdapter({
         });
         return [operation, { ...homeConfigOperation, allowUnrecordedMerge: true }];
       }));
-    // The global AGENTS.md block is planned whenever the OpenCode home surface is
-    // selected, independent of whether a scripts operation happens to exist. It
-    // is appended after every module operation so dedupeCopyFileOperations (last
-    // copy-file per destination wins) can never shadow it.
-    const opencodeRootOperation = operations.find(operation => (
-      String(operation.sourceRelativePath).replace(/\\/g, '/') === '.opencode'
-    ));
-    if (!opencodeRootOperation) return operations;
-    const agentsPath = path.join(adapter.resolveRoot(input), 'AGENTS.md');
-    const blockOperation = createManagedOperation({
-      moduleId: opencodeRootOperation.moduleId,
-      sourceRelativePath: 'manifests/install-assets/opencode-agents-discovery-block.md',
-      destinationPath: agentsPath,
-      strategy: 'preserve-relative-path',
-      ownership: recordedHomeConfigOwnership(input.installStatePath, agentsPath)
-        || (fs.existsSync(agentsPath) ? 'shared' : 'managed'),
-      contentTransform: 'opencode-home-agents-block-merge',
-    });
-    const withBlock = [...operations, blockOperation];
-    const scriptOperation = withBlock.find(operation => (
+    const scriptOperation = operations.find(operation => (
       String(operation.sourceRelativePath).replace(/\\/g, '/').startsWith('scripts/')
     ));
-    if (!scriptOperation) return withBlock;
+    if (!scriptOperation) return operations;
     // OpenCode's root is ESM, while ECC runtime scripts remain CommonJS.
     // Record this boundary so install, repair and uninstall share ownership.
-    return [...withBlock, createManagedOperation({
+    return [...operations, createManagedOperation({
       moduleId: scriptOperation.moduleId,
       sourceRelativePath: 'manifests/install-assets/commonjs-scripts-package.json',
       destinationPath: path.join(adapter.resolveRoot(input), 'scripts', 'package.json'),
