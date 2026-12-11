@@ -411,6 +411,12 @@ export function stateForInjection(
   }
 }
 
+// HT-03: the class-A advisory shown when no workflow state exists. It only
+// describes the lifecycle; no guard reads it.
+const NO_STATE_LIFECYCLE_REMINDER =
+  "Lifecycle: no active workflow. Classify the request before acting: Direct tasks proceed directly; " +
+  "Material tasks attach a work item before substantive work, reusing an existing plan instead of creating a duplicate.";
+
 function computeInjection(
   root: string,
   opts: SessionScope = {},
@@ -422,7 +428,9 @@ function computeInjection(
   const liveSession = liveSessionId(opts);
 
   if (!payload) {
-    if (!reason || reason === "missing" || reason === "done") return { text: null, diagnostic: null };
+    if (!reason) return { text: null, diagnostic: null };
+    if (reason === "missing") return { text: NO_STATE_LIFECYCLE_REMINDER, diagnostic: null };
+    if (reason === "done") return { text: null, diagnostic: null };
     const key = reason === "foreign" ? `${file}:${reason}:${bound}:${active}` : `${file}:${reason}`;
     if (reported.has(key)) return { text: null, diagnostic: null };
     rememberReport(key);
@@ -1138,6 +1146,14 @@ export function checkGuards(
   return null;
 }
 
+// HT-03: advisory lifecycle reminder. Class A by construction: this text is only
+// ever rendered into context; no guard reads it.
+const TDD_LIFECYCLE_REMINDER: Record<string, string> = {
+  red: "RED - write the failing target test first; production edits stay blocked until a task-bound RED_VALID run is recorded.",
+  green: "GREEN - make the smallest change that passes the recorded target test; keep the target set unchanged.",
+  refactor: "REFACTOR - keep the recorded tests green; no behaviour change.",
+};
+
 export function renderState(state: WorkflowState, workItem?: string): string {
   const steps = Array.isArray(state.steps) ? state.steps : [];
   const current = typeof state.current === "number" ? state.current : null;
@@ -1161,6 +1177,8 @@ export function renderState(state: WorkflowState, workItem?: string): string {
       `TDD task: ${taskId} | RED: ${red ? `${red.outcome} (${red.task_id ?? "unbound"})` : "none"} | ` +
         `GREEN: ${green ? `${green.outcome} (${green.task_id ?? "unbound"})` : "none"}`,
     );
+    const lifecycle = TDD_LIFECYCLE_REMINDER[state.phase];
+    if (lifecycle) lines.push(`Lifecycle: ${lifecycle}`);
     if (acs.length > 0) {
       const pending = acs.filter(([, s]) => s !== "VERIFIED").map(([k]) => k);
       lines.push(`Acceptance criteria: ${acs.length} recorded${pending.length ? `, unresolved: ${pending.join(", ")}` : ", all verified"}`);
