@@ -208,6 +208,7 @@ function dispatch(f, options = {}) {
     repositoryRoot,
     env: options.env === undefined ? ENV : options.env,
     transport,
+    ...(options.callerPaneRun === undefined ? {} : { callerPaneRun: options.callerPaneRun }),
     ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
   });
   return { outcome, transport };
@@ -669,18 +670,46 @@ test('a non-external decision is refused by the transport entry point', () => {
 test('the Herdr environment preconditions are required before any peer lookup', () => {
   const f = fixture(null, HERDR_CONFIG);
   try {
+    const noSocket = () => ({ status: 127, stdout: '', stderr: 'herdr: command not found' });
     const cases = [
-      [{}, 'ROUTING_HERDR_ENV_MISSING'],
-      [{ HERDR_PANE_ID: SELF_PANE }, 'ROUTING_HERDR_ENV_MISSING'],
-      [{ HERDR_ENV: '0', HERDR_PANE_ID: SELF_PANE }, 'ROUTING_HERDR_ENV_MISSING'],
+      [{}, 'ROUTING_HERDR_BINDING_UNAVAILABLE'],
+      [{ HERDR_PANE_ID: SELF_PANE }, 'ROUTING_HERDR_BINDING_UNAVAILABLE'],
+      [{ HERDR_ENV: '0', HERDR_PANE_ID: SELF_PANE }, 'ROUTING_HERDR_BINDING_UNAVAILABLE'],
       [{ HERDR_ENV: '1' }, 'ROUTING_HERDR_PANE_MISSING'],
     ];
     for (const [env, code] of cases) {
-      const { outcome, transport } = dispatch(f, { env });
+      const { outcome, transport } = dispatch(f, { env, callerPaneRun: noSocket });
       assert.equal(outcome.code, code);
       assert.equal(transport.state.listCalls, 0);
       assert.equal(transport.state.promptCalls, 0);
     }
+  } finally {
+    f.cleanup();
+  }
+});
+
+test('the live socket binds the caller when no environment is injected', () => {
+  const f = fixture(null, HERDR_CONFIG);
+  try {
+    const repositoryRoot = path.resolve(f.project);
+    const socketRun = () => ({
+      status: 0,
+      stderr: '',
+      stdout: JSON.stringify({ id: 'cli:pane:current', result: { pane: { pane_id: SELF_PANE, cwd: repositoryRoot, foreground_cwd: repositoryRoot } } }),
+    });
+    const bound = dispatch(f, { env: {}, callerPaneRun: socketRun, transport: fakeTransport({ cwd: repositoryRoot, agents: [] }) });
+    assert.notEqual(bound.outcome.code, 'ROUTING_HERDR_ENV_MISSING');
+    assert.equal(bound.outcome.code, 'HERDR_PEER_NOT_FOUND', 'the caller is bound and peer selection runs');
+    assert.equal(bound.transport.state.listCalls, 1);
+
+    const otherProject = () => ({
+      status: 0,
+      stderr: '',
+      stdout: JSON.stringify({ result: { pane: { pane_id: 'w1:pB', foreground_cwd: '/tmp/another-project' } } }),
+    });
+    const swapped = dispatch(f, { env: {}, callerPaneRun: otherProject });
+    assert.equal(swapped.outcome.code, 'ROUTING_HERDR_PANE_MISMATCH');
+    assert.equal(swapped.transport.state.listCalls, 0, 'a foreign pane never reaches peer lookup');
   } finally {
     f.cleanup();
   }

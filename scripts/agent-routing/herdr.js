@@ -30,6 +30,7 @@ const {
   validateAssignmentRecord,
 } = require('./decision');
 const { verifyAssignmentResult } = require('./verdict');
+const { resolveCallerPane } = require('./caller-pane');
 
 const READY_STATES = new Set(['idle', 'done']);
 const DEFAULT_TIMEOUT_MS = 120000;
@@ -628,6 +629,7 @@ function dispatchExternalAssignment({
   sleep = sleepMs,
   now = Date.now,
   preSubmit,
+  callerPaneRun,
 } = {}) {
   const mandatory = Boolean(decision && decision.mandatory === true);
   const outcome = {
@@ -725,6 +727,21 @@ function dispatchExternalAssignment({
       );
     }
 
+    if (!isPlainObject(env) || env.HERDR_ENV !== '1') {
+      // No injected identity: bind the caller through the live socket. A
+      // missing, stale or other-project answer is refused by the binding.
+      let bound;
+      try {
+        bound = resolveCallerPane({ repositoryRoot: expectedRepository, env, run: callerPaneRun });
+      } catch (error) {
+        throw new RoutingError(
+          error && typeof error.code === 'string' ? error.code : 'ROUTING_HERDR_BINDING_UNAVAILABLE',
+          error && error.message ? error.message : String(error),
+          (error && error.details) || {},
+        );
+      }
+      env = { ...env, HERDR_ENV: '1', HERDR_PANE_ID: bound.paneId };
+    }
     if (!isPlainObject(env) || env.HERDR_ENV !== '1') {
       throw new RoutingError(
         'ROUTING_HERDR_ENV_MISSING',
