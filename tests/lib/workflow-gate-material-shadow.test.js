@@ -61,7 +61,8 @@ test('an attached lifecycle produces no would-deny', async t => {
   ]) {
     checkGuards(state, root, 'write', { filePath: path.join(root, 'src', 'a.js') }, 'ses_shadow_b');
   }
-  assert.deepEqual(records(root), []);
+  // HP-03: attached writes stay in the log as observations, never as would-denies.
+  assert.deepEqual(records(root).map(r => r.would_deny), [false, false]);
 });
 
 test('undeclared, read-only and lifecycle-admin paths produce no record', async t => {

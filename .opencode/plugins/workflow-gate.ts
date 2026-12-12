@@ -8,6 +8,7 @@ import {
   readFileSync,
   realpathSync,
   renameSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -781,6 +782,7 @@ export interface Denial {
 // attachment is a would-deny, recorded and never enforced. The declaration is
 // explicit state, never inferred from the diff or the session.
 const MATERIAL_SHADOW_LOG = join(".opencode", "workflows", "material-shadow.jsonl");
+const MATERIAL_SHADOW_MAX_BYTES = 256 * 1024;
 
 function hasLifecycleAttachment(state: WorkflowState): boolean {
   return Boolean(state.workItemId || state.workItem || state.work_item || state.plan_ref);
@@ -788,26 +790,41 @@ function hasLifecycleAttachment(state: WorkflowState): boolean {
 
 function recordMaterialShadow(
   root: string,
+  state: WorkflowState,
   sessionId: string,
   tool: string,
   target: string,
 ): void {
+  const attached = hasLifecycleAttachment(state);
+  // HP-03: one record per evaluated write, deny or not, so the predicate has an
+  // observation denominator. Attribution is honest: this shadow never enforced
+  // anything, and an unknown runtime identity stays null.
+  const record = {
+    at: new Date().toISOString(),
+    decision: "allow",
+    declaration: "explicit",
+    enforced: false,
+    kind: "material-shadow",
+    predicate: "declared-material-without-lifecycle",
+    reason: attached
+      ? "declared Material with lifecycle attachment"
+      : "declared Material without lifecycle attachment",
+    session_id: sessionId || null,
+    target,
+    tool,
+    would_deny: !attached,
+  };
   try {
     const file = join(root, MATERIAL_SHADOW_LOG);
     mkdirSync(dirname(file), { recursive: true });
-    appendFileSync(
-      file,
-      `${JSON.stringify({
-        at: new Date().toISOString(),
-        kind: "material-shadow",
-        would_deny: true,
-        reason: "declared Material without lifecycle attachment",
-        session_id: sessionId || null,
-        tool,
-        target,
-      })}\n`,
-      "utf8",
-    );
+    // HP-04: the log is bounded. At the cap the previous generation is rotated
+    // aside once, so the total stays under two generations.
+    try {
+      if (statSync(file).size >= MATERIAL_SHADOW_MAX_BYTES) renameSync(file, `${file}.1`);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    appendFileSync(file, `${JSON.stringify(record)}\n`, "utf8");
   } catch (error) {
     // Shadow observation may never change execution.
     log(`material shadow not recorded: ${String(error)}`);
@@ -928,8 +945,8 @@ export function checkGuards(
   // HT-08 shadow: record only, never deny. Read-only tools never reach this
   // point (they are not write tools), and lifecycle-admin state paths returned
   // above, so both always pass untouched.
-  if (WRITE_TOOLS.has(name) && state.material_declared === true && !hasLifecycleAttachment(state)) {
-    recordMaterialShadow(root, sessionId ?? "", name, target);
+  if (WRITE_TOOLS.has(name) && state.material_declared === true) {
+    recordMaterialShadow(root, state, sessionId ?? "", name, target);
   }
 
   // A05-B: narrow shell guard (see STATE_MUTATION comment). Runs before the write-tool check
