@@ -5,6 +5,7 @@ const path = require('node:path');
 
 const ITEMS = '.ecc-opl/work-items';
 const { parsePlanRequirements, requirementDigest } = require('./work-item/work-item');
+const { decisionFacts } = require('./decision-facts');
 
 const ITEM_ID = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
 const DIGEST = /^[a-f0-9]{64}$/i;
@@ -415,6 +416,8 @@ function readOwnerDecisions(root) {
         evidence: excerpt({ 0: `outcome: pending_approval` }, `${timelineSource}:${event.source.split(':').pop()}`),
         source: `${timelineSource}:${event.source.split(':').pop()}`,
         link: id,
+        facts: decisionFacts({ ...event.data, kind: 'gate-awaiting-approval', applicability: 'pending',
+          source: `${timelineSource}:${event.source.split(':').pop()}` }),
       });
     }
 
@@ -431,6 +434,8 @@ function readOwnerDecisions(root) {
         evidence: excerpt({ 0: `outcome: ${event.data.outcome}` }, `${timelineSource}:${event.source.split(':').pop()}`),
         source: `${timelineSource}:${event.source.split(':').pop()}`,
         link: id,
+        facts: decisionFacts({ ...event.data, kind: 'partial-status',
+          source: `${timelineSource}:${event.source.split(':').pop()}` }),
       });
     }
 
@@ -451,6 +456,7 @@ function readOwnerDecisions(root) {
           evidence: excerpt(statusLine, reportSource),
           source: reportSource,
           link: id,
+          facts: decisionFacts({ kind: 'partial-status', applicability: 'reported', source: reportSource }),
         });
       }
       const ownerMarker = OWNER_DECISION_RE.exec(reportText);
@@ -462,6 +468,7 @@ function readOwnerDecisions(root) {
           evidence: excerpt(ownerMarker, reportSource),
           source: reportSource,
           link: id,
+          facts: decisionFacts({ kind: 'residual-owner-decision', applicability: 'pending', source: reportSource }),
         });
       }
     }

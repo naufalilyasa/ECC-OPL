@@ -1146,6 +1146,7 @@
         "scripts/lib/work-item/delivery.js",
         "scripts/lib/work-item/delivery-verify.js",
         "scripts/lib/work-item/package.json",
+        "scripts/lib/decision-facts.js",
         "skills/frontend-design-direction/scripts/check-evidence.js"
       ],
       "targets": [

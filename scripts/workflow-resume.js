@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { readItem, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text } = require('./lib/workflow-explorer');
+const { decisionFacts } = require('./lib/decision-facts');
 
 const PHASES = new Set(['plan', 'plan-prd', 'implementation', 'implement', 'tdd', 'verify', 'e2e', 'code-review',
   'code-review-quick', 'update-docs', 'design-build', 'refactor-clean', 'deep-research', 'security-audit',
@@ -150,7 +151,20 @@ function recordedApprovals(rows, plans, manifest, source, damaged) {
       // to retire an approval that would otherwise still be reported as in force.
       [state, reason] = ['superseded', 'A later record withdraws this approval for the same scope.'];
     }
-    (state === 'valid' ? valid : other).push({ source: record.source, digest: hash, planSource: target?.source ?? null, state, reason });
+    (state === 'valid' ? valid : other).push({
+      source: record.source,
+      digest: hash,
+      planSource: target?.source ?? null,
+      state,
+      reason,
+      facts: decisionFacts({
+        ...data,
+        plan_sha256: hash,
+        applicability: state === 'valid' ? 'applicable' : state,
+        supersededBy: later?.source ?? withdrawn?.source ?? null,
+        source: record.source,
+      }),
+    });
   }
   return { valid, other };
 }
@@ -238,6 +252,9 @@ function readResume(root, id) {
   const evidence = rows.flatMap(row => row.refs);
   return { readOnly: true, activeItem: active, item: { id, status: item.status, disposition: item.disposition, source: item.manifestSource },
     phase, residual, approvals, evidence, fixtureEvidence: fixtureResults,
+    // A recorded approval is a digest-scoped record, not native owner identity:
+    // nothing here inherits an authorization from an earlier session or record.
+    authorization: { native: false, inherited: false },
     acceptance: { acceptance: null, verificationStatus: null, source: null, ...acceptance,
       state: acceptance?.verificationStatus ? 'recorded' : 'legacy' },
     delivery: { presence: item.delivery, source: item.receiptSource, receipts: item.rows.filter(row => row.kind === 'Delivery receipt')

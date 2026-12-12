@@ -76,6 +76,10 @@ function withInstalledRoot(fn) {
   fs.mkdirSync(path.join(consumer, '.ecc-opl'), { recursive: true });
   fs.copyFileSync(HELPER, path.join(eccRoot, 'scripts', 'lib', 'work-item', 'work-item.js'));
   fs.copyFileSync(
+    path.join(__dirname, '..', '..', 'scripts', 'lib', 'decision-facts.js'),
+    path.join(eccRoot, 'scripts', 'lib', 'decision-facts.js'),
+  );
+  fs.copyFileSync(
     path.join(__dirname, '..', '..', 'scripts', 'lib', 'state-store', 'file-lock.js'),
     path.join(eccRoot, 'scripts', 'lib', 'state-store', 'file-lock.js'),
   );

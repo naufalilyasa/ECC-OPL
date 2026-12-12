@@ -45,6 +45,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { withStateStoreLock } = require(path.join(__dirname, '..', 'state-store', 'file-lock.js'));
+const { decisionFacts } = require('../decision-facts');
 
 const WS = '.ecc-opl';
 const ITEM_ID_RE = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
@@ -1695,7 +1696,7 @@ function buildItemSummary(id) {
     canonicalWorkflows: progress.canonicalWorkflows,
     canonicalWorkflowCounts: progress.canonicalWorkflowCounts,
     lastEvent: last || null,
-    decisions: progress.decisions,
+    decisions: progress.decisions.map(entry => ({ ...entry, facts: decisionFacts(entry) })),
     nextActions: progress.nextActions,
     amendments: progress.amendments,
     lineageIssues: progress.lineageIssues,
@@ -1769,7 +1770,7 @@ function itemScanSummary(loaded, pointer) {
       },
       coverageNotRecorded: progress.lifecycle.coverage.length,
     },
-    decisions: progress.decisions,
+    decisions: progress.decisions.map(entry => ({ ...entry, facts: decisionFacts(entry) })),
     nextActions: progress.nextActions,
   };
 }

@@ -16,6 +16,7 @@
  */
 
 const { readResume } = require('../workflow-resume');
+const { factsLine } = require('./decision-facts');
 
 const DIVIDER = '---';
 
@@ -63,15 +64,18 @@ function buildResumeBrief(root, id) {
   out.push(line(`- delivery: ${resume.delivery?.presence}  (source: ${resume.delivery?.source ?? 'n/a'})`));
   out.push(line(DIVIDER));
   out.push(line('## Approvals still in force (A-9 computed)'));
+  out.push(line('- native authorization: not inherited — a recorded approval is a digest-scoped record, never owner identity.'));
   if (validApprovals.length) {
     for (const approval of validApprovals) {
       out.push(line(`- VALID ${approval.state} · digest ${approval.digest ?? 'n/a'} · plan ${approval.planSource ?? 'n/a'}  (source: ${approval.source})`));
+      out.push(line(`  facts: ${factsLine(approval.facts)}`));
     }
   } else {
     out.push(line('- none valid recorded  (source: A-9 approvals.valid = [])'));
   }
   for (const approval of otherApprovals) {
     out.push(line(`- ${approval.state}: ${approval.reason}  (source: ${approval.source})`));
+    out.push(line(`  facts: ${factsLine(approval.facts)}`));
   }
   out.push(line(DIVIDER));
   out.push(line('## Evidence still valid (A-9 doNotRepeat / reusable)'));
