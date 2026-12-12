@@ -17,8 +17,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const preflight = require('../../scripts/preflight-plan');
 const { createNativeSession, nativeSupported } = require('../fixtures/native-session');
+const WORKFLOW_STATE = path.join(__dirname, '..', '..', 'scripts', 'lib', 'workflow-state.js');
 
 const typescriptSupported = Boolean(process.features?.typescript);
 const test = typescriptSupported ? nodeTest : nodeTest.skip;
@@ -134,6 +136,42 @@ test('F1.4 a GREEN older than its RED is not a closing payload', async t => {
   );
   assert.ok(denial, 'a stale GREEN must not authorize closing');
   assert.match(denial.reason, /GREEN.*older|older.*GREEN|stale/i);
+});
+
+test('F1.4b closing merges into the opencode state and refuses an incomplete done payload', t => {
+  const root = makeRoot(t);
+  const full = {
+    workflow: 'tdd',
+    phase: 'green',
+    current_task: 'T1',
+    red_evidence: { task_id: 'T1', outcome: 'RED_VALID', test_ids: ['x'], at: '2026-12-12T02:00:00.000Z' },
+    green_evidence: { task_id: 'T1', outcome: 'PASS', test_ids: ['x'], at: '2026-12-12T02:30:00.000Z' },
+    ac_status: { AC1: 'VERIFIED' },
+    pending_tasks: [],
+    coverage: { status: 'NOT_MEASURED' },
+    updatedAt: new Date().toISOString(),
+  };
+  writeStateFile(root, full);
+  const close = spawnSync(process.execPath, [WORKFLOW_STATE, '--merge', '--target', 'opencode'], {
+    cwd: root,
+    input: '{"phase":"done"}',
+    encoding: 'utf8',
+  });
+  assert.equal(close.status, 0, close.stderr);
+  const closed = readStateFile(root);
+  assert.equal(closed.phase, 'done');
+  assert.equal(closed.green_evidence.outcome, 'PASS', 'the closing payload must preserve evidence');
+
+  const root2 = makeRoot(t);
+  writeStateFile(root2, { ...full, coverage: undefined, updatedAt: new Date().toISOString() });
+  const refused = spawnSync(process.execPath, [WORKFLOW_STATE, '--merge', '--target', 'opencode'], {
+    cwd: root2,
+    input: '{"phase":"done"}',
+    encoding: 'utf8',
+  });
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Closing payload incomplete/);
+  assert.equal(readStateFile(root2).phase, 'green', 'an incomplete close must not be written');
 });
 
 test('F1.5 an old snapshot never overwrites a newer state', async t => {

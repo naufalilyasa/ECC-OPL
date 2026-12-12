@@ -348,6 +348,28 @@ function updateWorkflowState({
 }
 
 /**
+ * F1.4: the closing payload contract, shared by the coordinator CLI and any
+ * reader that needs to know whether a `done` state is evidence-complete.
+ */
+function assertClosingPayload(state) {
+  const problems = [];
+  const green = state.green_evidence;
+  if (!green || green.outcome !== 'PASS') problems.push('no PASS green_evidence record');
+  if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) {
+    problems.push(`${state.pending_tasks.length} pending task(s)`);
+  }
+  const acs = Object.entries(state.ac_status || {});
+  if (acs.length === 0) {
+    problems.push('no acceptance criteria recorded');
+  } else {
+    const unverified = acs.filter(([, status]) => status === 'NOT_VERIFIED').map(([id]) => id);
+    if (unverified.length > 0) problems.push(`unverified acceptance criteria: ${unverified.join(', ')}`);
+  }
+  if (!state.coverage || !state.coverage.status) problems.push('coverage status missing');
+  if (problems.length > 0) throw new Error(`Closing payload incomplete: ${problems.join('; ')}`);
+}
+
+/**
  * Clears or deactivates workflow state.
  */
 function clearWorkflowState({ projectRoot, target, customPath, archive = false } = {}) {
@@ -401,6 +423,7 @@ module.exports = {
   updateWorkflowState,
   clearWorkflowState,
   isWorkflowActive,
+  assertClosingPayload,
   DEFAULT_TTL_SECONDS,
   ERRORS,
 };
@@ -408,9 +431,26 @@ module.exports = {
 // Coordinator entry point: uses the same ownership guards and lock as library callers.
 if (require.main === module) {
   try {
+    const argv = process.argv.slice(2);
+    const merge = argv.includes('--merge');
+    const targetIndex = argv.indexOf('--target');
+    const target = targetIndex !== -1 && argv[targetIndex + 1] ? argv[targetIndex + 1] : undefined;
     const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-    if (input.force || input.handoff || input.skipLock || input.customPath) throw new Error('Privileged writer options are not supported by the coordinator CLI');
-    process.stdout.write(`${JSON.stringify(writeWorkflowState(input))}\n`);
+    if (merge) {
+      // F1.4/P7: closing is a read-merge-write, so the recorded RED/GREEN
+      // evidence, acceptance criteria and coverage survive. An incomplete
+      // `done` payload is refused before anything is written.
+      const updates = input && typeof input === 'object' && input.state && typeof input.state === 'object'
+        ? input.state
+        : input;
+      const current = readWorkflowState({ target, includeExpired: true }) || {};
+      const merged = { ...current, ...updates };
+      if (merged.phase === 'done') assertClosingPayload(merged);
+      process.stdout.write(`${JSON.stringify(updateWorkflowState({ target, updates }))}\n`);
+    } else {
+      if (input.force || input.handoff || input.skipLock || input.customPath) throw new Error('Privileged writer options are not supported by the coordinator CLI');
+      process.stdout.write(`${JSON.stringify(writeWorkflowState({ target, ...input }))}\n`);
+    }
   } catch (error) {
     console.error(`Workflow initialization failed: ${error.message}`);
     process.exitCode = 1;
