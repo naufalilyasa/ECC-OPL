@@ -496,6 +496,18 @@ export function writeState(root: string, state: WorkflowState): void {
       for (const key of ["workflow", "conversationId", "workItem", "workItemId", "worktreeId", "plan_ref", "approval", "review"]) {
         if (JSON.stringify(current[key]) !== JSON.stringify((state as any)[key])) throw new Error(`Concurrent workflow authorization changed: ${key}`);
       }
+      // F1.5: optimistic concurrency. A snapshot taken before another writer
+      // advanced the state must not overwrite that newer state, even when the
+      // authorization keys are unchanged (evidence, phase and note are not).
+      if (
+        typeof current.updatedAt === "string" &&
+        typeof state.updatedAt === "string" &&
+        current.updatedAt !== state.updatedAt
+      ) {
+        throw new Error(
+          `Concurrent workflow state changed: updatedAt "${state.updatedAt}" -> "${current.updatedAt}"`,
+        );
+      }
     }
     state = { ...state, updatedAt: new Date().toISOString() };
     // Write then rename so a concurrent read never sees half a file.
@@ -923,6 +935,15 @@ export function checkGuards(
                 : "green_evidence has no verifiable RED target identity (matching non-empty test ids required)",
             );
           }
+          // F1.4: timestamp ordering. A GREEN recorded before the RED it claims
+          // to verify is a stale claim even when the target sets happen to match.
+          if (!charAuth && red?.at && green?.at) {
+            const redAt = Date.parse(red.at);
+            const greenAt = Date.parse(green.at);
+            if (Number.isFinite(redAt) && Number.isFinite(greenAt) && greenAt < redAt) {
+              problems.push("green_evidence is older than red_evidence (stale GREEN)");
+            }
+          }
         }
         if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) problems.push(`${state.pending_tasks.length} task(s) still pending`);
         const acEntries = Object.entries(state.ac_status ?? {});
@@ -1346,13 +1367,16 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
 
       // A run can never authorise production edits for a different task.
       if (taskId !== null && classification.outcome === "RED_VALID") {
-        writeState(root, {
+        // A new RED supersedes the previous cycle: the phase returns to red and
+        // an older GREEN claim is removed so it can never pair with this RED.
+        const next: WorkflowState = {
           ...state,
-          phase: state.phase === "red" ? "red" : state.phase,
+          phase: "red",
           red_evidence: evidence,
-          updatedAt: new Date().toISOString(),
-        });
-        log(`red evidence recorded (${classification.testIds.length} test id(s))`);
+        };
+        delete next.green_evidence;
+        writeState(root, next);
+        log(`red evidence recorded (${classification.testIds.length} test id(s)); stale GREEN invalidated`);
         return;
       }
 
@@ -1372,7 +1396,6 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
               ...state,
               phase: state.phase === "red" ? "green" : state.phase,
               green_evidence: { ...evidence, outcome: "PASS" },
-              updatedAt: new Date().toISOString(),
             });
             log("green evidence recorded");
           } else {
@@ -1382,7 +1405,6 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
               ...state,
               green_evidence: { ...evidence, outcome: "UNVERIFIED" },
               last_test_run: evidence as unknown as Record<string, unknown>,
-              updatedAt: new Date().toISOString(),
               note:
                 `GREEN unverified: the passing run did not execute the exact RED target test(s) ` +
                 `for this task (matching non-empty test ids required).`,
@@ -1413,7 +1435,6 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
               ...state,
               green_evidence: { ...evidence, outcome: "UNVERIFIED" },
               last_test_run: evidence as unknown as Record<string, unknown>,
-              updatedAt: new Date().toISOString(),
               note: `GREEN refused: the recorded baseline belongs to "${base.task_id}", not "${taskId ?? "(no current task)"}".`,
             });
             log("characterization green refused: baseline belongs to another task");
@@ -1430,8 +1451,7 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
               writeState(root, {
                 ...state,
                 green_evidence: { ...evidence, outcome: "PASS" },
-                updatedAt: new Date().toISOString(),
-              });
+                });
               log("characterization post-refactor green recorded");
             } else {
               // A refused run must not leave an earlier PASS standing: downgrade the
@@ -1440,8 +1460,7 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
                 ...state,
                 green_evidence: { ...evidence, outcome: "UNVERIFIED" },
                 last_test_run: evidence as unknown as Record<string, unknown>,
-                updatedAt: new Date().toISOString(),
-                note: `GREEN refused: the post-refactor run did not preserve the baseline target test(s).`,
+                  note: `GREEN refused: the post-refactor run did not preserve the baseline target test(s).`,
               });
               log("characterization green refused");
             }
@@ -1451,8 +1470,7 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
           writeState(root, {
             ...state,
             baseline_evidence: { ...evidence, outcome: "PASS" },
-            updatedAt: new Date().toISOString(),
-          });
+            });
           log("characterization baseline recorded");
           return;
         }
@@ -1463,7 +1481,6 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
           ...state,
           green_evidence: { ...evidence, outcome: "UNVERIFIED" },
           last_test_run: evidence as unknown as Record<string, unknown>,
-          updatedAt: new Date().toISOString(),
           note: "GREEN unverified: no task-bound RED_VALID execution exists for the current task.",
         });
         log("green unverified: no matching RED execution");
@@ -1474,7 +1491,6 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
       writeState(root, {
         ...state,
         last_test_run: evidence as unknown as Record<string, unknown>,
-        updatedAt: new Date().toISOString(),
       });
       log(`test outcome ${classification.outcome}: ${classification.reason}`);
     },

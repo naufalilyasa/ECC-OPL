@@ -944,9 +944,11 @@ function transitionToTddLocked(options = {}) {
 
   // Step 3: Construct atomic TDD state preserving full durable plan_ref
   const nowIso = new Date().toISOString();
+  const taskId = typeof options.taskId === 'string' ? options.taskId.trim() : '';
   const tddState = {
     workflow: 'tdd',
     phase: 'red',
+    ...(taskId ? { current_task: taskId } : {}),
     ...(currentState.evidence_integrity ? { evidence_integrity: currentState.evidence_integrity } : {}),
     ...Object.fromEntries(['workItem', 'workItemId', 'work_item', 'conversationId', 'target', 'worktreeId'].filter(key => currentState[key] !== undefined).map(key => [key, currentState[key]])),
     timestamp: nowIso,
@@ -1152,6 +1154,7 @@ if (require.main === module) {
   let doValidateHeader = false;
   let doStandalone = false;
   let confirmCancelPlan = null;
+  let taskId = null;
   let jsonOutput = false;
 
   for (let i = 0; i < args.length; i++) {
@@ -1169,10 +1172,12 @@ if (require.main === module) {
       doStandalone = true;
     } else if (args[i] === '--confirm-cancel-plan' && i + 1 < args.length) {
       confirmCancelPlan = args[++i];
+    } else if (args[i] === '--task' && i + 1 < args.length) {
+      taskId = args[++i];
     } else if (args[i] === '--json') {
       jsonOutput = true;
     } else if (args[i] === '--help' || args[i] === '-h') {
-      console.log('Usage: preflight-plan --plan <path-to-plan> [--state <path-to-state>] [--root <project-root>] [--transition] [--json]');
+      console.log('Usage: preflight-plan --plan <path-to-plan> [--state <path-to-state>] [--root <project-root>] [--transition [--task <id>]] [--json]');
       console.log('       preflight-plan --validate-header --plan <path-to-plan> [--root <project-root>] [--json]');
       console.log('       preflight-plan --standalone [--confirm-cancel-plan <plan-sha256|CANCEL>] [--state <path>] [--root <path>] [--json]');
       process.exit(0);
@@ -1234,6 +1239,7 @@ if (require.main === module) {
       root: rootPath,
       planPath,
       statePath,
+      taskId,
     });
     if (jsonOutput) {
       console.log(JSON.stringify(result, null, 2));
