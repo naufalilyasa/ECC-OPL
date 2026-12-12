@@ -57,20 +57,12 @@ Stop on failure. The transition preserves the approved
 plan reference; never overwrite it with the standalone template below.
 
 Only for genuine standalone work, use the managed preflight's `--standalone` mode
-and respect its cancellation confirmation checks. The resulting state arms RED;
-do not write the following illustrative template over an existing workflow:
+and respect its cancellation confirmation checks. The resulting state arms RED; do not hand-write a state template over an existing workflow.
+The `workflow-gate` plugin reads the state and blocks write/edit/patch calls to production
+code until a task-bound RED_VALID run is recorded; it writes that evidence itself from real
+test runs. Do not hand-edit phases or evidence.
 
-```json
-{ "workflow": "tdd", "phase": "red", "steps": ["context", "RED", "implement", "GREEN", "refactor", "report"], "current": 1, "gates": { "redVerified": false } }
-```
-
-The `workflow-gate` plugin reads this file and cooperatively blocks write/edit/patch
-tool calls to production code while `phase` is `red` and `redVerified` is false. Shell
-redirection is only narrowly guarded and is not a sandbox. It flips `redVerified`
-automatically when a test command fails. Update `phase` to `green` once the
-implementation passes, then `done` at the end.
-
-Schema and rules: `workflow-state` skill.
+Schema, transitions and rules: `workflow-state` skill.
 
 ### 1. Context Synthesis
 Gather the target specification from the active session:
@@ -175,11 +167,12 @@ the state file directly:
 ```bash
 # ecc-discovery: STATE scripts/lib/workflow-state.js
 STATE=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/lib/workflow-state.js)
-node "$STATE" <<'JSON'
-{ "workflow": "tdd", "phase": "done" }
+node "$STATE" --merge --target opencode <<'JSON'
+{ "phase": "done" }
 JSON
 ```
 
-A stale `red` phase keeps denying production edits in later unrelated work. The writer shares
-`<state>.lock` with the other maintained helpers and refreshes `updatedAt`; do not hand-edit the
-file.
+`--merge` preserves the recorded RED/GREEN evidence, acceptance criteria and coverage;
+an incomplete `done` payload is refused. A stale `red` phase keeps denying production edits
+in later unrelated work. The writer shares `<state>.lock` with the other maintained helpers
+and refreshes `updatedAt`; do not hand-edit the file.
