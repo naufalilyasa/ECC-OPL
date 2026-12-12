@@ -29,6 +29,7 @@ const {
   ASSIGNMENT_ID_RE,
   EXTERNAL_ROLES,
   HEX64,
+  KNOWN_ROLES,
   MANDATORY_ROLE,
   MANDATORY_SCOPE,
   MANAGED_DELEGATIONS,
@@ -49,7 +50,6 @@ const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
 const CREDENTIAL_NAME_RE = /(^|[\\/])(\.env(\..*)?|id_rsa|id_ed25519|credentials|auth\.json)(\.|$)/i;
 const REVIEW_SCOPE_VERSION = 1;
 const REVIEW_SCOPE_STATUSES = Object.freeze(['added', 'modified', 'deleted', 'renamed', 'unchanged']);
-const MANDATORY_KNOWN_ROLES = Object.freeze([...EXTERNAL_ROLES, ...SPECIALIST_ROLES]);
 const SAFE_REF_RE = /^[A-Za-z0-9][A-Za-z0-9._/@{}^~:-]{0,255}$/;
 
 function sha256(value) {
@@ -223,7 +223,7 @@ function resolveManagedDispatch({
     : process.cwd();
   const effectiveKnownRoles = Array.isArray(knownRoles) && knownRoles.length > 0
     ? knownRoles
-    : capability === MANDATORY_ROLE ? MANDATORY_KNOWN_ROLES : EXTERNAL_ROLES;
+    : KNOWN_ROLES;
   try {
     const decision = resolveRoutingDecision({
       role,
@@ -310,7 +310,7 @@ function managedResolutions({
         repositoryRoot: repository,
         homeDir,
         projectRoot,
-        knownRoles: Array.isArray(knownRoles) ? knownRoles : [entry.role],
+        knownRoles,
         runtimeCatalog,
       }),
     };
@@ -924,7 +924,7 @@ function planReview(options = {}, mode = 'advisory') {
       role: effectiveRole,
       capability: mandatory ? MANDATORY_ROLE : null,
       currentRuntime,
-      knownRoles: knownRoles || (mandatory ? MANDATORY_KNOWN_ROLES : EXTERNAL_ROLES),
+      knownRoles: knownRoles || KNOWN_ROLES,
       runtimeCatalog: runtimeCatalog || buildRuntimeCatalog({ currentRuntime, repositoryRoot: repository, homeDir }),
       command,
       homeDir,

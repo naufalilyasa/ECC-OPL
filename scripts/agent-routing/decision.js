@@ -46,6 +46,11 @@ const MANAGED_DELEGATIONS = Object.freeze([
   Object.freeze({ command: 'update-docs', role: 'doc-updater', capability: null }),
 ]);
 
+// AR2-F02: the canonical role vocabulary. Every managed delegation plus the
+// external roles - a caller that resolves one managed role does not have to
+// know the others by name, and the CLI and the doctor agree by construction.
+const KNOWN_ROLES = Object.freeze([...EXTERNAL_ROLES, ...MANAGED_DELEGATIONS.map(entry => entry.role)]);
+
 // Herdr reports the Antigravity CLI agent as `agy`, not as the install target id.
 const PEER_KIND = Object.freeze({
   opencode: 'opencode',
@@ -647,6 +652,7 @@ module.exports = {
   EXTERNAL_ROLES,
   EXTERNAL_ROLE_BY_CLASS,
   HEX64,
+  KNOWN_ROLES,
   MANDATORY_ROLE,
   MANDATORY_ROLE_BY_COMMAND,
   MANDATORY_SCOPE,
