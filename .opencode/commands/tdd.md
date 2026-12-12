@@ -26,8 +26,8 @@ else ITEM=$(node "$WI" bind --slug "$TASK_SLUG") || exit 1; MODE=bound; fi
 Precedence: `--standalone` > `$ECC_OPL_STANDALONE=1` > `--work-item <id>` > exact `TASK_SLUG` match > new work item.
 A missing pointer is not an opt-out: the helper binds the item whose slug matches this task and creates
 one when none matches. If you cannot name this task in one slug, ask the owner instead of reusing the
-node that happens to be active. Legacy paths survive only through the two explicit opt-outs above.
-Legacy paths (no `.ecc-opl/` writes) apply only under the explicit opt-outs.
+node that happens to be active. Legacy paths (no `.ecc-opl/` writes) apply only under the explicit
+opt-outs above.
 
 ## Work-item artifact discipline
 
@@ -69,25 +69,19 @@ PREFLIGHT=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(f
 node "$PREFLIGHT" --root "$PWD" --plan "$PLAN_PATH" --transition --task "$TASK_SLUG"
 ```
 
-Stop on failure. The transition preserves the approved
-plan reference; never overwrite it with the standalone template below.
+Stop on failure; the transition preserves the approved plan reference.
 
-Only for genuine standalone work, use the managed preflight's `--standalone` mode
-and respect its cancellation confirmation checks:
+Only for genuine standalone work, use `--standalone` and respect its cancellation confirmation checks:
 
 ```bash
 node "$PREFLIGHT" --root "$PWD" --standalone --task "$TASK_SLUG"
 ```
 
-The resulting state arms RED; do not hand-write a state template over an existing workflow.
-Material tasks (security, data integrity, concurrency, migration, production, public contract,
-approval/governance) add `--material` to the arm command; Direct tasks omit it. The declaration
-feeds the log-only Material observer, never a deny.
-The `workflow-gate` plugin reads the state and blocks write/edit/patch calls to production
-code until a task-bound RED_VALID run is recorded; it writes that evidence itself from real
-test runs. Do not hand-edit phases or evidence.
-
-Schema, transitions and rules: `workflow-state` skill.
+The state arms RED; never hand-write it over an existing workflow. Material tasks (security, data
+integrity, concurrency, migration, production, public contract, approval/governance) add `--material`;
+Direct tasks omit it (log-only observer, never a deny). The `workflow-gate` plugin blocks production
+writes until a task-bound RED_VALID run is recorded; it writes that evidence itself from real test
+runs. Do not hand-edit phases or evidence. Schema and rules: `workflow-state` skill.
 
 ### 1. Context Synthesis
 Gather the target specification from the active session:
@@ -170,8 +164,7 @@ When bound, persist the TDD record instead of leaving it in chat:
 - If the helper or the work item is unavailable, continue with the legacy paths and say so in one line — never block the chain.
 
 ### 4. Close the Workflow State
-Set `phase: "done"` through the managed writer before reporting completion — never by writing
-the state file directly:
+Set `phase: "done"` through the managed writer before reporting completion; never write the state file directly:
 
 ```bash
 # ecc-discovery: STATE scripts/lib/workflow-state.js
