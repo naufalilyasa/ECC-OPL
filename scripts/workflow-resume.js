@@ -203,7 +203,7 @@ function recordedApprovals(rows, plans, manifest, source, damaged) {
  */
 const RUNTIME_SOURCES = ['.opencode/workflows/active.json', '.agents/ecc-opl/workflows/active.json'];
 
-function runtimeApprovalRecords(root) {
+function runtimeApprovalRecords(root, id) {
   const records = [];
   for (const source of RUNTIME_SOURCES) {
     let state;
@@ -213,6 +213,10 @@ function runtimeApprovalRecords(root) {
       continue;
     }
     if (!state || typeof state !== 'object' || !state.approval || typeof state.approval !== 'object') continue;
+    // FINAL-R01: a runtime record that names another work item belongs to that
+    // item. It is never attributed to the item being read.
+    const workItem = text(state.workItem) ?? text(state.workItemId) ?? text(state.work_item);
+    if (workItem !== null && workItem !== id) continue;
     const approval = state.approval;
     const plan = state.plan && typeof state.plan === 'object' ? state.plan : {};
     const status = text(approval.status)?.toUpperCase() ?? null;
@@ -232,13 +236,21 @@ function runtimeApprovalRecords(root) {
   return records;
 }
 
-function attachRuntimeApprovals(approvals, rows, root) {
-  for (const record of runtimeApprovalRecords(root)) {
+function attachRuntimeApprovals(approvals, rows, root, id) {
+  for (const record of runtimeApprovalRecords(root, id)) {
     const hash = normalizedDigest(record.data.plan_sha256);
-    // A timeline decision for the same governing identity is the approval's history.
-    const decided = hash !== null && rows.some(row => !row.synthetic && row.data.artifact === 'approval'
-      && sameScope(row.data, record.data)
-      && normalizedDigest(row.data.plan_sha256 ?? row.data.amends) === hash);
+    // FINAL-R01: corroborating history is an exact identity, never a near match.
+    // Scope and digest alone are ambiguous: the decision must also name the same
+    // governing workflow and the same revision, and both must be recorded.
+    const decided = hash !== null && rows.some(row => {
+      if (row.synthetic || row.data.artifact !== 'approval') return false;
+      if (!sameScope(row.data, record.data)) return false;
+      if (normalizedDigest(row.data.plan_sha256 ?? row.data.amends) !== hash) return false;
+      const workflow = text(row.data.workflow);
+      if (!workflow || !record.data.workflow || workflow !== record.data.workflow) return false;
+      const revision = text(row.data.revision);
+      return Boolean(revision) && Boolean(record.data.revision) && revision === record.data.revision;
+    });
     if (decided) continue;
     const status = text(record.data.status)?.toLowerCase() ?? null;
     const state = status === 'revoked' ? 'revoked' : status === 'expired' ? 'expired' : 'history-missing';
@@ -328,7 +340,7 @@ function readResume(root, id) {
   const stateIssues = issues.filter(issue => !issue.startsWith(item.receiptSource));
   const plans = recordedPlans(rows, manifest, item.manifestSource, inspect);
   const approvals = attachRuntimeApprovals(
-    recordedApprovals(rows, plans, manifest, item.manifestSource, stateIssues.length > 0), rows, root);
+    recordedApprovals(rows, plans, manifest, item.manifestSource, stateIssues.length > 0), rows, root, id);
   const phase = currentPhase(item, rows, manifest);
   const residual = ['partial', 'blocked', 'fail', 'incomplete'].includes(phase.outcome) ? null : residualOutcome(rows);
   const acceptance = [...item.rows.filter(row => row.key === 'manifest' || row === progress),
