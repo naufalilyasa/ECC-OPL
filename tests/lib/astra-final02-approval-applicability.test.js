@@ -105,6 +105,7 @@ const RUNTIME = '.opencode/workflows/active.json';
 const runtimeState = {
   workflow: 'plan',
   phase: 'approved',
+  workItem: ID,
   conversationId: 'ses-runtime',
   plan: { path: 'plan/r1.md', revision: 'r1', scope: 'A', sha256: PLAN_SHA },
   approval: {

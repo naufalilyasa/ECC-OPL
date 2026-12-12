@@ -82,7 +82,7 @@ nodeTest('FINAL-R01.1 a foreign work item runtime approval is not attributed to 
 
 nodeTest('FINAL-R01.2 corroborating history needs the same governing workflow, not scope+digest', t => {
   const ws = workspace(t, [plan, { ...approval, workflow: 'implementation' }]);
-  ws.put(RUNTIME, runtimeState());
+  ws.put(RUNTIME, runtimeState({ workItem: ID }));
   const resume = readResume(ws.root, ID);
   const row = runtimeRow(resume);
   assert.ok(row, 'a scope+digest match under another workflow is not exact attribution');
@@ -92,27 +92,48 @@ nodeTest('FINAL-R01.2 corroborating history needs the same governing workflow, n
 
 nodeTest('FINAL-R01.3 corroborating history needs the same revision; an ambiguous identity is not exact', t => {
   const different = workspace(t, [plan, { ...approval, revision: 'r2' }]);
-  different.put(RUNTIME, runtimeState());
+  different.put(RUNTIME, runtimeState({ workItem: ID }));
   const differentResume = readResume(different.root, ID);
   assert.equal(runtimeRow(differentResume)?.state, 'history-missing', 'a different recorded revision is not attribution');
 
   const ambiguous = workspace(t, [plan, { ...approval, revision: undefined }]);
-  ambiguous.put(RUNTIME, runtimeState());
+  ambiguous.put(RUNTIME, runtimeState({ workItem: ID }));
   const ambiguousResume = readResume(ambiguous.root, ID);
   assert.equal(runtimeRow(ambiguousResume)?.state, 'history-missing', 'a missing revision is ambiguous, not exact');
 });
 
 nodeTest('FINAL-R01.4 positive controls: matching history is corroborated, missing history is reported', t => {
   const matching = workspace(t, [plan, approval]);
-  matching.put(RUNTIME, runtimeState());
+  matching.put(RUNTIME, runtimeState({ workItem: ID }));
   const matchingResume = readResume(matching.root, ID);
   assert.equal(runtimeRow(matchingResume), undefined, JSON.stringify(matchingResume.approvals));
   assert.equal(matchingResume.approvals.valid.length, 1);
 
   const missing = workspace(t, [plan]);
-  missing.put(RUNTIME, runtimeState());
+  missing.put(RUNTIME, runtimeState({ workItem: ID }));
   const missingResume = readResume(missing.root, ID);
   assert.equal(runtimeRow(missingResume)?.state, 'history-missing');
   assert.match(runtimeRow(missingResume).reason, /HISTORY MISSING/);
   assert.deepEqual(missingResume.authorization, { native: false, inherited: false });
+
+  const legacy = workspace(t, [plan]);
+  legacy.put(RUNTIME, runtimeState({ workItem: undefined, work_item: ID }));
+  assert.equal(runtimeRow(readResume(legacy.root, ID))?.state, 'history-missing',
+    'an exact legacy alias is still an explicit identity');
+});
+
+nodeTest('FINAL-R01.5 a runtime record with no work item identity reconciles nothing', t => {
+  const ws = workspace(t, [plan]);
+  ws.put(RUNTIME, runtimeState({ workItem: undefined }));
+  const resume = readResume(ws.root, ID);
+  assert.equal(runtimeRow(resume), undefined, JSON.stringify(resume.approvals));
+  assert.deepEqual(resume.authorization, { native: false, inherited: false });
+});
+
+nodeTest('FINAL-R01.6 conflicting work item aliases reconcile nothing', t => {
+  const ws = workspace(t, [plan]);
+  ws.put(RUNTIME, runtimeState({ workItem: ID, workItemId: 'WI-20261212-999-other' }));
+  const resume = readResume(ws.root, ID);
+  assert.equal(runtimeRow(resume), undefined, JSON.stringify(resume.approvals));
+  assert.deepEqual(resume.authorization, { native: false, inherited: false });
 });

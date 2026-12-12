@@ -213,10 +213,14 @@ function runtimeApprovalRecords(root, id) {
       continue;
     }
     if (!state || typeof state !== 'object' || !state.approval || typeof state.approval !== 'object') continue;
-    // FINAL-R01: a runtime record that names another work item belongs to that
-    // item. It is never attributed to the item being read.
-    const workItem = text(state.workItem) ?? text(state.workItemId) ?? text(state.work_item);
-    if (workItem !== null && workItem !== id) continue;
+    // FINAL-R01: only an explicit, non-conflicting work-item identity that
+    // matches the selected item enters reconciliation. A missing identity or
+    // conflicting aliases are ambiguous and reconcile nothing; an exact valid
+    // alias (including the legacy `work_item`) still counts.
+    const identities = [...new Set([
+      text(state.workItem), text(state.workItemId), text(state.work_item),
+    ].filter(value => value !== null))];
+    if (identities.length !== 1 || identities[0] !== id) continue;
     const approval = state.approval;
     const plan = state.plan && typeof state.plan === 'object' ? state.plan : {};
     const status = text(approval.status)?.toUpperCase() ?? null;
