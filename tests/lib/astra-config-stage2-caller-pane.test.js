@@ -1,10 +1,14 @@
 'use strict';
 
 /**
- * ECC-CONFIG-CONSULT-001 stage 2: the Herdr caller identity is bound from the
- * live socket (`herdr pane current --current`) when no injected environment is
- * present. Missing or stale identity is still refused, and a pane that belongs
- * to another project is never mistaken for this one.
+ * ECC-CONFIG-CONSULT-001 stage 2, R03: caller binding is ownership-first.
+ *
+ * `HERDR_ENV`+`HERDR_PANE_ID` (injected or inherited), the focused pane, and a
+ * matching cwd are not ownership proof. The only proof available from inside
+ * the process is an exact agent-session identity: the live pane's
+ * `agent_session.value` equal to this process's session id. When that is
+ * unsupported the binding stays blocked instead of guessing, and inherited
+ * identity can never override the live answer.
  */
 
 const nodeTest = require('node:test');
@@ -24,30 +28,24 @@ const resolveCallerPane = callerPane ? callerPane.resolveCallerPane : () => {
 };
 
 const PROJECT = '/tmp/config-consult-project';
+const SESSION = 'ses_stage2_owner';
 
-function pane(overrides = {}) {
+function agent(overrides = {}) {
   return {
-    pane_id: 'w1:pA',
-    tab_id: 'w1:t6',
-    workspace_id: 'w1',
     agent: 'opencode',
-    agent_status: 'blocked',
+    pane_id: 'w1:pA',
     cwd: PROJECT,
-    foreground_cwd: PROJECT,
-    revision: 14,
+    agent_status: 'idle',
+    agent_session: { agent: 'opencode', kind: 'id', source: 'herdr:opencode', value: SESSION },
     ...overrides,
   };
 }
 
-function envelope(value) {
-  return { id: 'cli:pane:current', result: { pane: value } };
-}
-
-function socketRun(value, { status = 0 } = {}) {
+function listRun(agents, { status = 0 } = {}) {
   const calls = [];
   const run = (binary, args) => {
     calls.push({ binary, args });
-    return { status, stdout: typeof value === 'string' ? value : JSON.stringify(envelope(value)), stderr: '' };
+    return { status, stdout: status === 0 ? JSON.stringify({ id: 'cli:agent:list', result: { agents } }) : '', stderr: '' };
   };
   run.calls = calls;
   return run;
@@ -55,69 +53,88 @@ function socketRun(value, { status = 0 } = {}) {
 
 const unavailableRun = () => ({ status: 127, stdout: '', stderr: 'herdr: command not found' });
 
-nodeTest('S2.1 without an injected environment the live socket binds the exact project pane', () => {
-  const run = socketRun(pane());
-  const bound = resolveCallerPane({ repositoryRoot: PROJECT, env: {}, run });
+nodeTest('S2.1 an exact agent-session match binds the pane; the probe is a live agent list', () => {
+  const run = listRun([agent(), agent({ pane_id: 'w1:pB', agent_session: { value: 'ses_someone_else' } })]);
+  const bound = resolveCallerPane({ repositoryRoot: PROJECT, env: { OPENCODE_SESSION_ID: SESSION }, run });
   assert.equal(bound.paneId, 'w1:pA');
-  assert.equal(bound.source, 'socket');
+  assert.equal(bound.source, 'agent-session');
   assert.equal(bound.verified, true);
-  assert.equal(bound.cwd, path.resolve(PROJECT));
-  assert.deepEqual(run.calls[0].args, ['pane', 'current', '--current'], 'the calling pane, not the focused one');
+  assert.deepEqual(run.calls[0].args, ['agent', 'list']);
 });
 
-nodeTest('S2.2 a missing socket or CLI is refused, not guessed', () => {
-  for (const run of [unavailableRun, () => { throw new Error('spawn herdr ENOENT'); }]) {
+nodeTest('S2.2 no ownership proof is BLOCKED, never guessed from env or focus', () => {
+  const cases = [
+    { env: {}, agents: [agent()] },
+    { env: { OPENCODE_SESSION_ID: 'ses_unknown' }, agents: [agent()] },
+    { env: { OPENCODE_SESSION_ID: SESSION }, agents: [agent({ pane_id: 'w1:pB', agent_session: { value: SESSION } }), agent({ pane_id: 'w1:pC', agent_session: { value: SESSION } })] },
+    // A complete injected identity is not proof either.
+    { env: { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA' }, agents: [agent()] },
+  ];
+  for (const { env, agents } of cases) {
     assert.throws(
-      () => resolveCallerPane({ repositoryRoot: PROJECT, env: {}, run }),
-      error => error.code === 'ROUTING_HERDR_BINDING_UNAVAILABLE',
+      () => resolveCallerPane({ repositoryRoot: PROJECT, env, run: listRun(agents) }),
+      error => error.code === 'ROUTING_HERDR_OWNERSHIP_UNVERIFIED',
+      JSON.stringify(env),
     );
   }
 });
 
-nodeTest('S2.3 two panes in different projects are never swapped', () => {
-  const otherProject = socketRun(pane({ pane_id: 'w1:pB', cwd: '/tmp/another-project', foreground_cwd: '/tmp/another-project' }));
+nodeTest('S2.3 same-repo panes are distinguished by session, and another project is refused', () => {
+  const sameRepo = listRun([
+    agent({ pane_id: 'w1:pA', agent_session: { value: 'ses_other_a' } }),
+    agent({ pane_id: 'w1:pN', agent_session: { value: SESSION } }),
+    agent({ pane_id: 'w3:p1', cwd: '/tmp/another-project', agent_session: { value: 'ses_other_b' } }),
+  ]);
+  assert.equal(
+    resolveCallerPane({ repositoryRoot: PROJECT, env: { OPENCODE_SESSION_ID: SESSION }, run: sameRepo }).paneId,
+    'w1:pN',
+    'two panes in one repository never swap: the session identity selects exactly one',
+  );
+
+  const foreign = listRun([agent({ pane_id: 'w3:p1', cwd: '/tmp/another-project' })]);
   assert.throws(
-    () => resolveCallerPane({ repositoryRoot: PROJECT, env: {}, run: otherProject }),
-    error => error.code === 'ROUTING_HERDR_PANE_MISMATCH' && /another-project/.test(error.message),
+    () => resolveCallerPane({ repositoryRoot: PROJECT, env: { OPENCODE_SESSION_ID: SESSION }, run: foreign }),
+    error => error.code === 'ROUTING_HERDR_PANE_MISMATCH',
   );
 });
 
-nodeTest('S2.4 stale or unverifiable pane identity is refused', () => {
-  for (const stale of [
-    pane({ pane_id: '' }),
-    pane({ cwd: '', foreground_cwd: '' }),
-    '{"id":"cli:pane:current","result":{"pane":{"pane_id":"w1:pA"}}}',
-    'not json',
+nodeTest('S2.4 missing CLI is unavailable; malformed or stale answers are refused', () => {
+  assert.throws(
+    () => resolveCallerPane({ repositoryRoot: PROJECT, env: { OPENCODE_SESSION_ID: SESSION }, run: unavailableRun }),
+    error => error.code === 'ROUTING_HERDR_BINDING_UNAVAILABLE',
+  );
+  for (const run of [
+    () => ({ status: 0, stdout: 'not json', stderr: '' }),
+    () => ({ status: 0, stdout: JSON.stringify({ result: { agents: 'nope' } }), stderr: '' }),
   ]) {
     assert.throws(
-      () => resolveCallerPane({ repositoryRoot: PROJECT, env: {}, run: socketRun(stale) }),
+      () => resolveCallerPane({ repositoryRoot: PROJECT, env: { OPENCODE_SESSION_ID: SESSION }, run }),
       error => error.code === 'ROUTING_HERDR_PANE_STALE',
-      String(stale),
     );
   }
-});
-
-nodeTest('S2.5 an injected environment identity stays the fast path with no socket call', () => {
-  let called = false;
-  const run = () => { called = true; return { status: 1, stdout: '', stderr: '' }; };
-  const bound = resolveCallerPane({
-    repositoryRoot: PROJECT,
-    env: { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA' },
-    run,
-  });
-  assert.equal(bound.paneId, 'w1:pA');
-  assert.equal(bound.source, 'env');
-  assert.equal(called, false);
-});
-
-nodeTest('S2.6 a half-set or disagreeing environment never overrides the live pane', () => {
-  const live = socketRun(pane());
+  // An inherited pane id that contradicts the proven pane is stale, not an override.
   assert.throws(
-    () => resolveCallerPane({ repositoryRoot: PROJECT, env: { HERDR_PANE_ID: 'w1:pZ' }, run: live }),
+    () => resolveCallerPane({ repositoryRoot: PROJECT, env: { OPENCODE_SESSION_ID: SESSION, HERDR_PANE_ID: 'w1:pZ' }, run: listRun([agent()]) }),
     error => error.code === 'ROUTING_HERDR_PANE_STALE',
-    'a stale exported pane id that disagrees with the socket is refused',
   );
-  const agreed = resolveCallerPane({ repositoryRoot: PROJECT, env: { HERDR_PANE_ID: 'w1:pA' }, run: socketRun(pane()) });
-  assert.equal(agreed.source, 'socket');
-  assert.equal(agreed.paneId, 'w1:pA');
+});
+
+nodeTest('S2.5 inherited identity is stripped from the probe environment', () => {
+  let childEnv = null;
+  const run = (binary, args, options = {}) => {
+    childEnv = options.env || null;
+    return { status: 0, stdout: JSON.stringify({ result: { agents: [agent()] } }), stderr: '' };
+  };
+  assert.throws(
+    () => resolveCallerPane({
+      repositoryRoot: PROJECT,
+      env: { OPENCODE_SESSION_ID: SESSION, HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pZ' },
+      run,
+    }),
+    error => error.code === 'ROUTING_HERDR_PANE_STALE',
+  );
+  assert.ok(childEnv, 'the run receives an environment');
+  assert.equal(childEnv.HERDR_PANE_ID, undefined, 'an inherited pane identity never reaches the probe');
+  assert.equal(childEnv.HERDR_ENV, undefined);
+  assert.equal(childEnv.OPENCODE_SESSION_ID, SESSION);
 });

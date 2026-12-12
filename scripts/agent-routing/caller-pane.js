@@ -3,22 +3,22 @@
 /**
  * Caller-pane binding for external Herdr assignments.
  *
- * The routing chain needs to know which pane is calling so a peer is never the
- * caller itself. Herdr injects HERDR_ENV/HERDR_PANE_ID into managed panes, but
- * a launch chain can lose them (a shell started outside the injection, a
- * re-parented pty). The live socket (`herdr pane current --current`) still
- * knows the pane, so it is the verified fallback: no global environment and no
- * manual export are required.
+ * Ownership first: an injected or inherited `HERDR_ENV`/`HERDR_PANE_ID`, the
+ * focused pane, and a matching cwd are NOT proof that a pane belongs to this
+ * process. The only proof available from inside it is an exact agent-session
+ * identity: exactly one live pane whose `agent_session.value` equals this
+ * process's session id. When that is unsupported the binding stays blocked
+ * instead of guessing, and inherited identity can never override the answer.
  *
- * The socket answer is only accepted when it is usable and belongs to the
- * exact repository. A missing CLI, a malformed or stale answer, or a pane of
- * another project is refused; nothing is guessed.
+ * The probe (`herdr agent list`) is run with the inherited Herdr identity
+ * stripped from its environment, so a parent pane id cannot steer it.
  */
 
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const DEFAULT_TIMEOUT_MS = 10 * 1000;
+const IDENTITY_KEYS = Object.freeze(['HERDR_ENV', 'HERDR_PANE_ID', 'HERDR_WORKSPACE_ID', 'HERDR_TAB_ID']);
 
 class CallerPaneError extends Error {
   constructor(code, message, details = {}) {
@@ -29,36 +29,42 @@ class CallerPaneError extends Error {
   }
 }
 
-function defaultRun(binary, args, { timeoutMs = DEFAULT_TIMEOUT_MS, env = process.env } = {}) {
-  // A partial routing environment must not erase the host PATH/HOME for the CLI.
-  return spawnSync(binary, args, { encoding: 'utf8', timeout: timeoutMs, env: { ...process.env, ...(env || {}) } });
+function text(value) {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
-/** Accept the CLI JSON envelope or a bare pane object; return null when unusable. */
-function parsePane(stdout) {
+function probeEnvironment(env) {
+  const clean = { ...(env && typeof env === 'object' ? env : {}) };
+  for (const key of IDENTITY_KEYS) delete clean[key];
+  return clean;
+}
+
+function defaultRun(binary, args, { timeoutMs = DEFAULT_TIMEOUT_MS, env = process.env } = {}) {
+  return spawnSync(binary, args, {
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    env: { ...process.env, ...probeEnvironment(env) },
+  });
+}
+
+/** Accept the CLI JSON envelope or a bare agents array; null when unusable. */
+function parseAgents(stdout) {
   let parsed;
   try {
     parsed = JSON.parse(String(stdout || ''));
   } catch {
     return null;
   }
-  const pane = parsed && parsed.result && parsed.result.pane
-    ? parsed.result.pane
-    : parsed && parsed.pane ? parsed.pane : parsed;
-  if (!pane || typeof pane !== 'object' || Array.isArray(pane)) return null;
-  const paneId = typeof pane.pane_id === 'string' ? pane.pane_id.trim() : '';
-  const cwd = typeof pane.foreground_cwd === 'string' && pane.foreground_cwd
-    ? pane.foreground_cwd
-    : typeof pane.cwd === 'string' ? pane.cwd : '';
-  if (!paneId || !cwd) return null;
-  return {
-    paneId,
-    cwd: path.resolve(cwd),
-    tabId: typeof pane.tab_id === 'string' ? pane.tab_id : null,
-    workspaceId: typeof pane.workspace_id === 'string' ? pane.workspace_id : null,
-    agent: typeof pane.agent === 'string' ? pane.agent : null,
-    revision: Number.isInteger(pane.revision) ? pane.revision : null,
-  };
+  const agents = parsed && parsed.result && parsed.result.agents !== undefined
+    ? parsed.result.agents
+    : parsed && parsed.agents !== undefined ? parsed.agents : null;
+  return Array.isArray(agents) ? agents : null;
+}
+
+function usableAgent(agent) {
+  if (!agent || typeof agent !== 'object' || Array.isArray(agent)) return false;
+  if (typeof agent.pane_id !== 'string' || agent.pane_id.trim() === '') return false;
+  return typeof agent.cwd === 'string' && agent.cwd.trim() !== '';
 }
 
 function resolveCallerPane({
@@ -73,57 +79,77 @@ function resolveCallerPane({
   }
   const expectedRepository = path.resolve(repositoryRoot);
   const environment = env && typeof env === 'object' ? env : {};
-  const envPaneId = typeof environment.HERDR_PANE_ID === 'string' ? environment.HERDR_PANE_ID.trim() : '';
-
-  // A complete injected identity is the fast path: Herdr set it for this pane.
-  if (environment.HERDR_ENV === '1' && envPaneId !== '') {
-    return { paneId: envPaneId, cwd: expectedRepository, source: 'env', verified: false };
-  }
-  // A half-set environment is ambiguous, not authoritative: fall through to the
-  // live socket and let the cross-check below refuse a disagreement.
-  if (environment.HERDR_ENV === '1' && envPaneId === '') {
-    throw new CallerPaneError('ROUTING_HERDR_PANE_MISSING', 'HERDR_ENV is "1" but HERDR_PANE_ID is empty.');
-  }
+  const sessionId = text(environment.OPENCODE_SESSION_ID);
+  const environmentPaneId = text(environment.HERDR_PANE_ID);
 
   let result;
   try {
-    result = run(binary, ['pane', 'current', '--current'], { timeoutMs, env: environment });
+    result = run(binary, ['agent', 'list'], { timeoutMs, env: probeEnvironment(environment) });
   } catch (error) {
     throw new CallerPaneError(
       'ROUTING_HERDR_BINDING_UNAVAILABLE',
-      `Cannot bind the caller pane through Herdr: ${error.message}`,
+      `Cannot probe the live Herdr panes: ${error.message}`,
     );
   }
   if (!result || result.status !== 0) {
     const detail = result && (result.error && result.error.message || result.stderr || `exit ${result.status}`);
     throw new CallerPaneError(
       'ROUTING_HERDR_BINDING_UNAVAILABLE',
-      `Cannot bind the caller pane through Herdr: ${String(detail || 'no answer').trim()}`,
+      `Cannot probe the live Herdr panes: ${String(detail || 'no answer').trim()}`,
+    );
+  }
+  const agents = parseAgents(result.stdout);
+  if (!agents) {
+    throw new CallerPaneError(
+      'ROUTING_HERDR_PANE_STALE',
+      'Herdr answered without a usable agent list; refusing a stale binding.',
     );
   }
 
-  const live = parsePane(result.stdout);
-  if (!live) {
+  const matching = sessionId
+    ? agents.filter(agent => usableAgent(agent)
+      && agent.agent_session && agent.agent_session.value === sessionId)
+    : [];
+  if (matching.length !== 1) {
+    const reason = sessionId
+      ? matching.length === 0
+        ? `no live pane carries session "${sessionId}"`
+        : `${matching.length} live panes carry session "${sessionId}"`
+      : 'no session identity is available';
     throw new CallerPaneError(
-      'ROUTING_HERDR_PANE_STALE',
-      'Herdr answered without a usable pane identity (missing pane id or cwd); refusing a stale binding.',
+      'ROUTING_HERDR_OWNERSHIP_UNVERIFIED',
+      `Cannot prove which pane calls: ${reason}. An injected or inherited HERDR_PANE_ID, the focused pane, and a matching cwd are not ownership proof.`,
+      { sessionId, matches: matching.length },
     );
   }
-  if (live.cwd !== expectedRepository) {
+
+  const pane = matching[0];
+  const paneId = pane.pane_id.trim();
+  const paneCwd = path.resolve(pane.cwd);
+  if (paneCwd !== expectedRepository) {
     throw new CallerPaneError(
       'ROUTING_HERDR_PANE_MISMATCH',
-      `Herdr pane ${live.paneId} belongs to "${live.cwd}", not "${expectedRepository}"; refusing to bind across projects.`,
-      { paneId: live.paneId, paneCwd: live.cwd, repositoryRoot: expectedRepository },
+      `Herdr pane ${paneId} belongs to "${paneCwd}", not "${expectedRepository}"; refusing to bind across projects.`,
+      { paneId, paneCwd, repositoryRoot: expectedRepository },
     );
   }
-  if (envPaneId !== '' && envPaneId !== live.paneId) {
+  if (environmentPaneId !== null && environmentPaneId !== paneId) {
     throw new CallerPaneError(
       'ROUTING_HERDR_PANE_STALE',
-      `HERDR_PANE_ID "${envPaneId}" disagrees with the live pane "${live.paneId}"; refusing a stale identity.`,
-      { envPaneId, livePaneId: live.paneId },
+      `HERDR_PANE_ID "${environmentPaneId}" disagrees with the proven pane "${paneId}"; refusing a stale identity.`,
+      { envPaneId: environmentPaneId, provenPaneId: paneId },
     );
   }
-  return { ...live, source: 'socket', verified: true };
+  return {
+    paneId,
+    cwd: paneCwd,
+    source: 'agent-session',
+    verified: true,
+    agentSession: sessionId,
+    tabId: typeof pane.tab_id === 'string' ? pane.tab_id : null,
+    workspaceId: typeof pane.workspace_id === 'string' ? pane.workspace_id : null,
+    agent: typeof pane.agent === 'string' ? pane.agent : null,
+  };
 }
 
-module.exports = { CallerPaneError, parsePane, resolveCallerPane };
+module.exports = { CallerPaneError, parseAgents, resolveCallerPane };

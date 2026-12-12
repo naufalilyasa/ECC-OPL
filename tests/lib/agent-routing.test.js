@@ -688,26 +688,32 @@ test('the Herdr environment preconditions are required before any peer lookup', 
   }
 });
 
-test('the live socket binds the caller when no environment is injected', () => {
+test('a proven agent-session identity binds the caller when no environment is injected', () => {
   const f = fixture(null, HERDR_CONFIG);
   try {
     const repositoryRoot = path.resolve(f.project);
-    const socketRun = () => ({
-      status: 0,
-      stderr: '',
-      stdout: JSON.stringify({ id: 'cli:pane:current', result: { pane: { pane_id: SELF_PANE, cwd: repositoryRoot, foreground_cwd: repositoryRoot } } }),
+    const owner = { pane_id: SELF_PANE, cwd: repositoryRoot, agent: 'opencode', agent_session: { value: 'ses_dispatch_owner' } };
+    const listRun = () => ({ status: 0, stderr: '', stdout: JSON.stringify({ id: 'cli:agent:list', result: { agents: [owner] } }) });
+    const bound = dispatch(f, {
+      env: { OPENCODE_SESSION_ID: 'ses_dispatch_owner' },
+      callerPaneRun: listRun,
+      transport: fakeTransport({ cwd: repositoryRoot, agents: [] }),
     });
-    const bound = dispatch(f, { env: {}, callerPaneRun: socketRun, transport: fakeTransport({ cwd: repositoryRoot, agents: [] }) });
     assert.notEqual(bound.outcome.code, 'ROUTING_HERDR_ENV_MISSING');
     assert.equal(bound.outcome.code, 'HERDR_PEER_NOT_FOUND', 'the caller is bound and peer selection runs');
     assert.equal(bound.transport.state.listCalls, 1);
 
-    const otherProject = () => ({
+    // Without an ownership proof the caller stays blocked, never the focused pane.
+    const unproven = dispatch(f, { env: {}, callerPaneRun: listRun });
+    assert.equal(unproven.outcome.code, 'ROUTING_HERDR_OWNERSHIP_UNVERIFIED');
+    assert.equal(unproven.transport.state.listCalls, 0);
+
+    const foreign = () => ({
       status: 0,
       stderr: '',
-      stdout: JSON.stringify({ result: { pane: { pane_id: 'w1:pB', foreground_cwd: '/tmp/another-project' } } }),
+      stdout: JSON.stringify({ result: { agents: [{ pane_id: 'w1:pB', cwd: '/tmp/another-project', agent_session: { value: 'ses_dispatch_owner' } }] } }),
     });
-    const swapped = dispatch(f, { env: {}, callerPaneRun: otherProject });
+    const swapped = dispatch(f, { env: { OPENCODE_SESSION_ID: 'ses_dispatch_owner' }, callerPaneRun: foreign });
     assert.equal(swapped.outcome.code, 'ROUTING_HERDR_PANE_MISMATCH');
     assert.equal(swapped.transport.state.listCalls, 0, 'a foreign pane never reaches peer lookup');
   } finally {
