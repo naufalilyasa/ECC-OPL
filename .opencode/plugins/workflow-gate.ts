@@ -111,6 +111,8 @@ export interface TestEvidence {
   test_ids?: string[];
   counts?: { passed?: number | null; failed?: number | null; skipped?: number | null; total?: number | null };
   signature?: string | null;
+  /** The host session that recorded the run (AR2-01 host identity). */
+  session_id?: string | null;
   at?: string;
 }
 
@@ -919,11 +921,17 @@ export function checkGuards(
         }
       }
 
-      // TDD completion gate (F02/G01/G02/AF-01). `done` requires real terminal evidence
-      // for the current task plus every declared acceptance criterion resolved. The
-      // shared completion validator is the one definition of that contract.
+      // TDD completion gate (F02/G01/G02/AF-01/AR2-01). `done` requires real terminal
+      // evidence for the current task plus every declared acceptance criterion resolved.
+      // The shared completion validator is the one definition of that contract, and it
+      // validates the PROPOSED state (what will be written), not the stale on-disk state.
       if (state.workflow === "tdd" && /"phase"\s*:\s*"done"/.test(content)) {
-        const problems: string[] = workflowWriter.completionProblems(state);
+        const proposed = parsed && typeof parsed === "object" && !Array.isArray(parsed)
+          ? { ...state, ...(parsed as Record<string, unknown>) }
+          : state;
+        const problems: string[] = workflowWriter.completionProblems(proposed, {
+          host: { sessionId, root },
+        });
         if (problems.length > 0) {
           return {
             reason:
@@ -1313,7 +1321,8 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
 
       // D5-E: evidence may only be written to this project's own state, never to a
       // foreign work item's state. HT-11/12 adds the runtime session binding.
-      const { state } = evidenceState(root, { sessionWorkItem, sessionId: input?.sessionID ?? input?.sessionId });
+      const sessionId = input?.sessionID ?? input?.sessionId;
+      const { state } = evidenceState(root, { sessionWorkItem, sessionId });
       if (!state) return;
       if (state.workflow !== "tdd") return;
 
@@ -1332,6 +1341,7 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
         counts: classification.counts,
         signature: classification.signature,
         at: new Date().toISOString(),
+        ...(typeof sessionId === "string" && sessionId ? { session_id: sessionId } : {}),
       };
 
       // A run can never authorise production edits for a different task.

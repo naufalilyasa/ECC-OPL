@@ -19,7 +19,7 @@ test('AUD-03 characterization preserves nonempty task-bound baseline targets for
   const state = { workflow: 'tdd', phase: 'refactor', current_task: 'T1',
     mode: 'CHARACTERIZATION_REFACTOR', mode_authorization: { mode: 'CHARACTERIZATION_REFACTOR', confirmed_by: 'fixture owner' },
     updatedAt: new Date().toISOString(), pending_tasks: [], coverage: { status: 'NOT_MEASURED' }, ac_status: { AC1: 'VERIFIED' } };
-  const evidence = (ids, task = 'T1') => ({ task_id: task, outcome: 'PASS', test_ids: ids, counts: { passed: 1 } });
+  const evidence = (ids, task = 'T1') => ({ task_id: task, outcome: 'PASS', test_ids: ids, counts: { passed: 1 }, at: new Date().toISOString() });
   for (const [label, baseline, ids] of [
     ['different target without skips', evidence(['alpha']), ['beta']],
     ['empty baseline identity', evidence([]), ['alpha']],
@@ -61,7 +61,7 @@ test('GREEN with an unexecuted RED target is UNVERIFIED; the exact target set st
     red_evidence: red,
     green_evidence: { task_id: 'T1', outcome: 'PASS' },
   }));
-  const redValid = ids => ({ task_id: 'T1', outcome: 'RED_VALID', test_ids: ids, counts: { failed: 1 } });
+  const redValid = ids => ({ task_id: 'T1', outcome: 'RED_VALID', test_ids: ids, counts: { failed: 1 }, at: new Date().toISOString() });
 
   for (const [label, red, greenOutput] of [
     ['no RED evidence', undefined, '(pass) alpha\n1 pass\n0 fail\n1 tests'],

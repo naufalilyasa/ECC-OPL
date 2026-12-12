@@ -334,7 +334,9 @@ function updateWorkflowState({
     };
     // AF-01: the completion contract is enforced by the one validator while the
     // workflow lock is held, so a caller cannot write an incomplete `done`.
-    if (merged.phase === 'done') validateCompletion(merged);
+    // AR2-01: the merged (proposed) state is validated, and the host root is
+    // passed so evidence recorded outside this repository cannot complete it.
+    if (merged.phase === 'done') validateCompletion(merged, { host: { root: projectRoot } });
     return writeWorkflowState({
       projectRoot,
       target,
@@ -363,16 +365,43 @@ function sameTargetSet(red, green) {
   return true;
 }
 
+const EVIDENCE_DISPOSITIONS = Object.freeze(['PASS', 'RED_VALID', 'UNVERIFIED']);
+
+function nonEmptyText(value) {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+function validTimestamp(value) {
+  return typeof value === 'string' && value.trim() !== '' && Number.isFinite(Date.parse(value));
+}
+
+/** A known disposition is required: an absent or unknown outcome is never a pass. */
+function dispositionProblem(label, evidence) {
+  if (!evidence || typeof evidence !== 'object') return `${label} has no disposition (outcome)`;
+  const outcome = nonEmptyText(evidence.outcome);
+  if (outcome === null) return `${label} has no disposition (outcome)`;
+  if (!EVIDENCE_DISPOSITIONS.includes(outcome)) {
+    return `${label} has an unknown disposition "${outcome}"`;
+  }
+  return null;
+}
+
 /**
- * AF-01: the one completion validator. It covers task identity, target
+ * AF-01 / AR2-01: the one completion validator. It covers task identity, target
  * identity, evidence ordering, characterization baseline, pending tasks,
- * acceptance criteria and coverage. The locked writer and the workflow gate
- * both call it instead of keeping their own copies.
+ * acceptance criteria and coverage. AR2-01 adds the integrity rules: a missing
+ * task, timestamp or disposition is refused, and so is evidence that belongs to
+ * another host session or outside the host repository.
+ *
+ * `context.host` is optional: `{ sessionId, root }` when the caller is the host
+ * that owns the run. The locked writer and the workflow gate both call this
+ * function instead of keeping their own copies.
  */
-function completionProblems(state) {
+function completionProblems(state, context = {}) {
   const problems = [];
   const s = state || {};
-  const taskId = typeof s.current_task === 'string' && s.current_task.trim() !== '' ? s.current_task : null;
+  const host = context.host && typeof context.host === 'object' ? context.host : null;
+  const taskId = nonEmptyText(s.current_task);
   const red = s.red_evidence;
   const green = s.green_evidence;
   const charAuth =
@@ -381,34 +410,82 @@ function completionProblems(state) {
     typeof s.mode_authorization?.confirmed_by === 'string' &&
     s.mode_authorization.confirmed_by.trim() !== '';
 
-  if (!green || green.outcome !== 'PASS') {
-    problems.push('no PASS green_evidence record');
+  if (taskId === null) problems.push('no current task identity (current_task is required)');
+
+  const greenDisposition = dispositionProblem('green_evidence', green);
+  if (greenDisposition) {
+    problems.push(greenDisposition);
+  } else if (green.outcome !== 'PASS') {
+    problems.push(`green_evidence disposition is "${green.outcome}", not PASS`);
   } else {
-    if (taskId !== null && green.task_id !== taskId) {
-      problems.push(`green_evidence belongs to "${green.task_id}", not "${taskId}"`);
+    const greenTask = nonEmptyText(green.task_id);
+    if (greenTask === null) problems.push('green_evidence is missing its task identity');
+    else if (taskId !== null && greenTask !== taskId) {
+      problems.push(`green_evidence belongs to "${greenTask}", not "${taskId}"`);
     }
-    const charBaselineVerified =
-      charAuth &&
-      s.baseline_evidence?.outcome === 'PASS' &&
-      s.baseline_evidence?.task_id === taskId &&
-      sameTargetSet(s.baseline_evidence, green);
-    const targetVerified = charAuth
-      ? charBaselineVerified
-      : red?.outcome === 'RED_VALID' &&
-        (taskId === null || red.task_id === taskId) &&
-        sameTargetSet(red, green);
-    if (!targetVerified) {
-      problems.push(
-        charAuth
-          ? 'characterization green_evidence does not match a task-bound PASS baseline (matching non-empty test ids required)'
-          : 'green_evidence has no verifiable RED target identity (matching non-empty test ids required)',
-      );
-    }
-    if (!charAuth && red?.at && green?.at) {
-      const redAt = Date.parse(red.at);
-      const greenAt = Date.parse(green.at);
-      if (Number.isFinite(redAt) && Number.isFinite(greenAt) && greenAt < redAt) {
+    if (!validTimestamp(green.at)) problems.push('green_evidence is missing a valid timestamp (at)');
+
+    if (charAuth) {
+      const baselineDisposition = dispositionProblem('baseline_evidence', s.baseline_evidence);
+      if (baselineDisposition) problems.push(baselineDisposition);
+      else if (s.baseline_evidence.outcome !== 'PASS') {
+        problems.push(`baseline_evidence disposition is "${s.baseline_evidence.outcome}", not PASS`);
+      }
+      const baselineTask = nonEmptyText(s.baseline_evidence?.task_id);
+      if (baselineTask === null) problems.push('baseline_evidence is missing its task identity');
+      else if (taskId !== null && baselineTask !== taskId) {
+        problems.push(`baseline_evidence belongs to "${baselineTask}", not "${taskId}"`);
+      }
+      if (!validTimestamp(s.baseline_evidence?.at)) {
+        problems.push('baseline_evidence is missing a valid timestamp (at)');
+      }
+      if (!sameTargetSet(s.baseline_evidence, green)) {
+        problems.push('characterization green_evidence does not match a task-bound PASS baseline (matching non-empty test ids required)');
+      }
+    } else {
+      const redDisposition = dispositionProblem('red_evidence', red);
+      if (redDisposition) problems.push(redDisposition);
+      else if (red.outcome !== 'RED_VALID') {
+        problems.push(`red_evidence disposition is "${red.outcome}", not RED_VALID`);
+      } else {
+        const redTask = nonEmptyText(red.task_id);
+        if (redTask === null) problems.push('red_evidence is missing its task identity');
+        else if (taskId !== null && redTask !== taskId) {
+          problems.push(`red_evidence belongs to "${redTask}", not "${taskId}"`);
+        }
+      }
+      if (red?.outcome !== 'RED_VALID' || !sameTargetSet(red, green)) {
+        problems.push('green_evidence has no verifiable RED target identity (matching non-empty test ids required)');
+      }
+      if (!validTimestamp(red?.at)) {
+        problems.push('red_evidence is missing a valid timestamp (at)');
+      } else if (validTimestamp(green.at) && Date.parse(green.at) < Date.parse(red.at)) {
         problems.push('green_evidence is older than red_evidence (stale GREEN)');
+      }
+    }
+
+    // Host identity: the evidence and the state must belong to the host that is
+    // closing the run. Only what the host actually reports is checked.
+    if (host) {
+      const sessionId = nonEmptyText(host.sessionId);
+      if (sessionId) {
+        const stateSession = nonEmptyText(s.conversationId);
+        if (stateSession !== null && stateSession !== sessionId) {
+          problems.push(`the workflow state belongs to another host session ("${stateSession}")`);
+        }
+        const evidenceSession = nonEmptyText(green.session_id);
+        if (evidenceSession !== null && evidenceSession !== sessionId) {
+          problems.push(`green_evidence belongs to another host session ("${evidenceSession}")`);
+        }
+      }
+      const root = nonEmptyText(host.root);
+      if (root && typeof green.cwd === 'string' && green.cwd.trim() !== '') {
+        const base = path.resolve(root);
+        const resolved = path.resolve(base, green.cwd);
+        const relative = path.relative(base, resolved);
+        if (relative.startsWith('..') || path.isAbsolute(relative)) {
+          problems.push(`green_evidence was recorded outside the host repository (cwd "${green.cwd}")`);
+        }
       }
     }
   }
@@ -426,8 +503,8 @@ function completionProblems(state) {
   return problems;
 }
 
-function validateCompletion(state) {
-  const problems = completionProblems(state);
+function validateCompletion(state, context = {}) {
+  const problems = completionProblems(state, context);
   if (problems.length > 0) throw new Error(`Completion refused: ${problems.join('; ')}`);
   return true;
 }
