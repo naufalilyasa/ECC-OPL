@@ -166,12 +166,12 @@ below is not executable and must not be frozen.
 - **Closes**: GAP-n
 - **Mirror**: {pattern to follow}
 - **References**: {paths the executor must read first}
-- **QA (two scenarios, both required)**: happy - {tool + steps + expected result + evidence path}; failure - {same for the failure path}
+- **QA**: happy - {tool + steps + expected result + evidence path}; failure - {same for the failure path} (two scenarios, both required)
 
 ## Validation
 Every line must be runnable exactly as written at freeze time; a placeholder is not a validation.
 ```bash
-node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt
+node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt; green: task=<task_id> tests=<test_ids> at=<ISO-8601> sha256=<64-hex>
 ```
 Record the command, the exit code, and the evidence path for each line.
 Each validation line pins its GREEN event identity: the `task_id` it closes, the exact
@@ -210,7 +210,7 @@ drifting text; an explicit marker wins over the derived `T<n>-A<m>` / `T<n>-Q<m>
 - [ ] Handoff names the next command (/tdd or direct), plan digest, work item, and session
 ````
 
-Before freezing, run `node "$HOME/.config/opencode/scripts/preflight-plan.js" --validate-header --plan <plan path>` and report every listed field; do not freeze a plan that fails. After writing the artifact, report its path and WAIT for confirmation before writing code.
+Before freezing, run `node "$HOME/.config/opencode/scripts/preflight-plan.js" --validate-header --validate-validation --plan <plan path>` and report every listed field; do not freeze a plan that fails. After writing the artifact, report its path and WAIT for confirmation before writing code.
 
 > **Visual review:** the Plan Canvas (`/plan-canvas`, or the `plan-canvas` skill) is a
 > review aid: the user annotates the plan in place and clicks **Approve plan** or

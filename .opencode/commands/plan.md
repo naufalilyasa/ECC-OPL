@@ -146,7 +146,7 @@ must not be frozen.
 - **Stop if**: <condition that returns to planning instead of improvising>
 - **Closes**: GAP-<n>
 - **References**: <paths to read first>
-- **QA (two scenarios, both required)**: happy — <tool + steps + expected result + evidence path>; failure — <same>
+- **QA**: happy — <tool + steps + expected result + evidence path>; failure — <same> (two scenarios, both required)
 ```
 
 ### 2.2 Validation contract (required)
@@ -159,14 +159,14 @@ it completed. Record the command, the exit code, and the evidence path for each 
 ````markdown
 ## Validation
 ```bash
-node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt
+node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt; green: task=<task_id> tests=<test_ids> at=<ISO-8601> sha256=<64-hex>
 ```
 ````
 
 ### 3. Present & Gate
 Once the `planner` subagent returns:
 0. Pre-freeze header validation (required): run
-   `node "$HOME/.config/opencode/scripts/preflight-plan.js" --validate-header --plan <plan path>`.
+   `node "$HOME/.config/opencode/scripts/preflight-plan.js" --validate-header --validate-validation --plan <plan path>`.
    If it fails, report every listed field and stop; do not freeze, append, or present an
    unfreezable plan. A passing check is completeness evidence, not approval.
 0b. Handoff checklist (all must hold before freeze): workflow state armed (`workflow: plan`,

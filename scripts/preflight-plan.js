@@ -275,6 +275,89 @@ function validatePlanHeader(content, options = {}) {
 }
 
 /**
+ * AR2-03: parse the `## Validation` section of a plan. Each runnable line may
+ * pin the GREEN event it will produce:
+ *
+ *   node --test tests/x.test.js   # expected: exit 0; evidence: <path>; green: task=<id> tests=<ids> at=<ISO> sha256=<digest>
+ *
+ * The pin is read literally: no placeholder is substituted and no command text
+ * is rewritten. A value that is not a placeholder is validated (`at` must be a
+ * timestamp, `sha256` a 64-hex digest); a placeholder is kept verbatim so the
+ * documented template itself round-trips.
+ */
+function parseValidationLines(content) {
+  const lines = [];
+  if (typeof content !== 'string') return lines;
+  let inValidation = false;
+  let inFence = false;
+  for (const raw of content.split('\n')) {
+    const trimmed = raw.trim();
+    if (!inValidation) {
+      if (/^##\s+Validation\b/i.test(trimmed)) inValidation = true;
+      continue;
+    }
+    if (/^##\s+/.test(trimmed)) break;
+    if (/^```/.test(trimmed)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence || trimmed === '' || trimmed.startsWith('#')) continue;
+    const [commandPart, ...annotationParts] = raw.split('#');
+    const command = commandPart.trim();
+    if (command === '') continue;
+    const annotation = annotationParts.join('#').trim();
+    const greenMatch = /(?:^|[;\s])green:\s*(.+)$/i.exec(annotation);
+    const green = {};
+    if (greenMatch) {
+      for (const token of greenMatch[1].trim().split(/\s+/)) {
+        const pair = /^([a-z][a-z0-9_]*)=(.+)$/i.exec(token);
+        if (pair) green[pair[1].toLowerCase()] = pair[2];
+      }
+    }
+    lines.push({
+      line: raw,
+      command,
+      annotation,
+      green: greenMatch
+        ? { task: green.task ?? null, tests: green.tests ?? null, at: green.at ?? null, sha256: green.sha256 ?? null }
+        : null,
+      problems: [],
+    });
+  }
+  return lines;
+}
+
+const isPlaceholder = value => /^[<{].*[>}]$/.test(String(value).trim());
+
+/** Problems that make a validation line unusable as a pinned GREEN event. */
+function validationLineProblems(lines) {
+  const problems = [];
+  if (!Array.isArray(lines) || lines.length === 0) {
+    problems.push('The Validation section has no runnable command line.');
+    return problems;
+  }
+  for (const entry of lines) {
+    if (!entry.green) {
+      problems.push(`Validation line has no pinned GREEN event (green: task=... tests=... at=... sha256=...): ${entry.command}`);
+      continue;
+    }
+    for (const field of ['task', 'tests', 'at', 'sha256']) {
+      const value = entry.green[field];
+      if (value === null || String(value).trim() === '') {
+        problems.push(`GREEN pin is missing "${field}": ${entry.command}`);
+      }
+    }
+    if (entry.green.at && !isPlaceholder(entry.green.at) && !Number.isFinite(Date.parse(entry.green.at))) {
+      problems.push(`GREEN pin "at" is not a timestamp: ${entry.green.at}`);
+    }
+    if (entry.green.sha256 && !isPlaceholder(entry.green.sha256) && !/^[a-f0-9]{64}$/i.test(entry.green.sha256)) {
+      problems.push(`GREEN pin "sha256" is not a 64-hex digest: ${entry.green.sha256}`);
+    }
+  }
+  return problems;
+}
+
+/**
  * Deterministically verify plan preflight integrity.
  *
  * @param {object} options
@@ -1140,7 +1223,9 @@ module.exports = {
   computeSha256,
   normalizePath,
   parsePlanHeader,
+  parseValidationLines,
   validatePlanHeader,
+  validationLineProblems,
   verifyPlanPreflight,
   transitionToTdd,
   transitionToStandaloneTdd,
@@ -1155,6 +1240,7 @@ if (require.main === module) {
   let rootPath = null;
   let doTransition = false;
   let doValidateHeader = false;
+  let doValidateValidation = false;
   let doStandalone = false;
   let confirmCancelPlan = null;
   let taskId = null;
@@ -1172,6 +1258,8 @@ if (require.main === module) {
       doTransition = true;
     } else if (args[i] === '--validate-header') {
       doValidateHeader = true;
+    } else if (args[i] === '--validate-validation') {
+      doValidateValidation = true;
     } else if (args[i] === '--standalone') {
       doStandalone = true;
     } else if (args[i] === '--confirm-cancel-plan' && i + 1 < args.length) {
@@ -1185,6 +1273,7 @@ if (require.main === module) {
     } else if (args[i] === '--help' || args[i] === '-h') {
       console.log('Usage: preflight-plan --plan <path-to-plan> [--state <path-to-state>] [--root <project-root>] [--transition [--task <id>]] [--json]');
       console.log('       preflight-plan --validate-header --plan <path-to-plan> [--root <project-root>] [--json]');
+      console.log('       preflight-plan --validate-validation --plan <path-to-plan> [--root <project-root>] [--json]');
       console.log('       preflight-plan --standalone [--confirm-cancel-plan <plan-sha256|CANCEL>] [--state <path>] [--root <path>] [--json]');
       process.exit(0);
     } else if (!planPath && !args[i].startsWith('--')) {
@@ -1192,9 +1281,9 @@ if (require.main === module) {
     }
   }
 
-  if (doValidateHeader) {
+  if (doValidateHeader || doValidateValidation) {
     if (!planPath) {
-      console.error('FAIL: --validate-header requires --plan <path>.');
+      console.error('FAIL: --validate-header/--validate-validation requires --plan <path>.');
       process.exit(2);
     }
     const root = rootPath ? path.resolve(rootPath) : process.cwd();
@@ -1206,16 +1295,38 @@ if (require.main === module) {
       console.error(`FAIL: cannot read plan "${resolved}": ${err.message}`);
       process.exit(1);
     }
-    const result = validatePlanHeader(content);
+    const header = doValidateHeader ? validatePlanHeader(content) : null;
+    const validationLines = doValidateValidation ? parseValidationLines(content) : null;
+    const validationErrors = doValidateValidation ? validationLineProblems(validationLines) : [];
+    const ok = (header ? header.ok : true) && validationErrors.length === 0;
     if (jsonOutput) {
-      console.log(JSON.stringify({ plan: normalizePath(path.relative(root, resolved)), ...result }, null, 2));
-    } else if (result.ok) {
-      console.log(`PASS: Plan header is executable (revision ${result.header.revision}, scope "${result.header.scope}", readiness ${result.header.readiness}).`);
+      console.log(JSON.stringify({
+        plan: normalizePath(path.relative(root, resolved)),
+        ...(header ? header : {}),
+        ...(doValidateValidation
+          ? { validation: { ok: validationErrors.length === 0, lines: validationLines.length, errors: validationErrors } }
+          : {}),
+        ok,
+      }, null, 2));
     } else {
-      console.error(`FAIL: Plan header is not freezable (${result.errors.length} error(s)):`);
-      for (const err of result.errors) console.error(`  - ${err}`);
+      if (header) {
+        if (header.ok) {
+          console.log(`PASS: Plan header is executable (revision ${header.header.revision}, scope "${header.header.scope}", readiness ${header.header.readiness}).`);
+        } else {
+          console.error(`FAIL: Plan header is not freezable (${header.errors.length} error(s)):`);
+          for (const err of header.errors) console.error(`  - ${err}`);
+        }
+      }
+      if (doValidateValidation) {
+        if (validationErrors.length === 0) {
+          console.log(`PASS: Validation section pins a GREEN event on ${validationLines.length} runnable line(s).`);
+        } else {
+          console.error(`FAIL: Validation section is not executable (${validationErrors.length} error(s)):`);
+          for (const err of validationErrors) console.error(`  - ${err}`);
+        }
+      }
     }
-    process.exit(result.ok ? 0 : 1);
+    process.exit(ok ? 0 : 1);
   }
 
   if (doStandalone) {
