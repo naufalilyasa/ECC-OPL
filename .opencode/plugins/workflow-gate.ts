@@ -423,6 +423,16 @@ const NO_STATE_LIFECYCLE_REMINDER =
   "Lifecycle: no active workflow. Classify the request before acting: Direct tasks proceed directly; " +
   "Material tasks attach a work item before substantive work, reusing an existing plan instead of creating a duplicate.";
 
+// P6: an ignored state is also guidance. These hints are advisory text only.
+const STATE_RECOVERY_HINT: Record<string, string> = {
+  stale:
+    "Recovery: resume or re-record the workflow so updatedAt is refreshed before relying on this state.",
+  malformed:
+    "Recovery: repair the state file or re-arm the workflow; unreadable JSON cannot gate anything.",
+  foreign:
+    "Recovery: run the workflow from the session or work item that owns the state, or bind this session to it.",
+};
+
 function computeInjection(
   root: string,
   opts: SessionScope = {},
@@ -442,7 +452,8 @@ function computeInjection(
     rememberReport(key);
     const where = `file=${relative(root, file) || file}`;
     const detail = reason === "foreign" ? ` bound=${bound} active=${active || "(none)"}` : "";
-    return { text: null, diagnostic: `workflow-state ignored: reason=${reason} ${where}${detail}` };
+    const hint = STATE_RECOVERY_HINT[reason] ? ` ${STATE_RECOVERY_HINT[reason]}` : "";
+    return { text: null, diagnostic: `workflow-state ignored: reason=${reason} ${where}${detail}${hint}` };
   }
 
   // F01: prompt relevance must honour the same explicit identity the gate uses. A payload
@@ -477,7 +488,13 @@ function computeInjection(
         : why === "foreign"
           ? ` bound=${bound} active=${active || "(none)"}`
           : "";
-    return { text: null, diagnostic: `workflow-state ignored: reason=${why} ${where}${detail}` };
+    const hint =
+      why === "foreign-session"
+        ? " Recovery: continue in the owning session or bind this session to the workflow."
+        : STATE_RECOVERY_HINT[why]
+          ? ` ${STATE_RECOVERY_HINT[why]}`
+          : "";
+    return { text: null, diagnostic: `workflow-state ignored: reason=${why} ${where}${detail}${hint}` };
   }
 
   forgetReports(file);
