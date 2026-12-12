@@ -921,24 +921,18 @@ export function checkGuards(
         }
       }
 
-      // TDD completion gate (F02/G01/G02/AF-01/AR2-01). `done` requires real terminal
-      // evidence for the current task plus every declared acceptance criterion resolved.
-      // The shared completion validator is the one definition of that contract, and it
-      // validates the PROPOSED state (what will be written), not the stale on-disk state.
+      // TDD completion (F02/G01/G02/AF-01/AR2-01/AR2-F01). Completion is exactly one
+      // transition: the managed writer (scripts/lib/workflow-state.js) validates the
+      // merged state under the workflow lock. A raw prompt-authored write or edit can
+      // only approximate the resulting state (a fragment, a partial file), so it is
+      // never allowed to complete the run, even with a valid-looking payload.
       if (state.workflow === "tdd" && /"phase"\s*:\s*"done"/.test(content)) {
-        const proposed = parsed && typeof parsed === "object" && !Array.isArray(parsed)
-          ? { ...state, ...(parsed as Record<string, unknown>) }
-          : state;
-        const problems: string[] = workflowWriter.completionProblems(proposed, {
-          host: { sessionId, root },
-        });
-        if (problems.length > 0) {
-          return {
-            reason:
-              `Cannot mark the workflow done: ${problems.join("; ")}. ` +
-              `Completion must be evidence-based.`,
-          };
-        }
+        return {
+          reason:
+            "Cannot mark the workflow done by writing the state file. Completion goes through the managed writer: " +
+            "run it with the closing payload (it validates the merged state under the workflow lock). " +
+            "See the /tdd 'Close the Workflow State' step.",
+        };
       }
     }
     return null;

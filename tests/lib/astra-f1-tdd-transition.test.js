@@ -135,7 +135,11 @@ test('F1.4 a GREEN older than its RED is not a closing payload', async t => {
     { filePath: statePath(root), content: JSON.stringify({ ...state, phase: 'done' }) },
   );
   assert.ok(denial, 'a stale GREEN must not authorize closing');
-  assert.match(denial.reason, /GREEN.*older|older.*GREEN|stale/i);
+  // The specific defect is named by the shared validator; the gate refuses every raw
+  // completion and points at the managed writer (the only completion transition).
+  const { completionProblems } = require(WORKFLOW_STATE);
+  assert.match(completionProblems(state).join(' '), /GREEN.*older|older.*GREEN|stale/i);
+  assert.match(denial.reason, /managed writer|workflow-state/i);
 });
 
 test('F1.4b closing merges into the opencode state and refuses an incomplete done payload', t => {

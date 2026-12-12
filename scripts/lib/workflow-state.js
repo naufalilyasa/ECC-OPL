@@ -336,6 +336,10 @@ function updateWorkflowState({
     // workflow lock is held, so a caller cannot write an incomplete `done`.
     // AR2-01: the merged (proposed) state is validated, and the host root is
     // passed so evidence recorded outside this repository cannot complete it.
+    // AR2-F01: this writer is the only completion transition (the gate refuses raw
+    // completion writes). Bounded limitation: this process has no host session, so
+    // ownership is checked against the host root only; the gate, which sees the
+    // session, additionally checks the session id.
     if (merged.phase === 'done') validateCompletion(merged, { host: { root: projectRoot } });
     return writeWorkflowState({
       projectRoot,
@@ -366,6 +370,10 @@ function sameTargetSet(red, green) {
 }
 
 const EVIDENCE_DISPOSITIONS = Object.freeze(['PASS', 'RED_VALID', 'UNVERIFIED']);
+// AR2-F01: the canonical terminal dispositions, as declared by the state types.
+// NOT_MEASURED is a legitimate coverage answer; an unknown value is not.
+const AC_DISPOSITIONS = Object.freeze(['VERIFIED', 'NOT_APPLICABLE']);
+const COVERAGE_DISPOSITIONS = Object.freeze(['MEASURED', 'NOT_MEASURED']);
 
 function nonEmptyText(value) {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
@@ -387,15 +395,42 @@ function dispositionProblem(label, evidence) {
 }
 
 /**
- * AF-01 / AR2-01: the one completion validator. It covers task identity, target
- * identity, evidence ordering, characterization baseline, pending tasks,
- * acceptance criteria and coverage. AR2-01 adds the integrity rules: a missing
- * task, timestamp or disposition is refused, and so is evidence that belongs to
- * another host session or outside the host repository.
+ * AR2-F01: ownership of one evidence record. Only what the host actually
+ * reports is checked: its session (when the caller is the host) and its root.
+ */
+function ownershipProblems(label, evidence, host) {
+  const problems = [];
+  if (!host || !evidence || typeof evidence !== 'object') return problems;
+  const sessionId = nonEmptyText(host.sessionId);
+  if (sessionId) {
+    const evidenceSession = nonEmptyText(evidence.session_id);
+    if (evidenceSession !== null && evidenceSession !== sessionId) {
+      problems.push(`${label} belongs to another host session ("${evidenceSession}")`);
+    }
+  }
+  const root = nonEmptyText(host.root);
+  const cwd = nonEmptyText(evidence.cwd);
+  if (root && cwd !== null) {
+    const base = path.resolve(root);
+    const resolved = path.resolve(base, cwd);
+    const relative = path.relative(base, resolved);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
+      problems.push(`${label} was recorded outside the host repository (cwd "${cwd}")`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * AF-01 / AR2-01 / AR2-F01: the one completion validator. It covers task identity, target
+ * identity, evidence ordering, characterization baseline, pending tasks, acceptance criteria
+ * and coverage. A missing task, timestamp or disposition is refused, so is evidence that
+ * belongs to another host session or outside the host repository, and so is an unknown
+ * criterion or coverage disposition. Applicable plan tasks reconcile against the bookkeeping.
  *
- * `context.host` is optional: `{ sessionId, root }` when the caller is the host
- * that owns the run. The locked writer and the workflow gate both call this
- * function instead of keeping their own copies.
+ * `context.host` is optional: `{ sessionId, root }` when the caller is the host that owns the
+ * run. The locked writer and the workflow gate both call this function instead of keeping
+ * their own copies.
  */
 function completionProblems(state, context = {}) {
   const problems = [];
@@ -473,32 +508,45 @@ function completionProblems(state, context = {}) {
         if (stateSession !== null && stateSession !== sessionId) {
           problems.push(`the workflow state belongs to another host session ("${stateSession}")`);
         }
-        const evidenceSession = nonEmptyText(green.session_id);
-        if (evidenceSession !== null && evidenceSession !== sessionId) {
-          problems.push(`green_evidence belongs to another host session ("${evidenceSession}")`);
-        }
       }
-      const root = nonEmptyText(host.root);
-      if (root && typeof green.cwd === 'string' && green.cwd.trim() !== '') {
-        const base = path.resolve(root);
-        const resolved = path.resolve(base, green.cwd);
-        const relative = path.relative(base, resolved);
-        if (relative.startsWith('..') || path.isAbsolute(relative)) {
-          problems.push(`green_evidence was recorded outside the host repository (cwd "${green.cwd}")`);
-        }
-      }
+      problems.push(...ownershipProblems('green_evidence', green, host));
+      if (charAuth) problems.push(...ownershipProblems('baseline_evidence', s.baseline_evidence, host));
+      else problems.push(...ownershipProblems('red_evidence', red, host));
     }
   }
 
   if (Array.isArray(s.pending_tasks) && s.pending_tasks.length > 0) {
     problems.push(`${s.pending_tasks.length} task(s) still pending`);
   }
+  // AR2-F01: the applicable plan tasks reconcile. When the run declares the steps
+  // it applies (the plan tasks), every step is completed or pending - a step that
+  // is in neither was silently dropped - and the bookkeeping cannot name a task
+  // the run does not apply to.
+  const applicableSteps = Array.isArray(s.steps) ? s.steps.map(nonEmptyText).filter(Boolean) : [];
+  if (applicableSteps.length > 0) {
+    const completed = new Set((Array.isArray(s.completed_tasks) ? s.completed_tasks : []).map(nonEmptyText).filter(Boolean));
+    const pending = new Set((Array.isArray(s.pending_tasks) ? s.pending_tasks : []).map(nonEmptyText).filter(Boolean));
+    const unreconciled = applicableSteps.filter(step => !completed.has(step) && !pending.has(step));
+    if (unreconciled.length > 0) problems.push(`plan task(s) not reconciled: ${unreconciled.join(', ')}`);
+    const applicable = new Set(applicableSteps);
+    const foreign = [...new Set([...completed, ...pending])].filter(step => !applicable.has(step));
+    if (foreign.length > 0) problems.push(`task bookkeeping is not in the applicable plan tasks: ${foreign.join(', ')}`);
+  }
   const acEntries = Object.entries(s.ac_status || {});
-  const unverified = acEntries.filter(([, status]) => status === 'NOT_VERIFIED').map(([id]) => id);
-  if (unverified.length > 0) problems.push(`acceptance criteria not verified: ${unverified.join(', ')}`);
   if (acEntries.length === 0) problems.push('no acceptance criteria were recorded');
-  if (!s.coverage || !s.coverage.status) {
+  for (const [id, status] of acEntries) {
+    const value = nonEmptyText(status);
+    if (value === null || value === 'NOT_VERIFIED') {
+      problems.push(`acceptance criterion ${id} is not verified`);
+    } else if (!AC_DISPOSITIONS.includes(value)) {
+      problems.push(`acceptance criterion ${id} has an unknown disposition "${value}"`);
+    }
+  }
+  const coverageStatus = nonEmptyText(s.coverage?.status);
+  if (coverageStatus === null) {
     problems.push('coverage status was not recorded (use NOT_MEASURED when no tool ran)');
+  } else if (!COVERAGE_DISPOSITIONS.includes(coverageStatus)) {
+    problems.push(`coverage has an unknown disposition "${coverageStatus}" (use MEASURED or NOT_MEASURED)`);
   }
   return problems;
 }

@@ -68,29 +68,29 @@ nodeTest('AR2-01.4 host identity: a foreign session or cwd cannot complete', () 
   assert.match(problems(complete({ green_evidence: { ...GREEN, cwd: '/elsewhere' } }), { host }), /host repository|cwd/i);
 });
 
-tsTest('AR2-01.5 the gate validates the proposed state, not the stale on-disk one', async t => {
+tsTest('AR2-01.5 completion is validated on the proposed state of the one transition', async t => {
   const { checkGuards } = await import('../../.opencode/plugins/workflow-gate.ts');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'astra-ar201-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const statePath = path.join(root, '.opencode', 'workflows', 'active.json');
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
 
-  // On disk: incomplete (no GREEN timestamp). Proposed: complete. The write must pass.
-  const stale = complete({ phase: 'green', green_evidence: { ...GREEN, at: undefined } });
-  fs.writeFileSync(statePath, JSON.stringify(stale));
-  const proposedComplete = JSON.stringify({ phase: 'done', green_evidence: GREEN });
-  assert.equal(
-    checkGuards(stale, root, 'write', { filePath: statePath, content: proposedComplete }, 'ses_1'),
-    null,
-    'the proposed complete state is what must be validated',
-  );
-
-  // On disk: complete. Proposed: removes the GREEN timestamp. The write must be denied.
+  // A raw write/edit is never a completion transition, even with a complete payload.
   const current = complete();
   fs.writeFileSync(statePath, JSON.stringify(current));
-  const proposedIncomplete = JSON.stringify({ phase: 'done', green_evidence: { ...GREEN, at: undefined } });
-  const denial = checkGuards(current, root, 'write', { filePath: statePath, content: proposedIncomplete }, 'ses_1');
-  assert.ok(denial && /done|completion/i.test(denial.reason), JSON.stringify(denial));
+  const raw = checkGuards(current, root, 'write', {
+    filePath: statePath,
+    content: JSON.stringify({ phase: 'done', green_evidence: GREEN }),
+  }, 'ses_1');
+  assert.ok(raw && /managed writer|workflow-state/i.test(raw.reason), JSON.stringify(raw));
+
+  // The managed writer validates the merged (proposed) state, not the stale on-disk one.
+  fs.writeFileSync(statePath, JSON.stringify({ ...complete(), phase: 'green', green_evidence: { ...GREEN, at: undefined } }));
+  assert.throws(
+    () => workflow.updateWorkflowState({ projectRoot: root, target: 'opencode', updates: { phase: 'done' } }),
+    /Completion refused/i,
+  );
+  assert.equal(JSON.parse(fs.readFileSync(statePath, 'utf8')).phase, 'green', 'a refusal must not write');
 });
 
 nodeTest('AR2-01.6 the locked writer validates the merged state before writing', t => {
