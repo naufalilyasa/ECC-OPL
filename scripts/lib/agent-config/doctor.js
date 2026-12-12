@@ -158,14 +158,22 @@ const ROUTE_BY_ROLE = (() => {
  * Stage 1 effective matrix plus drift between the canonical configuration and
  * the native projection. Read-only: it compares values and never writes.
  */
-function effectiveMatrix({ loaded, roles, nativeAgents }) {
+function effectiveMatrix({ loaded, roles, nativeAgents, projection }) {
   const matrix = [];
   const drift = [];
   const canonical = loaded.config.roles;
+  const changeByRole = new Map();
+  if (projection && projection.ok) {
+    for (const change of projection.changes) {
+      if (change && change.role && !changeByRole.has(change.role)) changeByRole.set(change.role, change);
+    }
+  }
+  const eligibilityOf = delegation =>
+    delegation === 'herdr' ? 'external' : delegation === 'native' ? 'native' : delegation === 'none' ? 'none' : null;
   for (const role of Object.keys(canonical).sort()) {
-    const value = canonical[role];
     const resolved = roles[role] || {};
     const agent = Object.hasOwn(nativeAgents, role) ? nativeAgents[role] : null;
+    const change = changeByRole.get(role) || null;
     matrix.push({
       role,
       route: ROUTE_BY_ROLE[role] || null,
@@ -173,23 +181,26 @@ function effectiveMatrix({ loaded, roles, nativeAgents }) {
       model: resolved.model ?? null,
       variant: resolved.variant ?? null,
       delegation: resolved.delegation ?? null,
+      // Native projection and external eligibility are separate facts.
+      eligibility: eligibilityOf(resolved.delegation),
       requiresOwnerOptIn: resolved.requiresOwnerOptIn === true,
-      projection: { present: agent !== null, mode: agent ? agent.mode || null : null, model: agent ? agent.model ?? null : null },
+      projection: {
+        present: agent !== null,
+        mode: agent ? agent.mode || null : null,
+        model: agent ? agent.model ?? null : null,
+        action: change ? change.action : null,
+      },
     });
     if (agent === null) {
       drift.push({ kind: 'role-not-projected', role, severity: 'info', detail: 'canonical role has no native agent entry' });
-    } else {
-      if (resolved.delegation === 'herdr') {
-        drift.push({ kind: 'external-role-projected', role, severity: 'warning', detail: 'externally delegated role is still projected natively' });
-      }
-      if ((agent.model ?? null) !== (resolved.model ?? null)) {
-        drift.push({
-          kind: 'model-mismatch',
-          role,
-          severity: 'warning',
-          detail: `canonical model ${resolved.model ?? 'inherited'} != native model ${agent.model ?? 'inherited'}`,
-        });
-      }
+    } else if (resolved.model !== null && (agent.model ?? null) !== resolved.model) {
+      // A null canonical model inherits the native model: that is not drift.
+      drift.push({
+        kind: 'model-mismatch',
+        role,
+        severity: 'warning',
+        detail: `canonical model ${resolved.model} != native model ${agent.model ?? 'inherited'}${change ? ` (projection ${change.action})` : ''}`,
+      });
     }
     if (!EXTERNAL_ROLES.includes(role) && agent === null) {
       drift.push({ kind: 'role-unknown', role, severity: 'error', detail: 'role is neither a native agent nor an external routing role' });
@@ -241,8 +252,19 @@ function diagnoseAgentConfig(options = {}) {
   const currentRuntime = options.currentRuntime || 'opencode';
   try {
     const loaded = loadAgentConfig({ homeDir, projectRoot, env });
+    // The routing layer and the doctor verify model availability against the
+    // same canonical catalogue; an explicit caller catalogue still wins.
+    let runtimeCatalog = options.runtimeCatalog;
+    if (!runtimeCatalog) {
+      try {
+        const { buildRuntimeCatalog } = require('../../agent-routing/workflow-bridge');
+        runtimeCatalog = buildRuntimeCatalog({ repositoryRoot: projectRoot, homeDir, env });
+      } catch {
+        runtimeCatalog = undefined;
+      }
+    }
     const validation = validateEffectiveConfig({ ...loaded,
-      currentRuntime, runtimeCatalog: options.runtimeCatalog });
+      currentRuntime, runtimeCatalog });
     const repoRoot = options.repoRoot || path.join(__dirname, '..', '..', '..');
     const projection = planNativeProjection({ homeDir, projectRoot, env });
     const overrides = projection.ok
@@ -253,6 +275,7 @@ function diagnoseAgentConfig(options = {}) {
       loaded,
       roles,
       nativeAgents: nativeAgentMap({ homeDir, projectRoot, env }),
+      projection,
     });
     return {
       ...validation,

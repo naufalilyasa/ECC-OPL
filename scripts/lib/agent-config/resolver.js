@@ -239,23 +239,33 @@ function validateEffectiveConfig({ config, sources = [], currentRuntime, runtime
     const hasModel = id => (Array.isArray(catalog.models) ? catalog.models.includes(id) : Object.hasOwn(catalog.models, id));
     const present = hasModel(value.model);
     if (!present) {
-      // modelPolicy decides what an unavailable preference means. The default
-      // keeps the historical host inheritance; strict refuses; fallback uses
-      // the declared {model, variant} substitute.
+      // Only model:null inherits the host model. An explicit model that is
+      // unavailable is never a silent inheritance: it is an error unless a
+      // complete, validated fallback is declared, and even then the fallback is
+      // only a reported candidate, never applied by this diagnostic.
       const policy = value.modelPolicy || 'inherit';
-      if (policy === 'strict') {
-        add('CONFIG_MODEL_UNAVAILABLE', 'error', 'Configured model is absent from the supplied runtime catalogue (modelPolicy "strict").');
-      } else if (policy === 'fallback') {
-        const fallbackModel = value.fallback && value.fallback.model;
-        if (!fallbackModel) {
-          add('CONFIG_FALLBACK_MISSING', 'error', 'modelPolicy "fallback" requires fallback.model.');
-        } else if (!hasModel(fallbackModel)) {
-          add('CONFIG_MODEL_FALLBACK_UNKNOWN', 'error', `Configured model and its fallback "${fallbackModel}" are absent from the runtime catalogue.`);
-        } else {
-          add('CONFIG_MODEL_FALLBACK', 'warning', `Configured model "${value.model}" is unavailable; the declared fallback "${fallbackModel}" is used.`);
-        }
+      if (policy !== 'fallback') {
+        add('CONFIG_MODEL_UNAVAILABLE', 'error',
+          policy === 'strict'
+            ? 'Configured model is absent from the supplied runtime catalogue (modelPolicy "strict").'
+            : 'Configured model is absent from the supplied runtime catalogue; only model:null inherits the host model.');
       } else {
-        add('CONFIG_MODEL_UNAVAILABLE', 'warning', 'Configured model is absent from the supplied runtime catalogue; the host model is inherited.');
+        const fallback = isPlainObject(value.fallback) ? value.fallback : null;
+        const fallbackModel = fallback && typeof fallback.model === 'string' && fallback.model ? fallback.model : null;
+        const fallbackVariant = fallback && typeof fallback.variant === 'string' && fallback.variant ? fallback.variant : null;
+        if (!fallbackModel || !fallbackVariant) {
+          add('CONFIG_FALLBACK_INCOMPLETE', 'error', 'modelPolicy "fallback" requires both fallback.model and fallback.variant.');
+        } else if (!hasModel(fallbackModel)) {
+          add('CONFIG_MODEL_FALLBACK_UNKNOWN', 'error', `Fallback model "${fallbackModel}" is absent from the runtime catalogue.`);
+        } else {
+          const fallbackEntry = Array.isArray(catalog.models) ? { variants: catalog.variants } : catalog.models[fallbackModel];
+          const knownVariants = fallbackEntry && Array.isArray(fallbackEntry.variants) ? fallbackEntry.variants : null;
+          if (knownVariants && !knownVariants.includes(fallbackVariant)) {
+            add('CONFIG_VARIANT_FALLBACK_UNKNOWN', 'error', `Fallback variant "${fallbackVariant}" is absent from the catalogue for "${fallbackModel}".`);
+          } else {
+            add('CONFIG_MODEL_FALLBACK', 'warning', `Configured model "${value.model}" is unavailable; the declared fallback "${fallbackModel}" (variant "${fallbackVariant}") would be used. This diagnostic does not apply it.`);
+          }
+        }
       }
       continue;
     }

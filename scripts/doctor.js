@@ -91,7 +91,7 @@ function printHuman(report) {
           : 'none';
         console.log(terminalText(
           `  ${row.role}: route=${row.route || '-'} runtime=${row.runtime} model=${row.model || 'inherited'} `
-          + `variant=${row.variant || 'inherited'} delegation=${row.delegation} projection=${projection}`,
+          + `variant=${row.variant || 'inherited'} delegation=${row.delegation} eligibility=${row.eligibility || '-'} projection=${projection}`,
         ));
       }
     }

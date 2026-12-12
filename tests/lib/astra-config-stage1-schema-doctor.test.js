@@ -97,37 +97,43 @@ nodeTest('S1.2 the resolver applies modelPolicy and fallback through the layer p
   assert.equal(bare.fallback, null);
 });
 
-nodeTest('S1.3 the model policy decides how an unavailable model is diagnosed', t => {
+nodeTest('S1.3 only a null model inherits; explicit models and fallbacks are validated', t => {
   const f = fixture(t);
-  const runtimeCatalog = { opencode: { models: ['known/model'] } };
+  const runtimeCatalog = { opencode: { models: ['known/model'], variants: ['low', 'high'] } };
   const diagnose = () => validateEffectiveConfig({
     ...loadAgentConfig({ homeDir: f.home, projectRoot: f.project, env: f.env }),
     currentRuntime: 'opencode',
     runtimeCatalog,
   });
 
+  f.writeGlobal({ version: 1, roles: { planner: { model: null } } });
+  const inherited = diagnose();
+  assert.equal(inherited.diagnostics.filter(d => /MODEL|FALLBACK/.test(d.code)).length, 0, 'null inherits silently');
+  assert.equal(inherited.valid, true);
+
   f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model' } } });
-  const inherit = diagnose();
-  assert.ok(inherit.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE' && d.severity === 'warning'));
-  assert.equal(inherit.valid, true, 'inherit falls back to the host model');
+  const explicit = diagnose();
+  assert.ok(explicit.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE' && d.severity === 'error'));
+  assert.equal(explicit.valid, false, 'an explicit unavailable model is never a silent inherit');
 
-  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'strict' } } });
-  const strict = diagnose();
-  assert.ok(strict.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE' && d.severity === 'error'));
-  assert.equal(strict.valid, false);
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model' } } } });
+  const incomplete = diagnose();
+  assert.ok(incomplete.diagnostics.some(d => d.code === 'CONFIG_FALLBACK_INCOMPLETE' && d.severity === 'error'));
+  assert.equal(incomplete.valid, false, 'a fallback needs both model and variant');
 
-  f.writeGlobal({
-    version: 1,
-    roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model' } } },
-  });
-  const fallback = diagnose();
-  assert.ok(fallback.diagnostics.some(d => d.code === 'CONFIG_MODEL_FALLBACK' && d.severity === 'warning'));
-  assert.equal(fallback.valid, true);
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'nope/model', variant: 'low' } } } });
+  assert.ok(diagnose().diagnostics.some(d => d.code === 'CONFIG_MODEL_FALLBACK_UNKNOWN' && d.severity === 'error'));
 
-  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback' } } });
-  const missing = diagnose();
-  assert.ok(missing.diagnostics.some(d => d.code === 'CONFIG_FALLBACK_MISSING' && d.severity === 'error'));
-  assert.equal(missing.valid, false);
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model', variant: 'bogus' } } } });
+  assert.ok(diagnose().diagnostics.some(d => d.code === 'CONFIG_VARIANT_FALLBACK_UNKNOWN' && d.severity === 'error'));
+
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model', variant: 'low' } } } });
+  const complete = diagnose();
+  const warning = complete.diagnostics.find(d => d.code === 'CONFIG_MODEL_FALLBACK');
+  assert.ok(warning && warning.severity === 'warning');
+  assert.match(warning.message, /would be used/i);
+  assert.doesNotMatch(warning.message, /is used/i, 'the diagnostic must not claim the fallback was applied');
+  assert.equal(complete.valid, true);
 });
 
 nodeTest('S1.4 a supplied role vocabulary is authoritative over a declared role', t => {
@@ -167,12 +173,12 @@ nodeTest('S1.5 the doctor reports the effective matrix for every canonical role'
   assert.equal(advisory.projection.present, false);
 });
 
-nodeTest('S1.6 the doctor reports drift between the canonical config and the native projection', (t) => {
+nodeTest('S1.6 the doctor separates native projection from external eligibility', (t) => {
   const f = fixture(t);
   f.writeGlobal({
     version: 1,
     roles: {
-      planner: { runtime: 'opencode', delegation: 'none', model: null },
+      planner: { runtime: 'opencode', delegation: 'native', model: 'p/planner' },
       'code-reviewer': { runtime: 'antigravity-cli', delegation: 'herdr', model: null },
       'advisory-review': { runtime: 'antigravity-cli', delegation: 'herdr' },
       'ghost-role': { runtime: 'opencode' },
@@ -189,18 +195,43 @@ nodeTest('S1.6 the doctor reports drift between the canonical config and the nat
   const report = diagnoseAgentConfig({ homeDir: f.home, projectRoot: f.project, env: f.env, currentRuntime: 'opencode', repoRoot: f.project });
   const kinds = report.drift.map(entry => `${entry.kind}:${entry.role}`);
   assert.ok(kinds.includes('model-mismatch:planner'), kinds.join(','));
-  assert.ok(kinds.includes('external-role-projected:code-reviewer'), kinds.join(','));
+  assert.ok(!kinds.includes('external-role-projected:code-reviewer'), 'eligibility is not projection drift');
   assert.ok(kinds.includes('role-not-projected:advisory-review'), kinds.join(','));
   assert.ok(kinds.includes('undeclared-agent:general'), kinds.join(','));
   assert.ok(kinds.includes('role-unknown:ghost-role'), kinds.join(','));
   assert.equal(report.drift.find(entry => entry.kind === 'role-unknown' && entry.role === 'ghost-role').severity, 'error');
   assert.equal(report.valid, false, 'an unknown role makes the report invalid');
+
+  const byRole = Object.fromEntries(report.matrix.map(row => [row.role, row]));
+  assert.equal(byRole['code-reviewer'].eligibility, 'external');
+  assert.equal(byRole['code-reviewer'].projection.present, true);
+  assert.equal(byRole['advisory-review'].eligibility, 'external');
+  assert.equal(byRole['advisory-review'].projection.present, false);
+  assert.equal(byRole.planner.eligibility, 'native');
 });
 
-nodeTest('S1.7 a matching native projection produces no drift', (t) => {
+nodeTest('S1.7 a null canonical model inherits the native model without drift', (t) => {
   const f = fixture(t);
   f.writeGlobal({ version: 1, roles: { planner: { runtime: 'opencode', delegation: 'native', model: null } } });
-  f.writeNative({ agent: { planner: { mode: 'subagent', model: null } } });
+  f.writeNative({ agent: { planner: { mode: 'subagent', model: 'native/model' } } });
   const report = diagnoseAgentConfig({ homeDir: f.home, projectRoot: f.project, env: f.env, currentRuntime: 'opencode', repoRoot: f.project });
-  assert.deepEqual(report.drift.filter(entry => entry.severity !== 'info' || entry.kind !== 'role-not-projected'), []);
+  assert.deepEqual(report.drift.filter(entry => entry.kind === 'model-mismatch'), [], 'null inherits the native model');
+  assert.equal(report.valid, true);
+});
+
+nodeTest('S1.8 the doctor uses the same canonical model catalogue as routing', (t) => {
+  const f = fixture(t);
+  f.writeNative({
+    provider: { '9router': { npm: '@ai-sdk/openai-compatible', models: { 'host/model': { name: 'Host' } } } },
+    agent: { planner: { mode: 'subagent' } },
+  });
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'host/model' } } });
+  const known = diagnoseAgentConfig({ homeDir: f.home, projectRoot: f.project, env: f.env, currentRuntime: 'opencode', repoRoot: f.project });
+  assert.ok(!known.diagnostics.some(d => d.code === 'CONFIG_CATALOGUE_MISSING'), 'the native catalogue is consulted');
+  assert.ok(!known.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE'), 'a native model is available');
+
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model' } } });
+  const unknown = diagnoseAgentConfig({ homeDir: f.home, projectRoot: f.project, env: f.env, currentRuntime: 'opencode', repoRoot: f.project });
+  assert.ok(unknown.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE' && d.severity === 'error'));
+  assert.equal(unknown.valid, false);
 });
