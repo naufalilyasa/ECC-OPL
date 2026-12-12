@@ -1506,6 +1506,14 @@ function deriveDecisions({ pendingApprovals, failures, blockers, incomplete, nee
   return decisions;
 }
 
+// AR2-04: a derived summary decision states its own applicability. A terminal
+// item's unresolved history is reported, every live decision is pending.
+const DECISION_APPLICABILITY = Object.freeze({ closed_with_unresolved: 'reported' });
+
+function summaryDecisionFacts(entry) {
+  return decisionFacts(entry, null, DECISION_APPLICABILITY[entry.kind] ?? 'pending');
+}
+
 function projectProgress(id, events, collected, manifest) {
   const { workflows, runs, outcomes, states } = collected;
   const allStates = [...states.values()];
@@ -1696,7 +1704,7 @@ function buildItemSummary(id) {
     canonicalWorkflows: progress.canonicalWorkflows,
     canonicalWorkflowCounts: progress.canonicalWorkflowCounts,
     lastEvent: last || null,
-    decisions: progress.decisions.map(entry => ({ ...entry, facts: decisionFacts(entry) })),
+    decisions: progress.decisions.map(entry => ({ ...entry, facts: summaryDecisionFacts(entry) })),
     nextActions: progress.nextActions,
     amendments: progress.amendments,
     lineageIssues: progress.lineageIssues,
@@ -1770,7 +1778,7 @@ function itemScanSummary(loaded, pointer) {
       },
       coverageNotRecorded: progress.lifecycle.coverage.length,
     },
-    decisions: progress.decisions.map(entry => ({ ...entry, facts: decisionFacts(entry) })),
+    decisions: progress.decisions.map(entry => ({ ...entry, facts: summaryDecisionFacts(entry) })),
     nextActions: progress.nextActions,
   };
 }

@@ -151,19 +151,29 @@ function recordedApprovals(rows, plans, manifest, source, damaged) {
       // to retire an approval that would otherwise still be reported as in force.
       [state, reason] = ['superseded', 'A later record withdraws this approval for the same scope.'];
     }
-    (state === 'valid' ? valid : other).push({
+    const successor = later?.source ?? withdrawn?.source ?? null;
+    const facts = decisionFacts({
+      ...data,
+      plan_sha256: hash,
+      ...(successor ? { supersededBy: successor } : {}),
+      source: record.source,
+    }, null, state);
+    // AR2-04: the bucket follows the resolved applicability, never the raw state.
+    // A record that declares itself superseded (or otherwise out of force) is not
+    // a valid approval even when its digest and bytes match the current plan.
+    const effective = state === 'valid' && facts.applicability !== 'applicable'
+      ? facts.applicability
+      : state;
+    if (effective !== state) {
+      reason = `Recorded applicability "${facts.applicability}" keeps this approval out of force.`;
+    }
+    (effective === 'valid' ? valid : other).push({
       source: record.source,
       digest: hash,
       planSource: target?.source ?? null,
-      state,
+      state: effective,
       reason,
-      facts: decisionFacts({
-        ...data,
-        plan_sha256: hash,
-        applicability: state === 'valid' ? 'applicable' : state,
-        supersededBy: later?.source ?? withdrawn?.source ?? null,
-        source: record.source,
-      }),
+      facts,
     });
   }
   return { valid, other };

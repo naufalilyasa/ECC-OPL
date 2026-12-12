@@ -416,8 +416,8 @@ function readOwnerDecisions(root) {
         evidence: excerpt({ 0: `outcome: pending_approval` }, `${timelineSource}:${event.source.split(':').pop()}`),
         source: `${timelineSource}:${event.source.split(':').pop()}`,
         link: id,
-        facts: decisionFacts({ ...event.data, kind: 'gate-awaiting-approval', applicability: 'pending',
-          source: `${timelineSource}:${event.source.split(':').pop()}` }),
+        facts: decisionFacts({ ...event.data, kind: 'gate-awaiting-approval',
+          source: `${timelineSource}:${event.source.split(':').pop()}` }, null, 'pending'),
       });
     }
 
@@ -435,7 +435,7 @@ function readOwnerDecisions(root) {
         source: `${timelineSource}:${event.source.split(':').pop()}`,
         link: id,
         facts: decisionFacts({ ...event.data, kind: 'partial-status',
-          source: `${timelineSource}:${event.source.split(':').pop()}` }),
+          source: `${timelineSource}:${event.source.split(':').pop()}` }, null, 'pending'),
       });
     }
 
@@ -456,7 +456,7 @@ function readOwnerDecisions(root) {
           evidence: excerpt(statusLine, reportSource),
           source: reportSource,
           link: id,
-          facts: decisionFacts({ kind: 'partial-status', applicability: 'reported', source: reportSource }),
+          facts: decisionFacts({ kind: 'partial-status', source: reportSource }, null, 'reported'),
         });
       }
       const ownerMarker = OWNER_DECISION_RE.exec(reportText);
@@ -468,7 +468,7 @@ function readOwnerDecisions(root) {
           evidence: excerpt(ownerMarker, reportSource),
           source: reportSource,
           link: id,
-          facts: decisionFacts({ kind: 'residual-owner-decision', applicability: 'pending', source: reportSource }),
+          facts: decisionFacts({ kind: 'residual-owner-decision', source: reportSource }, null, 'pending'),
         });
       }
     }
