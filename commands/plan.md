@@ -169,9 +169,11 @@ below is not executable and must not be frozen.
 - **QA**: happy - {tool + steps + expected result + evidence path}; failure - {same for the failure path}
 
 ## Validation
+Every line must be runnable exactly as written at freeze time; a placeholder is not a validation.
 ```bash
-{project-specific validation commands}
+node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt
 ```
+Record the command, the exit code, and the evidence path for each line.
 
 ## Risks
 | Risk | Likelihood | Mitigation |
@@ -192,7 +194,7 @@ below is not executable and must not be frozen.
 ## Handoff Checklist
 - [ ] Workflow state armed (`workflow: plan`, phase, conversationId, workItemId when bound)
 - [ ] Plan path and SHA-256 recorded; the digest matches the bytes being handed off
-- [ ] Header parses: Status, Revision, Scope, Readiness = READY_FOR_EXECUTION, Upstream, Prerequisites
+- [ ] Header parses: Status, Revision, Scope, Readiness = READY_FOR_EXECUTION (Upstream/Prerequisites are informational prose, not parser input)
 - [ ] Open blocker tags reconciled (zero open)
 - [ ] Requirement identity generated from the exact bytes and the count reported (bound work)
 - [ ] Every task executable: Files, Change, Command (or none-check), Expected, Acceptance, Stop if
