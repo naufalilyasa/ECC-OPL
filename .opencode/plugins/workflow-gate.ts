@@ -919,60 +919,11 @@ export function checkGuards(
         }
       }
 
-      // TDD completion gate (F02/G01/G02). `done` requires real terminal evidence for the
-      // current task plus every declared acceptance criterion resolved. A dispatched subagent,
-      // a session id, or a prose summary is not terminal success.
+      // TDD completion gate (F02/G01/G02/AF-01). `done` requires real terminal evidence
+      // for the current task plus every declared acceptance criterion resolved. The
+      // shared completion validator is the one definition of that contract.
       if (state.workflow === "tdd" && /"phase"\s*:\s*"done"/.test(content)) {
-        const taskId = typeof state.current_task === "string" && state.current_task.trim() !== "" ? state.current_task : null;
-        const red = state.red_evidence;
-        const green = state.green_evidence;
-        const problems: string[] = [];
-        if (!green || green.outcome !== "PASS") problems.push("no PASS green_evidence record");
-        else {
-          if (taskId !== null && green.task_id !== taskId) problems.push(`green_evidence belongs to "${green.task_id}", not "${taskId}"`);
-          // SP-02: a stored PASS is only completion evidence when the same RED target
-          // set was actually executed. Identityless legacy evidence cannot verify.
-          const charAuth =
-            state.mode === "CHARACTERIZATION_REFACTOR" &&
-            state.mode_authorization?.mode === "CHARACTERIZATION_REFACTOR" &&
-            typeof state.mode_authorization?.confirmed_by === "string" &&
-            state.mode_authorization.confirmed_by.trim() !== "";
-          // In a characterization refactor there is no RED to compare against: the captured
-          // PASS baseline is the authority. Authorization alone never waives verification,
-          // and an identityless or foreign baseline cannot authorise completion.
-          const charBaselineVerified =
-            charAuth &&
-            state.baseline_evidence?.outcome === "PASS" &&
-            state.baseline_evidence?.task_id === taskId &&
-            sameTargetSet(state.baseline_evidence, green);
-          const targetVerified = charAuth
-            ? charBaselineVerified
-            : red?.outcome === "RED_VALID" &&
-              (taskId === null || red.task_id === taskId) &&
-              sameTargetSet(red, green);
-          if (!targetVerified) {
-            problems.push(
-              charAuth
-                ? "characterization green_evidence does not match a task-bound PASS baseline (matching non-empty test ids required)"
-                : "green_evidence has no verifiable RED target identity (matching non-empty test ids required)",
-            );
-          }
-          // F1.4: timestamp ordering. A GREEN recorded before the RED it claims
-          // to verify is a stale claim even when the target sets happen to match.
-          if (!charAuth && red?.at && green?.at) {
-            const redAt = Date.parse(red.at);
-            const greenAt = Date.parse(green.at);
-            if (Number.isFinite(redAt) && Number.isFinite(greenAt) && greenAt < redAt) {
-              problems.push("green_evidence is older than red_evidence (stale GREEN)");
-            }
-          }
-        }
-        if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) problems.push(`${state.pending_tasks.length} task(s) still pending`);
-        const acEntries = Object.entries(state.ac_status ?? {});
-        const unverified = acEntries.filter(([, s]) => s === "NOT_VERIFIED").map(([k]) => k);
-        if (unverified.length > 0) problems.push(`acceptance criteria not verified: ${unverified.join(", ")}`);
-        if (acEntries.length === 0) problems.push("no acceptance criteria were recorded");
-        if (!state.coverage || !state.coverage.status) problems.push("coverage status was not recorded (use NOT_MEASURED when no tool ran)");
+        const problems: string[] = workflowWriter.completionProblems(state);
         if (problems.length > 0) {
           return {
             reason:

@@ -1092,6 +1092,7 @@ function transitionToStandaloneTddLocked(options = {}) {
   const tddState = {
     workflow: 'tdd',
     phase: 'red',
+    ...(typeof options.taskId === 'string' && options.taskId.trim() ? { current_task: options.taskId.trim() } : {}),
     timestamp: nowIso,
     updatedAt: nowIso,
     plan_ref: null,
@@ -1222,6 +1223,7 @@ if (require.main === module) {
       root: rootPath,
       statePath,
       confirmCancelPlanSha256: confirmCancelPlan,
+      taskId,
       materialDeclared,
     });
     if (jsonOutput) {

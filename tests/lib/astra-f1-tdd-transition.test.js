@@ -170,7 +170,7 @@ test('F1.4b closing merges into the opencode state and refuses an incomplete don
     encoding: 'utf8',
   });
   assert.notEqual(refused.status, 0);
-  assert.match(refused.stderr, /Closing payload incomplete/);
+  assert.match(refused.stderr, /Completion refused/);
   assert.equal(readStateFile(root2).phase, 'green', 'an incomplete close must not be written');
 });
 

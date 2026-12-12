@@ -332,6 +332,9 @@ function updateWorkflowState({
       ...updates,
       updatedAt: new Date().toISOString(),
     };
+    // AF-01: the completion contract is enforced by the one validator while the
+    // workflow lock is held, so a caller cannot write an incomplete `done`.
+    if (merged.phase === 'done') validateCompletion(merged);
     return writeWorkflowState({
       projectRoot,
       target,
@@ -347,26 +350,94 @@ function updateWorkflowState({
   }
 }
 
+function targetIdSet(evidence) {
+  const ids = Array.isArray(evidence?.test_ids) ? evidence.test_ids : [];
+  return new Set(ids.filter(id => typeof id === 'string' && id.trim() !== '').map(id => id.trim()));
+}
+
+function sameTargetSet(red, green) {
+  const a = targetIdSet(red);
+  const b = targetIdSet(green);
+  if (a.size === 0 || b.size === 0 || a.size !== b.size) return false;
+  for (const id of a) if (!b.has(id)) return false;
+  return true;
+}
+
+/**
+ * AF-01: the one completion validator. It covers task identity, target
+ * identity, evidence ordering, characterization baseline, pending tasks,
+ * acceptance criteria and coverage. The locked writer and the workflow gate
+ * both call it instead of keeping their own copies.
+ */
+function completionProblems(state) {
+  const problems = [];
+  const s = state || {};
+  const taskId = typeof s.current_task === 'string' && s.current_task.trim() !== '' ? s.current_task : null;
+  const red = s.red_evidence;
+  const green = s.green_evidence;
+  const charAuth =
+    s.mode === 'CHARACTERIZATION_REFACTOR' &&
+    s.mode_authorization?.mode === 'CHARACTERIZATION_REFACTOR' &&
+    typeof s.mode_authorization?.confirmed_by === 'string' &&
+    s.mode_authorization.confirmed_by.trim() !== '';
+
+  if (!green || green.outcome !== 'PASS') {
+    problems.push('no PASS green_evidence record');
+  } else {
+    if (taskId !== null && green.task_id !== taskId) {
+      problems.push(`green_evidence belongs to "${green.task_id}", not "${taskId}"`);
+    }
+    const charBaselineVerified =
+      charAuth &&
+      s.baseline_evidence?.outcome === 'PASS' &&
+      s.baseline_evidence?.task_id === taskId &&
+      sameTargetSet(s.baseline_evidence, green);
+    const targetVerified = charAuth
+      ? charBaselineVerified
+      : red?.outcome === 'RED_VALID' &&
+        (taskId === null || red.task_id === taskId) &&
+        sameTargetSet(red, green);
+    if (!targetVerified) {
+      problems.push(
+        charAuth
+          ? 'characterization green_evidence does not match a task-bound PASS baseline (matching non-empty test ids required)'
+          : 'green_evidence has no verifiable RED target identity (matching non-empty test ids required)',
+      );
+    }
+    if (!charAuth && red?.at && green?.at) {
+      const redAt = Date.parse(red.at);
+      const greenAt = Date.parse(green.at);
+      if (Number.isFinite(redAt) && Number.isFinite(greenAt) && greenAt < redAt) {
+        problems.push('green_evidence is older than red_evidence (stale GREEN)');
+      }
+    }
+  }
+
+  if (Array.isArray(s.pending_tasks) && s.pending_tasks.length > 0) {
+    problems.push(`${s.pending_tasks.length} task(s) still pending`);
+  }
+  const acEntries = Object.entries(s.ac_status || {});
+  const unverified = acEntries.filter(([, status]) => status === 'NOT_VERIFIED').map(([id]) => id);
+  if (unverified.length > 0) problems.push(`acceptance criteria not verified: ${unverified.join(', ')}`);
+  if (acEntries.length === 0) problems.push('no acceptance criteria were recorded');
+  if (!s.coverage || !s.coverage.status) {
+    problems.push('coverage status was not recorded (use NOT_MEASURED when no tool ran)');
+  }
+  return problems;
+}
+
+function validateCompletion(state) {
+  const problems = completionProblems(state);
+  if (problems.length > 0) throw new Error(`Completion refused: ${problems.join('; ')}`);
+  return true;
+}
+
 /**
  * F1.4: the closing payload contract, shared by the coordinator CLI and any
  * reader that needs to know whether a `done` state is evidence-complete.
  */
 function assertClosingPayload(state) {
-  const problems = [];
-  const green = state.green_evidence;
-  if (!green || green.outcome !== 'PASS') problems.push('no PASS green_evidence record');
-  if (Array.isArray(state.pending_tasks) && state.pending_tasks.length > 0) {
-    problems.push(`${state.pending_tasks.length} pending task(s)`);
-  }
-  const acs = Object.entries(state.ac_status || {});
-  if (acs.length === 0) {
-    problems.push('no acceptance criteria recorded');
-  } else {
-    const unverified = acs.filter(([, status]) => status === 'NOT_VERIFIED').map(([id]) => id);
-    if (unverified.length > 0) problems.push(`unverified acceptance criteria: ${unverified.join(', ')}`);
-  }
-  if (!state.coverage || !state.coverage.status) problems.push('coverage status missing');
-  if (problems.length > 0) throw new Error(`Closing payload incomplete: ${problems.join('; ')}`);
+  return validateCompletion(state);
 }
 
 /**
@@ -424,6 +495,8 @@ module.exports = {
   clearWorkflowState,
   isWorkflowActive,
   assertClosingPayload,
+  completionProblems,
+  validateCompletion,
   DEFAULT_TTL_SECONDS,
   ERRORS,
 };
