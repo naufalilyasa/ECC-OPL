@@ -28,6 +28,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { isKnownRuntime } = require('../agent-routing/decision');
 const crypto = require('node:crypto');
 
 const { parseJsoncConfig } = require('./jsonc');
@@ -415,7 +416,7 @@ function probeRoutingCapability(capability) {
       const delegationKnown = typeof delegation === 'string' && KNOWN_DELEGATION.has(delegation);
       const delegationOk = delegationKnown
         && (capability.external ? delegation === 'herdr' : delegation !== 'none');
-      const resolves = runtime === 'opencode' || runtime === 'antigravity-cli' || runtime === 'current';
+      const resolves = isKnownRuntime(runtime) || runtime === 'current';
       routeResolutions.push({ role, runtime, delegation, valid: resolves && delegationOk });
       if (!resolves || !delegationOk) available = false;
     }

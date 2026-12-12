@@ -16,6 +16,11 @@
 const { resolveAgentConfig } = require('../lib/agent-config/resolver');
 
 const RUNTIMES = Object.freeze(['opencode', 'antigravity-cli']);
+
+/** One runtime vocabulary for routing and every reader (doctor included). */
+function isKnownRuntime(value) {
+  return RUNTIMES.includes(value);
+}
 // `mandatory-review` is an internal capability and authority role, never a
 // user-configured role. It is listed with the external roles so the runtime
 // catalogue can advertise the capability.
@@ -641,12 +646,14 @@ module.exports = {
   ROLE_LABEL,
   ROUTING_ERROR_CODES,
   ROUTING_SCOPE,
+  RUNTIMES,
   SPECIALIST_ROLES,
   SPECIALIST_ROLE_BY_COMMAND,
   RoutingError,
   assertAssignmentId,
   assertSingleLine,
   buildAssignmentPrompt,
+  isKnownRuntime,
   normalizeCommand,
   resolveRoutingDecision,
   selectPeer,
