@@ -83,6 +83,27 @@ function printHuman(report) {
         : decision.code;
       console.log(terminalText(`  ${decision.command}/${decision.role}: ${outcome}${decision.dispatchBypass ? ' (native dispatch bypass)' : ''}`));
     }
+    if (Array.isArray(configuration.matrix)) {
+      console.log('Effective matrix:');
+      for (const row of configuration.matrix) {
+        const projection = row.projection.present
+          ? `native${row.projection.model ? ` model=${row.projection.model}` : ''}`
+          : 'none';
+        console.log(terminalText(
+          `  ${row.role}: route=${row.route || '-'} runtime=${row.runtime} model=${row.model || 'inherited'} `
+          + `variant=${row.variant || 'inherited'} delegation=${row.delegation} projection=${projection}`,
+        ));
+      }
+    }
+    if (Array.isArray(configuration.drift)) {
+      if (configuration.drift.length === 0) console.log('Configuration drift: none');
+      else {
+        console.log('Configuration drift:');
+        for (const entry of configuration.drift) {
+          console.log(terminalText(`  [${entry.severity}] ${entry.kind} ${entry.role}: ${entry.detail}`));
+        }
+      }
+    }
     console.log(terminalText(`  Herdr: ${configuration.availability.herdr || 'unavailable'}  AGY: ${configuration.availability.agy || 'unavailable'}`));
     for (const override of configuration.ownerOverrides || []) {
       console.log(terminalText(`  Native override: ${override.role} ${override.action}${override.reason ? ` (${override.reason})` : ''}`));

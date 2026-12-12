@@ -14,7 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { loadAgentConfig, resolveAgentConfig, validateEffectiveConfig } = require('./resolver');
-const { MANAGED_DELEGATIONS } = require('../../agent-routing/decision');
+const { EXTERNAL_ROLES, MANAGED_DELEGATIONS } = require('../../agent-routing/decision');
 const { planNativeProjection } = require('./native-projection');
 
 const VERSION_SURFACES = Object.freeze([
@@ -126,6 +126,82 @@ function readJson(file) {
   }
 }
 
+/** The native agent map this harness actually projects. */
+function nativeAgentMap({ homeDir, projectRoot, env }) {
+  const configHome = env && typeof env.XDG_CONFIG_HOME === 'string'
+    ? env.XDG_CONFIG_HOME
+    : path.join(homeDir, '.config');
+  const files = [
+    path.join(configHome, 'opencode', 'opencode.json'),
+    path.join(projectRoot, 'opencode.json'),
+    path.join(projectRoot, '.opencode', 'opencode.json'),
+  ];
+  const agents = {};
+  for (const file of files) {
+    const parsed = readJson(file);
+    if (!parsed) continue;
+    const map = parsed.agent || parsed.agents;
+    if (map && typeof map === 'object') Object.assign(agents, map);
+  }
+  return agents;
+}
+
+const ROUTE_BY_ROLE = (() => {
+  const routes = {};
+  for (const entry of MANAGED_DELEGATIONS) {
+    routes[entry.role] = routes[entry.role] ? `${routes[entry.role]}+${entry.command}` : entry.command;
+  }
+  return routes;
+})();
+
+/**
+ * Stage 1 effective matrix plus drift between the canonical configuration and
+ * the native projection. Read-only: it compares values and never writes.
+ */
+function effectiveMatrix({ loaded, roles, nativeAgents }) {
+  const matrix = [];
+  const drift = [];
+  const canonical = loaded.config.roles;
+  for (const role of Object.keys(canonical).sort()) {
+    const value = canonical[role];
+    const resolved = roles[role] || {};
+    const agent = Object.hasOwn(nativeAgents, role) ? nativeAgents[role] : null;
+    matrix.push({
+      role,
+      route: ROUTE_BY_ROLE[role] || null,
+      runtime: resolved.runtime ?? null,
+      model: resolved.model ?? null,
+      variant: resolved.variant ?? null,
+      delegation: resolved.delegation ?? null,
+      requiresOwnerOptIn: resolved.requiresOwnerOptIn === true,
+      projection: { present: agent !== null, mode: agent ? agent.mode || null : null, model: agent ? agent.model ?? null : null },
+    });
+    if (agent === null) {
+      drift.push({ kind: 'role-not-projected', role, severity: 'info', detail: 'canonical role has no native agent entry' });
+    } else {
+      if (resolved.delegation === 'herdr') {
+        drift.push({ kind: 'external-role-projected', role, severity: 'warning', detail: 'externally delegated role is still projected natively' });
+      }
+      if ((agent.model ?? null) !== (resolved.model ?? null)) {
+        drift.push({
+          kind: 'model-mismatch',
+          role,
+          severity: 'warning',
+          detail: `canonical model ${resolved.model ?? 'inherited'} != native model ${agent.model ?? 'inherited'}`,
+        });
+      }
+    }
+    if (!EXTERNAL_ROLES.includes(role) && agent === null) {
+      drift.push({ kind: 'role-unknown', role, severity: 'error', detail: 'role is neither a native agent nor an external routing role' });
+    }
+  }
+  for (const agent of Object.keys(nativeAgents).sort()) {
+    if (Object.hasOwn(canonical, agent)) continue;
+    drift.push({ kind: 'undeclared-agent', role: agent, severity: 'info', detail: 'native agent has no canonical role' });
+  }
+  return { matrix, drift };
+}
+
 function versionSurfaces(repoRoot) {
   const values = [];
   for (const relative of VERSION_SURFACES) {
@@ -172,10 +248,19 @@ function diagnoseAgentConfig(options = {}) {
     const overrides = projection.ok
       ? projection.changes.filter(change => ['conflict', 'update', 'skip'].includes(change.action))
       : [];
+    const roles = resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env });
+    const { matrix, drift } = effectiveMatrix({
+      loaded,
+      roles,
+      nativeAgents: nativeAgentMap({ homeDir, projectRoot, env }),
+    });
     return {
       ...validation,
+      valid: validation.valid && !drift.some(entry => entry.severity === 'error'),
       effective: loaded.config,
-      roles: resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env }),
+      roles,
+      matrix,
+      drift,
       routing: routingDecisions({ currentRuntime, homeDir, projectRoot, env, repoRoot }),
       availability: {
         herdr: binaryOnPath('herdr', env),

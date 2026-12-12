@@ -128,7 +128,7 @@ test('two roles keep their own source trail', () => {
   try {
     f.writeGlobal('{"version":1,"roles":{"planner":{"model":"p/planner"},"reviewer":{"model":"p/reviewer"}}}');
     const planner = resolve(f, { role: 'planner' });
-    const reviewer = resolve(f, { role: 'reviewer' });
+    const reviewer = resolve(f, { role: 'reviewer', knownRoles: ['reviewer'] });
     const plannerModels = planner.sources.filter(s => s.field === 'model').map(s => s.layer);
     const reviewerModels = reviewer.sources.filter(s => s.field === 'model').map(s => s.layer);
     assert.ok(plannerModels.includes('global-role'));
@@ -233,7 +233,12 @@ test('role contract: knownRoles, declared custom role, unknown role, inherited p
   try {
     f.writeGlobal('{"version":1,"roles":{"custom-role":{"model":"p/c"}}}');
     assert.equal(resolve(f).role, ROLE);
-    assert.equal(resolve(f, { role: 'custom-role' }).model, 'p/c');
+    assert.throws(
+      () => resolve(f, { role: 'custom-role' }),
+      error => error.code === 'ROLE_UNKNOWN',
+      'a supplied vocabulary is authoritative: declared is not known',
+    );
+    assert.equal(resolve(f, { role: 'custom-role', knownRoles: ['custom-role'] }).model, 'p/c');
     assert.throws(
       () => resolve(f, { role: 'missing-role', knownRoles: [ROLE] }),
       error => error.code === 'ROLE_UNKNOWN',

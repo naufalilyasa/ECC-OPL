@@ -63,6 +63,32 @@
         }
       ]
     },
+    "modelPolicy": {
+      "enum": [
+        "inherit",
+        "fallback",
+        "strict"
+      ]
+    },
+    "fallback": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "$ref": "#/definitions/model"
+            },
+            "variant": {
+              "$ref": "#/definitions/variant"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "role": {
       "type": "object",
       "additionalProperties": false,
@@ -78,6 +104,12 @@
         },
         "delegation": {
           "$ref": "#/definitions/delegation"
+        },
+        "modelPolicy": {
+          "$ref": "#/definitions/modelPolicy"
+        },
+        "fallback": {
+          "$ref": "#/definitions/fallback"
         }
       }
     }

@@ -13,13 +13,15 @@ const schema = require(SCHEMA_PATH);
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validateSchema = ajv.compile(schema);
 
-const FIELDS = Object.freeze(['runtime', 'model', 'variant', 'delegation']);
+const FIELDS = Object.freeze(['runtime', 'model', 'variant', 'delegation', 'modelPolicy', 'fallback']);
 const ROLE_PATTERN = /^[a-z][a-z0-9-]*$/;
 const BUILTIN_DEFAULTS = Object.freeze({
   runtime: 'current',
   model: null,
   variant: null,
   delegation: 'native',
+  modelPolicy: 'inherit',
+  fallback: null,
 });
 
 class AgentConfigError extends Error {
@@ -178,7 +180,10 @@ function resolveAgentConfig({
   const loaded = loadAgentConfig({ homeDir, projectRoot, env });
   const declared = Object.hasOwn(loaded.config.roles, role);
   const known = Array.isArray(knownRoles) && knownRoles.includes(role);
-  if (!declared && !known) {
+  // A supplied vocabulary is authoritative: being declared in a config file is
+  // not proof that the role exists in the caller's role set.
+  const vocabularySupplied = Array.isArray(knownRoles) && knownRoles.length > 0;
+  if (vocabularySupplied ? !known : !declared && !known) {
     throw new AgentConfigError('ROLE_UNKNOWN', `Unknown agent role "${role}".`, { path: '/role' });
   }
   const resolved = declared ? { ...loaded.config.roles[role] } : { ...loaded.config.defaults };
@@ -190,6 +195,8 @@ function resolveAgentConfig({
     model: resolved.model === undefined ? null : resolved.model,
     variant: resolved.variant === undefined ? null : resolved.variant,
     delegation: resolved.delegation === undefined ? 'native' : resolved.delegation,
+    modelPolicy: resolved.modelPolicy === undefined ? 'inherit' : resolved.modelPolicy,
+    fallback: resolved.fallback === undefined ? null : resolved.fallback,
     requiresOwnerOptIn: resolved.delegation === 'herdr',
     authorizedToDispatch: false,
     sources,
@@ -229,9 +236,27 @@ function validateEffectiveConfig({ config, sources = [], currentRuntime, runtime
       add('CONFIG_CATALOGUE_MISSING', 'warning', 'Model/provider availability is unverified; supply a runtime catalogue.');
       continue;
     }
-    const present = Array.isArray(catalog.models) ? catalog.models.includes(value.model) : Object.hasOwn(catalog.models, value.model);
+    const hasModel = id => (Array.isArray(catalog.models) ? catalog.models.includes(id) : Object.hasOwn(catalog.models, id));
+    const present = hasModel(value.model);
     if (!present) {
-      add('CONFIG_MODEL_UNKNOWN', 'error', 'Configured model is absent from the supplied runtime catalogue.');
+      // modelPolicy decides what an unavailable preference means. The default
+      // keeps the historical host inheritance; strict refuses; fallback uses
+      // the declared {model, variant} substitute.
+      const policy = value.modelPolicy || 'inherit';
+      if (policy === 'strict') {
+        add('CONFIG_MODEL_UNAVAILABLE', 'error', 'Configured model is absent from the supplied runtime catalogue (modelPolicy "strict").');
+      } else if (policy === 'fallback') {
+        const fallbackModel = value.fallback && value.fallback.model;
+        if (!fallbackModel) {
+          add('CONFIG_FALLBACK_MISSING', 'error', 'modelPolicy "fallback" requires fallback.model.');
+        } else if (!hasModel(fallbackModel)) {
+          add('CONFIG_MODEL_FALLBACK_UNKNOWN', 'error', `Configured model and its fallback "${fallbackModel}" are absent from the runtime catalogue.`);
+        } else {
+          add('CONFIG_MODEL_FALLBACK', 'warning', `Configured model "${value.model}" is unavailable; the declared fallback "${fallbackModel}" is used.`);
+        }
+      } else {
+        add('CONFIG_MODEL_UNAVAILABLE', 'warning', 'Configured model is absent from the supplied runtime catalogue; the host model is inherited.');
+      }
       continue;
     }
     const model = Array.isArray(catalog.models) ? { variants: catalog.variants } : catalog.models[value.model];
