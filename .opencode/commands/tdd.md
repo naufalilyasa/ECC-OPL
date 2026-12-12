@@ -142,21 +142,21 @@ When bound, persist the TDD record instead of leaving it in chat:
 - If the bound item has a recorded plan but no `plan/requirements.json`, generate the identity once
   before the first append: `node "$WI" requirements --id "$ITEM" --plan <plan path> --write`. A plan without
   identity is a capture gap to close, not a reason to append unbound events.
-- Append a timeline event at each checkpoint:
-  `node "$WI" append --id "$ITEM" --workflow tdd --artifact red|green|refactor --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.
+- Append a timeline event at each checkpoint, always with a stable identity and an explicit outcome:
+  `node "$WI" append --id "$ITEM" --workflow tdd --artifact red|green|refactor --event-id <task>-<artifact>-r<revision> --outcome <fail|pass> --path <record> [--requirement-id <id>] [--requirement-sha256 <digest>] [--test-sha256 <digest>] [--implementation-sha256 <digest>] [--note "<command + result>"]`.
 - Bind the evidence to the actual content: `--requirement-sha256` is the digest of the canonical
   requirement text, `--test-sha256` the digest of the test source that was executed, and
   `--implementation-sha256` the digest of the changed implementation files. A changed requirement
   or test digest is a new identity and never inherits the earlier execution result; an unchanged
   digest keeps the evidence applicable across unrelated plan revisions.
 - When a later corrective run deliberately retires an earlier recorded red/green key on the same
-  scope, it may add `--event-id <id> --supersedes <earlier-event-id>`. That is advisory lineage, not
-  an approval transfer; never use it to clear a pending approval.
+  scope, it may add `--supersedes <earlier-event-id>`; `--event-id` is stable and required, `--outcome`
+  is explicit (`fail` RED, `pass` GREEN). Advisory lineage only: never use it to clear a pending approval.
 - When `requirements.json` exists, `--requirement-id` and `--requirement-sha256` are required on
   every red/green/refactor event, with `--test-sha256` and `--implementation-sha256` on green. Omit
   them only when the criterion genuinely has no identity entry, and say so in one line.
 - Before closing, re-validate the final green event against the current bytes:
-  `node "$WI" validate --event-id <green event id> --requirement <requirements.json> --test <test file> --implementation <implementation file>`.
+  `node "$WI" validate --id "$ITEM" --event-id <green event id> --requirement <requirements.json> --test <test file> --implementation <implementation file>`.
   `verificationStatus: PASS_VERIFIED` is required to report verified completion;
   legacy `acceptance: PASS` alone is not verification. `PASS_REPORTED` and
   `EXECUTION_ONLY` retain reported execution only; `STALE` keeps the historical
