@@ -110,7 +110,7 @@ subagent(agent="planner", description="Plan: <feature-or-task-slug>")
 3. Before writing, name the affected user and record IS-n / GAP-n rows. Every task closes a GAP row.
 4. Run the inline gap pass (contradictions, ambiguity, missing constraints, execution risks, topology, brownfield) and resolve findings before writing.
 5. Write the finalized plan to docs/plans/<slug>.plan.md. When the session is bound to a work item (MODE=bound), write to .ecc-opl/work-items/<ITEM>/plan/<slug>.plan.md instead and keep the legacy path untouched.
-6. Include: Affected User and Ideal State (IS/GAP table), Requirements with Must have / Must NOT have, Architecture Changes, Implementation Phases with file paths and per-step References + Acceptance + happy/failure QA, Testing Strategy, Risks & Mitigations, Decisions I made for you, and Success Criteria mapped to IS rows. Use the executable plan template in section 2.1 verbatim: the header comes first, and every task names Files, Change, Command (or an explicit none-check), Expected, Acceptance, and Stop if. Give every requirement row and every Acceptance/QA bullet a stable `[REQ:<id>]` marker: the id must survive unrelated prose edits, so downstream identity is not re-derived from drifting text.
+6. Include: Affected User and Ideal State (IS/GAP table), Requirements with Must have / Must NOT have, Architecture Changes, Implementation Phases with file paths and per-step References + Acceptance + happy/failure QA, Testing Strategy, Risks & Mitigations, Decisions I made for you, and Success Criteria mapped to IS rows. Use the executable plan template in section 2.1 verbatim: the header comes first, and every task names Files, Change, Command (or an explicit none-check), Expected, Acceptance, and Stop if. Give every requirement row and every Acceptance/QA bullet a stable `[REQ:<id>]` marker: the id must survive unrelated prose edits, so downstream identity is not re-derived from drifting text. Each QA bullet names both scenarios (happy and failure), and every validation line pins its GREEN event identity (task_id, exact test_ids, at, evidence sha256).
 7. Do NOT execute or implement any code."
 ```
 
@@ -126,9 +126,9 @@ there. At freeze time `Readiness` must be `READY_FOR_EXECUTION`.
 **Status**: DRAFT
 **Revision**: r1
 **Readiness**: NOT_READY
-**Scope**: <one exact sentence: what changes, and what deliberately does not>
-**Upstream**: <none | the plan or decision this depends on>
-**Prerequisites**: <none | explicit conditions that must hold before execution>
+**Scope**: {one exact sentence: what changes, and what deliberately does not}
+**Upstream**: {none | the plan or decision this depends on}
+**Prerequisites**: {none | explicit conditions that must hold before execution}
 ```
 
 Every task must be executable as written: a concrete file, an exact change, a runnable
@@ -146,8 +146,22 @@ must not be frozen.
 - **Stop if**: <condition that returns to planning instead of improvising>
 - **Closes**: GAP-<n>
 - **References**: <paths to read first>
-- **QA**: happy — <tool + steps + expected result + evidence path>; failure — <same>
+- **QA (two scenarios, both required)**: happy — <tool + steps + expected result + evidence path>; failure — <same>
 ```
+
+### 2.2 Validation contract (required)
+
+Every validation line is runnable exactly as written at freeze time and pins its GREEN event
+identity: the `task_id` it closes, the exact `test_ids` it ran, `at` (ISO timestamp), and the
+evidence digest (`sha256`). A line whose GREEN identity is not pinned cannot prove which task
+it completed. Record the command, the exit code, and the evidence path for each line.
+
+````markdown
+## Validation
+```bash
+node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt
+```
+````
 
 ### 3. Present & Gate
 Once the `planner` subagent returns:

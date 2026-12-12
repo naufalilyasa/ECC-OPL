@@ -2021,7 +2021,26 @@ const REQUIREMENT_MARKER_RE = /\[REQ:([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})\]/;
 const ROW_RE = /^\|\s*(IS|GAP)-(\d+)\s*\|([^|]*)\|/;
 const TASK_RE = /^#{2,4}\s+Task\s+(\d+)\b/i;
 const CRITERION_RE = /^\s*[-*]\s*\*\*(Acceptance|QA)\*\*\s*:\s*(.*)$/i;
-const QA_SCENARIO_RE = /^(happy|failure)\s*(?:-|:)\s*([\s\S]*)$/i;
+const QA_SCENARIO_RE = /(happy|failure)\s*(?:-|–|—|:)\s*/gi;
+
+/**
+ * Both QA scenarios are identified from one bullet. The documented template
+ * writes `happy - ...; failure - ...`, so a single-scenario match would fold the
+ * failure text into the happy text and lose the distinction.
+ */
+function parseQaScenarios(value) {
+  const text = String(value);
+  const matches = [...text.matchAll(QA_SCENARIO_RE)];
+  if (matches.length === 0) return null;
+  const scenarios = {};
+  matches.forEach((match, index) => {
+    const start = match.index + match[0].length;
+    const end = index + 1 < matches.length ? matches[index + 1].index : text.length;
+    const scenario = canonicalRequirementText(text.slice(start, end).replace(/[;\s]+$/u, ''));
+    if (scenario) scenarios[match[1].toLowerCase()] = scenario;
+  });
+  return Object.keys(scenarios).length > 0 ? scenarios : null;
+}
 
 function canonicalRequirementText(value) {
   return String(value)
@@ -2071,10 +2090,8 @@ function parsePlanRequirements(planText) {
     const label = criterion[1].toLowerCase() === 'qa' ? 'Q' : 'A';
     counters[label] = (counters[label] || 0) + 1;
     const id = `T${taskNumber}-${label}${counters[label]}`;
-    const scenario = label === 'Q' ? QA_SCENARIO_RE.exec(criterion[2].trim()) : null;
-    add(id, label === 'Q' ? 'qa' : 'acceptance', criterion[2], scenario
-      ? { scenarios: { [scenario[1].toLowerCase()]: canonicalRequirementText(scenario[2]) } }
-      : {});
+    const scenarios = label === 'Q' ? parseQaScenarios(criterion[2].trim()) : null;
+    add(id, label === 'Q' ? 'qa' : 'acceptance', criterion[2], scenarios ? { scenarios } : {});
   }
   return requirements;
 }

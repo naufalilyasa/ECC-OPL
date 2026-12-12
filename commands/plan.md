@@ -166,7 +166,7 @@ below is not executable and must not be frozen.
 - **Closes**: GAP-n
 - **Mirror**: {pattern to follow}
 - **References**: {paths the executor must read first}
-- **QA**: happy - {tool + steps + expected result + evidence path}; failure - {same for the failure path}
+- **QA (two scenarios, both required)**: happy - {tool + steps + expected result + evidence path}; failure - {same for the failure path}
 
 ## Validation
 Every line must be runnable exactly as written at freeze time; a placeholder is not a validation.
@@ -174,6 +174,13 @@ Every line must be runnable exactly as written at freeze time; a placeholder is 
 node --test tests/<path>.test.js    # expected: exit 0; evidence: .ecc-opl/reports/<name>.txt
 ```
 Record the command, the exit code, and the evidence path for each line.
+Each validation line pins its GREEN event identity: the `task_id` it closes, the exact
+`test_ids` it ran, `at` (ISO timestamp), and the evidence digest (`sha256`). A line whose
+GREEN identity is not pinned cannot prove which task it completed.
+
+Every requirement row and every Acceptance/QA bullet carries a stable `[REQ:<id>]` marker.
+The id must survive unrelated prose edits, so downstream identity is never re-derived from
+drifting text; an explicit marker wins over the derived `T<n>-A<m>` / `T<n>-Q<m>` id.
 
 ## Risks
 | Risk | Likelihood | Mitigation |
