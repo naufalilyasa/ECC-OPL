@@ -395,20 +395,26 @@ function dispositionProblem(label, evidence) {
 }
 
 /**
- * AR2-F01: ownership of one evidence record. Only what the host actually
- * reports is checked: its session (when the caller is the host) and its root.
+ * AR2-F01 / FINAL-01: ownership of one evidence record. Only what is actually
+ * recorded is checked: the recorded owning conversation of the workflow, the
+ * host session (when the caller is the host), and the host root. A caller that
+ * cannot see the host session never claims one; the recorded owner still governs.
  */
-function ownershipProblems(label, evidence, host) {
+function ownershipProblems(label, evidence, host, recordedOwner = null) {
   const problems = [];
-  if (!host || !evidence || typeof evidence !== 'object') return problems;
-  const sessionId = nonEmptyText(host.sessionId);
+  if ((!host && !recordedOwner) || !evidence || typeof evidence !== 'object') return problems;
+  const evidenceSession = nonEmptyText(evidence.session_id);
+  const owner = nonEmptyText(recordedOwner);
+  if (owner !== null && evidenceSession !== null && evidenceSession !== owner) {
+    problems.push(`${label} belongs to another conversation ("${evidenceSession}"), not the recorded owner ("${owner}")`);
+  }
+  const sessionId = nonEmptyText(host?.sessionId);
   if (sessionId) {
-    const evidenceSession = nonEmptyText(evidence.session_id);
     if (evidenceSession !== null && evidenceSession !== sessionId) {
       problems.push(`${label} belongs to another host session ("${evidenceSession}")`);
     }
   }
-  const root = nonEmptyText(host.root);
+  const root = nonEmptyText(host?.root);
   const cwd = nonEmptyText(evidence.cwd);
   if (root && cwd !== null) {
     const base = path.resolve(root);
@@ -500,19 +506,20 @@ function completionProblems(state, context = {}) {
     }
 
     // Host identity: the evidence and the state must belong to the host that is
-    // closing the run. Only what the host actually reports is checked.
+    // closing the run, and to the conversation the workflow records as owner.
+    // Only what is actually recorded is checked.
+    const recordedOwner = nonEmptyText(s.conversationId);
     if (host) {
       const sessionId = nonEmptyText(host.sessionId);
       if (sessionId) {
-        const stateSession = nonEmptyText(s.conversationId);
-        if (stateSession !== null && stateSession !== sessionId) {
-          problems.push(`the workflow state belongs to another host session ("${stateSession}")`);
+        if (recordedOwner !== null && recordedOwner !== sessionId) {
+          problems.push(`the workflow state belongs to another host session ("${recordedOwner}")`);
         }
       }
-      problems.push(...ownershipProblems('green_evidence', green, host));
-      if (charAuth) problems.push(...ownershipProblems('baseline_evidence', s.baseline_evidence, host));
-      else problems.push(...ownershipProblems('red_evidence', red, host));
     }
+    problems.push(...ownershipProblems('green_evidence', green, host, recordedOwner));
+    if (charAuth) problems.push(...ownershipProblems('baseline_evidence', s.baseline_evidence, host, recordedOwner));
+    else problems.push(...ownershipProblems('red_evidence', red, host, recordedOwner));
   }
 
   if (Array.isArray(s.pending_tasks) && s.pending_tasks.length > 0) {
@@ -531,6 +538,11 @@ function completionProblems(state, context = {}) {
     const applicable = new Set(applicableSteps);
     const foreign = [...new Set([...completed, ...pending])].filter(step => !applicable.has(step));
     if (foreign.length > 0) problems.push(`task bookkeeping is not in the applicable plan tasks: ${foreign.join(', ')}`);
+    // FINAL-01: the selected task is part of the same bookkeeping. A current task
+    // that the applicable plan tasks do not contain cannot be the one being closed.
+    if (taskId !== null && !applicable.has(taskId)) {
+      problems.push(`current task "${taskId}" is not in the applicable plan tasks: ${applicableSteps.join(', ')}`);
+    }
   }
   const acEntries = Object.entries(s.ac_status || {});
   if (acEntries.length === 0) problems.push('no acceptance criteria were recorded');

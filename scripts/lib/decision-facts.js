@@ -136,12 +136,32 @@ function approvalMismatch({ approval, plan = null, planDigest = null, events = [
   if (present(a.outcome) !== 'pass') return 'not-passing';
   const kind = present(a.approval_kind);
   if (kind && kind !== 'plan') return 'not-a-plan-approval';
+  // FINAL-02: the candidate's own force is a fact of the record, not of a later
+  // event. A direct expiry or revocation never governs, and an unreadable expiry
+  // cannot prove that it is still in force.
+  const status = present(a.status)?.toLowerCase();
+  if (status === 'expired') return 'expired';
+  if (status === 'revoked') return 'revoked';
+  const expiresAt = present(a.expires_at);
+  if (expiresAt !== null) {
+    const expires = Date.parse(expiresAt);
+    if (!Number.isFinite(expires) || expires <= Date.now()) return 'expired';
+  }
   const approvalWorkflow = present(a.workflow);
   const planWorkflow = present(p.workflow);
   if (!approvalWorkflow || !planWorkflow || approvalWorkflow !== planWorkflow) return 'governing-workflow-mismatch';
   const approvalScope = present(a.scope);
   const planScope = present(p.scope);
-  if (approvalScope && planScope && approvalScope !== planScope) return 'scope-mismatch';
+  // The scope is applicable whenever either side records one: an approval that
+  // omits the plan's scope has not shown that it governs that plan.
+  if (approvalScope !== null || planScope !== null) {
+    if (approvalScope === null || planScope === null || approvalScope !== planScope) return 'scope-mismatch';
+  }
+  const approvalRevision = present(a.revision);
+  const planRevision = present(p.revision);
+  if (approvalRevision !== null && planRevision !== null && approvalRevision !== planRevision) {
+    return 'revision-mismatch';
+  }
   const approvalDigest = digest(a.plan_sha256)
     ?? (present(a.plan_sha256) === null ? digest(a.amends) : null);
   if (!approvalDigest) return 'no-plan-identity';

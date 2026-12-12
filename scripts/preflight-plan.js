@@ -329,6 +329,35 @@ function parseValidationLines(content) {
 
 const isPlaceholder = value => /^[<{].*[>}]$/.test(String(value).trim());
 
+/**
+ * FINAL-01: the applicable task inventory of an authorized plan. A task is one
+ * `Task <n>` heading; its identity is `T<n>` (the same prefix the requirement ids
+ * use) and its slug is the kebab-case title. A plan that declares no tasks has
+ * no inventory, so the selected slug cannot be checked against one.
+ */
+const PLAN_TASK_RE = /^#{2,4}\s+Task\s+(\d+)\b[:\s-]*(.*)$/i;
+const kebab = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+function applicablePlanTasks(planText) {
+  const tasks = [];
+  for (const line of String(planText ?? '').split(/\r?\n/)) {
+    const match = PLAN_TASK_RE.exec(line);
+    if (!match) continue;
+    const title = match[2].replace(/\[REQ:[^\]]*\]/gi, '').trim();
+    tasks.push({ id: `T${match[1]}`, number: Number(match[1]), title, slug: kebab(title) });
+  }
+  return tasks;
+}
+
+function taskSlugMatches(slug, task) {
+  const value = String(slug ?? '').trim().toLowerCase();
+  if (!value) return false;
+  const n = task.number;
+  return value === `t${n}` || value === `task-${n}` || value === task.slug
+    || value === `task-${n}-${task.slug}`
+    || value.startsWith(`t${n}-`) || value.startsWith(`task-${n}-`);
+}
+
 /** Problems that make a validation line unusable as a pinned GREEN event. */
 function validationLineProblems(lines) {
   const problems = [];
@@ -1028,10 +1057,29 @@ function transitionToTddLocked(options = {}) {
   // Step 3: Construct atomic TDD state preserving full durable plan_ref
   const nowIso = new Date().toISOString();
   const taskId = typeof options.taskId === 'string' ? options.taskId.trim() : '';
+  // FINAL-01: the selected task must be one of the authorized plan's applicable
+  // tasks. A plan that declares no task inventory cannot veto a slug, but a plan
+  // that declares one never accepts a task it does not contain.
+  if (taskId) {
+    let planText;
+    try {
+      planText = fs.readFileSync(path.resolve(root, planPath), 'utf8');
+    } catch (err) {
+      return { success: false, state: null, errors: [`Cannot read the authorized plan to resolve the selected task: ${err.message}`] };
+    }
+    const tasks = applicablePlanTasks(planText);
+    if (tasks.length > 0 && !tasks.some(task => taskSlugMatches(taskId, task))) {
+      return {
+        success: false,
+        state: null,
+        errors: [`Selected task "${taskId}" is not in the applicable plan tasks: ${tasks.map(task => `${task.id} (${task.title || 'untitled'})`).join(', ')}.`],
+      };
+    }
+  }
   const tddState = {
     workflow: 'tdd',
     phase: 'red',
-    ...(taskId ? { current_task: taskId } : {}),
+    ...(taskId ? { current_task: taskId, steps: [taskId] } : {}),
     ...(options.materialDeclared === true ? { material_declared: true } : {}),
     ...(currentState.evidence_integrity ? { evidence_integrity: currentState.evidence_integrity } : {}),
     ...Object.fromEntries(['workItem', 'workItemId', 'work_item', 'conversationId', 'target', 'worktreeId'].filter(key => currentState[key] !== undefined).map(key => [key, currentState[key]])),

@@ -194,6 +194,68 @@ function recordedApprovals(rows, plans, manifest, source, damaged) {
   return { valid, other };
 }
 
+/**
+ * FINAL-02: an approval recorded by the runtime (the host workflow state) is
+ * reported, never silently trusted. When the timeline has no decision for it,
+ * its history is missing: native authorization is not established and nothing
+ * is inherited from the runtime record. The reader never writes a timeline
+ * decision to close the gap.
+ */
+const RUNTIME_SOURCES = ['.opencode/workflows/active.json', '.agents/ecc-opl/workflows/active.json'];
+
+function runtimeApprovalRecords(root) {
+  const records = [];
+  for (const source of RUNTIME_SOURCES) {
+    let state;
+    try {
+      state = JSON.parse(fs.readFileSync(path.join(root, source), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!state || typeof state !== 'object' || !state.approval || typeof state.approval !== 'object') continue;
+    const approval = state.approval;
+    const plan = state.plan && typeof state.plan === 'object' ? state.plan : {};
+    const status = text(approval.status)?.toUpperCase() ?? null;
+    records.push({
+      source: `${source}#approval`,
+      data: {
+        ...approval,
+        artifact: 'approval',
+        workflow: text(state.workflow) ?? text(plan.workflow),
+        scope: approval.scope ?? plan.scope ?? null,
+        revision: approval.revision ?? plan.revision ?? null,
+        plan_sha256: approval.approved_plan_sha256 ?? approval.plan_sha256 ?? plan.sha256 ?? null,
+        outcome: status === 'APPROVED' ? 'pass' : null,
+      },
+    });
+  }
+  return records;
+}
+
+function attachRuntimeApprovals(approvals, rows, root) {
+  for (const record of runtimeApprovalRecords(root)) {
+    const hash = normalizedDigest(record.data.plan_sha256);
+    // A timeline decision for the same governing identity is the approval's history.
+    const decided = hash !== null && rows.some(row => !row.synthetic && row.data.artifact === 'approval'
+      && sameScope(row.data, record.data)
+      && normalizedDigest(row.data.plan_sha256 ?? row.data.amends) === hash);
+    if (decided) continue;
+    const status = text(record.data.status)?.toLowerCase() ?? null;
+    const state = status === 'revoked' ? 'revoked' : status === 'expired' ? 'expired' : 'history-missing';
+    approvals.other.push({
+      source: record.source,
+      digest: hash,
+      planSource: null,
+      state,
+      reason: state === 'history-missing'
+        ? 'HISTORY MISSING: the runtime records an approval but the timeline has no decision for it. Native authorization is NOT ESTABLISHED and no authorization is inherited.'
+        : `The runtime approval is recorded as ${state}; it authorizes nothing.`,
+      facts: decisionFacts({ ...record.data, source: record.source }, null, state),
+    });
+  }
+  return approvals;
+}
+
 function nextAction(item, phase, residual, rows, plans, approvals, stateIssues) {
   const decision = (kind, reason, source = phase.source, fields = {}) => ({ kind, reason, source, ...fields });
   if (terminal.has(item.status)) return decision('none', `Item is recorded as ${item.status}; no continuation is authorized.`);
@@ -265,7 +327,8 @@ function readResume(root, id) {
   });
   const stateIssues = issues.filter(issue => !issue.startsWith(item.receiptSource));
   const plans = recordedPlans(rows, manifest, item.manifestSource, inspect);
-  const approvals = recordedApprovals(rows, plans, manifest, item.manifestSource, stateIssues.length > 0);
+  const approvals = attachRuntimeApprovals(
+    recordedApprovals(rows, plans, manifest, item.manifestSource, stateIssues.length > 0), rows, root);
   const phase = currentPhase(item, rows, manifest);
   const residual = ['partial', 'blocked', 'fail', 'incomplete'].includes(phase.outcome) ? null : residualOutcome(rows);
   const acceptance = [...item.rows.filter(row => row.key === 'manifest' || row === progress),

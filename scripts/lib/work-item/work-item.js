@@ -1205,7 +1205,7 @@ function applyApprovals(events, collected) {
     const approvalIndex = events.findIndex((event, index) => index > state.current.index
       && !approvalMismatch({
         approval: event,
-        plan: { workflow: state.workflow, artifact: state.artifact, scope: state.scope },
+        plan: { workflow: state.workflow, artifact: state.artifact, scope: state.scope, revision: state.revision },
         planDigest: digest,
         events,
         approvalIndex: index,
@@ -1304,7 +1304,7 @@ function planSummary(states, events) {
   const approvalIndex = digest ? events.findIndex((event, index) => index > planIndex
     && !approvalMismatch({
       approval: event,
-      plan: { workflow: state.workflow, artifact: state.artifact, scope: state.scope },
+      plan: { workflow: state.workflow, artifact: state.artifact, scope: state.scope, revision: state.revision },
       planDigest: digest,
       events,
       approvalIndex: index,
