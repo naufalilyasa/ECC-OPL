@@ -14,13 +14,7 @@
  */
 
 const { resolveAgentConfig } = require('../lib/agent-config/resolver');
-
-const RUNTIMES = Object.freeze(['opencode', 'antigravity-cli']);
-
-/** One runtime vocabulary for routing and every reader (doctor included). */
-function isKnownRuntime(value) {
-  return RUNTIMES.includes(value);
-}
+const { RUNTIMES, isKnownRuntime } = require('./runtime-vocabulary');
 // `mandatory-review` is an internal capability and authority role, never a
 // user-configured role. It is listed with the external roles so the runtime
 // catalogue can advertise the capability.
@@ -37,6 +31,20 @@ const MANDATORY_ROLE_BY_COMMAND = Object.freeze({
 });
 const ROUTING_SCOPE = 'supplemental-advisory-review';
 const MANDATORY_SCOPE = 'mandatory-specialist-review';
+
+/**
+ * The six managed command/role delegations the doctor and the routing CLI must
+ * agree on. This is the one definition: the doctor diagnostics and the routing
+ * decision layer both read it instead of keeping parallel lists.
+ */
+const MANAGED_DELEGATIONS = Object.freeze([
+  Object.freeze({ command: 'plan', role: 'planner', capability: null }),
+  Object.freeze({ command: 'plan', role: 'plan-reviewer', capability: MANDATORY_ROLE }),
+  Object.freeze({ command: 'code-review-quick', role: 'code-reviewer', capability: MANDATORY_ROLE }),
+  Object.freeze({ command: 'tdd', role: 'tdd-guide', capability: null }),
+  Object.freeze({ command: 'e2e', role: 'e2e-runner', capability: null }),
+  Object.freeze({ command: 'update-docs', role: 'doc-updater', capability: null }),
+]);
 
 // Herdr reports the Antigravity CLI agent as `agy`, not as the install target id.
 const PEER_KIND = Object.freeze({
@@ -642,6 +650,7 @@ module.exports = {
   MANDATORY_ROLE,
   MANDATORY_ROLE_BY_COMMAND,
   MANDATORY_SCOPE,
+  MANAGED_DELEGATIONS,
   PEER_KIND,
   ROLE_LABEL,
   ROUTING_ERROR_CODES,

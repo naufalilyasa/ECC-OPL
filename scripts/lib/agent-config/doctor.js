@@ -14,17 +14,8 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { loadAgentConfig, resolveAgentConfig, validateEffectiveConfig } = require('./resolver');
+const { MANAGED_DELEGATIONS } = require('../../agent-routing/decision');
 const { planNativeProjection } = require('./native-projection');
-
-// Every managed workflow that delegates a specialist today.
-const MANAGED_DELEGATIONS = Object.freeze([
-  { command: 'plan', role: 'planner', capability: null },
-  { command: 'plan', role: 'plan-reviewer', capability: 'mandatory-review' },
-  { command: 'code-review-quick', role: 'code-reviewer', capability: 'mandatory-review' },
-  { command: 'tdd', role: 'tdd-guide', capability: null },
-  { command: 'e2e', role: 'e2e-runner', capability: null },
-  { command: 'update-docs', role: 'doc-updater', capability: null },
-]);
 
 const VERSION_SURFACES = Object.freeze([
   'VERSION',

@@ -6,13 +6,13 @@ const path = require('node:path');
 const Ajv = require('ajv');
 
 const { stripJsonc } = require('../jsonc');
+const { RUNTIMES } = require('../../agent-routing/runtime-vocabulary');
 
 const SCHEMA_PATH = path.join(__dirname, '..', '..', '..', 'schemas', 'agent-config.schema.json');
 const schema = require(SCHEMA_PATH);
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validateSchema = ajv.compile(schema);
 
-const RUNTIMES = Object.freeze(['opencode', 'antigravity-cli']);
 const FIELDS = Object.freeze(['runtime', 'model', 'variant', 'delegation']);
 const ROLE_PATTERN = /^[a-z][a-z0-9-]*$/;
 const BUILTIN_DEFAULTS = Object.freeze({

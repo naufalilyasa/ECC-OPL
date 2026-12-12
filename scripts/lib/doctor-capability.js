@@ -28,7 +28,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { isKnownRuntime } = require('../agent-routing/decision');
+const { isKnownRuntime } = require('../agent-routing/runtime-vocabulary');
 const crypto = require('node:crypto');
 
 const { parseJsoncConfig } = require('./jsonc');
@@ -684,5 +684,6 @@ module.exports = {
   buildCapabilityReport,
   discoverAgySurfaces,
   probeDesignBuildProfiles,
+  readCanonicalRoles,
   CapabilityError,
 };

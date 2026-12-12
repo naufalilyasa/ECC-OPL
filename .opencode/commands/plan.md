@@ -45,7 +45,25 @@ never an unapproved draft. If none qualifies, plan from session context and say 
 
 ## Orchestration Workflow
 
-### 0. Arm the Workflow State (required, do this first)
+### 0. Resolve managed routing (canonical configuration; availability before arming)
+
+Resolve the managed root, then the route for the `planner` role before dispatching:
+
+```bash
+# ecc-discovery: AR scripts/agent-routing/workflow-bridge.js
+AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/agent-routing/workflow-bridge.js)
+node "$AR" resolve --command plan --role planner --current-runtime <runtime> --repository "$PWD" --json
+```
+
+`<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
+
+- `mode: "native"` → continue with the native dispatch in section 2.
+- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
+  native dispatch in section 2.
+- `mode: "external"` → `/plan` has no authorized external role for the planner; print `code: reason` and stop.
+- `ok: false` → print `code: reason` and stop. Never silently dispatch native when the configuration selects another route.
+
+### 0.5 Arm the Workflow State (required)
 Write `.opencode/workflows/active.json` so the approval gate survives context
 compression and `/aside`:
 
@@ -72,24 +90,6 @@ Gather the working context from the active session:
 - **Core Subject**: If `$ARGUMENTS` is provided, that is your primary target. If `$ARGUMENTS` is empty, extract the active topic, feature, or bug being discussed in this session.
 - **Key Decisions & Agreements**: Summarize recent architectural choices, tech stack decisions, or constraints agreed upon with the user.
 - **Relevant Files & Paths**: List specific files modified, inspected, or referenced in recent turns.
-
-### 1.5 Resolve managed routing (canonical configuration)
-
-Resolve the managed root, then the route for the `planner` role before dispatching:
-
-```bash
-# ecc-discovery: AR scripts/agent-routing/workflow-bridge.js
-AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function commandLocations(e, home, p) { const dir = value => { const s = (value || '').trim(); return s && p.resolve(s === '~' ? home : s.startsWith('~/') ? p.join(home, s.slice(2)) : s); }; return { plugin: dir(e.CLAUDE_PLUGIN_ROOT), explicit: dir(e.ECC_COMMAND_ROOT), global: dir(e.OPENCODE_CONFIG_DIR) || p.join(dir(e.XDG_CONFIG_HOME) || p.join(home, '.config'), 'opencode'), claude: dir(e.CLAUDE_CONFIG_DIR) || p.join(home, '.claude'), agy: p.resolve('.agents'), }; })(process.env,require('os').homedir(),p),file=function containedCommandFile(root, relative, f, p) { const file = p.join(root, relative); if (!f.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return null; const resolved = f.realpathSync(file); const offset = p.relative(f.realpathSync(root), resolved); return offset && offset !== '..' && !offset.startsWith('..' + p.sep) && !p.isAbsolute(offset) ? resolved : null; };for(const [kind,root] of (function commandCandidates(roots, runtime, p) { if (roots.plugin && runtime === 'opencode') return [['plugin', roots.plugin]]; if (roots.explicit) { const kind = p.basename(roots.explicit) === '.agents' ? 'agy' : 'checkout'; return [[kind, roots.explicit]]; } if (runtime === 'antigravity-cli') return [['agy', roots.agy]]; return [['global', roots.global], ['claude', roots.claude]]; })(r,a[2],p)){const m=file(root,'scripts/lib/resolve-ecc-root.js',f,p);if(!m)continue;const resolve=require(m).resolveCommandCapability;if(typeof resolve!=='function')continue;const result=resolve(a[3],a[2],root,kind);if(result){process.stdout.write(result);break}}" -- ecc-command opencode scripts/agent-routing/workflow-bridge.js)
-node "$AR" resolve --command plan --role planner --current-runtime <runtime> --repository "$PWD" --json
-```
-
-`<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
-
-- `mode: "native"` → continue with the native dispatch in section 2.
-- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
-  native dispatch in section 2.
-- `mode: "external"` → `/plan` has no authorized external role for the planner; print `code: reason` and stop.
-- `ok: false` → print `code: reason` and stop. Never silently dispatch native when the configuration selects another route.
 
 ### 2. Dispatch Planner Subagent
 Invoke the `planner` subagent with the synthesized brief:
