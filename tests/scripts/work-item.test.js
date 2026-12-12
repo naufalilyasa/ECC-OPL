@@ -730,7 +730,7 @@ test('generic pass does not approve; an approval artifact with the digest does',
   assert.strictEqual(p.lifecycle.plan.state, 'REVIEWED');
   assert.ok(!p.decisions.some((d) => d.kind === 'approved_not_started'));
 
-  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'approval', '--path', 'approval/a.md',
     '--event-id', 'evt-approve', '--plan-sha256', sha, '--outcome', 'pass']);
   run(dir, ['progress']);
   p = progress(dir, id);
@@ -743,7 +743,7 @@ test('an approval artifact resolves a still-pending plan without a generic pass'
   const sha = 'e'.repeat(64);
   run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
     '--plan-sha256', sha, '--outcome', 'pending_approval']);
-  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'approval', '--path', 'approval/a.md',
     '--event-id', 'evt-approve', '--plan-sha256', sha, '--outcome', 'pass']);
   run(dir, ['progress']);
   const p = progress(dir, id);
@@ -1010,7 +1010,7 @@ test('declared resolved_by closes a failure but never a pending approval', () =>
   assert.strictEqual(p.failures.length, 0, 'a declared resolution retires the failure');
   assert.strictEqual(p.pendingApprovals.length, 1, 'a generic pass does not resolve approval');
 
-  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'approval', '--path', 'approval/a.md',
     '--event-id', 'evt-approve', '--resolved-by', 'evt-pending', '--outcome', 'pass']);
   run(dir, ['progress']);
   p = progress(dir, id);
@@ -1147,11 +1147,11 @@ test('a digest-bearing pending approval needs a matching approval digest', () =>
   const sha = 'f'.repeat(64);
   run(dir, ['append', '--workflow', 'plan', '--artifact', 'plan', '--path', 'plan/p.md',
     '--event-id', 'evt-pending', '--plan-sha256', sha, '--outcome', 'pending_approval']);
-  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/a.md',
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'approval', '--path', 'approval/a.md',
     '--event-id', 'evt-approve-a', '--resolved-by', 'evt-pending', '--outcome', 'pass']);
   run(dir, ['progress']);
   assert.strictEqual(progress(dir, id).pendingApprovals.length, 1, 'a digest-less approval cannot clear it');
-  run(dir, ['append', '--workflow', 'work-item', '--artifact', 'approval', '--path', 'approval/b.md',
+  run(dir, ['append', '--workflow', 'plan', '--artifact', 'approval', '--path', 'approval/b.md',
     '--event-id', 'evt-approve-b', '--plan-sha256', sha, '--resolved-by', 'evt-pending', '--outcome', 'pass']);
   run(dir, ['progress']);
   const p = progress(dir, id);

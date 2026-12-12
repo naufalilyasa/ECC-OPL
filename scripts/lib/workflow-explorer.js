@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const ITEMS = '.ecc-opl/work-items';
 const { parsePlanRequirements, requirementDigest } = require('./work-item/work-item');
-const { decisionFacts } = require('./decision-facts');
+const { approvalMismatch, decisionFacts } = require('./decision-facts');
 
 const ITEM_ID = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
 const DIGEST = /^[a-f0-9]{64}$/i;
@@ -373,30 +373,14 @@ function readOwnerDecisions(root) {
     // Identity equality requires a digest that is actually PRESENT on both sides:
     // two absent digests are not an identity match, so a legacy digestless gate is
     // never silently resolved.
-    const approvalOpens = (approval, pending, approvalIndex) => {
-      if (approval.artifact !== 'approval') return false;
-      if (approval.outcome !== 'pass') return false;
-      if (text(approval.approval_kind) && approval.approval_kind !== 'plan') return false;
-      const approvalWorkflow = text(approval.workflow);
-      const pendingWorkflow = text(pending.workflow);
-      // R1-F05: a missing governing workflow is not an identity match. Without a
-      // recorded governing workflow on BOTH sides the relation is unknown, so the
-      // gate stays fail-visible instead of being silently resolved by an approval
-      // that names no governing workflow.
-      if (!approvalWorkflow || !pendingWorkflow || approvalWorkflow !== pendingWorkflow) return false;
-      // `supersedes` ON an approval means the approval replaces an earlier event; it
-      // does not mean the approval is itself superseded. Only a LATER event that
-      // names this approval's event id in `supersedes` closes it again.
-      const approvalEventId = text(approval.event_id);
-      if (approvalEventId) {
-        const laterSupersede = events.some((event, index) => index > approvalIndex
-          && text(event.data.supersedes) === approvalEventId);
-        if (laterSupersede) return false;
-      }
-      const approvalDigest = digest(approval.plan_sha256);
-      const pendingDigest = digest(pending.plan_sha256);
-      return Boolean(approvalDigest) && Boolean(pendingDigest) && approvalDigest === pendingDigest;
-    };
+    // AR2-F04: the one approval match, shared with the summary and resume.
+    const approvalOpens = (approval, pending, approvalIndex) => approvalMismatch({
+      approval,
+      plan: pending,
+      planDigest: pending.plan_sha256,
+      events,
+      approvalIndex,
+    }) === null;
     const approvalEvents = events
       .map((event, index) => ({ data: event.data, index }));
 

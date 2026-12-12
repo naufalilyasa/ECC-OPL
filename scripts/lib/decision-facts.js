@@ -115,6 +115,60 @@ function decisionFacts(record = {}, source = null, state = null) {
   });
 }
 
+/**
+ * AR2-F04: the one approval match, shared by the summary, the Explorer and
+ * resume. An approval governs a plan only when it is a passing plan approval
+ * that names the same governing workflow, the same recorded scope, and the plan
+ * identity - and a later event that supersedes or withdraws it retires it.
+ *
+ * @param {object} options
+ * @param {object} options.approval - the candidate approval record
+ * @param {object} [options.plan] - the plan (or pending) record it would govern
+ * @param {string|null} [options.planDigest] - the plan identity it must name
+ * @param {object[]} [options.events] - the record's timeline, for supersession
+ * @param {number} [options.approvalIndex] - the approval's index in that timeline
+ * @returns {string|null} null when it governs, otherwise why it does not
+ */
+function approvalMismatch({ approval, plan = null, planDigest = null, events = [], approvalIndex = -1 } = {}) {
+  const a = recordData(approval);
+  const p = plan ? recordData(plan) : {};
+  if (present(a.artifact) !== 'approval') return 'not-an-approval';
+  if (present(a.outcome) !== 'pass') return 'not-passing';
+  const kind = present(a.approval_kind);
+  if (kind && kind !== 'plan') return 'not-a-plan-approval';
+  const approvalWorkflow = present(a.workflow);
+  const planWorkflow = present(p.workflow);
+  if (!approvalWorkflow || !planWorkflow || approvalWorkflow !== planWorkflow) return 'governing-workflow-mismatch';
+  const approvalScope = present(a.scope);
+  const planScope = present(p.scope);
+  if (approvalScope && planScope && approvalScope !== planScope) return 'scope-mismatch';
+  const approvalDigest = digest(a.plan_sha256)
+    ?? (present(a.plan_sha256) === null ? digest(a.amends) : null);
+  if (!approvalDigest) return 'no-plan-identity';
+  const expected = digest(planDigest);
+  if (!expected) return 'no-plan-identity';
+  if (approvalDigest !== expected) return 'digest-mismatch';
+  const eventId = present(a.event_id);
+  if (eventId && approvalIndex >= 0) {
+    const superseded = events.some((event, index) => index > approvalIndex
+      && present(recordData(event).supersedes) === eventId);
+    if (superseded) return 'superseded';
+    const withdrawn = events.some((event, index) => {
+      if (index <= approvalIndex) return false;
+      const other = recordData(event);
+      if (!['revoked', 'expired'].includes(present(other.status)?.toLowerCase())) return false;
+      const otherWorkflow = present(other.workflow);
+      if (otherWorkflow && otherWorkflow !== approvalWorkflow) return false;
+      const otherScope = present(other.scope);
+      if (approvalScope && otherScope && approvalScope !== otherScope) return false;
+      if (planScope && otherScope && planScope !== otherScope) return false;
+      return true;
+    });
+    if (withdrawn) return 'withdrawn';
+  }
+  return null;
+}
+
 /** One-line rendering: every absent fact is printed as `not-recorded`. */
 function factsLine(facts) {
   const value = facts || {};
@@ -148,4 +202,4 @@ function authorizationFacts(record = {}) {
   return Object.freeze({ native: false, inherited: false, ownerConfirmedHere: confirmedHere });
 }
 
-module.exports = { APPLICABILITY, MISSING, applicabilityFacts, decisionFacts, factsLine, authorizationFacts };
+module.exports = { APPLICABILITY, MISSING, applicabilityFacts, approvalMismatch, decisionFacts, factsLine, authorizationFacts };

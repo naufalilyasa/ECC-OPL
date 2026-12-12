@@ -45,7 +45,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { withStateStoreLock } = require(path.join(__dirname, '..', 'state-store', 'file-lock.js'));
-const { decisionFacts } = require('../decision-facts');
+const { approvalMismatch, decisionFacts } = require('../decision-facts');
 
 const WS = '.ecc-opl';
 const ITEM_ID_RE = /^WI-\d{8}-\d{3}-[a-z0-9-]+$/;
@@ -1201,9 +1201,15 @@ function applyApprovals(events, collected) {
     if (!state.current || state.current.outcome !== 'pending_approval') continue;
     const digest = state.planSha256 || state.current.planSha256;
     if (!digest) continue;
+    // AR2-F04: the one approval match, shared with the Explorer and resume.
     const approvalIndex = events.findIndex((event, index) => index > state.current.index
-      && event.artifact === 'approval' && event.outcome === 'pass'
-      && (event.plan_sha256 === digest || event.amends === digest));
+      && !approvalMismatch({
+        approval: event,
+        plan: { workflow: state.workflow, artifact: state.artifact, scope: state.scope },
+        planDigest: digest,
+        events,
+        approvalIndex: index,
+      }));
     if (approvalIndex < 0) continue;
     state.resolvedAt = events[approvalIndex].ts;
     state.resolvedBy = events[approvalIndex].event_id || `event:${approvalIndex}`;
@@ -1293,9 +1299,16 @@ function planSummary(states, events) {
     || (state.current && state.current.planSha256)
     || null;
   const planIndex = state.current ? state.current.index : stateLastIndex(state);
+  // AR2-F04: an approval governs only through the shared match - same workflow,
+  // scope and plan identity, still in force - not merely a later pass on a digest.
   const approvalIndex = digest ? events.findIndex((event, index) => index > planIndex
-    && event.artifact === 'approval' && event.outcome === 'pass'
-    && (event.plan_sha256 === digest || event.amends === digest)) : -1;
+    && !approvalMismatch({
+      approval: event,
+      plan: { workflow: state.workflow, artifact: state.artifact, scope: state.scope },
+      planDigest: digest,
+      events,
+      approvalIndex: index,
+    })) : -1;
   const approval = approvalIndex >= 0 ? events[approvalIndex] : null;
   const name = planStateName(state, Boolean(approval));
   return {

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { readItem, readBytes, readText, readRecord, acceptanceFrom, ITEM_ID, digest, text } = require('./lib/workflow-explorer');
-const { decisionFacts } = require('./lib/decision-facts');
+const { approvalMismatch, decisionFacts } = require('./lib/decision-facts');
 
 const PHASES = new Set(['plan', 'plan-prd', 'implementation', 'implement', 'tdd', 'verify', 'e2e', 'code-review',
   'code-review-quick', 'update-docs', 'design-build', 'refactor-clean', 'deep-research', 'security-audit',
@@ -150,6 +150,21 @@ function recordedApprovals(rows, plans, manifest, source, damaged) {
       // A withdrawal of the same scope stands on its own: it does not need to repeat the plan digest
       // to retire an approval that would otherwise still be reported as in force.
       [state, reason] = ['superseded', 'A later record withdraws this approval for the same scope.'];
+    } else if (before >= 0) {
+      // AR2-F04: the shared match decides whether the approval still governs.
+      // A typed manifest approval (not a timeline record) has no governing event.
+      const mismatch = approvalMismatch({
+        approval: data,
+        plan: target.data,
+        planDigest: hash,
+        events: rows,
+        approvalIndex: before,
+      });
+      if (mismatch) {
+        [state, reason] = ['superseded', 'withdrawn'].includes(mismatch)
+          ? ['superseded', `A later record retires this approval (${mismatch}).`]
+          : ['unlinked', `The approval does not govern this plan (${mismatch}).`];
+      }
     }
     const successor = later?.source ?? withdrawn?.source ?? null;
     const facts = decisionFacts({
