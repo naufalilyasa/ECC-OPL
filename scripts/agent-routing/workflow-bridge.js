@@ -31,6 +31,7 @@ const {
   HEX64,
   MANDATORY_ROLE,
   MANDATORY_SCOPE,
+  MANAGED_DELEGATIONS,
   ROUTING_SCOPE,
   SPECIALIST_ROLE_BY_COMMAND,
   SPECIALIST_ROLES,
@@ -267,6 +268,53 @@ function resolveManagedDispatch({
       ),
     };
   }
+}
+
+/**
+ * AR2-02: one printed argv per shared managed delegation. The doctor and the
+ * CLI both read MANAGED_DELEGATIONS; this prints the exact argv a host would
+ * run for each definition so the two surfaces can be compared case by case.
+ */
+function managedResolutions({
+  currentRuntime,
+  repositoryRoot,
+  homeDir,
+  projectRoot,
+  knownRoles,
+  runtimeCatalog,
+} = {}) {
+  const repository = typeof repositoryRoot === 'string' && repositoryRoot.trim() !== ''
+    ? path.resolve(repositoryRoot)
+    : process.cwd();
+  return MANAGED_DELEGATIONS.map(entry => {
+    const argv = [
+      'resolve',
+      '--command', entry.command,
+      '--role', entry.role,
+      ...(entry.capability ? ['--capability', entry.capability] : []),
+      '--current-runtime', String(currentRuntime),
+      '--repository', repository,
+      ...(homeDir ? ['--home', String(homeDir)] : []),
+      ...(projectRoot ? ['--project', String(projectRoot)] : []),
+    ];
+    return {
+      command: entry.command,
+      role: entry.role,
+      capability: entry.capability,
+      argv,
+      resolution: resolveManagedDispatch({
+        command: entry.command,
+        role: entry.role,
+        capability: entry.capability,
+        currentRuntime,
+        repositoryRoot: repository,
+        homeDir,
+        projectRoot,
+        knownRoles: Array.isArray(knownRoles) ? knownRoles : [entry.role],
+        runtimeCatalog,
+      }),
+    };
+  });
 }
 
 /**
@@ -1956,6 +2004,23 @@ function print(value, flags) {
 }
 
 function resolveFromCli(flags) {
+  if (flags.managed === true) {
+    for (const key of ['current-runtime', 'repository']) {
+      if (typeof flags[key] !== 'string' || flags[key].trim() === '') {
+        print({ ok: false, code: 'CLI_USAGE', reason: `--${key} is required` }, flags);
+        return 1;
+      }
+    }
+    const entries = managedResolutions({
+      currentRuntime: flags['current-runtime'],
+      repositoryRoot: flags.repository,
+      homeDir: flags.home,
+      projectRoot: flags.project || flags.repository,
+    });
+    const ok = entries.every(entry => entry.resolution.ok);
+    print({ ok, entries }, flags);
+    return ok ? 0 : 2;
+  }
   for (const key of ['command', 'role', 'current-runtime', 'repository']) {
     if (typeof flags[key] !== 'string' || flags[key].trim() === '') {
       print({ ok: false, code: 'CLI_USAGE', reason: `--${key} is required` }, flags);
@@ -2143,6 +2208,7 @@ module.exports = {
   recordAdvisoryEvidence,
   recordEvidence,
   recordMandatoryEvidence,
+  managedResolutions,
   resolveArtifact,
   resolveManagedDispatch,
   resolveReviewScope,
