@@ -298,7 +298,30 @@ function recordApproval(input) {
   }
 }
 
-module.exports = { recordApproval };
+/**
+ * F4: the one reader for an approval binding. The workflow gate and the
+ * recorder must agree on what a recorded IMPLEMENTATION_PLAN approval is;
+ * otherwise a revoked or mismatched approval can be valid in one place and
+ * invalid in the other.
+ *
+ * @param {object|null} approval - the recorded approval binding
+ * @param {string|null} planSha256 - the plan digest it must be bound to
+ * @returns {string[]} problems; empty means the binding is valid
+ */
+function approvalBindingProblems(approval, planSha256) {
+  if (!approval || typeof approval !== 'object') return ['approval record is missing'];
+  const problems = [];
+  if (approval.status !== 'APPROVED') problems.push(`approval status is ${JSON.stringify(approval.status)} (expected "APPROVED")`);
+  if (approval.record_type !== 'IMPLEMENTATION_PLAN') {
+    problems.push(`record_type is ${JSON.stringify(approval.record_type)} (expected "IMPLEMENTATION_PLAN")`);
+  }
+  if (!planSha256 || approval.approved_plan_sha256 !== planSha256) {
+    problems.push('approved_plan_sha256 does not match the plan digest');
+  }
+  return problems;
+}
+
+module.exports = { recordApproval, approvalBindingProblems };
 
 if (require.main === module) {
   try {

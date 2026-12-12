@@ -20,6 +20,10 @@ const pluginDir = dirname(fileURLToPath(import.meta.url));
 const workflowWriter = requireLocal(existsSync(resolve(pluginDir, "../scripts/lib/workflow-state.js"))
   ? resolve(pluginDir, "../scripts/lib/workflow-state.js")
   : resolve(pluginDir, "../../scripts/lib/workflow-state.js"));
+// F4: the approval binding is read through the same logic the recorder uses.
+const approvalReader = requireLocal(existsSync(resolve(pluginDir, "../scripts/lib/approval-handoff.js"))
+  ? resolve(pluginDir, "../scripts/lib/approval-handoff.js")
+  : resolve(pluginDir, "../../scripts/lib/approval-handoff.js"));
 
 // Require the native confirmation helper lazily. On a Node runtime without
 // node:sqlite the module must still load so RED/plan guards keep working; only
@@ -1031,15 +1035,11 @@ export function checkGuards(
           "material blockers bound to the current plan digest is required. Re-run review and obtain owner approval.",
       );
       if (d) return d;
-    } else if (
-      !pr.approval ||
-      pr.approval.status !== "APPROVED" ||
-      pr.approval.record_type !== "IMPLEMENTATION_PLAN" ||
-      pr.approval.approved_plan_sha256 !== pr.sha256
-    ) {
+    } else if (approvalReader.approvalBindingProblems(pr.approval, pr.sha256).length > 0) {
       const d = prodOnly(
         "Linked plan owner approval is missing, revoked, or of the wrong record type. " +
-          "An IMPLEMENTATION_PLAN approval bound to the current plan digest is required.",
+          "An IMPLEMENTATION_PLAN approval bound to the current plan digest is required. " +
+          approvalReader.approvalBindingProblems(pr.approval, pr.sha256).join("; "),
       );
       if (d) return d;
     } else {
