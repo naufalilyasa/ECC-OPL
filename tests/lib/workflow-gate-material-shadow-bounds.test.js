@@ -24,6 +24,7 @@ const RECORD_KEYS = [
   'declaration',
   'enforced',
   'kind',
+  'label',
   'predicate',
   'reason',
   'session_id',

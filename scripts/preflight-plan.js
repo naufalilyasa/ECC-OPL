@@ -949,6 +949,7 @@ function transitionToTddLocked(options = {}) {
     workflow: 'tdd',
     phase: 'red',
     ...(taskId ? { current_task: taskId } : {}),
+    ...(options.materialDeclared === true ? { material_declared: true } : {}),
     ...(currentState.evidence_integrity ? { evidence_integrity: currentState.evidence_integrity } : {}),
     ...Object.fromEntries(['workItem', 'workItemId', 'work_item', 'conversationId', 'target', 'worktreeId'].filter(key => currentState[key] !== undefined).map(key => [key, currentState[key]])),
     timestamp: nowIso,
@@ -1094,6 +1095,7 @@ function transitionToStandaloneTddLocked(options = {}) {
     timestamp: nowIso,
     updatedAt: nowIso,
     plan_ref: null,
+    ...(options.materialDeclared === true ? { material_declared: true } : {}),
     provenance: activePlan
       ? {
           cancelled_plan_ref: {
@@ -1155,6 +1157,7 @@ if (require.main === module) {
   let doStandalone = false;
   let confirmCancelPlan = null;
   let taskId = null;
+  let materialDeclared = false;
   let jsonOutput = false;
 
   for (let i = 0; i < args.length; i++) {
@@ -1174,6 +1177,8 @@ if (require.main === module) {
       confirmCancelPlan = args[++i];
     } else if (args[i] === '--task' && i + 1 < args.length) {
       taskId = args[++i];
+    } else if (args[i] === '--material') {
+      materialDeclared = true;
     } else if (args[i] === '--json') {
       jsonOutput = true;
     } else if (args[i] === '--help' || args[i] === '-h') {
@@ -1217,6 +1222,7 @@ if (require.main === module) {
       root: rootPath,
       statePath,
       confirmCancelPlanSha256: confirmCancelPlan,
+      materialDeclared,
     });
     if (jsonOutput) {
       console.log(JSON.stringify(result, null, 2));
@@ -1240,6 +1246,7 @@ if (require.main === module) {
       planPath,
       statePath,
       taskId,
+      materialDeclared,
     });
     if (jsonOutput) {
       console.log(JSON.stringify(result, null, 2));

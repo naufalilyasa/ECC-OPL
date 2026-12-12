@@ -818,6 +818,7 @@ function recordMaterialShadow(
     enforced: false,
     kind: "material-shadow",
     predicate: "declared-material-without-lifecycle",
+    label: attached ? "negative" : "would-deny-candidate",
     reason: attached
       ? "declared Material with lifecycle attachment"
       : "declared Material without lifecycle attachment",
