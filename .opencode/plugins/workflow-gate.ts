@@ -25,6 +25,16 @@ const approvalReader = requireLocal(existsSync(resolve(pluginDir, "../scripts/li
   ? resolve(pluginDir, "../scripts/lib/approval-handoff.js")
   : resolve(pluginDir, "../../scripts/lib/approval-handoff.js"));
 
+// The canonical agent configuration decides which role is delegated externally.
+// It is resolved from the installed surface at call time; no role or runtime is
+// hardcoded here.
+const agentConfigResolver: any = (() => {
+  const file = existsSync(resolve(pluginDir, "../scripts/lib/agent-config/resolver.js"))
+    ? resolve(pluginDir, "../scripts/lib/agent-config/resolver.js")
+    : resolve(pluginDir, "../../scripts/lib/agent-config/resolver.js");
+  return existsSync(file) ? requireLocal(file) : null;
+})();
+
 // Require the native confirmation helper lazily. On a Node runtime without
 // node:sqlite the module must still load so RED/plan guards keep working; only
 // an approved-plan authorization check fails closed.
@@ -554,6 +564,44 @@ function argPath(args: Record<string, unknown> | undefined): string {
 }
 
 const WRITE_TOOLS = new Set(["write", "edit", "patch", "multi_edit", "multiedit"]);
+
+// Native dispatch of a role the configuration delegates externally is refused:
+// the external runtime (Herdr / the Antigravity CLI) is the only place that role
+// may run. The role vocabulary and the runtimes come from the canonical agent
+// configuration; nothing is hardcoded here.
+const DISPATCH_TOOLS = new Set(["task", "subagent"]);
+
+function dispatchRole(args: Record<string, unknown> | undefined): string {
+  if (!args) return "";
+  const value = args.agent ?? args.subagent_type ?? args.category;
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function externalRoleRefusal(
+  role: string | null | undefined,
+  opts: { projectRoot?: string } = {},
+): string | null {
+  const id = typeof role === "string" ? role.trim() : "";
+  if (!id || !agentConfigResolver) return null;
+  let resolved: any;
+  try {
+    resolved = agentConfigResolver.resolveAgentConfig({
+      role: id,
+      currentRuntime: "opencode",
+      projectRoot: opts.projectRoot,
+    });
+  } catch {
+    // An unknown role keeps the builtin native default: nothing to refuse.
+    return null;
+  }
+  if (resolved?.delegation !== "herdr") return null;
+  return (
+    `Role "${id}" is delegated externally (runtime "${resolved.runtime}"). ` +
+    "Do not dispatch it natively from OpenCode: route the assignment through " +
+    "Herdr to the Antigravity CLI (AGY) instead."
+  );
+}
+
 
 // A05-B: narrow shell guard for the workflow state file.
 // The before-hook DOES receive bash/shell commands (args.command), so shell mutation of
@@ -1291,10 +1339,20 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
 
     "tool.execute.before": async (input: any, output: any) => {
       if (off()) return;
+      const args = (output?.args ?? input?.args ?? {}) as Record<string, unknown>;
+      const tool = String(input?.tool ?? "").toLowerCase();
+      // Routing guard: an externally delegated role never runs natively here.
+      // It is independent of the workflow state, so it runs before the gate.
+      if (DISPATCH_TOOLS.has(tool)) {
+        const refusal = externalRoleRefusal(dispatchRole(args), { projectRoot: root });
+        if (refusal) {
+          log(`refused native dispatch of ${dispatchRole(args)}`);
+          throw new Error(`[workflow-gate] ${refusal}`);
+        }
+      }
       // D5-D: apply the mechanical gate on the parsed payload, not on prompt relevance.
       const { state } = gateState(root, { sessionWorkItem });
       if (!state) return;
-      const args = (output?.args ?? input?.args ?? {}) as Record<string, unknown>;
       const denial = checkGuards(state, root, input?.tool, args, input?.sessionID);
       if (denial) {
         log(`denied ${input?.tool}`);
