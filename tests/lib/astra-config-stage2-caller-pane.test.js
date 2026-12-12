@@ -119,22 +119,47 @@ nodeTest('S2.4 missing CLI is unavailable; malformed or stale answers are refuse
   );
 });
 
-nodeTest('S2.5 inherited identity is stripped from the probe environment', () => {
-  let childEnv = null;
-  const run = (binary, args, options = {}) => {
-    childEnv = options.env || null;
-    return { status: 0, stdout: JSON.stringify({ result: { agents: [agent()] } }), stderr: '' };
-  };
-  assert.throws(
-    () => resolveCallerPane({
-      repositoryRoot: PROJECT,
-      env: { OPENCODE_SESSION_ID: SESSION, HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pZ' },
-      run,
-    }),
-    error => error.code === 'ROUTING_HERDR_PANE_STALE',
+nodeTest('S2.6 the probe child environment strips identity from the host too', () => {
+  const { probeChildEnv } = callerPane;
+  const child = probeChildEnv(
+    { HERDR_SOCKET_PATH: '/tmp/herdr-test.sock', OPENCODE_SESSION_ID: SESSION },
+    { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:inherited', PATH: '/bin' },
   );
-  assert.ok(childEnv, 'the run receives an environment');
-  assert.equal(childEnv.HERDR_PANE_ID, undefined, 'an inherited pane identity never reaches the probe');
-  assert.equal(childEnv.HERDR_ENV, undefined);
-  assert.equal(childEnv.OPENCODE_SESSION_ID, SESSION);
+  assert.equal(child.HERDR_PANE_ID, undefined);
+  assert.equal(child.HERDR_ENV, undefined);
+  assert.equal(child.HERDR_SOCKET_PATH, '/tmp/herdr-test.sock', 'the endpoint is kept');
+  assert.equal(child.PATH, '/bin');
+  assert.equal(child.OPENCODE_SESSION_ID, SESSION);
+});
+
+nodeTest('S2.5 an injected identity is stripped from the probe environment', () => {
+  const hadPane = Object.hasOwn(process.env, 'HERDR_PANE_ID');
+  const savedPane = process.env.HERDR_PANE_ID;
+  const hadEnv = Object.hasOwn(process.env, 'HERDR_ENV');
+  const savedEnv = process.env.HERDR_ENV;
+  process.env.HERDR_PANE_ID = 'w1:inherited';
+  process.env.HERDR_ENV = '1';
+  try {
+    let childEnv = null;
+    const run = (binary, args, options = {}) => {
+      childEnv = options.env || null;
+      return { status: 0, stdout: JSON.stringify({ result: { agents: [agent()] } }), stderr: '' };
+    };
+    const bound = resolveCallerPane({
+      repositoryRoot: PROJECT,
+      env: { OPENCODE_SESSION_ID: SESSION, HERDR_SOCKET_PATH: '/tmp/herdr-test.sock' },
+      run,
+    });
+    assert.equal(bound.paneId, 'w1:pA');
+    assert.ok(childEnv, 'the run receives an environment');
+    assert.equal(childEnv.HERDR_PANE_ID, undefined, 'an inherited pane identity never reaches the probe');
+    assert.equal(childEnv.HERDR_ENV, undefined, 'not even from the parent process');
+    assert.equal(childEnv.HERDR_SOCKET_PATH, '/tmp/herdr-test.sock', 'the probe uses the same endpoint');
+    assert.equal(childEnv.OPENCODE_SESSION_ID, SESSION);
+  } finally {
+    if (hadPane) process.env.HERDR_PANE_ID = savedPane;
+    else delete process.env.HERDR_PANE_ID;
+    if (hadEnv) process.env.HERDR_ENV = savedEnv;
+    else delete process.env.HERDR_ENV;
+  }
 });

@@ -77,7 +77,6 @@ function routingDecisions({ currentRuntime, homeDir, projectRoot, env, repoRoot 
       homeDir,
       projectRoot,
       env,
-      knownRoles: [entry.role],
     });
     decisions.push({
       command: entry.command,
@@ -103,7 +102,7 @@ function resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env }) {
   const roles = {};
   for (const role of Object.keys(loaded.config.roles)) {
     try {
-      const resolved = resolveAgentConfig({ role, currentRuntime, knownRoles: [role], homeDir, projectRoot, env });
+      const resolved = resolveAgentConfig({ role, currentRuntime, homeDir, projectRoot, env });
       roles[role] = {
         runtime: resolved.runtime,
         model: resolved.model,
@@ -188,19 +187,30 @@ function effectiveMatrix({ loaded, roles, nativeAgents, projection }) {
         present: agent !== null,
         mode: agent ? agent.mode || null : null,
         model: agent ? agent.model ?? null : null,
+        variant: agent ? agent.variant ?? null : null,
         action: change ? change.action : null,
       },
     });
     if (agent === null) {
       drift.push({ kind: 'role-not-projected', role, severity: 'info', detail: 'canonical role has no native agent entry' });
-    } else if (resolved.model !== null && (agent.model ?? null) !== resolved.model) {
-      // A null canonical model inherits the native model: that is not drift.
-      drift.push({
-        kind: 'model-mismatch',
-        role,
-        severity: 'warning',
-        detail: `canonical model ${resolved.model} != native model ${agent.model ?? 'inherited'}${change ? ` (projection ${change.action})` : ''}`,
-      });
+    } else {
+      if (resolved.model !== null && (agent.model ?? null) !== resolved.model) {
+        // A null canonical model inherits the native model: that is not drift.
+        drift.push({
+          kind: 'model-mismatch',
+          role,
+          severity: 'warning',
+          detail: `canonical model ${resolved.model} != native model ${agent.model ?? 'inherited'}${change ? ` (projection ${change.action})` : ''}`,
+        });
+      }
+      if (resolved.variant !== null && (agent.variant ?? null) !== resolved.variant) {
+        drift.push({
+          kind: 'variant-mismatch',
+          role,
+          severity: 'warning',
+          detail: `canonical variant ${resolved.variant} != native variant ${agent.variant ?? 'inherited'}${change ? ` (projection ${change.action})` : ''}`,
+        });
+      }
     }
     if (!EXTERNAL_ROLES.includes(role) && agent === null) {
       drift.push({ kind: 'role-unknown', role, severity: 'error', detail: 'role is neither a native agent nor an external routing role' });

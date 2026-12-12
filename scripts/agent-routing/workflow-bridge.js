@@ -1232,6 +1232,7 @@ function dispatchConfirmedAssignment(options = {}) {
     maxUnchangedReads,
     sleep,
     now,
+    callerPaneRun,
   } = options;
   const outcome = baseOutcome();
 
@@ -1381,6 +1382,7 @@ function dispatchConfirmedAssignment(options = {}) {
       ...(maxUnchangedReads === undefined ? {} : { maxUnchangedReads }),
       ...(sleep === undefined ? {} : { sleep }),
       ...(now === undefined ? {} : { now }),
+      ...(callerPaneRun === undefined ? {} : { callerPaneRun }),
       preSubmit: () => {
         revalidateSnapshot();
       },

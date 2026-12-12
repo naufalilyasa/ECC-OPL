@@ -42,7 +42,26 @@ const {
 const DIGEST = 'a'.repeat(64);
 const PEER_KIND = 'agy';
 const SELF_PANE = 'w1:pA';
-const ENV = Object.freeze({ HERDR_ENV: '1', HERDR_PANE_ID: SELF_PANE });
+const ENV = Object.freeze({ HERDR_ENV: '1', HERDR_PANE_ID: SELF_PANE, OPENCODE_SESSION_ID: 'ses_dispatch_owner' });
+
+// The caller is bound by an exact agent-session identity, never by env or cwd.
+function ownerListRun(repositoryRoot, paneId = SELF_PANE, sessionId = ENV.OPENCODE_SESSION_ID) {
+  return () => ({
+    status: 0,
+    stderr: '',
+    stdout: JSON.stringify({
+      id: 'cli:agent:list',
+      result: {
+        agents: [{
+          agent: 'opencode',
+          pane_id: paneId,
+          cwd: repositoryRoot,
+          agent_session: { agent: 'opencode', kind: 'id', source: 'herdr:opencode', value: sessionId },
+        }],
+      },
+    }),
+  });
+}
 
 const CATALOG = Object.freeze({
   opencode: {
@@ -208,7 +227,7 @@ function dispatch(f, options = {}) {
     repositoryRoot,
     env: options.env === undefined ? ENV : options.env,
     transport,
-    ...(options.callerPaneRun === undefined ? {} : { callerPaneRun: options.callerPaneRun }),
+    ...(options.callerPaneRun === undefined ? { callerPaneRun: ownerListRun(repositoryRoot) } : { callerPaneRun: options.callerPaneRun }),
     ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
   });
   return { outcome, transport };
@@ -667,22 +686,35 @@ test('a non-external decision is refused by the transport entry point', () => {
   }
 });
 
-test('the Herdr environment preconditions are required before any peer lookup', () => {
+test('caller verification is required before any peer lookup', () => {
   const f = fixture(null, HERDR_CONFIG);
   try {
-    const noSocket = () => ({ status: 127, stdout: '', stderr: 'herdr: command not found' });
+    const repositoryRoot = path.resolve(f.project);
+    const unmatched = () => ({
+      status: 0,
+      stderr: '',
+      stdout: JSON.stringify({ result: { agents: [{ pane_id: SELF_PANE, cwd: repositoryRoot, agent_session: { value: 'ses_someone_else' } }] } }),
+    });
     const cases = [
-      [{}, 'ROUTING_HERDR_BINDING_UNAVAILABLE'],
-      [{ HERDR_PANE_ID: SELF_PANE }, 'ROUTING_HERDR_BINDING_UNAVAILABLE'],
-      [{ HERDR_ENV: '0', HERDR_PANE_ID: SELF_PANE }, 'ROUTING_HERDR_BINDING_UNAVAILABLE'],
-      [{ HERDR_ENV: '1' }, 'ROUTING_HERDR_PANE_MISSING'],
+      [{}],
+      [{ HERDR_PANE_ID: SELF_PANE }],
+      [{ HERDR_ENV: '0', HERDR_PANE_ID: SELF_PANE }],
+      [{ HERDR_ENV: '1' }],
+      // A complete injected environment is verified too; it is not ownership proof.
+      [{ HERDR_ENV: '1', HERDR_PANE_ID: SELF_PANE, OPENCODE_SESSION_ID: 'ses_env_only' }],
     ];
-    for (const [env, code] of cases) {
-      const { outcome, transport } = dispatch(f, { env, callerPaneRun: noSocket });
-      assert.equal(outcome.code, code);
+    for (const [env] of cases) {
+      const { outcome, transport } = dispatch(f, { env, callerPaneRun: unmatched });
+      assert.equal(outcome.code, 'ROUTING_HERDR_OWNERSHIP_UNVERIFIED', JSON.stringify(env));
       assert.equal(transport.state.listCalls, 0);
       assert.equal(transport.state.promptCalls, 0);
     }
+    const unavailable = dispatch(f, {
+      env: {},
+      callerPaneRun: () => ({ status: 127, stdout: '', stderr: 'herdr: command not found' }),
+    });
+    assert.equal(unavailable.outcome.code, 'ROUTING_HERDR_BINDING_UNAVAILABLE');
+    assert.equal(unavailable.transport.state.listCalls, 0);
   } finally {
     f.cleanup();
   }

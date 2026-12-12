@@ -97,7 +97,7 @@ nodeTest('S1.2 the resolver applies modelPolicy and fallback through the layer p
   assert.equal(bare.fallback, null);
 });
 
-nodeTest('S1.3 only a null model inherits; explicit models and fallbacks are validated', t => {
+nodeTest('S1.3 only a null model inherits; fallback is validated independently and is no candidate', t => {
   const f = fixture(t);
   const runtimeCatalog = { opencode: { models: ['known/model'], variants: ['low', 'high'] } };
   const diagnose = () => validateEffectiveConfig({
@@ -116,24 +116,23 @@ nodeTest('S1.3 only a null model inherits; explicit models and fallbacks are val
   assert.ok(explicit.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE' && d.severity === 'error'));
   assert.equal(explicit.valid, false, 'an explicit unavailable model is never a silent inherit');
 
-  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model' } } } });
-  const incomplete = diagnose();
-  assert.ok(incomplete.diagnostics.some(d => d.code === 'CONFIG_FALLBACK_INCOMPLETE' && d.severity === 'error'));
-  assert.equal(incomplete.valid, false, 'a fallback needs both model and variant');
-
-  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'nope/model', variant: 'low' } } } });
+  // The fallback is validated even when the primary is available.
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'known/model', fallback: { model: 'nope/model' } } } });
   assert.ok(diagnose().diagnostics.some(d => d.code === 'CONFIG_MODEL_FALLBACK_UNKNOWN' && d.severity === 'error'));
 
-  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model', variant: 'bogus' } } } });
+  // A nullable variant is accepted; a declared one must exist.
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'known/model', fallback: { model: 'known/model', variant: null } } } });
+  assert.ok(!diagnose().diagnostics.some(d => d.code.startsWith('CONFIG_') && d.code.includes('FALLBACK')));
+
+  f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', fallback: { model: 'known/model', variant: 'bogus' } } } });
   assert.ok(diagnose().diagnostics.some(d => d.code === 'CONFIG_VARIANT_FALLBACK_UNKNOWN' && d.severity === 'error'));
 
+  // An unavailable primary is an error, never a fallback candidate.
   f.writeGlobal({ version: 1, roles: { planner: { model: 'missing/model', modelPolicy: 'fallback', fallback: { model: 'known/model', variant: 'low' } } } });
-  const complete = diagnose();
-  const warning = complete.diagnostics.find(d => d.code === 'CONFIG_MODEL_FALLBACK');
-  assert.ok(warning && warning.severity === 'warning');
-  assert.match(warning.message, /would be used/i);
-  assert.doesNotMatch(warning.message, /is used/i, 'the diagnostic must not claim the fallback was applied');
-  assert.equal(complete.valid, true);
+  const unavailable = diagnose();
+  assert.ok(unavailable.diagnostics.some(d => d.code === 'CONFIG_MODEL_UNAVAILABLE' && d.severity === 'error'));
+  assert.ok(!unavailable.diagnostics.some(d => d.code === 'CONFIG_MODEL_FALLBACK'), 'no would-be-applied claim');
+  assert.equal(unavailable.valid, false);
 });
 
 nodeTest('S1.4 a supplied role vocabulary is authoritative over a declared role', t => {
@@ -178,7 +177,7 @@ nodeTest('S1.6 the doctor separates native projection from external eligibility'
   f.writeGlobal({
     version: 1,
     roles: {
-      planner: { runtime: 'opencode', delegation: 'native', model: 'p/planner' },
+      planner: { runtime: 'opencode', delegation: 'native', model: 'p/planner', variant: 'high' },
       'code-reviewer': { runtime: 'antigravity-cli', delegation: 'herdr', model: null },
       'advisory-review': { runtime: 'antigravity-cli', delegation: 'herdr' },
       'ghost-role': { runtime: 'opencode' },
@@ -186,8 +185,8 @@ nodeTest('S1.6 the doctor separates native projection from external eligibility'
   });
   f.writeNative({
     agent: {
-      planner: { mode: 'subagent', model: 'native/planner' },
-      'code-reviewer': { mode: 'subagent' },
+      planner: { mode: 'subagent', model: 'native/planner', variant: 'low' },
+      'code-reviewer': { mode: 'subagent', variant: 'native-only' },
       general: { mode: 'subagent' },
     },
   });
@@ -195,6 +194,8 @@ nodeTest('S1.6 the doctor separates native projection from external eligibility'
   const report = diagnoseAgentConfig({ homeDir: f.home, projectRoot: f.project, env: f.env, currentRuntime: 'opencode', repoRoot: f.project });
   const kinds = report.drift.map(entry => `${entry.kind}:${entry.role}`);
   assert.ok(kinds.includes('model-mismatch:planner'), kinds.join(','));
+  assert.ok(kinds.includes('variant-mismatch:planner'), kinds.join(','));
+  assert.ok(!kinds.includes('variant-mismatch:code-reviewer'), 'a null canonical variant inherits');
   assert.ok(!kinds.includes('external-role-projected:code-reviewer'), 'eligibility is not projection drift');
   assert.ok(kinds.includes('role-not-projected:advisory-review'), kinds.join(','));
   assert.ok(kinds.includes('undeclared-agent:general'), kinds.join(','));

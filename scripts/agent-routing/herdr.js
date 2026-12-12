@@ -727,31 +727,20 @@ function dispatchExternalAssignment({
       );
     }
 
-    if (!isPlainObject(env) || env.HERDR_ENV !== '1') {
-      // No injected identity: bind the caller through the live socket. A
-      // missing, stale or other-project answer is refused by the binding.
-      let bound;
-      try {
-        bound = resolveCallerPane({ repositoryRoot: expectedRepository, env, run: callerPaneRun });
-      } catch (error) {
-        throw new RoutingError(
-          error && typeof error.code === 'string' ? error.code : 'ROUTING_HERDR_BINDING_UNAVAILABLE',
-          error && error.message ? error.message : String(error),
-          (error && error.details) || {},
-        );
-      }
-      env = { ...env, HERDR_ENV: '1', HERDR_PANE_ID: bound.paneId };
-    }
-    if (!isPlainObject(env) || env.HERDR_ENV !== '1') {
+    // Caller verification is mandatory, even with a complete injected
+    // environment: env, focus and cwd are not ownership proof. An unverified
+    // caller never reaches peer selection.
+    let bound;
+    try {
+      bound = resolveCallerPane({ repositoryRoot: expectedRepository, env, run: callerPaneRun });
+    } catch (error) {
       throw new RoutingError(
-        'ROUTING_HERDR_ENV_MISSING',
-        'HERDR_ENV must be "1"; this process is not running inside a Herdr-managed pane.',
+        error && typeof error.code === 'string' ? error.code : 'ROUTING_HERDR_BINDING_UNAVAILABLE',
+        error && error.message ? error.message : String(error),
+        (error && error.details) || {},
       );
     }
-    const selfPaneId = typeof env.HERDR_PANE_ID === 'string' ? env.HERDR_PANE_ID.trim() : '';
-    if (selfPaneId === '') {
-      throw new RoutingError('ROUTING_HERDR_PANE_MISSING', 'HERDR_PANE_ID is required to exclude the calling pane.');
-    }
+    const selfPaneId = bound.paneId;
 
     assertTransport(transport);
 

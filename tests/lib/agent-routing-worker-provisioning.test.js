@@ -155,15 +155,31 @@ function fakeTransport(f, { agents = [], provision = {} } = {}) {
 }
 
 function options(f, overrides = {}) {
+  const { env: envOverride, callerPaneRun, ...rest } = overrides;
+  const repositoryRoot = fs.realpathSync(f.project);
+  const env = { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA', OPENCODE_SESSION_ID: 'ses_worker_owner', ...(envOverride || {}) };
   return {
     role: 'advisory-review',
     command: 'plan',
     currentRuntime: 'opencode',
-    repositoryRoot: fs.realpathSync(f.project),
+    repositoryRoot,
     homeDir: f.home,
     projectRoot: f.project,
-    env: { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA' },
-    ...overrides,
+    callerPaneRun: callerPaneRun || (() => ({
+      status: 0,
+      stderr: '',
+      stdout: JSON.stringify({
+        result: {
+          agents: [{
+            pane_id: env.HERDR_PANE_ID,
+            cwd: repositoryRoot,
+            agent_session: { value: env.OPENCODE_SESSION_ID },
+          }],
+        },
+      }),
+    })),
+    ...rest,
+    env,
   };
 }
 

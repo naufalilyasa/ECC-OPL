@@ -219,13 +219,19 @@ function clock() {
 
 function dispatch(f, prepared, transport, overrides = {}) {
   const time = clock();
+  const repositoryRoot = fs.realpathSync(f.project);
   return dispatchConfirmedAssignment({
     runId: prepared.runId,
     bindingSha256: prepared.bindingSha256,
     stateDir: f.stateDir,
     repositoryRoot: f.project,
     homeDir: f.home,
-    env: { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA' },
+    env: { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA', OPENCODE_SESSION_ID: 'ses_p5_owner' },
+    callerPaneRun: () => ({
+      status: 0,
+      stderr: '',
+      stdout: JSON.stringify({ result: { agents: [{ pane_id: 'w1:pA', cwd: repositoryRoot, agent_session: { value: 'ses_p5_owner' } }] } }),
+    }),
     transport: transport || fakeTransport(f),
     sleep: time.sleep,
     now: time.now,

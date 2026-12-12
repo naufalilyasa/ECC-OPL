@@ -243,27 +243,18 @@ function ensureWorker(options = {}) {
   if (decision.mode !== 'external') {
     return unavailable('ROUTING_MODE_NOT_EXTERNAL', `The configuration resolves to "${decision.mode}".`);
   }
-  if (env.HERDR_ENV !== '1') {
-    // No injected identity: bind the caller through the live socket instead of
-    // requiring a global environment or a manual export.
-    let bound;
-    try {
-      bound = resolveCallerPane({ repositoryRoot, env, run: callerPaneRun });
-    } catch (error) {
-      return unavailable(
-        error && typeof error.code === 'string' ? error.code : 'ROUTING_HERDR_BINDING_UNAVAILABLE',
-        error && error.message ? error.message : String(error),
-      );
-    }
-    return ensureWorker({ ...options, env: { ...env, HERDR_ENV: '1', HERDR_PANE_ID: bound.paneId } });
+  // Caller verification is mandatory, even with a complete injected
+  // environment; an unverified caller never reaches peer selection.
+  let caller;
+  try {
+    caller = resolveCallerPane({ repositoryRoot, env, run: callerPaneRun });
+  } catch (error) {
+    return unavailable(
+      error && typeof error.code === 'string' ? error.code : 'ROUTING_HERDR_BINDING_UNAVAILABLE',
+      error && error.message ? error.message : String(error),
+    );
   }
-  if (env.HERDR_ENV !== '1') {
-    return unavailable('ROUTING_HERDR_ENV_MISSING', 'HERDR_ENV must be "1"; this process is not inside Herdr.');
-  }
-  const selfPaneId = typeof env.HERDR_PANE_ID === 'string' ? env.HERDR_PANE_ID.trim() : '';
-  if (selfPaneId === '') {
-    return unavailable('ROUTING_HERDR_PANE_MISSING', 'HERDR_PANE_ID is required to exclude the caller.');
-  }
+  const selfPaneId = caller.paneId;
 
   if (priorWorker && priorSubmission !== 'none') {
     return unavailable(

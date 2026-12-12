@@ -39,12 +39,18 @@ function probeEnvironment(env) {
   return clean;
 }
 
+/** The child environment used by the probe: host env, requested overrides, identity removed. */
+function probeChildEnv(env, base = process.env) {
+  const child = { ...(base && typeof base === 'object' ? base : {}), ...(env && typeof env === 'object' ? env : {}) };
+  for (const key of IDENTITY_KEYS) delete child[key];
+  return child;
+}
+
 function defaultRun(binary, args, { timeoutMs = DEFAULT_TIMEOUT_MS, env = process.env } = {}) {
-  return spawnSync(binary, args, {
-    encoding: 'utf8',
-    timeout: timeoutMs,
-    env: { ...process.env, ...probeEnvironment(env) },
-  });
+  // The probe must not be steered by an identity inherited from a parent
+  // process; the endpoint (socket path) and the rest of the host environment
+  // are kept, consistently for every caller.
+  return spawnSync(binary, args, { encoding: 'utf8', timeout: timeoutMs, env: probeChildEnv(env) });
 }
 
 /** Accept the CLI JSON envelope or a bare agents array; null when unusable. */
@@ -152,4 +158,4 @@ function resolveCallerPane({
   };
 }
 
-module.exports = { CallerPaneError, parseAgents, resolveCallerPane };
+module.exports = { CallerPaneError, parseAgents, probeChildEnv, resolveCallerPane };

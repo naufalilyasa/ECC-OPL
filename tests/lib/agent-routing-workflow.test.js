@@ -164,7 +164,15 @@ function fakeTransport(f, options = {}) {
   };
 }
 
-const ENV = Object.freeze({ HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA' });
+const ENV = Object.freeze({ HERDR_ENV: '1', HERDR_PANE_ID: 'w1:pA', OPENCODE_SESSION_ID: 'ses_workflow_owner' });
+
+function ownerListRun(repositoryRoot, paneId = 'w1:pA', sessionId = ENV.OPENCODE_SESSION_ID) {
+  return () => ({
+    status: 0,
+    stderr: '',
+    stdout: JSON.stringify({ result: { agents: [{ pane_id: paneId, cwd: repositoryRoot, agent_session: { value: sessionId } }] } }),
+  });
+}
 
 function prepare(f, overrides = {}) {
   return planSupplementalReview(planOptions(f, overrides));
@@ -187,6 +195,7 @@ function dispatchRun(f, prepared, transport, overrides = {}) {
     homeDir: f.home,
     independenceAttested: true,
     env: ENV,
+    callerPaneRun: ownerListRun(fs.realpathSync(f.project)),
     transport: transport || fakeTransport(f),
     ...overrides,
   });
@@ -792,6 +801,7 @@ test('the default prepared-run directory is stable across prepare and dispatch',
       repositoryRoot: f.project,
       homeDir: f.home,
       env: ENV,
+      callerPaneRun: ownerListRun(fs.realpathSync(f.project)),
       transport,
     });
     assert.equal(outcome.ok, true, outcome.code);
