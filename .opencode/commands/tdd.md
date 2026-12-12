@@ -64,6 +64,9 @@ node "$PREFLIGHT" --root "$PWD" --standalone --task "$TASK_SLUG"
 ```
 
 The resulting state arms RED; do not hand-write a state template over an existing workflow.
+Material tasks (security, data integrity, concurrency, migration, production, public contract,
+approval/governance) add `--material` to the arm command; Direct tasks omit it. The declaration
+feeds the log-only Material observer, never a deny.
 The `workflow-gate` plugin reads the state and blocks write/edit/patch calls to production
 code until a task-bound RED_VALID run is recorded; it writes that evidence itself from real
 test runs. Do not hand-edit phases or evidence.
