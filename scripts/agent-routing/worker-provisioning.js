@@ -264,7 +264,9 @@ function ensureWorker(options = {}) {
     );
   }
 
-  const actualTransport = transport || createHerdrTransport({ env, timeoutMs });
+  // The transport runs on the endpoint the caller probe verified, not on an
+  // ambient environment.
+  const actualTransport = transport || createHerdrTransport({ env: caller.env, timeoutMs });
   for (const method of ['listAgents', 'getAgent', 'wait', 'prompt']) {
     if (typeof actualTransport[method] !== 'function') {
       throw new TypeError(`transport.${method} must be a function`);
@@ -318,7 +320,7 @@ function ensureWorker(options = {}) {
     : `ecc-w-${crypto.randomBytes(4).toString('hex')}`;
   let split;
   try {
-    split = actualTransport.splitPane({ cwd: repositoryRoot, direction });
+    split = actualTransport.splitPane({ cwd: repositoryRoot, direction, originPaneId: caller.paneId });
   } catch (error) {
     return unavailable(
       error && typeof error.code === 'string' ? error.code : 'HERDR_CLI_ERROR',

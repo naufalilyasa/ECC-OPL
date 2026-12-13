@@ -41,7 +41,7 @@ const {
   resolveRoutingDecision,
   validateAssignmentRecord,
 } = require('./decision');
-const { createHerdrTransport, dispatchExternalAssignment } = require('./herdr');
+const { dispatchExternalAssignment } = require('./herdr');
 const { stripJsonc } = require('../lib/jsonc');
 
 const DEFAULT_TTL_SECONDS = 2 * 60 * 60;
@@ -2121,7 +2121,6 @@ function dispatchFromCli(flags) {
     homeDir: flags.home,
     independenceAttested: flags['independence-attested'] === true,
     env: process.env,
-    transport: createHerdrTransport(),
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
     ...(reconciliationTimeoutMs === undefined ? {} : { reconciliationTimeoutMs }),
   });

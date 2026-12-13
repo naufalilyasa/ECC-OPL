@@ -231,11 +231,12 @@ function validateEffectiveConfig({ config, sources = [], currentRuntime, runtime
       continue;
     }
     const catalog = runtimeCatalog && runtimeCatalog[runtime];
-    if (!catalog || !catalog.models) {
+    const catalogueKnown = Boolean(catalog && catalog.models);
+    if (!catalogueKnown) {
       add('CONFIG_CATALOGUE_MISSING', 'warning', 'Model/provider availability is unverified; supply a runtime catalogue.');
-      continue;
     }
-    const hasModel = id => (Array.isArray(catalog.models) ? catalog.models.includes(id) : Object.hasOwn(catalog.models, id));
+    const hasModel = id => catalogueKnown
+      && (Array.isArray(catalog.models) ? catalog.models.includes(id) : Object.hasOwn(catalog.models, id));
     const entryFor = id => (Array.isArray(catalog.models) ? { variants: catalog.variants } : catalog.models[id]);
     // A declared fallback is validated on its own terms, whether or not the
     // primary model is available. A null variant is legal (the model's default);
@@ -246,17 +247,23 @@ function validateEffectiveConfig({ config, sources = [], currentRuntime, runtime
       const fallbackVariant = typeof fallback.variant === 'string' && fallback.variant ? fallback.variant : null;
       if (!fallbackModel) {
         add('CONFIG_FALLBACK_INCOMPLETE', 'error', 'fallback.model is required.');
+      } else if (!catalogueKnown) {
+        // The fallback structure is checked on its own; only availability needs
+        // the catalogue, and the missing-catalogue warning already says so.
       } else if (!hasModel(fallbackModel)) {
         add('CONFIG_MODEL_FALLBACK_UNKNOWN', 'error', `Fallback model "${fallbackModel}" is absent from the runtime catalogue.`);
       } else {
         const fallbackEntry = entryFor(fallbackModel);
+        if (fallbackEntry && fallbackEntry.available === false) {
+          add('CONFIG_PROVIDER_FALLBACK_UNAVAILABLE', 'warning', 'Fallback model "' + fallbackModel + '" provider is unavailable.');
+        }
         const fallbackVariants = fallbackEntry && Array.isArray(fallbackEntry.variants) ? fallbackEntry.variants : null;
         if (fallbackVariant !== null && fallbackVariants && !fallbackVariants.includes(fallbackVariant)) {
           add('CONFIG_VARIANT_FALLBACK_UNKNOWN', 'error', `Fallback variant "${fallbackVariant}" is absent from the catalogue for "${fallbackModel}".`);
         }
       }
     }
-    if (!value.model) continue; // null explicitly inherits the host model, not a lower ECC layer.
+    if (!value.model || !catalogueKnown) continue; // null inherits; without a catalogue only structure was checkable.
     if (!hasModel(value.model)) {
       // Only model:null inherits. An explicit unavailable model is an error, not
       // a candidate for any declared fallback.

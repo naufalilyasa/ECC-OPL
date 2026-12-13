@@ -14,7 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { loadAgentConfig, resolveAgentConfig, validateEffectiveConfig } = require('./resolver');
-const { EXTERNAL_ROLES, MANAGED_DELEGATIONS } = require('../../agent-routing/decision');
+const { KNOWN_ROLES, MANAGED_DELEGATIONS } = require('../../agent-routing/decision');
 const { planNativeProjection } = require('./native-projection');
 
 const VERSION_SURFACES = Object.freeze([
@@ -98,11 +98,11 @@ function routingDecisions({ currentRuntime, homeDir, projectRoot, env, repoRoot 
   return { available: true, bypassCandidates: bypass, decisions };
 }
 
-function resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env }) {
+function resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env, knownRoles }) {
   const roles = {};
   for (const role of Object.keys(loaded.config.roles)) {
     try {
-      const resolved = resolveAgentConfig({ role, currentRuntime, homeDir, projectRoot, env });
+      const resolved = resolveAgentConfig({ role, currentRuntime, knownRoles, homeDir, projectRoot, env });
       roles[role] = {
         runtime: resolved.runtime,
         model: resolved.model,
@@ -145,6 +145,30 @@ function nativeAgentMap({ homeDir, projectRoot, env }) {
   return agents;
 }
 
+/**
+ * ECC-owned canonical role identity: the routing vocabulary plus the agent
+ * definitions ECC ships. A role a runtime projects natively is not canonical
+ * because of that projection; native-only agents stay native/custom.
+ */
+function canonicalRoleIdentity({ repoRoot }) {
+  const roles = new Set(KNOWN_ROLES);
+  const collect = dir => {
+    let names;
+    try {
+      names = fs.readdirSync(dir);
+    } catch {
+      return; // an absent catalog directory contributes nothing
+    }
+    for (const name of names) {
+      const match = /^(.+)\.(md|txt)$/.exec(name);
+      if (match) roles.add(match[1]);
+    }
+  };
+  collect(path.join(repoRoot, 'agents'));
+  collect(path.join(repoRoot, '.opencode', 'prompts', 'agents'));
+  return [...roles].sort();
+}
+
 const ROUTE_BY_ROLE = (() => {
   const routes = {};
   for (const entry of MANAGED_DELEGATIONS) {
@@ -157,7 +181,7 @@ const ROUTE_BY_ROLE = (() => {
  * Stage 1 effective matrix plus drift between the canonical configuration and
  * the native projection. Read-only: it compares values and never writes.
  */
-function effectiveMatrix({ loaded, roles, nativeAgents, projection }) {
+function effectiveMatrix({ loaded, roles, nativeAgents, projection, knownRoles }) {
   const matrix = [];
   const drift = [];
   const canonical = loaded.config.roles;
@@ -169,6 +193,9 @@ function effectiveMatrix({ loaded, roles, nativeAgents, projection }) {
   }
   const eligibilityOf = delegation =>
     delegation === 'herdr' ? 'external' : delegation === 'native' ? 'native' : delegation === 'none' ? 'none' : null;
+  // Canonical identity, independent of what a runtime projects and of whether
+  // the role may be delegated externally.
+  const isKnownRole = role => knownRoles.includes(role);
   for (const role of Object.keys(canonical).sort()) {
     const resolved = roles[role] || {};
     const agent = Object.hasOwn(nativeAgents, role) ? nativeAgents[role] : null;
@@ -181,7 +208,7 @@ function effectiveMatrix({ loaded, roles, nativeAgents, projection }) {
       variant: resolved.variant ?? null,
       delegation: resolved.delegation ?? null,
       // Native projection and external eligibility are separate facts.
-      eligibility: eligibilityOf(resolved.delegation),
+      eligibility: isKnownRole(role) ? eligibilityOf(resolved.delegation) : null,
       requiresOwnerOptIn: resolved.requiresOwnerOptIn === true,
       projection: {
         present: agent !== null,
@@ -212,8 +239,8 @@ function effectiveMatrix({ loaded, roles, nativeAgents, projection }) {
         });
       }
     }
-    if (!EXTERNAL_ROLES.includes(role) && agent === null) {
-      drift.push({ kind: 'role-unknown', role, severity: 'error', detail: 'role is neither a native agent nor an external routing role' });
+    if (!isKnownRole(role)) {
+      drift.push({ kind: 'role-unknown', role, severity: 'error', detail: 'role is absent from the canonical role identity set' });
     }
   }
   for (const agent of Object.keys(nativeAgents).sort()) {
@@ -280,12 +307,18 @@ function diagnoseAgentConfig(options = {}) {
     const overrides = projection.ok
       ? projection.changes.filter(change => ['conflict', 'update', 'skip'].includes(change.action))
       : [];
-    const roles = resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env });
+    // One identity set for resolution and unknown diagnostics: the ECC role
+    // catalog. A native definition is installation evidence, never canonicity,
+    // and external eligibility never redefines a role.
+    const nativeAgents = nativeAgentMap({ homeDir, projectRoot, env });
+    const knownRoles = canonicalRoleIdentity({ repoRoot });
+    const roles = resolvedRoles({ loaded, currentRuntime, homeDir, projectRoot, env, knownRoles });
     const { matrix, drift } = effectiveMatrix({
       loaded,
       roles,
-      nativeAgents: nativeAgentMap({ homeDir, projectRoot, env }),
+      nativeAgents,
       projection,
+      knownRoles,
     });
     return {
       ...validation,

@@ -33,12 +33,6 @@ function text(value) {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
-function probeEnvironment(env) {
-  const clean = { ...(env && typeof env === 'object' ? env : {}) };
-  for (const key of IDENTITY_KEYS) delete clean[key];
-  return clean;
-}
-
 /** The child environment used by the probe: host env, requested overrides, identity removed. */
 function probeChildEnv(env, base = process.env) {
   const child = { ...(base && typeof base === 'object' ? base : {}), ...(env && typeof env === 'object' ? env : {}) };
@@ -47,10 +41,10 @@ function probeChildEnv(env, base = process.env) {
 }
 
 function defaultRun(binary, args, { timeoutMs = DEFAULT_TIMEOUT_MS, env = process.env } = {}) {
-  // The probe must not be steered by an identity inherited from a parent
-  // process; the endpoint (socket path) and the rest of the host environment
-  // are kept, consistently for every caller.
-  return spawnSync(binary, args, { encoding: 'utf8', timeout: timeoutMs, env: probeChildEnv(env) });
+  // The effective environment is computed once by the caller (host env plus
+  // overrides, inherited Herdr identity removed); this runner must not
+  // re-derive it, so probe and transport cannot diverge.
+  return spawnSync(binary, args, { encoding: 'utf8', timeout: timeoutMs, env });
 }
 
 /** Accept the CLI JSON envelope or a bare agents array; null when unusable. */
@@ -87,10 +81,14 @@ function resolveCallerPane({
   const environment = env && typeof env === 'object' ? env : {};
   const sessionId = text(environment.OPENCODE_SESSION_ID);
   const environmentPaneId = text(environment.HERDR_PANE_ID);
+  // One effective environment for the probe, the returned binding, and every
+  // transport built from it: a partial env is completed from the host, and
+  // inherited Herdr identity is removed.
+  const probeEnv = probeChildEnv(environment);
 
   let result;
   try {
-    result = run(binary, ['agent', 'list'], { timeoutMs, env: probeEnvironment(environment) });
+    result = run(binary, ['agent', 'list'], { timeoutMs, env: probeEnv });
   } catch (error) {
     throw new CallerPaneError(
       'ROUTING_HERDR_BINDING_UNAVAILABLE',
@@ -155,6 +153,9 @@ function resolveCallerPane({
     tabId: typeof pane.tab_id === 'string' ? pane.tab_id : null,
     workspaceId: typeof pane.workspace_id === 'string' ? pane.workspace_id : null,
     agent: typeof pane.agent === 'string' ? pane.agent : null,
+    // The endpoint the probe actually used, with every inherited Herdr identity
+    // removed: downstream transport and provisioning reuse this, not process.env.
+    env: probeEnv,
   };
 }
 

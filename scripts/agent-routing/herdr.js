@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Bounded Herdr external transport.
+ * Bounded Herdr external activeTransport.
  *
  * Two layers live here:
  *
@@ -12,7 +12,7 @@
  *   owner authorization, verify the peer identity, submit exactly one prompt,
  *   reconcile a timeout once, and verify a structured result.
  *
- * The default test path injects a fake transport. Nothing here answers approval
+ * The default test path injects a fake activeTransport. Nothing here answers approval
  * dialogs, spawns panes or agents, recurses, or writes workflow state.
  */
 
@@ -89,7 +89,7 @@ function spawnFailure(result) {
 }
 
 /**
- * Create the real transport. `run` is an injection seam for tests; the default
+ * Create the real activeTransport. `run` is an injection seam for tests; the default
  * runner is argument-based `spawnSync` with `shell: false`.
  */
 function createHerdrTransport({ binary = 'herdr', timeoutMs = DEFAULT_TIMEOUT_MS, run, env = process.env, opencodeBinary, opencodeRun } = {}) {
@@ -100,12 +100,13 @@ function createHerdrTransport({ binary = 'herdr', timeoutMs = DEFAULT_TIMEOUT_MS
       timeout: options && options.timeout ? options.timeout : timeoutMs,
       maxBuffer: 16 * 1024 * 1024,
       shell: false,
+      env: options && options.env ? options.env : env,
     });
 
-  function invoke(args, { timeout = timeoutMs } = {}) {
+  function invoke(args, { timeout = timeoutMs, env: invokeEnv } = {}) {
     let result;
     try {
-      result = runner(args, { timeout, encoding: 'utf8' });
+      result = runner(args, { timeout, encoding: 'utf8', env: invokeEnv || env });
     } catch (error) {
       throw new RoutingError('HERDR_CLI_UNAVAILABLE', `Cannot run herdr: ${error.message}`, { args });
     }
@@ -262,14 +263,21 @@ function createHerdrTransport({ binary = 'herdr', timeoutMs = DEFAULT_TIMEOUT_MS
     readSession(sessionId, options = {}) {
       return exportSession(sessionId, options);
     },
-    splitPane({ cwd, direction = 'right' } = {}) {
+    splitPane({ cwd, direction = 'right', originPaneId } = {}) {
       if (typeof cwd !== 'string' || cwd.trim() === '') {
         throw new RoutingError('ROUTING_ASSIGNMENT_INVALID', 'A cwd is required to split a worker pane.');
       }
       if (direction !== 'right' && direction !== 'down') {
         throw new RoutingError('ROUTING_ASSIGNMENT_INVALID', 'Pane split direction must be "right" or "down".');
       }
-      const payload = control(['pane', 'split', '--current', '--direction', direction, '--cwd', cwd, '--no-focus']);
+      // The verified caller pane is the origin. Without one the CLI keeps its
+      // focused-pane behaviour; provisioning always supplies the proven id.
+      const origin = typeof originPaneId === 'string' && originPaneId.trim() !== '' ? originPaneId.trim() : null;
+      const payload = control(
+        origin
+          ? ['pane', 'split', '--pane', origin, '--direction', direction, '--cwd', cwd, '--no-focus']
+          : ['pane', 'split', '--current', '--direction', direction, '--cwd', cwd, '--no-focus'],
+      );
       const pane = payload.result && (payload.result.pane || payload.result);
       const paneId = pane && typeof pane.pane_id === 'string' ? pane.pane_id : null;
       if (!paneId) {
@@ -555,7 +563,7 @@ function extractSessionResult(exported, {
 function assertTransport(transport) {
   for (const method of ['listAgents', 'getAgent', 'wait', 'read', 'prompt']) {
     if (!transport || typeof transport[method] !== 'function') {
-      throw new TypeError(`transport.${method} must be a function`);
+      throw new TypeError(`activeTransport.${method} must be a function`);
     }
   }
 }
@@ -742,10 +750,14 @@ function dispatchExternalAssignment({
     }
     const selfPaneId = bound.paneId;
 
-    assertTransport(transport);
+    // The actual transport inherits the verified caller's endpoint environment.
+    // An ambient process.env, an injected pane id or the focused pane is never
+    // the origin of a dispatch.
+    const activeTransport = transport || createHerdrTransport({ env: bound.env });
+    assertTransport(activeTransport);
 
     const peer = selectPeer({
-      agents: transport.listAgents(),
+      agents: activeTransport.listAgents(),
       repositoryRoot: expectedRepository,
       peerKind: decision.peerKind,
       selfPaneId,
@@ -762,7 +774,7 @@ function dispatchExternalAssignment({
 
     // Revalidate identity and readiness immediately before input. Herdr state is
     // live; the listing that selected the peer is not proof it is still usable.
-    const verified = transport.getAgent(peer.pane_id);
+    const verified = activeTransport.getAgent(peer.pane_id);
     if (!isPlainObject(verified)) {
       throw new RoutingError('HERDR_PEER_IDENTITY_MISMATCH', 'The selected peer disappeared before input.', {
         paneId: peer.pane_id,
@@ -862,7 +874,7 @@ function dispatchExternalAssignment({
     let sessionBoundary = null;
     let sessionPreSubmissionIds = [];
     let resultSource = 'pane';
-    if (peer.agent === 'opencode' && typeof transport.readSession === 'function') {
+    if (peer.agent === 'opencode' && typeof activeTransport.readSession === 'function') {
       const fallbackCodes = new Set([
         'OPENCODE_SESSION_EXPORT_UNAVAILABLE',
         'OPENCODE_SESSION_EXPORT_FAILED',
@@ -877,7 +889,7 @@ function dispatchExternalAssignment({
       };
       let before = null;
       try {
-        before = transport.readSession(selectedSession.value, { repositoryRoot: expectedRepository });
+        before = activeTransport.readSession(selectedSession.value, { repositoryRoot: expectedRepository });
       } catch (error) {
         if (!error || !fallbackCodes.has(error.code)) throw error;
         markUnavailable(error.code);
@@ -941,7 +953,7 @@ function dispatchExternalAssignment({
     // Until a terminal prompt status is known, delivery is unproven. A thrown
     // transport error or an unknown status must not be reported as "not sent".
     outcome.submitted = null;
-    const submission = transport.prompt(peer.pane_id, prompt, { wait: true, timeout: timeoutMs });
+    const submission = activeTransport.prompt(peer.pane_id, prompt, { wait: true, timeout: timeoutMs });
     const promptStatus = isPlainObject(submission) && typeof submission.status === 'string' ? submission.status : 'unknown';
     outcome.promptOutcome = promptStatus;
     // Tri-state: true = herdr confirmed submission, null = delivery unprovable
@@ -954,7 +966,7 @@ function dispatchExternalAssignment({
       // Herdr rejects a blocked submission before writing input. Read the dialog
       // only so the operator can see it; never answer it.
       outcome.reconciliation.readCalls += 1;
-      transport.read(peer.pane_id, { lines: READ_LINES, source: 'recent-unwrapped' });
+      activeTransport.read(peer.pane_id, { lines: READ_LINES, source: 'recent-unwrapped' });
       throw new RoutingError('HERDR_BLOCKED', 'The peer was blocked at submit time; no input was sent.', {
         paneId: peer.pane_id,
       });
@@ -970,7 +982,7 @@ function dispatchExternalAssignment({
     if (promptStatus === 'ok') {
       // A confirmed submission is still not proof that the same peer session
       // produced the answer. Revalidate the session once before reading it.
-      outcome.reconciliation.getCalls += 1;      const settled = transport.getAgent(peer.pane_id);
+      outcome.reconciliation.getCalls += 1;      const settled = activeTransport.getAgent(peer.pane_id);
       if (!isPlainObject(settled)) {
         outcome.incomplete = true;
         outcome.code = 'HERDR_PEER_NOT_READY';
@@ -998,7 +1010,7 @@ function dispatchExternalAssignment({
       // A timeout or stall does not prove non-delivery, so the task is never
       // resubmitted. Reconcile the already-submitted assignment once.
       outcome.reconciliation.getCalls += 1;
-      let state = transport.getAgent(peer.pane_id);
+      let state = activeTransport.getAgent(peer.pane_id);
       if (isPlainObject(state)) {
         const reconciledSession = peerSessionOf(state);
         if (!reconciledSession) {
@@ -1018,9 +1030,9 @@ function dispatchExternalAssignment({
       }
       if (isPlainObject(state) && state.agent_status === 'working') {
         outcome.reconciliation.waitCalls += 1;
-        transport.wait(peer.pane_id, { timeout: timeoutMs });
+        activeTransport.wait(peer.pane_id, { timeout: timeoutMs });
         outcome.reconciliation.getCalls += 1;
-        state = transport.getAgent(peer.pane_id);
+        state = activeTransport.getAgent(peer.pane_id);
         if (isPlainObject(state)) {
           const waitedSession = peerSessionOf(state);
           if (!waitedSession) {
@@ -1140,15 +1152,15 @@ function dispatchExternalAssignment({
     // typed refusal on drift; returns only an idle/done peer.
     const settledPeer = (phase) => {
       outcome.reconciliation.getCalls += 1;
-      let state = assertPeerAttribution(transport.getAgent(peer.pane_id), phase);
+      let state = assertPeerAttribution(activeTransport.getAgent(peer.pane_id), phase);
       while (state.agent_status === 'working') {
         const remaining = deadline - now();
         if (remaining <= 0) break;
         const before = now();
         outcome.reconciliation.waitCalls += 1;
-        transport.wait(peer.pane_id, { timeout: Math.max(1, remaining) });
+        activeTransport.wait(peer.pane_id, { timeout: Math.max(1, remaining) });
         outcome.reconciliation.getCalls += 1;
-        state = assertPeerAttribution(transport.getAgent(peer.pane_id), phase);
+        state = assertPeerAttribution(activeTransport.getAgent(peer.pane_id), phase);
         // An injected clock that does not advance cannot spend the budget; do
         // not spin on a transport seam that returns immediately.
         if (now() === before) break;
@@ -1169,7 +1181,7 @@ function dispatchExternalAssignment({
       outcome.reconciliation.readCalls += 1;
       let text;
       if (resultSource === 'opencode-session-export') {
-        const exported = transport.readSession(selectedSession.value, { repositoryRoot: expectedRepository });
+        const exported = activeTransport.readSession(selectedSession.value, { repositoryRoot: expectedRepository });
         const extracted = extractSessionResult(exported, {
           sessionId: selectedSession.value,
           repositoryRoot: expectedRepository,
@@ -1181,7 +1193,7 @@ function dispatchExternalAssignment({
         text = extracted.text;
         outcome.sessionExport = { ...outcome.sessionExport, ...extracted.session };
       } else {
-        text = transport.read(peer.pane_id, { lines: READ_LINES, source: 'recent-unwrapped' });
+        text = activeTransport.read(peer.pane_id, { lines: READ_LINES, source: 'recent-unwrapped' });
       }
       verifiedResult = verifyAssignmentResult(text, {
         assignmentId: record.assignmentId,
