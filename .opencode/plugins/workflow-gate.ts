@@ -34,6 +34,14 @@ const agentConfigResolver: any = (() => {
     : resolve(pluginDir, "../../scripts/lib/agent-config/resolver.js");
   return existsSync(file) ? requireLocal(file) : null;
 })();
+// Stage 3: the resolver selects the model, the hook validates and applies it to
+// a native dispatch. Loaded from the same installed surface as the resolver.
+const agentSelection: any = (() => {
+  const file = existsSync(resolve(pluginDir, "../scripts/lib/agent-config/selection.js"))
+    ? resolve(pluginDir, "../scripts/lib/agent-config/selection.js")
+    : resolve(pluginDir, "../../scripts/lib/agent-config/selection.js");
+  return existsSync(file) ? requireLocal(file) : null;
+})();
 
 // Require the native confirmation helper lazily. On a Node runtime without
 // node:sqlite the module must still load so RED/plan guards keep working; only
@@ -575,6 +583,29 @@ function dispatchRole(args: Record<string, unknown> | undefined): string {
   if (!args) return "";
   const value = args.agent ?? args.subagent_type ?? args.category;
   return typeof value === "string" ? value.trim() : "";
+}
+/**
+ * Stage 3: validate and prepare the selected model for a native dispatch. The
+ * configuration is the only source; an unknown role keeps the builtin native
+ * default, exactly like the delegation guard.
+ */
+function dispatchModelPlan(
+  role: string | null | undefined,
+  args: Record<string, unknown> | undefined,
+  projectRoot: string,
+): any {
+  const id = typeof role === "string" ? role.trim() : "";
+  if (!id || !agentSelection || typeof agentSelection.planNativeApplication !== "function") return null;
+  try {
+    return agentSelection.planNativeApplication({
+      role: id,
+      args: args || {},
+      currentRuntime: "opencode",
+      projectRoot,
+    });
+  } catch {
+    return null;
+  }
 }
 
 export function externalRoleRefusal(
@@ -1348,6 +1379,14 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
         if (refusal) {
           log(`refused native dispatch of ${dispatchRole(args)}`);
           throw new Error(`[workflow-gate] ${refusal}`);
+        }
+        const modelPlan = dispatchModelPlan(dispatchRole(args), args, root);
+        if (modelPlan && modelPlan.ok === false) {
+          log(`refused native dispatch model for ${dispatchRole(args)}`);
+          throw new Error(`[workflow-gate] ${modelPlan.message}`);
+        }
+        if (modelPlan && modelPlan.ok === true && modelPlan.args && modelPlan.args !== args) {
+          Object.assign(args, modelPlan.args);
         }
       }
       // D5-D: apply the mechanical gate on the parsed payload, not on prompt relevance.

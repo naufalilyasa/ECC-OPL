@@ -1,0 +1,167 @@
+'use strict';
+/**
+ * ECC-CONFIG-CONSULT-001 stage 3: explicit model application.
+ *
+ * The resolver selects the configured preference exactly; null inherits.
+ * Stage 3 never executes a fallback (stage 4). The hook validates and applies
+ * the selection to a native OpenCode dispatch, and every application keeps
+ * requested/selected/effective distinct instead of collapsing them.
+ */
+const nodeTest = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const typescriptSupported = Boolean(process.features?.typescript);
+const test = typescriptSupported ? nodeTest : nodeTest.skip;
+
+const selectionModule = (() => {
+  try {
+    return require('../../scripts/lib/agent-config/selection');
+  } catch {
+    return null;
+  }
+})();
+
+function mod() {
+  assert.ok(selectionModule, 'the selection module is not implemented');
+  return selectionModule;
+}
+
+const ROLES = {
+  'native-explicit': { runtime: 'opencode', delegation: 'native', model: 'p/main', variant: 'high' },
+  'native-inherit': { runtime: 'opencode', delegation: 'native' },
+  'native-fallback': {
+    runtime: 'opencode',
+    delegation: 'native',
+    model: 'p/primary',
+    modelPolicy: 'fallback',
+    fallback: { model: 'p/backup', variant: 'low' },
+  },
+  'external-explicit': { runtime: 'antigravity-cli', delegation: 'herdr', model: 'p/main' },
+};
+
+/** Isolate the canonical configuration: a temp home and a temp project. */
+function isolated(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stage3-model-'));
+  const home = path.join(root, 'home');
+  const project = path.join(root, 'project');
+  fs.mkdirSync(path.join(home, '.config', 'ecc-opl'), { recursive: true });
+  fs.mkdirSync(path.join(project, '.ecc-opl'), { recursive: true });
+  fs.writeFileSync(
+    path.join(home, '.config', 'ecc-opl', 'config.jsonc'),
+    `${JSON.stringify({ version: 1, roles: ROLES }, null, 2)}\n`,
+  );
+  const saved = { HOME: process.env.HOME, XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME };
+  process.env.HOME = home;
+  process.env.XDG_CONFIG_HOME = path.join(home, '.config');
+  t.after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  return { home, project };
+}
+
+const CATALOGUE = { opencode: { models: ['p/main', 'p/primary', 'p/backup'], variants: ['high', 'low'] } };
+
+function select(project, role, runtimeCatalog = CATALOGUE) {
+  return mod().selectRoleModel({ role, currentRuntime: 'opencode', projectRoot: project, runtimeCatalog });
+}
+
+async function runBefore(project, tool, args) {
+  const { WorkflowGatePlugin } = await import('../../.opencode/plugins/workflow-gate.ts');
+  const hooks = await WorkflowGatePlugin({ worktree: project });
+  const output = { args };
+  await hooks['tool.execute.before']({ tool, args, sessionID: 'ses-stage3' }, output);
+  return output.args;
+}
+
+test('S3.1 a null model and variant stay inherited', t => {
+  const { project } = isolated(t);
+  const selected = select(project, 'native-inherit');
+  assert.deepEqual(selected.requested, { model: null, variant: null });
+  assert.deepEqual(selected.selected, { model: null, variant: null });
+  assert.equal(selected.inherit, true);
+  assert.equal(selected.availability.model, 'inherited');
+  assert.equal(selected.fallback.executed, false);
+});
+
+test('S3.2 an explicit preference is selected exactly', t => {
+  const { project } = isolated(t);
+  const selected = select(project, 'native-explicit');
+  assert.deepEqual(selected.requested, { model: 'p/main', variant: 'high' });
+  assert.deepEqual(selected.selected, { model: 'p/main', variant: 'high' });
+  assert.equal(selected.inherit, false);
+  assert.equal(selected.availability.model, 'available');
+  assert.equal(selected.availability.variant, 'available');
+});
+
+test('S3.3 an explicit unavailable model is never silently inherited', t => {
+  const { project } = isolated(t);
+  const selected = select(project, 'native-explicit', { opencode: { models: ['p/other'], variants: [] } });
+  assert.equal(selected.availability.model, 'unavailable');
+  assert.equal(selected.selected.model, 'p/main');
+  assert.notEqual(selected.selected.model, null);
+});
+
+test('S3.4 stage 3 never executes the fallback', t => {
+  const { project } = isolated(t);
+  const selected = select(project, 'native-fallback', { opencode: { models: ['p/backup'], variants: ['low'] } });
+  assert.equal(selected.selected.model, 'p/primary');
+  assert.equal(selected.fallback.configured, true);
+  assert.equal(selected.fallback.executed, false);
+});
+
+test('S3.5 the native adapter applies the selected reference', t => {
+  const { project } = isolated(t);
+  const m = mod();
+  assert.equal(m.nativeModelReference({ model: 'p/main', variant: 'high' }), 'p/main#high');
+  assert.equal(m.nativeModelReference({ model: 'p/main', variant: null }), 'p/main');
+  assert.equal(m.nativeModelReference({ model: null, variant: null }), null);
+  const applied = m.planNativeApplication({ role: 'native-explicit', args: { agent: 'native-explicit' }, currentRuntime: 'opencode', projectRoot: project });
+  assert.equal(applied.ok, true);
+  assert.equal(applied.args.model, 'p/main#high');
+  const inherited = m.planNativeApplication({ role: 'native-inherit', args: { agent: 'native-inherit' }, currentRuntime: 'opencode', projectRoot: project });
+  assert.equal(inherited.args.model, undefined);
+});
+
+test('S3.6 the hook applies the model to a native dispatch', async t => {
+  const { project } = isolated(t);
+  const args = await runBefore(project, 'task', { agent: 'native-explicit' });
+  assert.equal(args.model, 'p/main#high');
+});
+
+test('S3.7 the hook refuses a contradictory explicit model', async t => {
+  const { project } = isolated(t);
+  await assert.rejects(
+    () => runBefore(project, 'task', { agent: 'native-explicit', model: 'p/other' }),
+    /model/i,
+  );
+});
+
+test('S3.8 the hook keeps the external delegation refusal', async t => {
+  const { project } = isolated(t);
+  await assert.rejects(() => runBefore(project, 'task', { agent: 'external-explicit' }), /Herdr|AGY/);
+});
+
+test('S3.9 the record keeps requested, selected and effective distinct', t => {
+  const { project } = isolated(t);
+  const selection = select(project, 'native-explicit');
+  const record = mod().buildModelRecord({
+    selection,
+    effective: { model: 'p/other', variant: null, source: 'peer' },
+  });
+  assert.equal(record.requested.model, 'p/main');
+  assert.equal(record.selected.model, 'p/main');
+  assert.equal(record.effective.model, 'p/other');
+  assert.equal(record.effective.source, 'peer');
+  assert.equal(record.differences.requestedVsSelected.model, false);
+  assert.equal(record.differences.selectedVsEffective.model, true);
+  assert.equal(record.differences.selectedVsEffective.variant, true);
+  assert.equal(record.policy, 'inherit');
+  assert.equal(record.fallback.executed, false);
+});

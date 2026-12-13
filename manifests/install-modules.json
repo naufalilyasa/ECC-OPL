@@ -1249,6 +1249,7 @@
       "paths": [
         "scripts/agent-routing",
         "scripts/lib/agent-config/resolver.js",
+        "scripts/lib/agent-config/selection.js",
         "scripts/lib/agent-config/doctor.js",
         "scripts/lib/agent-config/native-projection.js",
         "scripts/lib/agent-config/jsonc-model-edit.js",

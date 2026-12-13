@@ -29,6 +29,7 @@ const {
   selectPeer,
   validateAssignmentRecord,
 } = require('./decision');
+const { buildModelRecord } = require('../lib/agent-config/selection');
 const { verifyAssignmentResult } = require('./verdict');
 const { resolveCallerPane } = require('./caller-pane');
 
@@ -649,6 +650,7 @@ function dispatchExternalAssignment({
     submitted: false,
     promptCalls: 0,
     promptOutcome: null,
+    model: null,
     reconciliation: { getCalls: 0, waitCalls: 0, readCalls: 0, budgetMs: reconciliationTimeoutMs, elapsedMs: 0 },
     result: null,
     resultSource: null,
@@ -826,8 +828,10 @@ function dispatchExternalAssignment({
 
     // Actual model/variant verification. Herdr exposes no structured model field
     // today, so an explicit preference fails closed rather than being assumed.
+    let actualModel = { model: undefined, variant: undefined };
     if (decision.requiresPeerModelVerification) {
       const actual = peerModelOf(verified);
+      actualModel = actual;
       if (decision.requested.model !== null) {
         if (actual.model === undefined || actual.model === null) {
           throw new RoutingError(
@@ -859,6 +863,18 @@ function dispatchExternalAssignment({
         }
       }
     }
+
+    // Stage 3: record requested/selected/effective separately. `selected` is the
+    // canonical preference (never a fallback here); `effective` is what the peer
+    // actually exposes, or inherited when nothing was requested.
+    outcome.model = buildModelRecord({
+      selection: decision.selection,
+      effective: {
+        model: actualModel.model === undefined ? null : actualModel.model,
+        variant: actualModel.variant === undefined ? null : actualModel.variant,
+        source: actualModel.model === undefined ? 'inherited' : 'peer',
+      },
+    });
 
     const prompt = buildAssignmentPrompt({
       decision,

@@ -111,6 +111,7 @@ test('the routing module is declared once, for exactly two targets, after hooks-
     'scripts/lib/agent-config/jsonc-model-edit.js',
     'scripts/lib/agent-config/native-projection.js',
     'scripts/lib/agent-config/resolver.js',
+    'scripts/lib/agent-config/selection.js',
     'scripts/lib/jsonc.js',
     'vendor/agent-routing',
   ].sort());
@@ -324,6 +325,7 @@ test('the packed tarball carries the routing tree, schema, resolver and Ajv clos
     'scripts/lib/agent-config/jsonc-model-edit.js',
     'scripts/lib/agent-config/native-projection.js',
     'scripts/lib/agent-config/resolver.js',
+    'scripts/lib/agent-config/selection.js',
     'scripts/lib/jsonc.js',
     'schemas/agent-config.schema.json',
     'vendor/agent-routing/NOTICE.md',
