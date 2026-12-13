@@ -19,6 +19,31 @@ const AVAILABILITY = Object.freeze({
   CATALOGUE_MISSING: 'catalogue-missing',
 });
 
+// A running peer cannot be re-modelled: AGY accepts --model only at start, and
+// Herdr exposes no mid-session model setter. OpenCode dispatch args are mutable,
+// so only OpenCode carries the apply path.
+const APPLICATION_MODE = Object.freeze({
+  opencode: 'apply',
+  'antigravity-cli': 'verification-only',
+});
+
+function applicationMode(runtime) {
+  return APPLICATION_MODE[runtime] || 'verification-only';
+}
+
+/**
+ * Whether an explicit preference can be applied (`APPLY`), must be proven
+ * (`VERIFIED`), is blocked because it cannot be proven (`BLOCKED`), or is not
+ * requested at all (`NOT_REQUIRED`).
+ */
+function applicationStatus({ runtime, selection, proof } = {}) {
+  const requested = selection && selection.requested ? selection.requested : { model: null, variant: null };
+  const explicit = (requested.model ?? null) !== null || (requested.variant ?? null) !== null;
+  if (!explicit) return 'NOT_REQUIRED';
+  if (applicationMode(runtime) === 'apply') return 'APPLY';
+  return proof && proof.status === 'VERIFIED' ? 'VERIFIED' : 'BLOCKED';
+}
+
 function catalogueFor(runtimeCatalog, runtime) {
   if (!runtimeCatalog || typeof runtimeCatalog !== 'object') return null;
   const entry = runtimeCatalog[runtime];
@@ -85,6 +110,48 @@ function nativeModelReference(selected) {
 }
 
 /**
+ * Proof that the native child really carries the selection. Two supported
+ * sources: the actual child session (model + variant observed at runtime) or
+ * the managed projection (the native agent entry already equals the selection
+ * and is recorded as ECC-owned). Without one of them the answer is UNVERIFIED.
+ */
+function verifyNativeApplication({ selection, homeDir, projectRoot, env, childSession } = {}) {
+  const selected = (selection && selection.selected) || { model: null, variant: null };
+  if (childSession && typeof childSession === 'object') {
+    const effective = {
+      model: childSession.model === undefined ? null : childSession.model,
+      variant: childSession.variant === undefined ? null : childSession.variant,
+    };
+    const status = (effective.model ?? null) === (selected.model ?? null)
+      && (effective.variant ?? null) === (selected.variant ?? null)
+      ? 'VERIFIED'
+      : 'MISMATCH';
+    return { status, source: 'child-session', effective };
+  }
+  const reference = nativeModelReference(selected);
+  if (reference !== null && selection && selection.role) {
+    let plan = null;
+    try {
+      plan = require('./native-projection').planNativeProjection({ homeDir, projectRoot, env });
+    } catch {
+      plan = null;
+    }
+    const change = plan && Array.isArray(plan.changes)
+      ? plan.changes.find(entry => entry.role === selection.role)
+      : null;
+    if (change && change.action === 'unchanged' && change.to === reference) {
+      return {
+        status: 'VERIFIED',
+        source: 'managed-projection',
+        effective: { model: selected.model, variant: selected.variant },
+      };
+    }
+    if (change) return { status: 'UNVERIFIED', source: null, effective: null, reason: `projection-${change.action}` };
+  }
+  return { status: 'UNVERIFIED', source: null, effective: null, reason: 'no-runtime-proof' };
+}
+
+/**
  * Validate and prepare one native dispatch. `ok: false` is a refusal; on success
  * `args` is the dispatch payload with the selected model applied explicitly.
  */
@@ -107,6 +174,16 @@ function planNativeApplication({
     projectRoot,
     env,
   });
+  // A variant is only expressible together with a model in the compact native
+  // reference. Silently dropping it would inherit a different effective value.
+  if (selection.selected.variant !== null && selection.selected.model === null) {
+    return {
+      ok: false,
+      code: 'ROUTING_VARIANT_WITHOUT_MODEL',
+      selection,
+      message: `Role "${role}" requests variant "${selection.selected.variant}" without a model. A native dispatch cannot express a variant-only preference; set an explicit model or clear the variant.`,
+    };
+  }
   const reference = nativeModelReference(selection.selected);
   const supplied = args && typeof args.model === 'string' && args.model.trim() !== ''
     ? args.model.trim()
@@ -138,7 +215,14 @@ function planNativeApplication({
   const next = reference === null || supplied !== null
     ? args
     : { ...(args || {}), model: reference };
-  return { ok: true, code: null, selection, reference, args: next };
+  return {
+    ok: true,
+    code: null,
+    selection,
+    reference,
+    args: next,
+    verification: verifyNativeApplication({ selection, homeDir, projectRoot, env }),
+  };
 }
 
 /** One record that never collapses requested, selected and effective into one value. */
@@ -146,10 +230,13 @@ function buildModelRecord({ selection, effective } = {}) {
   const sel = selection || {};
   const requested = sel.requested || { model: null, variant: null };
   const selected = sel.selected || { model: null, variant: null };
-  const supplied = effective && typeof effective === 'object' ? effective : {};
-  const effectiveModel = supplied.model === undefined ? selected.model : supplied.model;
-  const effectiveVariant = supplied.variant === undefined ? selected.variant : supplied.variant;
-  const source = supplied.source || (selected.model === null ? 'inherited' : 'selected');
+  // An effective value is a runtime claim: without a supplied observation it is
+  // UNVERIFIED, never a copy of `selected`.
+  const proof = effective && typeof effective === 'object' ? effective : null;
+  const effectiveModel = proof ? (proof.model === undefined ? null : proof.model) : null;
+  const effectiveVariant = proof ? (proof.variant === undefined ? null : proof.variant) : null;
+  const source = proof ? (proof.source || 'runtime') : 'unverified';
+  const verified = proof !== null;
   const differs = (a, b) => (a ?? null) !== (b ?? null);
   return {
     role: sel.role ?? null,
@@ -157,27 +244,33 @@ function buildModelRecord({ selection, effective } = {}) {
     policy: sel.policy ?? 'inherit',
     requested,
     selected,
-    effective: { model: effectiveModel ?? null, variant: effectiveVariant ?? null, source },
+    effective: { model: effectiveModel ?? null, variant: effectiveVariant ?? null, source, verified },
     differences: {
       requestedVsSelected: {
         model: differs(requested.model, selected.model),
         variant: differs(requested.variant, selected.variant),
       },
-      selectedVsEffective: {
-        model: differs(selected.model, effectiveModel),
-        variant: differs(selected.variant, effectiveVariant),
-      },
+      selectedVsEffective: verified
+        ? {
+            model: differs(selected.model, effectiveModel),
+            variant: differs(selected.variant, effectiveVariant),
+          }
+        : { model: null, variant: null },
     },
     fallback: sel.fallback || { configured: null, executed: false },
   };
 }
 
 module.exports = {
+  APPLICATION_MODE,
   AVAILABILITY,
+  applicationMode,
+  applicationStatus,
   availabilityOf,
   buildModelRecord,
   nativeModelReference,
   planNativeApplication,
   selectRoleModel,
   selectionFromResolved,
+  verifyNativeApplication,
 };

@@ -14,7 +14,7 @@
  */
 
 const { resolveAgentConfig } = require('../lib/agent-config/resolver');
-const { selectionFromResolved } = require('../lib/agent-config/selection');
+const { selectionFromResolved, applicationMode, applicationStatus } = require('../lib/agent-config/selection');
 const { RUNTIMES, isKnownRuntime } = require('./runtime-vocabulary');
 // `mandatory-review` is an internal capability and authority role, never a
 // user-configured role. It is listed with the external roles so the runtime
@@ -260,6 +260,10 @@ function resolveRoutingDecision({
     peerKind: PEER_KIND[runtime],
     requested: { model: resolved.model, variant: resolved.variant },
     selection,
+    modelApplication: {
+      mode: applicationMode(runtime),
+      status: applicationStatus({ runtime, selection, proof: null }),
+    },
     command: commandId,
     commandClass,
     externalRole: commandClass ? EXTERNAL_ROLE_BY_CLASS[commandClass] : null,

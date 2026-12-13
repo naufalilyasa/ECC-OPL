@@ -32,6 +32,7 @@ function mod() {
 const ROLES = {
   'native-explicit': { runtime: 'opencode', delegation: 'native', model: 'p/main', variant: 'high' },
   'native-inherit': { runtime: 'opencode', delegation: 'native' },
+  'native-variant-only': { runtime: 'opencode', delegation: 'native', variant: 'high' },
   'native-fallback': {
     runtime: 'opencode',
     delegation: 'native',
@@ -63,7 +64,7 @@ function isolated(t) {
     }
     fs.rmSync(root, { recursive: true, force: true });
   });
-  return { home, project };
+  return { home, project, env: { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), PATH: process.env.PATH } };
 }
 
 const CATALOGUE = { opencode: { models: ['p/main', 'p/primary', 'p/backup'], variants: ['high', 'low'] } };
@@ -164,4 +165,66 @@ test('S3.9 the record keeps requested, selected and effective distinct', t => {
   assert.equal(record.differences.selectedVsEffective.variant, true);
   assert.equal(record.policy, 'inherit');
   assert.equal(record.fallback.executed, false);
+});
+
+test('S3.R01a a variant without a model is explicitly rejected, never ignored', t => {
+  const { project } = isolated(t);
+  const plan = mod().planNativeApplication({
+    role: 'native-variant-only',
+    args: { agent: 'native-variant-only' },
+    currentRuntime: 'opencode',
+    projectRoot: project,
+  });
+  assert.equal(plan.ok, false);
+  assert.equal(plan.code, 'ROUTING_VARIANT_WITHOUT_MODEL');
+});
+
+test('S3.R01b a managed projection is proof that the native agent carries the selection', t => {
+  const { home, project, env } = isolated(t);
+  const opencodeRoot = path.join(home, '.config', 'opencode');
+  fs.mkdirSync(opencodeRoot, { recursive: true });
+  fs.writeFileSync(
+    path.join(opencodeRoot, 'opencode.json'),
+    JSON.stringify({ agents: { 'native-explicit': { model: 'p/main#high' } } }),
+  );
+  const selection = select(project, 'native-explicit');
+  const proof = mod().verifyNativeApplication({ selection, homeDir: home, projectRoot: project, env });
+  assert.equal(proof.status, 'VERIFIED');
+  assert.equal(proof.source, 'managed-projection');
+});
+
+test('S3.R01c a native child session is the runtime proof of model and variant', t => {
+  const { project } = isolated(t);
+  const selection = select(project, 'native-explicit');
+  const proven = mod().verifyNativeApplication({ selection, childSession: { model: 'p/main', variant: 'high' } });
+  assert.equal(proven.status, 'VERIFIED');
+  assert.equal(proven.source, 'child-session');
+  assert.deepEqual(proven.effective, { model: 'p/main', variant: 'high' });
+  const mismatch = mod().verifyNativeApplication({ selection, childSession: { model: 'p/other', variant: 'high' } });
+  assert.equal(mismatch.status, 'MISMATCH');
+});
+
+test('S3.R02 AGY/Herdr is verification-only and blocks when unverifiable', t => {
+  const m = mod();
+  assert.equal(m.applicationMode('opencode'), 'apply');
+  assert.equal(m.applicationMode('antigravity-cli'), 'verification-only');
+  const explicit = { requested: { model: 'p/main', variant: null } };
+  assert.equal(m.applicationStatus({ runtime: 'antigravity-cli', selection: explicit, proof: null }), 'BLOCKED');
+  assert.equal(
+    m.applicationStatus({ runtime: 'antigravity-cli', selection: explicit, proof: { status: 'VERIFIED' } }),
+    'VERIFIED',
+  );
+  assert.equal(
+    m.applicationStatus({ runtime: 'antigravity-cli', selection: { requested: { model: null, variant: null } }, proof: null }),
+    'NOT_REQUIRED',
+  );
+});
+
+test('S3.R03 an effective value without runtime proof is UNVERIFIED, never the selected value', t => {
+  const { project } = isolated(t);
+  const record = mod().buildModelRecord({ selection: select(project, 'native-explicit') });
+  assert.equal(record.effective.model, null);
+  assert.equal(record.effective.source, 'unverified');
+  assert.equal(record.effective.verified, false);
+  assert.notEqual(record.effective.model, record.selected.model);
 });

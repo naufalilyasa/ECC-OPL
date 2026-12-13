@@ -865,15 +865,17 @@ function dispatchExternalAssignment({
     }
 
     // Stage 3: record requested/selected/effective separately. `selected` is the
-    // canonical preference (never a fallback here); `effective` is what the peer
-    // actually exposes, or inherited when nothing was requested.
+    // canonical preference (never a fallback here); `effective` is only recorded
+    // from an actual peer observation. Without one it stays UNVERIFIED.
     outcome.model = buildModelRecord({
       selection: decision.selection,
-      effective: {
-        model: actualModel.model === undefined ? null : actualModel.model,
-        variant: actualModel.variant === undefined ? null : actualModel.variant,
-        source: actualModel.model === undefined ? 'inherited' : 'peer',
-      },
+      ...(actualModel.model === undefined ? {} : {
+        effective: {
+          model: actualModel.model,
+          variant: actualModel.variant === undefined ? null : actualModel.variant,
+          source: 'peer',
+        },
+      }),
     });
 
     const prompt = buildAssignmentPrompt({
