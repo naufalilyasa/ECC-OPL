@@ -244,6 +244,25 @@ test('S3.F01b the hook-facing plan consumes a runtime observation', t => {
   assert.equal(contradicting.code, 'ROUTING_MODEL_MISMATCH');
 });
 
+test('S3.F03 a variant without a valid model is never verified', t => {
+  const { project } = isolated(t);
+  const selection = select(project, 'native-explicit');
+  const variantOnly = mod().buildModelRecord({ selection, effective: { model: null, variant: 'high' } });
+  assert.equal(variantOnly.effective.verified, false);
+  assert.equal(variantOnly.effective.source, 'unverified');
+  assert.deepEqual(variantOnly.differences.selectedVsEffective, { model: null, variant: null });
+  const noModel = mod().verifyNativeApplication({ selection, childSession: { model: null, variant: 'high' } });
+  assert.equal(noModel.status, 'UNVERIFIED');
+  assert.equal(noModel.runtimeVerified, false);
+  const inherited = mod().verifyNativeApplication({
+    selection: select(project, 'native-inherit'),
+    childSession: { model: 'p/main', variant: 'high' },
+  });
+  assert.equal(inherited.status, 'UNVERIFIED');
+  assert.equal(inherited.runtimeVerified, false);
+  assert.deepEqual(inherited.effective, { model: 'p/main', variant: 'high' });
+});
+
 test('S3.F02 an empty or explicitly unverified observation never becomes verified', t => {
   const { project } = isolated(t);
   const selection = select(project, 'native-explicit');

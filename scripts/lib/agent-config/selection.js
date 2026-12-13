@@ -122,15 +122,35 @@ function verifyNativeApplication({ selection, homeDir, projectRoot, env, childSe
       model: childSession.model === undefined ? null : childSession.model,
       variant: childSession.variant === undefined ? null : childSession.variant,
     };
-    // An empty observation proves nothing, even when the selection is inherit.
-    if (effective.model === null && effective.variant === null) {
-      return { status: 'UNVERIFIED', source: null, proof: null, runtimeVerified: false, effective: null, reason: 'empty-observation' };
+    // A model is the anchor of every runtime claim: a variant alone, or an
+    // empty observation, proves nothing.
+    const observedModel = typeof effective.model === 'string' && effective.model.trim() !== ''
+      ? effective.model
+      : null;
+    if (observedModel === null) {
+      const reason = effective.variant === null || effective.variant === undefined
+        ? 'empty-observation'
+        : 'model-missing';
+      return { status: 'UNVERIFIED', source: null, proof: null, runtimeVerified: false, effective: null, reason };
     }
-    const status = (effective.model ?? null) === (selected.model ?? null)
+    // An inherited selection asserts no model, so any host value is allowed and
+    // nothing can be verified against it. A mismatch here would refuse a valid
+    // inherit dispatch.
+    if ((selected.model ?? null) === null) {
+      return {
+        status: 'UNVERIFIED',
+        source: 'child-session',
+        proof: 'runtime',
+        runtimeVerified: false,
+        effective: { model: observedModel, variant: effective.variant ?? null },
+        reason: 'inherit-selection',
+      };
+    }
+    const status = observedModel === selected.model
       && (effective.variant ?? null) === (selected.variant ?? null)
       ? 'VERIFIED'
       : 'MISMATCH';
-    return { status, source: 'child-session', proof: 'runtime', runtimeVerified: status === 'VERIFIED', effective };
+    return { status, source: 'child-session', proof: 'runtime', runtimeVerified: status === 'VERIFIED', effective: { model: observedModel, variant: effective.variant ?? null } };
   }
   const reference = nativeModelReference(selected);
   if (reference !== null && selection && selection.role) {
@@ -250,9 +270,12 @@ function buildModelRecord({ selection, effective } = {}) {
   const proof = effective && typeof effective === 'object' ? effective : null;
   const observedModel = proof ? (proof.model === undefined ? null : proof.model) : null;
   const observedVariant = proof ? (proof.variant === undefined ? null : proof.variant) : null;
+  // A verified effective value needs a valid model: a variant alone is not a
+  // runtime claim, and an explicit `verified: false` is never overridden.
+  const modelValid = typeof observedModel === 'string' && observedModel.trim() !== '';
   const verified = Boolean(proof)
     && proof.verified !== false
-    && (observedModel !== null || observedVariant !== null);
+    && modelValid;
   const source = verified ? (proof.source || 'runtime') : 'unverified';
   const differs = (a, b) => (a ?? null) !== (b ?? null);
   return {
