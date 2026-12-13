@@ -189,8 +189,9 @@ test('S3.R01b a managed projection is proof that the native agent carries the se
   );
   const selection = select(project, 'native-explicit');
   const proof = mod().verifyNativeApplication({ selection, homeDir: home, projectRoot: project, env });
-  assert.equal(proof.status, 'VERIFIED');
-  assert.equal(proof.source, 'managed-projection');
+  assert.equal(proof.status, 'CONFIG_PARITY');
+  assert.equal(proof.proof, 'config-parity');
+  assert.equal(proof.runtimeVerified, false);
 });
 
 test('S3.R01c a native child session is the runtime proof of model and variant', t => {
@@ -199,6 +200,8 @@ test('S3.R01c a native child session is the runtime proof of model and variant',
   const proven = mod().verifyNativeApplication({ selection, childSession: { model: 'p/main', variant: 'high' } });
   assert.equal(proven.status, 'VERIFIED');
   assert.equal(proven.source, 'child-session');
+  assert.equal(proven.proof, 'runtime');
+  assert.equal(proven.runtimeVerified, true);
   assert.deepEqual(proven.effective, { model: 'p/main', variant: 'high' });
   const mismatch = mod().verifyNativeApplication({ selection, childSession: { model: 'p/other', variant: 'high' } });
   assert.equal(mismatch.status, 'MISMATCH');
@@ -227,4 +230,28 @@ test('S3.R03 an effective value without runtime proof is UNVERIFIED, never the s
   assert.equal(record.effective.source, 'unverified');
   assert.equal(record.effective.verified, false);
   assert.notEqual(record.effective.model, record.selected.model);
+});
+
+test('S3.F01b the hook-facing plan consumes a runtime observation', t => {
+  const { project } = isolated(t);
+  const base = { role: 'native-explicit', args: { agent: 'native-explicit' }, currentRuntime: 'opencode', projectRoot: project };
+  const matching = mod().planNativeApplication({ ...base, childSession: { model: 'p/main', variant: 'high' } });
+  assert.equal(matching.ok, true);
+  assert.equal(matching.verification.runtimeVerified, true);
+  assert.equal(matching.verification.proof, 'runtime');
+  const contradicting = mod().planNativeApplication({ ...base, childSession: { model: 'p/other', variant: 'high' } });
+  assert.equal(contradicting.ok, false);
+  assert.equal(contradicting.code, 'ROUTING_MODEL_MISMATCH');
+});
+
+test('S3.F02 an empty or explicitly unverified observation never becomes verified', t => {
+  const { project } = isolated(t);
+  const selection = select(project, 'native-explicit');
+  const empty = mod().buildModelRecord({ selection, effective: { model: null, variant: null } });
+  assert.equal(empty.effective.verified, false);
+  assert.equal(empty.effective.source, 'unverified');
+  assert.equal(empty.effective.model, null);
+  const refused = mod().buildModelRecord({ selection, effective: { model: 'p/main', variant: 'high', verified: false } });
+  assert.equal(refused.effective.verified, false);
+  assert.equal(refused.effective.model, 'p/main');
 });

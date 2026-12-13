@@ -122,11 +122,15 @@ function verifyNativeApplication({ selection, homeDir, projectRoot, env, childSe
       model: childSession.model === undefined ? null : childSession.model,
       variant: childSession.variant === undefined ? null : childSession.variant,
     };
+    // An empty observation proves nothing, even when the selection is inherit.
+    if (effective.model === null && effective.variant === null) {
+      return { status: 'UNVERIFIED', source: null, proof: null, runtimeVerified: false, effective: null, reason: 'empty-observation' };
+    }
     const status = (effective.model ?? null) === (selected.model ?? null)
       && (effective.variant ?? null) === (selected.variant ?? null)
       ? 'VERIFIED'
       : 'MISMATCH';
-    return { status, source: 'child-session', effective };
+    return { status, source: 'child-session', proof: 'runtime', runtimeVerified: status === 'VERIFIED', effective };
   }
   const reference = nativeModelReference(selected);
   if (reference !== null && selection && selection.role) {
@@ -140,15 +144,21 @@ function verifyNativeApplication({ selection, homeDir, projectRoot, env, childSe
       ? plan.changes.find(entry => entry.role === selection.role)
       : null;
     if (change && change.action === 'unchanged' && change.to === reference) {
+      // The native config already carries the selection: that is config parity,
+      // not proof of the model a running child session actually used.
       return {
-        status: 'VERIFIED',
+        status: 'CONFIG_PARITY',
         source: 'managed-projection',
+        proof: 'config-parity',
+        runtimeVerified: false,
         effective: { model: selected.model, variant: selected.variant },
       };
     }
-    if (change) return { status: 'UNVERIFIED', source: null, effective: null, reason: `projection-${change.action}` };
+    if (change) {
+      return { status: 'UNVERIFIED', source: null, proof: null, runtimeVerified: false, effective: null, reason: `projection-${change.action}` };
+    }
   }
-  return { status: 'UNVERIFIED', source: null, effective: null, reason: 'no-runtime-proof' };
+  return { status: 'UNVERIFIED', source: null, proof: null, runtimeVerified: false, effective: null, reason: 'no-runtime-proof' };
 }
 
 /**
@@ -164,6 +174,7 @@ function planNativeApplication({
   homeDir,
   projectRoot,
   env,
+  childSession,
 } = {}) {
   const selection = selectRoleModel({
     role,
@@ -215,14 +226,17 @@ function planNativeApplication({
   const next = reference === null || supplied !== null
     ? args
     : { ...(args || {}), model: reference };
-  return {
-    ok: true,
-    code: null,
-    selection,
-    reference,
-    args: next,
-    verification: verifyNativeApplication({ selection, homeDir, projectRoot, env }),
-  };
+  const verification = verifyNativeApplication({ selection, homeDir, projectRoot, env, childSession });
+  if (verification.status === 'MISMATCH') {
+    return {
+      ok: false,
+      code: 'ROUTING_MODEL_MISMATCH',
+      selection,
+      verification,
+      message: `Role "${role}" runtime child session reports model "${verification.effective.model}" variant "${verification.effective.variant}", but the canonical configuration selects "${reference}".`,
+    };
+  }
+  return { ok: true, code: null, selection, reference, args: next, verification };
 }
 
 /** One record that never collapses requested, selected and effective into one value. */
@@ -231,12 +245,15 @@ function buildModelRecord({ selection, effective } = {}) {
   const requested = sel.requested || { model: null, variant: null };
   const selected = sel.selected || { model: null, variant: null };
   // An effective value is a runtime claim: without a supplied observation it is
-  // UNVERIFIED, never a copy of `selected`.
+  // UNVERIFIED, never a copy of `selected`. An empty observation or an explicit
+  // `verified: false` never becomes verified either.
   const proof = effective && typeof effective === 'object' ? effective : null;
-  const effectiveModel = proof ? (proof.model === undefined ? null : proof.model) : null;
-  const effectiveVariant = proof ? (proof.variant === undefined ? null : proof.variant) : null;
-  const source = proof ? (proof.source || 'runtime') : 'unverified';
-  const verified = proof !== null;
+  const observedModel = proof ? (proof.model === undefined ? null : proof.model) : null;
+  const observedVariant = proof ? (proof.variant === undefined ? null : proof.variant) : null;
+  const verified = Boolean(proof)
+    && proof.verified !== false
+    && (observedModel !== null || observedVariant !== null);
+  const source = verified ? (proof.source || 'runtime') : 'unverified';
   const differs = (a, b) => (a ?? null) !== (b ?? null);
   return {
     role: sel.role ?? null,
@@ -244,7 +261,7 @@ function buildModelRecord({ selection, effective } = {}) {
     policy: sel.policy ?? 'inherit',
     requested,
     selected,
-    effective: { model: effectiveModel ?? null, variant: effectiveVariant ?? null, source, verified },
+    effective: { model: observedModel, variant: observedVariant, source, verified },
     differences: {
       requestedVsSelected: {
         model: differs(requested.model, selected.model),
@@ -252,8 +269,8 @@ function buildModelRecord({ selection, effective } = {}) {
       },
       selectedVsEffective: verified
         ? {
-            model: differs(selected.model, effectiveModel),
-            variant: differs(selected.variant, effectiveVariant),
+            model: differs(selected.model, observedModel),
+            variant: differs(selected.variant, observedVariant),
           }
         : { model: null, variant: null },
     },
