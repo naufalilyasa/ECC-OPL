@@ -166,6 +166,9 @@ function canonicalRoleIdentity({ repoRoot }) {
   };
   collect(path.join(repoRoot, 'agents'));
   collect(path.join(repoRoot, '.opencode', 'prompts', 'agents'));
+  // Home installs strip the native-root prefix, so the shipped prompts land at
+  // <root>/prompts/agents instead of <root>/.opencode/prompts/agents.
+  collect(path.join(repoRoot, 'prompts', 'agents'));
   return [...roles].sort();
 }
 
