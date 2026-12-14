@@ -50,8 +50,17 @@ function catalogueFor(runtimeCatalog, runtime) {
   return entry && typeof entry === 'object' ? entry : null;
 }
 
-function availabilityOf(kind, value, catalogue) {
+function availabilityOf(kind, value, catalogue, model) {
   if (value === null || value === undefined) return AVAILABILITY.INHERITED;
+  if (catalogue && catalogue.models && !Array.isArray(catalogue.models)) {
+    const entry = catalogue.models[kind === 'model' ? value : model];
+    if (!entry) return AVAILABILITY.UNAVAILABLE;
+    if (entry.available === false) return AVAILABILITY.UNAVAILABLE;
+    if (kind === 'model') return AVAILABILITY.AVAILABLE;
+    return Array.isArray(entry.variants)
+      ? (entry.variants.includes(value) ? AVAILABILITY.AVAILABLE : AVAILABILITY.UNAVAILABLE)
+      : AVAILABILITY.CATALOGUE_MISSING;
+  }
   const key = kind === 'model' ? 'models' : 'variants';
   const list = catalogue && Array.isArray(catalogue[key]) ? catalogue[key] : null;
   if (!list) return AVAILABILITY.CATALOGUE_MISSING;
@@ -73,7 +82,7 @@ function providerOf(model) {
  * One bounded same-runtime attempt. Returns a new selection whose `selected`
  * carries the validated fallback; the original requested value never changes.
  */
-function attemptFallback({ selection, triggerCode, runtimeCatalog, fallbackAttempted = false, partialWork = false } = {}) {
+function attemptFallback({ selection, triggerCode, runtimeCatalog, fallbackAttempted, partialWork } = {}) {
   const current = selection && selection.fallback ? selection.fallback : null;
   const refuse = (code, blocked, message) => ({
     applied: false,
@@ -93,6 +102,9 @@ function attemptFallback({ selection, triggerCode, runtimeCatalog, fallbackAttem
       'ROUTING_FALLBACK_OUT_OF_SCOPE',
       `"${triggerCode ?? 'no trigger'}" is not a provider/model availability refusal; stage 4 never falls back on it.`,
     );
+  }
+  if (typeof fallbackAttempted !== 'boolean' || typeof partialWork !== 'boolean') {
+    return refuse('ROUTING_FALLBACK_STATE_INVALID', 'ROUTING_FALLBACK_STATE_INVALID', 'Dispatch safety state requires explicit booleans.');
   }
   if (fallbackAttempted === true || partialWork === true) {
     return refuse(
@@ -121,7 +133,7 @@ function attemptFallback({ selection, triggerCode, runtimeCatalog, fallbackAttem
   if (availabilityOf('model', model, catalogue) !== AVAILABILITY.AVAILABLE) {
     return refuse('ROUTING_FALLBACK_UNAVAILABLE', 'ROUTING_FALLBACK_UNAVAILABLE', `Fallback model "${model}" is not available in the current runtime catalogue.`);
   }
-  if (variant !== null && availabilityOf('variant', variant, catalogue) !== AVAILABILITY.AVAILABLE) {
+  if (variant !== null && availabilityOf('variant', variant, catalogue, model) !== AVAILABILITY.AVAILABLE) {
     return refuse('ROUTING_FALLBACK_UNAVAILABLE', 'ROUTING_FALLBACK_UNAVAILABLE', `Fallback variant "${variant}" is not available for "${model}".`);
   }
   const requestedProvider = providerOf(selection.requested && selection.requested.model);
@@ -138,16 +150,17 @@ function attemptFallback({ selection, triggerCode, runtimeCatalog, fallbackAttem
       selected: Object.freeze({ model, variant }),
       fallback: {
         ...current,
-        executed: true,
+        planned: true,
+        executed: false,
         attempt: 1,
         trigger: triggerCode,
         applied: Object.freeze({ model, variant }),
         blocked: null,
         sameRuntime: true,
         runtimeChange: false,
-        accountChange: false,
+        accountChange: 'unknown',
         providerChange,
-        billingImpact: providerChange ? 'provider-change' : 'none',
+        billingImpact: 'unknown',
       },
     },
   };
@@ -181,7 +194,7 @@ function selectionFromResolved({ resolved, runtimeCatalog = {} } = {}) {
     inherit: requested.model === null && requested.variant === null,
     availability: {
       model: availabilityOf('model', requested.model, catalogue),
-      variant: availabilityOf('variant', requested.variant, catalogue),
+      variant: availabilityOf('variant', requested.variant, catalogue, requested.model),
     },
     fallback: {
       configured: fallback !== null,
@@ -305,8 +318,8 @@ function planNativeApplication({
   env,
   childSession,
   triggerCode = null,
-  fallbackAttempted = false,
-  partialWork = false,
+  fallbackAttempted,
+  partialWork,
 } = {}) {
   const selection = selectRoleModel({
     role,

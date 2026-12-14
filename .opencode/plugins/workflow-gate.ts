@@ -603,8 +603,9 @@ function dispatchModelPlan(
       currentRuntime: "opencode",
       projectRoot,
     });
-  } catch {
-    return null;
+  } catch (error: any) {
+    if (error?.code === "ROLE_UNKNOWN") return null;
+    return { ok: false, code: error?.code ?? "ROUTING_CONFIG_ERROR", message: "Model configuration could not be validated." };
   }
 }
 
@@ -621,7 +622,8 @@ export function externalRoleRefusal(
       currentRuntime: "opencode",
       projectRoot: opts.projectRoot,
     });
-  } catch {
+  } catch (error: any) {
+    if (error?.code !== "ROLE_UNKNOWN") return "Role configuration could not be validated; dispatch refused.";
     // An unknown role keeps the builtin native default: nothing to refuse.
     return null;
   }
@@ -1624,7 +1626,7 @@ function normalizeShellEvent(input: any, result: any) {
   return { command, exitCode, output, cwd };
 }
 
-const V2_PLUGIN: { id: string; setup: (ctx: any) => Promise<void> } = {
+const V2_PLUGIN = {
   id: "workflow-gate",
   async setup(ctx: any) {
     let hooks: Record<string, any> | null = null;
@@ -1645,7 +1647,20 @@ const V2_PLUGIN: { id: string; setup: (ctx: any) => Promise<void> } = {
       return hooks;
     };
 
-    const disposers: Array<() => void> = [];
+    const G = globalThis as any;
+    const key = `__workflowGateCleanups_${import.meta.url}`;
+    for (const dispose of G[key] || []) await dispose?.();
+    const disposers: Array<() => unknown> = [];
+    G[key] = disposers;
+    // Register in the existing plugin so fallback shares the dispatch gate's lifecycle.
+    const fallbackFile = existsSync(resolve(pluginDir, "../scripts/lib/agent-config/runtime-fallback.js"))
+      ? resolve(pluginDir, "../scripts/lib/agent-config/runtime-fallback.js")
+      : resolve(pluginDir, "../../scripts/lib/agent-config/runtime-fallback.js");
+    if (existsSync(fallbackFile) && ctx.session?.switchModel && ctx.model?.list) {
+      const { registerRuntimeFallback } = requireLocal(fallbackFile);
+      const cleanup = await registerRuntimeFallback(ctx, { projectRoot: root, enabled: !off() });
+      disposers.push(cleanup);
+    }
 
     // tool.execute.before — delegating to the V1 hook so checkGuards/denial logic
     // stays in exactly one place. Only this hook may reject (throw = denial).
@@ -1693,11 +1708,9 @@ const V2_PLUGIN: { id: string; setup: (ctx: any) => Promise<void> } = {
     // Key is per-file (import.meta.url) because installed (~/.config) and canonical
     // (ECC/.opencode) copies of this plugin both load and share one globalThis;
     // a single shared key let each copy dispose the other's hooks (observed live).
-    const G = globalThis as any;
-    const key = `__workflowGateCleanups_${import.meta.url}`;
-    G[key] = G[key] || [];
-    for (const d of G[key]) d?.();
-    G[key] = disposers;
+    return async () => {
+      for (const dispose of disposers.splice(0)) await dispose?.();
+    };
   },
 };
 

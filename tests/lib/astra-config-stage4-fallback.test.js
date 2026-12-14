@@ -13,8 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const typescriptSupported = Boolean(process.features?.typescript);
-const test = typescriptSupported ? nodeTest : nodeTest.skip;
+const test = nodeTest;
 const selectionModule = (() => {
   try {
     return require('../../scripts/lib/agent-config/selection');
@@ -110,10 +109,12 @@ function plan(project, role, runtimeCatalog, extra = {}) {
     currentRuntime: 'opencode',
     runtimeCatalog,
     projectRoot: project,
+    fallbackAttempted: false,
+    partialWork: false,
     ...extra,
   });
 }
-test('S4.1 a provider-unavailable primary runs exactly one catalogue-valid fallback', t => {
+test('S4.1 an unavailable primary plans a catalogue-valid fallback without claiming execution', t => {
   const { project } = isolated(t);
   const result = plan(project, 'native-fallback', NO_PRIMARY);
   assert.equal(result.ok, true);
@@ -123,12 +124,13 @@ test('S4.1 a provider-unavailable primary runs exactly one catalogue-valid fallb
   assert.deepEqual(result.selection.selected, { model: 'p/backup', variant: 'low' });
   const fallback = result.selection.fallback;
   assert.equal(fallback.configured, true);
-  assert.equal(fallback.executed, true);
+  assert.equal(fallback.executed, false);
+  assert.equal(fallback.planned, true);
   assert.equal(fallback.attempt, 1);
   assert.equal(fallback.trigger, 'ROUTING_MODEL_UNAVAILABLE');
   assert.equal(fallback.sameRuntime, true);
   assert.equal(fallback.runtimeChange, false);
-  assert.equal(fallback.accountChange, false);
+  assert.equal(fallback.accountChange, 'unknown');
 });
 test('S4.2 an unavailable variant is the only other trigger', t => {
   const { project } = isolated(t);
@@ -199,9 +201,9 @@ test('S4.10 a provider change is recorded, never silent', t => {
   const result = plan(project, 'native-fallback-cross-provider', NO_PRIMARY);
   assert.equal(result.ok, true);
   assert.equal(result.selection.fallback.providerChange, true);
-  assert.equal(result.selection.fallback.billingImpact, 'provider-change');
+  assert.equal(result.selection.fallback.billingImpact, 'unknown');
   assert.equal(result.selection.fallback.runtimeChange, false);
-  assert.equal(result.selection.fallback.accountChange, false);
+  assert.equal(result.selection.fallback.accountChange, 'unknown');
 });
 test('S4.11 an inherited selection has no primary to lose, so no fallback runs', t => {
   const { project } = isolated(t);
@@ -221,7 +223,7 @@ test('S4.12 the record keeps effective evidence strict after a fallback', t => {
   assert.equal(record.effective.verified, false);
   assert.equal(record.effective.source, 'unverified');
   assert.equal(record.differences.selectedVsEffective.model, null);
-  assert.equal(record.fallback.executed, true);
+  assert.equal(record.fallback.executed, false);
   assert.equal(record.fallback.trigger, 'ROUTING_MODEL_UNAVAILABLE');
 });
 test('S4.13 an out-of-scope failure code is refused, never a fallback trigger', t => {
@@ -243,4 +245,57 @@ test('S4.14 a caller-observed availability failure is the only accepted external
   const permission = plan(project, 'native-fallback', FULL, { triggerCode: 'ROUTING_PERMISSION_DENIED' });
   assert.equal(permission.ok, false);
   assert.equal(permission.code, 'ROUTING_FALLBACK_OUT_OF_SCOPE');
+});
+
+test('S4.R01 a refused fallback plan never claims dispatch execution', t => {
+  const { project } = isolated(t);
+  const result = plan(project, 'native-fallback', NO_PRIMARY, {
+    args: { model: 'p/primary#high' },
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.selection.fallback.executed, false);
+});
+
+test('S4.R02 fallback planning never asserts unchanged billing or account without evidence', t => {
+  const { project } = isolated(t);
+  for (const role of ['native-fallback', 'native-fallback-cross-provider']) {
+    const result = plan(project, role, NO_PRIMARY);
+    assert.notEqual(result.selection.fallback.billingImpact, 'none');
+    assert.notEqual(result.selection.fallback.accountChange, false);
+  }
+});
+
+test('S4.R03 unknown or malformed dispatch safety state fails closed', t => {
+  const { project } = isolated(t);
+  for (const extra of [{ fallbackAttempted: undefined, partialWork: undefined }, { fallbackAttempted: 1 }, { partialWork: 'false' }]) {
+    const result = plan(project, 'native-fallback', NO_PRIMARY, extra);
+    assert.equal(result.ok, false);
+    assert.equal(result.selection.fallback.executed, false);
+  }
+});
+
+test('S4.R04 map catalogues resolve availability for the actual selected model', t => {
+  const { project } = isolated(t);
+  const catalog = { opencode: { models: {
+    'p/primary': { available: false, variants: ['high'] },
+    'p/backup': { available: true, variants: ['low'] },
+  } } };
+  const selection = mod().selectRoleModel({
+    role: 'native-fallback', currentRuntime: 'opencode', projectRoot: project,
+    runtimeCatalog: catalog,
+  });
+  assert.equal(selection.availability.model, 'unavailable');
+});
+
+test('S4.R05 variant availability is tied to the primary model, not the runtime list', t => {
+  const { project } = isolated(t);
+  const selection = mod().selectRoleModel({
+    role: 'native-fallback', currentRuntime: 'opencode', projectRoot: project,
+    runtimeCatalog: { opencode: { models: {
+      'p/primary': { available: true, variants: ['low'] },
+      'p/backup': { available: true, variants: ['high'] },
+    }, variants: ['high', 'low'] } },
+  });
+  assert.equal(selection.availability.model, 'available');
+  assert.equal(selection.availability.variant, 'unavailable');
 });

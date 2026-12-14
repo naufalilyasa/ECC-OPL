@@ -91,3 +91,8 @@ test('a non-dispatch tool is untouched by the routing guard', async t => {
   const { project } = isolated(t);
   await assert.doesNotReject(() => runBefore(project, 'read', { agent: 'code-reviewer' }));
 });
+test('malformed configuration refuses dispatch rather than bypassing routing', async t => {
+  const { project } = isolated(t);
+  fs.writeFileSync(path.join(project, '.ecc-opl', 'config.jsonc'), '{ malformed');
+  await assert.rejects(() => runBefore(project, 'task', { agent: 'general' }), /could not be validated/);
+});
