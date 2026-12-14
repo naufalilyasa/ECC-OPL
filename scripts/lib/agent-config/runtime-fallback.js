@@ -22,8 +22,14 @@ function equal(a, b) {
 function turn(history) {
   if (!Array.isArray(history) || history.some(m => !m || typeof m.id !== 'string' || typeof m.type !== 'string')) return null;
   const boundary = history.findLastIndex(m => m.type === 'idle');
-  const first = history.slice(boundary + 1).find(m => m.type === 'user' || m.type === 'synthetic');
+  const first = history.slice(boundary + 1).find(m => m.type === 'user');
   return first ? `${boundary < 0 ? 'start' : history[boundary].id}:${first.id}` : null;
+}
+function unsafeTools(history) {
+  const boundary = history.findLastIndex(m => m.type === 'idle');
+  return history.slice(boundary + 1).some(m => m.type === 'assistant'
+    && (!Array.isArray(m.content) || m.content.some(part => !part || typeof part.type !== 'string'
+      || (part.type === 'tool' && part.state?.status !== 'completed'))));
 }
 function eligible(selection) {
   return selection?.runtime === 'opencode' && selection.delegation === 'native'
@@ -41,8 +47,10 @@ async function registerRuntimeFallback(ctx, options = {}) {
   let disposed = false;
   const history = sessionID => ctx.session.context({ sessionID });
   const current = async (event, state) => {
-    const token = turn(await history(event.sessionID));
-    return !disposed && states.get(event.sessionID) === state && token === state.turn;
+    const messages = await history(event.sessionID);
+    const token = turn(messages);
+    return !disposed && states.get(event.sessionID) === state && token === state.turn
+      && !unsafeTools(messages);
   };
   const report = (state, status, extra = {}) => {
     state.status = status;
@@ -87,15 +95,20 @@ async function registerRuntimeFallback(ctx, options = {}) {
     const state = states.get(event.sessionID);
     if (disposed) { event.decision = { retry: false }; return; }
     if (!state) return;
+    event.decision = { retry: false };
+    if (state.agent !== event.agent || !equal(event.model, state.selected)) return;
+    // Reject stale ownership before touching the current turn's budget or status.
+    const messages = await history(event.sessionID);
+    if (disposed || states.get(event.sessionID) !== state || turn(messages) !== state.turn) return;
+    if (!equal(event.model, state.selected)) return;
+    if (state.status === 'failed') return;
+    if (unsafeTools(messages)) { report(state, 'failed'); return; }
     if (state.claimed) {
-      event.decision = { retry: false };
-      if (equal(event.model, state.selected)) report(state, 'failed');
+      if (state.status !== 'attempted') report(state, 'failed');
       return;
     }
-    if (state.agent !== event.agent || !equal(event.model, state.primary)
-        || !eligible(state.selection) || !isAvailabilityFailure(event.error)) return;
-    event.decision = { retry: false };
-    // Claim synchronously: a duplicate callback cannot pass while catalogue/history reads await.
+    if (!eligible(state.selection) || !isAvailabilityFailure(event.error)) { report(state, 'failed'); return; }
+    // Claim before catalogue/switch awaits; concurrent callbacks cannot switch twice.
     state.claimed = true;
     report(state, 'attempted');
     try {
