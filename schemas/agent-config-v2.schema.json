@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ECC-OPL agent configuration v2 — canonical owner surface (R2 design)",
+  "description": "Canonical owner config v2. A role entry permits ONLY runtime, model, variant. Centralized OpenCode fallback lives under fallbacks.opencode keyed by the actual OpenCode-selected primary model. Legacy v1 fields (delegation, modelPolicy, per-role fallback) and policy/authority/session fields are NOT part of this schema; legacy v1 is readable only through the explicit compatibility boundary outside canonical v2. No credentials or secrets belong in this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 2
+    },
+    "defaults": {
+      "$ref": "#/definitions/role"
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/role"
+      }
+    },
+    "fallbacks": {
+      "$ref": "#/definitions/fallbacks"
+    }
+  },
+  "definitions": {
+    "runtime": {
+      "description": "Owner runtime values per OWNER-D02: opencode, antigravity-cli, codebuddy-cli. 'current' is the existing v1 alias resolving internally to the active host runtime. Unknown values are rejected by schema. codebuddy-cli is a recognized owner runtime but execution is deferred to the CodeBuddy phase (preflight must refuse honestly until implemented).",
+      "enum": ["current", "opencode", "antigravity-cli", "codebuddy-cli", "freepi-cli"]
+    },
+    "model": {
+      "description": "Runtime-specific model id (OWNER-D03) or null to inherit.",
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "variant": {
+      "description": "Runtime-capability variant (OWNER-D04) or null to inherit.",
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "role": {
+      "description": "Canonical v2 role permits ONLY runtime, model, variant. No delegation, modelPolicy, fallback, reviewAuthority, capabilities, session policy, or other fields.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "model", "variant"],
+      "properties": {
+        "runtime": { "$ref": "#/definitions/runtime" },
+        "model": { "$ref": "#/definitions/model" },
+        "variant": { "$ref": "#/definitions/variant" }
+      }
+    },
+    "fallbackTarget": {
+      "description": "Centralized same-provider OpenCode fallback target. Provider is not a field; it must resolve to the same provider as the actual primary model (semantic validation, not schema).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "variant": { "$ref": "#/definitions/variant" }
+      }
+    },
+    "opencodeFallbackMap": {
+      "description": "Keyed by the actual OpenCode-selected primary model. Main agent and native subagents use the same mapping. External runtimes never enter this map.",
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/definitions/fallbackTarget" }
+    },
+    "fallbacks": {
+      "description": "Centralized fallback configuration. Only OpenCode is permitted; cross-provider and cross-runtime fallback are refused.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opencode": { "$ref": "#/definitions/opencodeFallbackMap" }
+      }
+    }
+  }
+}

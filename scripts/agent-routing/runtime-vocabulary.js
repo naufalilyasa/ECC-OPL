@@ -9,7 +9,7 @@
  * schema validator) cannot load.
  */
 
-const RUNTIMES = Object.freeze(['opencode', 'antigravity-cli']);
+const RUNTIMES = Object.freeze(['opencode', 'antigravity-cli', 'codebuddy-cli', 'freepi-cli']);
 
 function isKnownRuntime(value) {
   return RUNTIMES.includes(value);

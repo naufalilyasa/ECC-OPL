@@ -1249,12 +1249,14 @@
       "paths": [
         "scripts/agent-routing",
         "scripts/lib/agent-config/resolver.js",
+        "scripts/lib/agent-config/schema-cache.js",
         "scripts/lib/agent-config/selection.js",
         "scripts/lib/agent-config/doctor.js",
         "scripts/lib/agent-config/native-projection.js",
         "scripts/lib/agent-config/jsonc-model-edit.js",
         "scripts/lib/jsonc.js",
         "schemas/agent-config.schema.json",
+        "schemas/agent-config-v2.schema.json",
         "vendor/agent-routing"
       ],
       "targets": [

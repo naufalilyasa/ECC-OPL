@@ -106,11 +106,13 @@ test('the routing module is declared once, for exactly two targets, after hooks-
   assert.deepEqual(module.targets, [OPENCODE_TARGET, AGY_TARGET]);
   assert.deepEqual([...module.paths].sort(), [
     'schemas/agent-config.schema.json',
+    'schemas/agent-config-v2.schema.json',
     'scripts/agent-routing',
     'scripts/lib/agent-config/doctor.js',
     'scripts/lib/agent-config/jsonc-model-edit.js',
     'scripts/lib/agent-config/native-projection.js',
     'scripts/lib/agent-config/resolver.js',
+    'scripts/lib/agent-config/schema-cache.js',
     'scripts/lib/agent-config/selection.js',
     'scripts/lib/jsonc.js',
     'vendor/agent-routing',

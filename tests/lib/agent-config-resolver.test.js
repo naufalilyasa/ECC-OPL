@@ -206,7 +206,7 @@ test('invalid JSONC and non-object roots have distinct codes', () => {
 test('unsupported version is reported explicitly', () => {
   const f = fixture();
   try {
-    f.writeGlobal('{"version":2}');
+    f.writeGlobal('{"version":3}');
     assert.throws(() => resolve(f), error => error.code === 'CONFIG_VERSION_UNSUPPORTED');
   } finally {
     f.cleanup();
@@ -336,7 +336,7 @@ test('resolver is pure: no writes and no filesystem mutation', () => {
 test('AgentConfigError exposes code, file, path and message', () => {
   const f = fixture();
   try {
-    f.writeGlobal('{"version":2}');
+    f.writeGlobal('{"version":3}');
     try {
       resolve(f);
       assert.fail('expected an error');

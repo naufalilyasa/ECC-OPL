@@ -42,10 +42,15 @@ const {
   validateAssignmentRecord,
 } = require('./decision');
 const { dispatchExternalAssignment } = require('./herdr');
+const managedAgy = require('./managed-agy');
+const agyModels = require('./agy-models');
+const { EFFORT_LEVELS: CODEBUDDY_EFFORT_LEVELS } = require('./codebuddy');
+const { FREEPI_VARIANTS } = require('./freepi-cli');
 const { stripJsonc } = require('../lib/jsonc');
 
 const DEFAULT_TTL_SECONDS = 2 * 60 * 60;
 const RUN_RECORD_VERSION = 1;
+const MANAGED_AGY_TRANSPORTS = Object.freeze(['herdr', 'managed-agy']);
 const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
 const CREDENTIAL_NAME_RE = /(^|[\\/])(\.env(\..*)?|id_rsa|id_ed25519|credentials|auth\.json)(\.|$)/i;
 const REVIEW_SCOPE_VERSION = 1;
@@ -137,7 +142,7 @@ function opencodeConfigFiles({ repositoryRoot, homeDir, env } = {}) {
  * - Antigravity CLI: roles exist, but no structured configured model list does.
  *   Prompt filenames are recorded as sources only, never as proof of an agent.
  */
-function buildRuntimeCatalog({ repositoryRoot, homeDir, env } = {}) {
+function buildRuntimeCatalog({ repositoryRoot, homeDir, env, agyPath, agyModels: suppliedAgyModels } = {}) {
   const project = path.resolve(repositoryRoot || process.cwd());
   const home = path.resolve(homeDir || os.homedir());
   const models = new Set();
@@ -181,10 +186,81 @@ function buildRuntimeCatalog({ repositoryRoot, homeDir, env } = {}) {
   const agySources = [];
   const promptsDir = path.join(project, '.opencode', 'prompts', 'agents');
   if (fs.existsSync(promptsDir) && fs.statSync(promptsDir).isDirectory()) agySources.push(promptsDir);
+  const antigravity = { roles: [...EXTERNAL_ROLES], sources: agySources, variants: [] };
+  // Models are never hardcoded: an explicit list or the bound binary's own
+  // `agy models` listing supplies them. Without one, explicit model values keep
+  // failing closed (ROUTING_MODEL_CATALOGUE_MISSING).
+  let availableAgyModels = Array.isArray(suppliedAgyModels)
+    ? suppliedAgyModels.filter(item => typeof item === 'string' && item.trim() !== '')
+    : null;
+  if (availableAgyModels === null && typeof agyPath === 'string' && agyPath.trim() !== '') {
+    const listed = agyModels.listAgyModels({ agyPath });
+    if (listed.ok) availableAgyModels = listed.models;
+  }
+  if (availableAgyModels && availableAgyModels.length > 0) {
+    antigravity.models = [...new Set(availableAgyModels)].sort();
+  }
 
+  // CodeBuddy: identifiers come from the local settings file only (main model,
+  // subagent model pins, variant models and model context-window keys). No
+  // hardcoded ids and no provider credentials are read into the catalogue.
+  const codebuddyModels = new Set();
+  const codebuddySources = [];
+  const codebuddySettingsPath = path.join(home, '.codebuddy', 'settings.json');
+  try {
+    const settings = JSON.parse(fs.readFileSync(codebuddySettingsPath, 'utf8'));
+    if (isPlainObject(settings)) {
+      codebuddySources.push(codebuddySettingsPath);
+      addModels(codebuddyModels, settings.model);
+      if (isPlainObject(settings.subagents) && isPlainObject(settings.subagents.agents)) {
+        for (const agent of Object.values(settings.subagents.agents)) {
+          if (isPlainObject(agent)) addModels(codebuddyModels, agent.model);
+        }
+      }
+      if (isPlainObject(settings.variantModels)) {
+        for (const value of Object.values(settings.variantModels)) addModels(codebuddyModels, value);
+      }
+      if (isPlainObject(settings.modelContextWindows)) {
+        for (const id of Object.keys(settings.modelContextWindows)) addModels(codebuddyModels, id);
+      }
+    }
+  } catch {
+    // A missing or unreadable local settings file leaves the CodeBuddy catalogue empty.
+  }
+  const codebuddy = {
+    roles: [...EXTERNAL_ROLES],
+    sources: codebuddySources,
+    variants: [...CODEBUDDY_EFFORT_LEVELS],
+  };
+  if (codebuddyModels.size > 0) codebuddy.models = [...codebuddyModels].sort();
+
+  // freepi-cli: identifiers come from the local freepi model cache only; the
+  // variant vocabulary is the adapter's fixed thinking-level enum.
+  const freepiModels = new Set();
+  const freepiSources = [];
+  const freepiCachePath = path.join(home, '.free-pi', 'agent', 'model-list-cache.json');
+  try {
+    const cache = JSON.parse(fs.readFileSync(freepiCachePath, 'utf8'));
+    const listed = cache && Array.isArray(cache.models) ? cache.models : [];
+    if (listed.length > 0) freepiSources.push(freepiCachePath);
+    for (const model of listed) {
+      if (isPlainObject(model)) addModels(freepiModels, model.id);
+    }
+  } catch {
+    // A missing or unreadable local cache leaves the catalogue empty; explicit
+    // model values then keep failing closed.
+  }
+  const freepi = {
+    roles: [...EXTERNAL_ROLES],
+    sources: freepiSources,
+    variants: [...FREEPI_VARIANTS],
+  };
+  if (freepiModels.size > 0) freepi.models = [...freepiModels].sort();
   return {
     opencode,
-    'antigravity-cli': { roles: [...EXTERNAL_ROLES], sources: agySources },
+    'antigravity-cli': antigravity,
+    'codebuddy-cli': codebuddy,
+    'freepi-cli': freepi,
   };
 }
 
@@ -208,6 +284,8 @@ function resolveManagedDispatch({
   env,
   knownRoles,
   runtimeCatalog,
+  agyPath,
+  agyModels: suppliedAgyModels,
 } = {}) {
   if (typeof command !== 'string' || command.trim() === '') {
     return { ok: false, ...unavailable('ROUTING_COMMAND_REQUIRED', 'A governing command is required to resolve a managed role.') };
@@ -230,7 +308,13 @@ function resolveManagedDispatch({
       capability,
       currentRuntime,
       knownRoles: effectiveKnownRoles,
-      runtimeCatalog: runtimeCatalog || buildRuntimeCatalog({ currentRuntime, repositoryRoot: repository, homeDir }),
+      runtimeCatalog: runtimeCatalog || buildRuntimeCatalog({
+        currentRuntime,
+        repositoryRoot: repository,
+        homeDir,
+        agyPath,
+        agyModels: suppliedAgyModels,
+      }),
       command,
       homeDir,
       projectRoot: projectRoot || repository,
@@ -741,6 +825,9 @@ function authorizationFor(decision, assignment, repository, bindingSha256, autho
     bindingSha256,
     requested: decision.requested,
     commandClass: decision.commandClass,
+    ...(extra.transport ? { transport: extra.transport } : {}),
+    ...(extra.ownerSessionId ? { ownerSessionId: extra.ownerSessionId } : {}),
+    ...(extra.managedBinding ? { managedBinding: extra.managedBinding } : {}),
     ...(mandatory ? {
       mandatory: true,
       capability: decision.capability,
@@ -751,9 +838,9 @@ function authorizationFor(decision, assignment, repository, bindingSha256, autho
   };
 }
 
-function bindingPayload({ decision, assignment, repository, prompt, evidence = null, reviewScope = null }) {
+function bindingPayload({ decision, assignment, repository, prompt, evidence = null, reviewScope = null, managed = null, runId = null }) {
   const mandatory = decision.mandatory === true;
-  return {
+  const binding = {
     command: decision.command,
     role: decision.role,
     peerRuntime: decision.runtime,
@@ -779,6 +866,16 @@ function bindingPayload({ decision, assignment, repository, prompt, evidence = n
     commandClass: decision.commandClass,
     promptSha256: sha256(prompt),
   };
+  if (managed) {
+    // The complete managed transport decision is bound: transport, owning
+    // session, trusted state directory, accepted adapter identity and AGY
+    // executable identity. A Herdr record keeps its legacy payload so an old
+    // binding can never authorize a managed launch.
+    binding.transport = 'managed-agy';
+    binding.runId = runId;
+    binding.managed = managed;
+  }
+  return binding;
 }
 
 function scopeTextFor({ decision, assignment, repository, bindingSha256, evidence = null, reviewScope = null }) {
@@ -855,6 +952,11 @@ function planReview(options = {}, mode = 'advisory') {
     externalMandatory,
     evidenceMode,
     item,
+    managedBinding = null,
+    runId = null,
+    transport = 'herdr',
+    agyPath,
+    agyModels: suppliedAgyModels,
   } = options;
   const mandatory = mode === 'mandatory';
   if (!mandatory && (externalMandatory === true || (role && SPECIALIST_ROLES.includes(role)))) {
@@ -918,6 +1020,11 @@ function planReview(options = {}, mode = 'advisory') {
   }
 
   const effectiveRole = role || (mandatory ? SPECIALIST_ROLE_BY_COMMAND[command] : 'advisory-review');
+  const effectiveAgyPath = typeof agyPath === 'string' && agyPath.trim() !== ''
+    ? agyPath
+    : (managedBinding && managedBinding.agy && typeof managedBinding.agy.path === 'string'
+      ? managedBinding.agy.path
+      : undefined);
   let decision;
   try {
     decision = resolveRoutingDecision({
@@ -925,7 +1032,13 @@ function planReview(options = {}, mode = 'advisory') {
       capability: mandatory ? MANDATORY_ROLE : null,
       currentRuntime,
       knownRoles: knownRoles || KNOWN_ROLES,
-      runtimeCatalog: runtimeCatalog || buildRuntimeCatalog({ currentRuntime, repositoryRoot: repository, homeDir }),
+      runtimeCatalog: runtimeCatalog || buildRuntimeCatalog({
+        currentRuntime,
+        repositoryRoot: repository,
+        homeDir,
+        agyPath: effectiveAgyPath,
+        agyModels: suppliedAgyModels,
+      }),
       command,
       homeDir,
       projectRoot: projectRoot || repository,
@@ -941,6 +1054,13 @@ function planReview(options = {}, mode = 'advisory') {
     return unavailable(
       'ROUTING_MODE_NOT_EXTERNAL',
       `The configuration resolves to "${decision.mode}"; only an explicit external assignment is ${mandatory ? 'mandatory' : 'supplemental'}.`,
+      { decision },
+    );
+  }
+  if (managedBinding && decision.runtime !== 'antigravity-cli') {
+    return unavailable(
+      'ROUTING_EXTERNAL_ROLE_MISMATCH',
+      `The managed AGY transport requires the antigravity-cli peer runtime, not "${decision.runtime}".`,
       { decision },
     );
   }
@@ -1005,7 +1125,7 @@ function planReview(options = {}, mode = 'advisory') {
     return unavailable(error.code || 'ROUTING_ASSIGNMENT_INVALID', error.message);
   }
 
-  const binding = bindingPayload({ decision, assignment, repository, prompt, evidence, reviewScope });
+  const binding = bindingPayload({ decision, assignment, repository, prompt, evidence, reviewScope, managed: managedBinding, runId });
   const bindingSha256 = sha256(JSON.stringify(binding));
   const authorizationRequest = authorizationFor(
     decision,
@@ -1076,8 +1196,49 @@ function writeJsonAtomic(file, value) {
  * the bindingSha256 printed here; dispatch consumes the record exactly once.
  */
 function prepareRun(options = {}) {
-  const { runId, stateDir, homeDir, mode: requestedMode, externalMandatory, independenceAttested, ...planOptions } = options;
+  const {
+    runId,
+    stateDir,
+    homeDir,
+    mode: requestedMode,
+    externalMandatory,
+    independenceAttested,
+    transport: requestedTransport,
+    agyBridge,
+    agyPath,
+    session,
+    ...planOptions
+  } = options;
   const mode = requestedMode === 'mandatory' ? 'mandatory' : 'advisory';
+  const transport = requestedTransport === undefined ? 'herdr' : requestedTransport;
+  if (!MANAGED_AGY_TRANSPORTS.includes(transport)) {
+    return {
+      ...unavailable('ROUTING_ASSIGNMENT_INVALID', `Unknown transport: ${String(transport)}`),
+      runId: runId || null,
+    };
+  }
+  let managedBinding = null;
+  let preparedStateDir = stateDir;
+  if (transport === 'managed-agy') {
+    let repository;
+    try {
+      repository = fs.realpathSync(path.resolve(planOptions.repositoryRoot || ''));
+    } catch {
+      return { ...unavailable('ROUTING_ASSIGNMENT_INVALID', `Repository root does not exist: ${planOptions.repositoryRoot}`), runId: runId || null };
+    }
+    preparedStateDir = stateDir || defaultStateDir({ homeDir, repositoryRoot: repository });
+    try {
+      managedBinding = managedAgy.buildManagedBinding({
+        bridgeRoot: agyBridge,
+        agyPath,
+        ownerSessionId: session || (process.env && process.env.OPENCODE_SESSION_ID),
+        stateDir: preparedStateDir,
+        repository,
+      });
+    } catch (error) {
+      return { ...unavailable(error.code || 'ROUTING_ASSIGNMENT_INVALID', error.message), runId: runId || null };
+    }
+  }
   try {
     assertRunId(runId);
   } catch (error) {
@@ -1105,8 +1266,8 @@ function prepareRun(options = {}) {
     };
   }
   const planned = mode === 'mandatory'
-    ? planMandatoryReview({ ...planOptions, homeDir, externalMandatory })
-    : planSupplementalReview({ ...planOptions, homeDir });
+    ? planMandatoryReview({ ...planOptions, agyPath, homeDir, externalMandatory, managedBinding, runId, transport })
+    : planSupplementalReview({ ...planOptions, agyPath, homeDir, managedBinding, runId, transport });
   if (!planned.available) return { ...planned, runId };
   if ((planned.decision.mandatory === true) !== (mode === 'mandatory')) {
     return {
@@ -1117,7 +1278,7 @@ function prepareRun(options = {}) {
       runId,
     };
   }
-  const dir = stateDir || defaultStateDir({
+  const dir = preparedStateDir || stateDir || defaultStateDir({
     homeDir,
     repositoryRoot: planned.authorizationRequest.repository,
   });
@@ -1147,6 +1308,8 @@ function prepareRun(options = {}) {
     decision: planned.decision,
     prompt: planned.prompt,
     mode,
+    transport,
+    ...(managedBinding ? { managedBinding } : {}),
     mandatory: planned.decision.mandatory === true,
     capability: planned.decision.capability || null,
     specialistRole: planned.decision.specialistRole || null,
@@ -1216,6 +1379,108 @@ function readRunRecord(paths) {
  * Consume one prepared run and dispatch it exactly once. Bytes are revalidated
  * before input and again before a returned result is accepted.
  */
+/**
+ * The managed-AGY arm of the authorized dispatch seam. It launches the accepted
+ * adapter, waits for its durable terminal, and hands the committed reviewer
+ * output to the existing assignment verifier. The shape matches the Herdr
+ * outcome so the surrounding single-use record flow is unchanged.
+ */
+function dispatchManagedTransport({
+  runId,
+  record,
+  authorization,
+  repository,
+  stateDir,
+  ownerSessionId,
+  mode,
+  agyBridge,
+  agyPath,
+  managedWaitMs,
+  managedPollMs,
+  managedLaunchImpl,
+  managedDeps,
+  signal,
+  reservation,
+}) {
+  const outcome = {
+    ok: false,
+    code: null,
+    message: null,
+    submitted: false,
+    managedExecutionId: null,
+    managedRunDir: null,
+    managedStages: null,
+    result: null,
+    advisory: true,
+    decisionEligible: false,
+    authority: 'advisory-evidence-only',
+    incomplete: false,
+  };
+  const managed = managedAgy.dispatchManagedAgy({
+    runId,
+    assignment: record.assignment,
+    authorization,
+    repository,
+    ownerSessionId,
+    stateDir,
+    bridgeRoot: agyBridge,
+    agyPath,
+    workspace: repository,
+    prompt: record.prompt,
+    model: record.decision.requested ? record.decision.requested.model : null,
+    variant: record.decision.requested ? record.decision.requested.variant : null,
+    command: record.decision.command,
+    role: record.decision.role,
+    scope: record.decision.mandatory === true ? MANDATORY_SCOPE : ROUTING_SCOPE,
+    expectedBindingSha256: record.bindingSha256,
+    launchImpl: managedLaunchImpl,
+    deps: managedDeps,
+    signal,
+    reservation,
+  });
+  outcome.managedExecutionId = managed.managedExecutionId || null;
+  outcome.managedRunDir = managed.managedRunDir || managed.runDir || null;
+  outcome.managedStages = managed.stages || null;
+  outcome.submitted = Boolean(managed.stages && managed.stages.launcherStarted);
+  outcome.launchState = managed.launchState || (outcome.submitted ? 'launched' : 'not-launched');
+  if (!managed.ok) {
+    outcome.code = managed.code;
+    outcome.message = managed.message;
+    outcome.incomplete = true;
+    return outcome;
+  }
+  const handoff = managedAgy.collectManagedHandoff({
+    runId,
+    stateDir,
+    repository,
+    ownerSessionId,
+    assignment: record.assignment,
+    mode,
+    bridgeRoot: agyBridge,
+    deps: managedDeps,
+    waitMs: managedWaitMs === undefined ? 30 * 60 * 1000 : managedWaitMs,
+    ...(managedPollMs === undefined ? {} : { pollMs: managedPollMs }),
+  });
+  if (outcome.managedStages) {
+    outcome.managedStages.terminalObserved = Boolean(handoff.observed && handoff.observed.terminal);
+    outcome.managedStages.durableTerminal = Boolean(handoff.terminal);
+  }
+  if (!handoff.ok) {
+    outcome.code = handoff.code;
+    outcome.message = handoff.message;
+    outcome.details = handoff.details;
+    outcome.incomplete = true;
+    return outcome;
+  }
+  outcome.ok = true;
+  outcome.result = handoff.result;
+  outcome.advisory = mode !== 'mandatory';
+  outcome.decisionEligible = mode === 'mandatory';
+  outcome.authority = mode === 'mandatory' ? 'mandatory-specialist-review' : 'advisory-evidence-only';
+  if (outcome.managedStages) outcome.managedStages.resultVerified = true;
+  return outcome;
+}
+
 function dispatchConfirmedAssignment(options = {}) {
   const {
     runId,
@@ -1233,8 +1498,23 @@ function dispatchConfirmedAssignment(options = {}) {
     sleep,
     now,
     callerPaneRun,
+    agyBridge,
+    agyPath,
+    ownerSessionId,
+    managedWaitMs,
+    managedPollMs,
+    managedLaunchImpl,
+    managedDeps,
   } = options;
   const outcome = baseOutcome();
+  let reservation = null;
+  let reservationDisposition = null;
+  let launchState = 'not-launched';
+  let releaseStateDir = null;
+  const releaseReservation = (disposition) => {
+    if (!reservation || reservationDisposition) return;
+    reservationDisposition = managedAgy.releaseExternalAdmission({ stateDir: releaseStateDir, reservation, disposition });
+  };
 
   try {
     assertRunId(runId);
@@ -1293,6 +1573,44 @@ function dispatchConfirmedAssignment(options = {}) {
       throw new RoutingError('ROUTING_CONFIRMATION_MISMATCH', 'The confirmed digest does not match the prepared assignment.');
     }
 
+    // Transport selection is explicit in the prepared record; old records are
+    // Herdr. The managed transport decision (session, state directory, adapter
+    // and executable identity) is part of the confirmed binding, so it is
+    // validated against actual caller facts BEFORE the single-use record is
+    // consumed. A legacy Herdr binding can never authorize managed dispatch.
+    const transportKind = record.transport === 'managed-agy' ? 'managed-agy' : 'herdr';
+    let managedOwnerSession = ownerSessionId;
+    let actualManagedBinding = null;
+    if (transportKind === 'managed-agy') {
+      managedOwnerSession = ownerSessionId || (env && env.OPENCODE_SESSION_ID);
+      if (typeof agyBridge !== 'string' || agyBridge.trim() === '') {
+        throw new RoutingError('ROUTING_ASSIGNMENT_INVALID', '--agy-bridge is required for managed AGY dispatch.');
+      }
+      if (typeof agyPath !== 'string' || agyPath.trim() === '') {
+        throw new RoutingError('ROUTING_ARTIFACT_UNAVAILABLE', '--agy-path is required for managed AGY dispatch.');
+      }
+      if (typeof managedOwnerSession !== 'string' || managedOwnerSession.trim() === '') {
+        throw new RoutingError('ROUTING_SESSION_MISMATCH', 'The owning session identity is required for managed AGY dispatch.');
+      }
+      if (!isPlainObject(record.managedBinding) || record.binding.transport !== 'managed-agy') {
+        throw new RoutingError('ROUTING_AUTHORIZATION_MISMATCH', 'The prepared record was not authorized for the managed transport.');
+      }
+      if (record.decision.runtime !== 'antigravity-cli') {
+        throw new RoutingError('ROUTING_EXTERNAL_ROLE_MISMATCH', 'The managed transport requires the antigravity-cli peer runtime.');
+      }
+      if (record.managedBinding.ownerSessionId !== managedOwnerSession) {
+        throw new RoutingError('ROUTING_SESSION_MISMATCH', 'Another owning session cannot claim this authorized managed execution.');
+      }
+      actualManagedBinding = managedAgy.buildManagedBinding({
+        bridgeRoot: agyBridge,
+        agyPath,
+        ownerSessionId: managedOwnerSession,
+        stateDir: dir,
+        repository,
+      });
+      managedAgy.assertManagedBinding({ bound: record.managedBinding, actual: actualManagedBinding });
+    }
+
     const evidence = record.evidenceMode ? { mode: record.evidenceMode, item: record.item } : null;
     // Rebuild the prompt and binding from the stored assignment; any mutation of
     // the run record or assignment is refused rather than dispatched.
@@ -1309,6 +1627,8 @@ function dispatchConfirmedAssignment(options = {}) {
       prompt: rebuiltPrompt,
       evidence,
       reviewScope: record.reviewScope || null,
+      managed: actualManagedBinding,
+      runId,
     });
     if (rebuiltPrompt !== record.prompt || sha256(JSON.stringify(rebuilt)) !== record.bindingSha256) {
       throw new RoutingError('ROUTING_CONFIRMATION_MISMATCH', 'The prepared assignment changed after confirmation.');
@@ -1350,11 +1670,37 @@ function dispatchConfirmedAssignment(options = {}) {
     // immediately before consumption and again immediately before input.
     revalidateSnapshot();
 
+    // One atomic shared admission boundary for BOTH transports. The
+    // reservation exists before any reviewer launch, so a distinct execution
+    // cannot pass the same check while the first launch is still pending.
+    const allocationExecutionId = transportKind === 'managed-agy'
+      ? managedAgy.managedExecutionId({ runId, assignmentId: record.assignment.assignmentId, repository })
+      : runId;
+    const admission = managedAgy.acquireExternalAdmission({
+      stateDir: dir,
+      runId,
+      executionId: allocationExecutionId,
+      transport: transportKind,
+    });
+    if (!admission.ok) {
+      throw new RoutingError(
+        admission.code,
+        admission.code === 'ROUTING_CONCURRENCY_LIMIT'
+          ? 'The approved external allocation limit is reached.'
+          : admission.message,
+        { capacity: admission.capacity },
+      );
+    }
+    reservation = admission.reservation;
+    releaseStateDir = dir;
+    outcome.reservationId = reservation.reservationId;
+
     // Consume before the single transport call. A crash after this point cannot
     // be replayed; it is reported as consumed and requires a new preparation.
     try {
       fs.renameSync(paths.prepared, paths.consuming);
     } catch (error) {
+      releaseReservation('consume-failed');
       if (error && error.code === 'ENOENT') {
         throw new RoutingError('ROUTING_CONFIRMATION_CONSUMED', 'Another dispatch consumed this run first.');
       }
@@ -1367,30 +1713,74 @@ function dispatchConfirmedAssignment(options = {}) {
       repository,
       record.bindingSha256,
       true,
-      { ownerOptIn: record.ownerOptIn, independenceAttested: independenceAttested === true },
-    );
-    const dispatched = dispatchExternalAssignment({
-      decision: record.decision,
-      authorization,
-      assignment: record.assignment,
-      repositoryRoot: repository,
-      env,
-      transport,
-      ...(timeoutMs === undefined ? {} : { timeoutMs }),
-      ...(reconciliationTimeoutMs === undefined ? {} : { reconciliationTimeoutMs }),
-      ...(readIntervalMs === undefined ? {} : { readIntervalMs }),
-      ...(maxUnchangedReads === undefined ? {} : { maxUnchangedReads }),
-      ...(sleep === undefined ? {} : { sleep }),
-      ...(now === undefined ? {} : { now }),
-      ...(callerPaneRun === undefined ? {} : { callerPaneRun }),
-      preSubmit: () => {
-        revalidateSnapshot();
+      {
+        ownerOptIn: record.ownerOptIn,
+        independenceAttested: independenceAttested === true,
+        ...(transportKind === 'managed-agy' ? {
+          transport: 'managed-agy',
+          ownerSessionId: managedOwnerSession,
+          managedBinding: actualManagedBinding,
+        } : {}),
       },
-    });
+    );
+    const dispatched = transportKind === 'managed-agy'
+      ? dispatchManagedTransport({
+        runId,
+        record,
+        authorization,
+        repository,
+        stateDir: dir,
+        ownerSessionId: managedOwnerSession,
+        mode,
+        agyBridge,
+        agyPath,
+        managedWaitMs,
+        managedPollMs,
+        managedLaunchImpl,
+        managedDeps,
+        signal: options.signal,
+        reservation,
+      })
+      : dispatchExternalAssignment({
+        decision: record.decision,
+        authorization,
+        assignment: record.assignment,
+        repositoryRoot: repository,
+        env,
+        transport,
+        ...(timeoutMs === undefined ? {} : { timeoutMs }),
+        ...(reconciliationTimeoutMs === undefined ? {} : { reconciliationTimeoutMs }),
+        ...(readIntervalMs === undefined ? {} : { readIntervalMs }),
+        ...(maxUnchangedReads === undefined ? {} : { maxUnchangedReads }),
+        ...(sleep === undefined ? {} : { sleep }),
+        ...(now === undefined ? {} : { now }),
+        ...(callerPaneRun === undefined ? {} : { callerPaneRun }),
+        preSubmit: () => {
+          revalidateSnapshot();
+        },
+      });
     Object.assign(outcome, dispatched);
+    launchState = dispatched && dispatched.launchState
+      ? dispatched.launchState
+      : (dispatched && (dispatched.submitted || (dispatched.managedStages && dispatched.managedStages.launcherStarted)) ? 'launched' : 'not-launched');
     outcome.bindingSha256 = record.bindingSha256;
     outcome.artifactSha256 = record.assignment.artifactSha256;
     outcome.reviewedSha256 = record.assignment.reviewedSha256;
+
+    // Release only confirmed cleanup. A pending or uncertain launch keeps its
+    // reservation; the reconciliation-only admission pass is the only later
+    // release path and it never respawns a reviewer.
+    if (transportKind === 'managed-agy') {
+      if (launchState === 'not-launched') {
+        releaseReservation('managed-not-launched');
+      } else if (outcome.managedRunDir) {
+        const stages = managedAgy.readExecutionStages(outcome.managedRunDir);
+        if (stages.cleanupConfirmed) releaseReservation('managed-cleanup-confirmed');
+      }
+    } else if (!outcome.incomplete) {
+      releaseReservation('herdr-settled');
+    }
+    outcome.reservationDisposition = reservationDisposition;
 
     if (outcome.ok) {
       // The answer is bound to the artifact and the live code snapshot. If
@@ -1452,6 +1842,7 @@ function dispatchConfirmedAssignment(options = {}) {
     }
     return outcome;
   } catch (error) {
+    if (launchState === 'not-launched') releaseReservation('dispatch-refused');
     if (error instanceof RoutingError) {
       outcome.ok = false;
       outcome.decisionEligible = false;
@@ -2066,6 +2457,7 @@ function prepareFromCli(flags) {
   const result = prepareRun({
     command: flags.command,
     mode,
+    transport: flags.transport,
     role: flags.role || (mode === 'mandatory' ? SPECIALIST_ROLE_BY_COMMAND[flags.command] : 'advisory-review'),
     currentRuntime: flags['current-runtime'],
     repositoryRoot: flags.repository,
@@ -2081,6 +2473,9 @@ function prepareFromCli(flags) {
     stateDir: flags['state-dir'],
     homeDir: flags.home,
     projectRoot: flags.project || flags.repository,
+    agyBridge: flags['agy-bridge'],
+    agyPath: flags['agy-path'],
+    session: flags.session,
   });
   if (!result.available) {
     print({ available: false, code: result.code, reason: result.reason, runId: result.runId || null }, flags);
@@ -2121,11 +2516,65 @@ function dispatchFromCli(flags) {
     homeDir: flags.home,
     independenceAttested: flags['independence-attested'] === true,
     env: process.env,
+    agyBridge: flags['agy-bridge'],
+    agyPath: flags['agy-path'],
+    ownerSessionId: flags.session,
+    ...(flags['managed-wait'] === undefined ? {} : { managedWaitMs: Number(flags['managed-wait']) }),
+    ...(flags['managed-poll'] === undefined ? {} : { managedPollMs: Number(flags['managed-poll']) }),
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
     ...(reconciliationTimeoutMs === undefined ? {} : { reconciliationTimeoutMs }),
   });
   print(outcome, flags);
   return outcome.ok ? 0 : 2;
+}
+
+function cancelFromCli(flags) {
+  for (const key of ['run-id', 'repository', 'agy-bridge']) {
+    if (typeof flags[key] !== 'string' || flags[key].trim() === '') {
+      print({ ok: false, code: 'CLI_USAGE', message: `--${key} is required` }, flags);
+      return 1;
+    }
+  }
+  const operatorOverride = flags['operator-override'] === true;
+  const session = flags.session || process.env.OPENCODE_SESSION_ID;
+  if (!operatorOverride && (typeof session !== 'string' || session.trim() === '')) {
+    print({ ok: false, code: 'ROUTING_SESSION_MISMATCH', message: '--session (or OPENCODE_SESSION_ID) is required for ordinary cancellation; use --operator-override only for explicit owner recovery.' }, flags);
+    return 2;
+  }
+  const result = managedAgy.cancelManagedExecution({
+    runId: flags['run-id'],
+    stateDir: flags['state-dir'],
+    repository: flags.repository,
+    ownerSessionId: session,
+    operatorOverride,
+    bridgeRoot: flags['agy-bridge'],
+  });
+  print(result, flags);
+  return result.ok ? 0 : 2;
+}
+
+function observeFromCli(flags) {
+  for (const key of ['run-id', 'repository', 'agy-bridge']) {
+    if (typeof flags[key] !== 'string' || flags[key].trim() === '') {
+      print({ ok: false, code: 'CLI_USAGE', message: `--${key} is required` }, flags);
+      return 1;
+    }
+  }
+  const session = flags.session || process.env.OPENCODE_SESSION_ID;
+  if (typeof session !== 'string' || session.trim() === '') {
+    print({ ok: false, code: 'ROUTING_SESSION_MISMATCH', message: '--session (or OPENCODE_SESSION_ID) is required for observation.' }, flags);
+    return 2;
+  }
+  const result = managedAgy.observeManagedExecution({
+    runId: flags['run-id'],
+    stateDir: flags['state-dir'],
+    repository: flags.repository,
+    ownerSessionId: session,
+    bridgeRoot: flags['agy-bridge'],
+    expectedExecutionId: flags.execution,
+  });
+  print(result, flags);
+  return result.ok ? 0 : 2;
 }
 
 function recordFromCli(flags) {
@@ -2187,12 +2636,14 @@ function main(argv) {
   if (command === 'resolve') return resolveFromCli(flags);
   if (command === 'prepare') return prepareFromCli(flags);
   if (command === 'dispatch') return dispatchFromCli(flags);
+  if (command === 'cancel') return cancelFromCli(flags);
+  if (command === 'observe') return observeFromCli(flags);
   if (command === 'record') return recordFromCli(flags);
   if (command === 'scope') return scopeFromCli(flags);
   print({
     ok: false,
     code: 'CLI_USAGE',
-    message: 'usage: workflow-bridge.js <resolve|prepare|dispatch|record|scope> [flags]',
+    message: 'usage: workflow-bridge.js <resolve|prepare|dispatch|cancel|observe|record|scope> [flags]',
   }, flags);
   return 1;
 }
