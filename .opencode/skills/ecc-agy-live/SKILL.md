@@ -12,11 +12,27 @@ Port token: `ecc-port-agy-live-de67cf7ff72c`
 
 Arguments: `$ARGUMENTS`
 
-Port status: **NOT EQUAL**.
+Port status: **PARTIAL** (was NOT EQUAL).
 
-## Why this is not equal
+## What now works in AGY
 
-agy-bridge connects OpenCode to AGY. From inside AGY-main there is no bridge session to monitor; the `agy-live` pane is an OpenCode-side view. Use `herdr agent read <pane>` if the owner wants to inspect another agent's pane.
+`/agy-live` is universal-live (`universal-live.ts`, OpenTUI under bun): the old agy-live
+monitor rebuilt on its own base with runtime tabs (OpenCode, AGY, CodeBuddy, FreePI) and
+MAIN/SUB labels. AGY sessions are covered: brain transcript, Herdr pane bindings (MAIN),
+nested or delegated AGY executions (SUB). From inside an AGY turn there is no TTY for the
+interactive TUI, but the non-interactive snapshot works and reads the same sources:
+
+```sh
+bun $HOME/.config/opencode/scripts/agent-routing/universal-live.ts --once --tab agy
+# or one id (AGY or any runtime):
+bun $HOME/.config/opencode/scripts/agent-routing/universal-live.ts --state <id>
+```
+
+## What is still not equal
+
+The interactive, key-driven TUI (tabs, j/k, detail toggle) cannot run inside a non-TTY
+AGY turn; only `--once` and `--state` are usable there. Do not claim the interactive UI
+ran.
 
 ## Common rules
 

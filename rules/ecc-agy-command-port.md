@@ -7,7 +7,7 @@ description: "AGY command-port substitutions: ECC commands and skills were writt
 # AGY command port substitutions
 
 ECC commands (`~/.config/opencode/commands/*.md`) and their AGY ports
-(`~/.gemini/config/skills/opl-*/SKILL.md`) were written for OpenCode. In AGY:
+(`~/.gemini/config/skills/ecc-*/SKILL.md`) were written for OpenCode. In AGY:
 
 ## Subagent calls
 
@@ -39,8 +39,11 @@ These are NOT_APPLICABLE in AGY. Say they were skipped and why; never fake them:
   skipping approval; `canvas-gate` exits 2 while a section is pending/rejected or an
   annotation is unresolved. Never claim the OpenCode host is active or a canvas verdict
   the state file does not contain.
-- agy-bridge live-session monitoring (`/agy-live`): agy-bridge connects OpenCode to AGY,
-  so from inside AGY there is no bridge session to watch.
+- agy-bridge live-session monitoring (`/agy-live`): the command is universal-live
+  (`universal-live.ts`, OpenTUI under bun) covering AGY too, but an interactive TUI is
+  NOT_APPLICABLE inside an AGY turn (no TTY). Run the snapshot instead and never claim the
+  interactive UI ran:
+  `bun $HOME/.config/opencode/scripts/agent-routing/universal-live.ts --once --tab agy`
 - agentmemory MCP tools (`memory_*`): the `agentmemory` server is configured and
   connected, but AGY 1.6.1 does not declare MCP tools to the model (`call_mcp_tool`
   is absent). Drive the same server through the helper instead:
