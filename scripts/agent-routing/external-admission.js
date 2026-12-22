@@ -21,11 +21,14 @@
  */
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 
 const ADMISSION_VERSION = 2;
 const DEFAULT_CONCURRENCY_LIMIT = 2;
+const MAX_CONCURRENCY_CAP = 2;
 const LOCK_WAIT_MS = 5_000;
 const LOCK_RETRY_MS = 10;
 const SETTLED_TERMINAL_STATUSES = Object.freeze(['succeeded', 'cancelled']);
@@ -40,6 +43,61 @@ function sleepSync(ms) {
 
 function sha256(text) {
   return crypto.createHash('sha256').update(text).digest('hex');
+}
+
+/**
+ * Clamp any caller or environment concurrency setting to the owner hard cap (2).
+ * Overrides may tighten the limit (e.g. 1) but may never raise it above 2.
+ */
+function clampConcurrencyLimit(requested) {
+  const parsed = typeof requested === 'number'
+    ? requested
+    : Number.parseInt(String(requested ?? DEFAULT_CONCURRENCY_LIMIT), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_CONCURRENCY_LIMIT;
+  return Math.min(MAX_CONCURRENCY_CAP, Math.floor(parsed));
+}
+
+/**
+ * Canonical repository/worktree root so symlinks and subdirectories inside the
+ * same Git worktree map to one admission domain while separate worktrees stay
+ * isolated.
+ */
+function resolveCanonicalRepository(input = process.cwd()) {
+  const raw = typeof input === 'string' && input.trim() !== '' ? input.trim() : process.cwd();
+  const abs = path.resolve(raw);
+  let canonical = abs;
+  try {
+    canonical = fs.realpathSync(abs);
+  } catch {
+    // Non-existent path falls back to resolved path.
+  }
+  try {
+    const git = spawnSync('git', ['-C', canonical, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      timeout: 3_000,
+      stdio: ['ignore', 'pipe', 'ignore'],
+      shell: false,
+    });
+    if (git && git.status === 0 && typeof git.stdout === 'string' && git.stdout.trim() !== '') {
+      const top = git.stdout.trim();
+      try {
+        return fs.realpathSync(top);
+      } catch {
+        return path.resolve(top);
+      }
+    }
+  } catch {
+    // Not a git repository; canonical realpath suffices.
+  }
+  return canonical;
+}
+
+function resolveRoutingStateDir({ repository = process.cwd(), env = process.env, homeDir = os.homedir() } = {}) {
+  const base = env && typeof env.XDG_STATE_HOME === 'string' && path.isAbsolute(env.XDG_STATE_HOME)
+    ? env.XDG_STATE_HOME
+    : path.join(homeDir, '.local', 'state');
+  const canonical = resolveCanonicalRepository(repository);
+  return path.join(base, 'ecc-agent-routing', sha256(canonical));
 }
 
 function readJson(file) {
@@ -172,10 +230,12 @@ function readReservations({ stateDir }) {
  * Herdr run share one key; a managed reservation and its supervisor lock share
  * one key. Invalid evidence gets a unique key so it still occupies.
  */
-function allocationKey(transport, identity) {
+function allocationKey(transport, identity, explicitKey = null) {
+  if (typeof explicitKey === 'string' && explicitKey.trim() !== '') return explicitKey.trim();
   if (transport === 'herdr') return `herdr:${identity}`;
   if (transport === 'managed-agy') return `managed:${identity}`;
-  return `unknown:${identity}`;
+  if (transport === 'opencode-native') return `native:${identity}`;
+  return `${transport || 'unknown'}:${identity}`;
 }
 
 function markReservationReleased({ stateDir, reservation, disposition, now = nowIso }) {
@@ -184,6 +244,45 @@ function markReservationReleased({ stateDir, reservation, disposition, now = now
   if (!stored) return { released: false, reason: 'absent' };
   writeJsonAtomic(file, { ...stored, released: true, releasedAt: now(), disposition });
   return { released: true, disposition };
+}
+
+/**
+ * Update a live native reservation identity (e.g. pending call -> child session ID)
+ * atomically inside the admission lock so in-flight and child state never double-count.
+ */
+function rebindReservation({ stateDir, reservation, executionId, allocationId, transport, waitMs, sleepImpl } = {}) {
+  if (!reservation || typeof reservation.reservationId !== 'string') {
+    return { ok: false, reason: 'no-reservation' };
+  }
+  return withAdmissionLock({ stateDir, waitMs, sleepImpl }, () => {
+    const file = path.join(reservationsDir(stateDir), `${reservation.reservationId}.json`);
+    const stored = readJson(file);
+    if (!stored || stored.released === true) return { ok: false, reason: 'absent-or-released' };
+    const updated = {
+      ...stored,
+      ...(executionId ? { executionId } : {}),
+      ...(allocationId ? { allocationId } : {}),
+      ...(transport ? { transport } : {}),
+    };
+    writeJsonAtomic(file, updated);
+    return { ok: true, reservation: updated };
+  });
+}
+
+function releaseMatchingReservation({ stateDir, executionId, allocationId, disposition = 'settled', now = nowIso, waitMs, sleepImpl } = {}) {
+  if (!stateDir) return { released: 0 };
+  return withAdmissionLock({ stateDir, waitMs, sleepImpl }, () => {
+    const active = readReservations({ stateDir });
+    let count = 0;
+    for (const res of active) {
+      if (res.invalid) continue;
+      if ((executionId && res.executionId === executionId) || (allocationId && res.allocationId === allocationId)) {
+        const out = markReservationReleased({ stateDir, reservation: res, disposition, now });
+        if (out.released) count += 1;
+      }
+    }
+    return { released: count };
+  });
 }
 
 /**
@@ -198,7 +297,9 @@ function acquireAdmission(options = {}) {
     stateDir,
     runId,
     executionId,
+    allocationId = null,
     transport,
+    parentSessionId = null,
     limit = DEFAULT_CONCURRENCY_LIMIT,
     collectOccupants,
     resolveReservation,
@@ -206,6 +307,7 @@ function acquireAdmission(options = {}) {
     waitMs,
     sleepImpl,
   } = options;
+  const effectiveLimit = clampConcurrencyLimit(limit);
   if (typeof stateDir !== 'string' || stateDir.trim() === '') {
     return { ok: false, code: 'ROUTING_ASSIGNMENT_INVALID', message: 'The state directory is required for admission.' };
   }
@@ -218,13 +320,26 @@ function acquireAdmission(options = {}) {
     return { ok: false, code: 'ROUTING_ASSIGNMENT_INVALID', message: 'Admission requires an occupancy collector.' };
   }
   const decision = withAdmissionLock({ stateDir, waitMs, sleepImpl }, () => {
-    const visible = collectOccupants() || {};
+    let visible;
+    try {
+      visible = collectOccupants() || {};
+    } catch {
+      return {
+        ok: false,
+        code: 'ROUTING_ADMISSION_STATE_UNAVAILABLE',
+        message: 'Failed to inspect live occupancy; refusing conservatively.',
+      };
+    }
     const allocations = new Map();
     for (const item of visible.managed || []) {
-      allocations.set(allocationKey('managed-agy', item.executionId), { ...item, source: 'managed' });
+      allocations.set(allocationKey('managed-agy', item.executionId, item.allocationId), { ...item, source: 'managed' });
     }
     for (const item of visible.herdr || []) {
-      allocations.set(allocationKey('herdr', item.runId), { ...item, source: 'herdr' });
+      allocations.set(allocationKey('herdr', item.runId, item.allocationId), { ...item, source: 'herdr' });
+    }
+    for (const item of visible.native || []) {
+      const id = item.sessionId || item.executionId || item.runId;
+      if (id) allocations.set(allocationKey('opencode-native', id, item.allocationId), { ...item, source: 'native' });
     }
     const reservations = readReservations({ stateDir });
     let reconciled = 0;
@@ -244,26 +359,45 @@ function acquireAdmission(options = {}) {
       }
       const key = reservation.invalid
         ? `invalid:${reservation.reservationId}`
-        : allocationKey(reservation.transport, reservation.transport === 'herdr' ? reservation.runId : reservation.executionId);
+        : allocationKey(
+            reservation.transport,
+            reservation.transport === 'herdr' ? reservation.runId : reservation.executionId,
+            reservation.allocationId,
+          );
       if (!allocations.has(key)) {
-        allocations.set(key, { executionId: reservation.executionId, runId: reservation.runId, source: 'reservation' });
+        allocations.set(key, {
+          executionId: reservation.executionId,
+          runId: reservation.runId,
+          transport: reservation.transport || null,
+          source: 'reservation',
+        });
       }
     }
     const keys = [...allocations.keys()];
     const occupied = keys.length;
+    const nativeFromVisibleOrReservation = [...allocations.entries()]
+      .filter(([k, v]) => k.startsWith('native:') || v?.transport === 'opencode-native')
+      .length;
     const capacity = {
-      limit,
+      limit: effectiveLimit,
       scope: 'repository-ecc-state-dir',
       occupied,
       managedActive: keys.filter(key => key.startsWith('managed:')).length,
       herdrActive: keys.filter(key => key.startsWith('herdr:')).length,
+      nativeActive: nativeFromVisibleOrReservation,
       reservations: reservations.length,
       reconciledReservations: reconciled,
       invalidReservations: keys.filter(key => key.startsWith('invalid:')).length,
-      nativeParticipation: 'not-observable',
-      mixedRuntimeTotalClaimed: false,
+      nativeParticipation: visible.native ? 'observed-in-opencode' : 'reservation-backed',
+      mixedRuntimeTotalClaimed: true,
     };
-    if (occupied >= limit) {
+    const requestedKey = allocationKey(
+      transport,
+      transport === 'herdr' ? runId : executionId,
+      allocationId,
+    );
+    const alreadyCounted = allocations.has(requestedKey);
+    if (!alreadyCounted && occupied >= effectiveLimit) {
       return { ok: false, code: 'ROUTING_CONCURRENCY_LIMIT', capacity };
     }
     const reservationId = `${runId.replace(/[^A-Za-z0-9_.:-]/g, '_')}-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
@@ -272,13 +406,19 @@ function acquireAdmission(options = {}) {
       reservationId,
       runId,
       executionId,
+      ...(allocationId ? { allocationId } : {}),
+      ...(parentSessionId ? { parentSessionId } : {}),
       transport,
       ownerPid: process.pid,
       createdAt: now(),
       released: false,
     };
     writeJsonAtomic(path.join(reservationsDir(stateDir), `${reservationId}.json`), reservation);
-    return { ok: true, reservation, capacity: { ...capacity, occupied: occupied + 1 } };
+    return {
+      ok: true,
+      reservation,
+      capacity: { ...capacity, occupied: alreadyCounted ? occupied : occupied + 1 },
+    };
   });
   return decision;
 }
@@ -430,15 +570,21 @@ function admissionPathFor(stateDir) {
 module.exports = {
   ADMISSION_VERSION,
   DEFAULT_CONCURRENCY_LIMIT,
+  MAX_CONCURRENCY_CAP,
   SETTLED_TERMINAL_STATUSES,
   acquireAdmission,
   admissionPathFor,
   allocationKey,
+  clampConcurrencyLimit,
   markReservationReleased,
+  rebindReservation,
   readCommittedWireLines,
   readReservations,
   releaseAdmission,
+  releaseMatchingReservation,
   reservationsDir,
+  resolveCanonicalRepository,
+  resolveRoutingStateDir,
   sha256,
   terminalCleanupConfirmed,
 };

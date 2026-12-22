@@ -13,7 +13,7 @@ requirement:
   paraphrase: "<one line; never replaces original_text>"
 
 candidate:
-  id: ECC-OPL-MAIN-AGENT-TASK-ORCHESTRATION-OPTION-B-CANDIDATE-001
+  id: "<task-or-candidate-id>"
   path: "<path to the candidate or the artifact under test>"
   sha256: "<64 hex>"
   captured_at: "YYYY-MM-DD HH:MM zone"   # metadata only; never identity

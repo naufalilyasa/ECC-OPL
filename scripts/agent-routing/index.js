@@ -42,6 +42,14 @@ module.exports = {
   peerModelOf: herdr.peerModelOf,
   peerSessionOf: herdr.peerSessionOf,
 
+  // T5B managed AGY transport (ECC remains the execution authority)
+  managedAgy: require('./managed-agy'),
+  agyModels: require('./agy-models'),
+  codebuddy: require('./codebuddy'),
+  delegateRole: require('./delegate-role'),
+  externalAdmission: require('./external-admission'),
+  ownerWatchdog: require('./owner-watchdog'),
+
   // Structured result verification
   VERDICTS: verdict.VERDICTS,
   verifyAssignmentResult: verdict.verifyAssignmentResult,

@@ -1,6 +1,11 @@
 # Completion report template
 
-Use at the end of a task. Keep the sections; delete no section, write `none` instead.
+Portable across ECC-OPL and external projects. Two reporting tiers apply:
+
+- **Lightweight completion** (small, clear, low-risk tasks: one-line typo, simple explanation, bounded fix): report inline in 4 points — action taken, actual check/evidence run, result, and any residual/limit. No separate formal file is required.
+- **Material completion** (multi-module changes, delegated workflows, review/verification gates, or explicit acceptance criteria): use all sections below. Keep every section; write `none` or `NOT_APPLICABLE (<reason>)` instead of deleting a section.
+
+Format compliance (`formatValid`) is distinct from substantive acceptance (`VERIFIED`): complete headings alone never establish `VERIFIED`.
 
 ```markdown
 # Completion report: <task>
@@ -10,9 +15,13 @@ Use at the end of a task. Keep the sections; delete no section, write `none` ins
 
 ## Route
 <chosen workflow command/skill> because <reason>. Reroutes: <old -> new, reason, time>.
+Direct-work reason (if eligible work was not delegated): <reason or not_applicable>.
 
 ## Acceptance (original)
 <the acceptance as stated by the owner>
+
+## Delegation
+- <role | none> · trigger=<autonomous|explicit_mention|explicit_owner_delegation|manual_helper|unknown> · runtime=<requested -> effective> · session=<id|none> · result=<taskStatus> · check-against-acceptance=<verified|rejected|not_applicable>
 
 ## Completed scope
 - <item> - evidence: <command/file:line/output ref>

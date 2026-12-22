@@ -77,25 +77,22 @@ state machine.
 
 ## 3. Delegation loop
 
-- Split by phase or role. **At most 2 subagents active is an owner requirement.** Its enforcement
-  status is stated honestly in section 5; do not describe it as runtime-enforced.
-- Every delegation brief carries scope, context and acceptance criteria.
-- Read the result against acceptance. Never forward a raw subagent claim to the owner.
-- Insufficient or wrong direction: the main agent chooses whether to continue the same subagent
-  session or start a new one, and states the reason. An owner instruction in the prompt overrides
-  that choice and is recorded. A session id proves identity, not that its context is valid: do not
-  continue an unknown-context session unconditionally. This adds no automatic re-dispatch, retry
-  or session-control expansion.
-- Error: read the structured code. Transient: retry or continue the same session. Re-dispatch to
-  another route or role only with a stated reason. No silent fallback.
-- Unknown outcome: reconcile before any retry. Already-proven work is not repeated blindly.
-- Reroute when evidence demands it (explore finds another root cause, implementation reveals a
-  vague product need, UI turns out to need design). Say the new route and the reason. Rerouting
-  never reduces the original acceptance (section 4).
+- **Non-prompt delegation (`ecc_delegate`) on OpenCode-main**: give the owner a plain-language workflow — do NOT wait for the owner to type `@role`. When delegating a bounded task to an ECC role, call `ecc_delegate` (`{ role, task, acceptance, context, sessionId? }`) and let the ECC resolver choose `runtime`, `model`, and `variant` from configuration (`~/.config/ecc-opl/config.jsonc` / `.ecc-opl/config.jsonc`). Never pass runtime/model/variant overrides, and never bypass external-runtime guards with native `subagent`/`task` calls.
+- **AGY-main dispatch**: use `agy-main-dispatch.js` for `opencode`, `codebuddy-cli`, and `freepi-cli` roles, and native subagents only when resolved runtime is `antigravity-cli`.
+- **Direct work vs delegation**: delegate material work that can be cleanly separated and verified; avoid ceremonial delegation for trivial single-file edits or simple answers. When skipping delegation on eligible material work, state the reason briefly (`Direct-work reason: ...`).
+- Split by phase or role. **At most 2 subagents active (unified across native and external runtimes) is an owner requirement.** Enforce within the admission boundary; never claim native AGY observability guarantees beyond runtime evidence.
+- Every delegation brief carries scope, context, and acceptance criteria.
+- Evaluate subagent output against acceptance and runtime capability limits (e.g. a `codebuddy-cli` `plan`/`Read` role returns proposals/analysis, not applied file edits or live test execution). Never forward raw subagent claims as completed verification.
+- Insufficient or wrong direction: prioritize already-verified progress, then choose whether to continue an **exact verified** `sessionId` or open a new session with a bounded handoff (`Original acceptance`, `Completed and verified`, `Remaining scope`, `Known failure`). An explicit owner resume instruction overrides new-session default; if resume fails verification, stop and explain rather than silently creating a new session.
+- Error: read the structured `code` and `taskStatus`. No silent native fallback and no silent cross-runtime fallback.
+- Unknown outcome: report `UNKNOWN_OUTCOME` and reconcile before any retry or re-execution.
+- Reroute when evidence demands it (explore finds another root cause, implementation reveals a vague product need, UI turns out to need design). Say the new route and the reason. Rerouting never reduces the original acceptance (section 4).
 
 ## 4. Evidence, acceptance and completion
 
-Use the existing `verify` vocabulary and the templates in `/Users/ctp-itdev2/Documents/my-project/ecc-opl/rules/evidence-conventions/`.
+Use the existing `verify` vocabulary and the portable templates in `rules/evidence-conventions/` (`completion-report-template.md`, `requirement-evidence-template.md`, `evidence-status-definitions.md`).
+
+- **Two reporting tiers**: small, low-risk tasks use **lightweight completion** (action, check, result, limits); material/delegated tasks use **material completion** (`completion-report-template.md`). Complete headings validate format only, never substantive acceptance.
 
 - **Original acceptance is preserved.** At intake, record the owner's requirement verbatim. On
   reroute, restate the original acceptance and show any change explicitly. A changed requirement
@@ -136,17 +133,16 @@ Separate these layers whenever enforcement is discussed:
 | Scope enforcement | Exactly what it enforces, and for whom |
 | Instruction-level policy | The model is asked to comply; no mechanism guarantees it |
 
-Current status of the three things most often overstated:
+Current status of the tracked enforcement controls:
 
 | Thing | Source present | Configured / registered | Observed active | Behavior verified | Scope | Instruction-level policy |
 |---|---|---|---|---|---|---|
-| Native per-parent subagent cap (max 2) | Yes (`ecc-subagent-cap.js`) | **Not established** in the loaded config | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Yes - owner requirement max 2 |
-| External-review admission limit 2 | Yes (`external-admission.js`) | Yes, as a loaded component | Code-level evidence only | Code-level only, no live trial | External review admission only | n/a |
-| Owner approval gates | Text only | No permission mechanism | n/a | NOT VERIFIED | n/a | Yes |
+| Native per-parent subagent cap (max 2) | Yes (`ecc-subagent-cap.js`) | Yes (`opencode.jsonc` plugin list) | Observed on native OpenCode tests (`opencode.db`) | Verified per-parent native + candidate unified admission | OpenCode native `task`/`subagent` + shared `external-admission` stateDir | Yes - owner requirement max 2 |
+| External dispatch & `ecc_delegate` admission (max 2) | Yes (`external-admission.js`, `delegate-role.js`) | Candidate repo (live OpenCode `ctx.tool.transform` smoke PASS; global install HOLD) | Observed in historical `agy-main-dispatch.log` & candidate suite | Unified native+external candidate verified in mock/isolated tests; live production pilot `NOT_VERIFIED` | Per-repository canonical worktree stateDir | n/a |
+| AGY native `invoke_subagent` cap & execution telemetry | Candidate hook (`scripts/hooks/agy-subagent-observe.js`) | Not yet registered in global `hooks.json` (HOLD) | `NOT_VERIFIED` | `NOT_VERIFIED` | Native AGY observation only (user hooks fail open) | Yes |
+| Owner approval gates | Text only | No permission mechanism | n/a | `NOT_VERIFIED` | n/a | Yes |
 
-Do not claim a native or global cap is enforced. Do not claim an approval gate is guaranteed by
-permission config. The maximum-2 requirement remains recorded and must be followed even where
-enforcement is unproven.
+Do not claim global runtime enforcement or AGY native cap enforcement beyond what is proved in the table above. The maximum-2 requirement remains recorded and must be followed even where enforcement is unproven.
 
 ## 6. What this document does not claim
 

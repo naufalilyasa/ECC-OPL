@@ -1,44 +1,111 @@
-// ECC mention routing for OpenCode v2.
+// ECC mention routing & non-prompt ecc_delegate interface for OpenCode v2.
 //
-// OpenCode's @role mention only suggests a native subagent to the model. ECC
-// roles configured for an external runtime (codebuddy-cli, antigravity-cli)
-// must not run as native OpenCode subagents. This plugin intercepts prompts
-// before they reach the model, runs the configured external runtime inline for
-// those roles, injects the result into the prompt, and refuses any remaining
-// native task/subagent dispatch for external roles. OpenCode-native roles are
-// left untouched.
-import { existsSync, appendFileSync, mkdirSync, renameSync, statSync } from "node:fs";
+// Provides:
+// 1. Custom non-prompt tool `ecc_delegate` registered via ctx.tool.transform()
+//    so OpenCode-main can delegate autonomously to any ECC configured role
+//    using the canonical resolver, capability contracts, shared admission, and
+//    privacy-safe audit logging.
+// 2. Prompt hook `@role` mention routing for external roles through the exact
+//    same shared delegateRole executor and admission boundary.
+// 3. `task` / `subagent` native dispatch guard refusing external roles cleanly
+//    while directing OpenCode-main to `ecc_delegate`.
+
+import { appendFileSync, mkdirSync, renameSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { spawnSync } from "node:child_process";
 
 const require = createRequire(import.meta.url);
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url));
-const OPENCODE_DIR = resolve(PLUGIN_DIR, "..");
-const resolverPath = resolve(OPENCODE_DIR, "scripts/lib/agent-config/resolver.js");
-const codebuddyPath = resolve(OPENCODE_DIR, "scripts/agent-routing/codebuddy.js");
-const freepiPath = resolve(OPENCODE_DIR, "scripts/agent-routing/freepi-cli.js");
-const admissionPath = resolve(OPENCODE_DIR, "scripts/agent-routing/external-admission.js");
+const REPO_SCRIPTS_ROOT = resolve(PLUGIN_DIR, "../..");
 
-function loadModule(path) {
+function firstExisting(candidates) {
+  return candidates.find((p) => {
+    try {
+      statSync(p);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+function loadModule(relPath) {
+  const full = firstExisting([
+    resolve(PLUGIN_DIR, "..", relPath),
+    resolve(REPO_SCRIPTS_ROOT, relPath),
+  ]);
+  if (!full) return null;
   try {
-    return require(path);
+    return require(full);
   } catch (error) {
-    console.error(`[ecc-mention-routing] failed to load ${path}: ${error?.message || error}`);
+    console.error(`[ecc-mention-routing] failed to load ${full}: ${error?.message || error}`);
     return null;
   }
 }
-const resolver = loadModule(resolverPath);
-const codebuddy = loadModule(codebuddyPath);
-const freepi = loadModule(freepiPath);
-const admission = loadModule(admissionPath);
-const crypto = require("node:crypto");
 
-function logRecord(record) {
+const resolver = loadModule("scripts/lib/agent-config/resolver.js");
+const delegator = loadModule("scripts/agent-routing/delegate-role.js");
+const admission = loadModule("scripts/agent-routing/external-admission.js");
+
+const ECC_DELEGATE_INPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    role: {
+      type: "string",
+      description: "ECC role name from config (for example: explore, planner, code-reviewer, tdd-guide, docs-lookup, doc-updater).",
+    },
+    task: {
+      type: "string",
+      description: "Clear bounded task instruction for the role.",
+    },
+    acceptance: {
+      type: "array",
+      items: { type: "string" },
+      description: "Optional acceptance criteria the delegated output will be checked against.",
+    },
+    context: {
+      type: "string",
+      description: "Optional bounded context or verified handoff summary.",
+    },
+    sessionId: {
+      type: "string",
+      description: "Optional exact session ID to resume when continuation is intended.",
+    },
+  },
+  required: ["role", "task"],
+  additionalProperties: true,
+};
+
+const ECC_DELEGATE_OUTPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    dispatchId: { type: "string" },
+    role: { type: ["string", "null"] },
+    requestedRuntime: { type: ["string", "null"] },
+    effectiveRuntime: { type: ["string", "null"] },
+    requestedModel: { type: ["string", "null"] },
+    observedModel: { type: ["string", "null"] },
+    requestedVariant: { type: ["string", "null"] },
+    observedVariant: { type: ["string", "null"] },
+    dispatched: { type: "boolean" },
+    transportOk: { type: "boolean" },
+    ok: { type: "boolean" },
+    taskStatus: { type: "string" },
+    sessionId: { type: ["string", "null"] },
+    sessionVerified: { type: "boolean" },
+    code: { type: ["string", "null"] },
+    message: { type: ["string", "null"] },
+    retryable: { type: "boolean" },
+    text: { type: ["string", "null"] },
+    limitations: { type: "array", items: { type: "string" } },
+  },
+};
+
+function logMentionRecord(record, env = process.env) {
   try {
-    const logPath = process.env.ECC_MENTION_LOG || join(homedir(), ".config", "ecc-opl", "mention-routing.log");
+    const logPath = env.ECC_MENTION_LOG || join(homedir(), ".config", "ecc-opl", "mention-routing.log");
     mkdirSync(dirname(logPath), { recursive: true });
     appendFileSync(logPath, `${JSON.stringify({ at: new Date().toISOString(), ...record })}\n`);
   } catch {
@@ -46,43 +113,46 @@ function logRecord(record) {
   }
 }
 
-function loadRoles(projectRoot) {
+function canonicalRepo(projectRoot) {
+  if (admission && typeof admission.resolveCanonicalRepository === "function") {
+    return admission.resolveCanonicalRepository(projectRoot);
+  }
+  return resolve(projectRoot || process.cwd());
+}
+
+function loadRoles(projectRoot, { env = process.env, homeDir = homedir() } = {}) {
   if (!resolver || typeof resolver.loadAgentConfig !== "function") return null;
   try {
     const loaded = resolver.loadAgentConfig({
-      homeDir: homedir(),
-      projectRoot,
-      env: process.env,
+      homeDir,
+      projectRoot: canonicalRepo(projectRoot),
+      env,
     });
     const roles = loaded?.config?.roles;
-    // An empty roles table means the unified config is missing or unreadable
-    // (resolver returns `{ roles: {} }` with a "no unified configuration"
-    // warning). Treating that as "role unknown, allow" would be a silent native
-    // fallback for every configured external role.
     if (!roles || typeof roles !== "object" || Object.keys(roles).length === 0) {
-      logRecord({ event: "config_error", message: "roles table is empty or missing", warnings: loaded?.warnings ?? null });
+      logMentionRecord({ event: "config_error", message: "roles table is empty or missing", warnings: loaded?.warnings ?? null }, env);
       return null;
     }
     return roles;
   } catch (error) {
-    logRecord({ event: "config_error", message: error?.message || String(error) });
+    logMentionRecord({ event: "config_error", message: error?.message || String(error) }, env);
     return null;
   }
 }
 
-function resolveRole(role, knownRoles, projectRoot) {
+function resolveRole(role, knownRoles, projectRoot, { env = process.env, homeDir = homedir() } = {}) {
   if (!resolver || typeof resolver.resolveAgentConfig !== "function") return null;
   try {
     return resolver.resolveAgentConfig({
       role,
       currentRuntime: "opencode",
       knownRoles,
-      homeDir: homedir(),
-      projectRoot,
-      env: process.env,
+      homeDir,
+      projectRoot: canonicalRepo(projectRoot),
+      env,
     });
   } catch (error) {
-    logRecord({ event: "resolve_error", role, message: error?.message || String(error) });
+    logMentionRecord({ event: "resolve_error", role, message: error?.message || String(error) }, env);
     return null;
   }
 }
@@ -111,333 +181,403 @@ function stripMention(text, role) {
   return text.replace(re, `$1${role}`);
 }
 
-function runCodeBuddyRole({ role, resolution, task, cwd, sessionID }) {
-  if (!codebuddy || typeof codebuddy.runCodeBuddy !== "function") {
-    return { ok: false, runtime: "codebuddy-cli", message: "CodeBuddy adapter module is unavailable." };
-  }
-  const run = codebuddy.runCodeBuddy({
-    prompt: task,
-    model: resolution.model,
-    modelAllowlist: [resolution.model],
-    agent: role,
-    variant: resolution.variant ?? undefined,
-    permissionMode: "plan",
-    tools: ["Read"],
-    maxTurns: 4,
-    cwd,
-    timeoutMs: 180_000,
-  });
-  logRecord({
-    event: "codebuddy_run",
-    sessionID,
-    role,
-    model: resolution.model,
-    variant: resolution.variant ?? null,
-    ok: run.ok === true,
-    code: run.code || null,
-    message: run.message || null,
-    observedModel: run.observedModel || null,
-    sessionId: run.sessionId || null,
-    requested: run.requested || null,
-  });
-  if (!run.ok) {
-    return {
-      ok: false,
-      runtime: "codebuddy-cli",
-      message: `${run.code || "CODEBUDDY_FAILED"}: ${run.message || "CodeBuddy request failed."}`,
-    };
-  }
-  return {
-    ok: true,
-    runtime: "codebuddy-cli",
-    model: resolution.model,
-    variant: resolution.variant ?? null,
-    text: typeof run.text === "string" ? run.text.trim() : "",
-    sessionId: run.sessionId || null,
-    observedModel: run.observedModel || null,
-  };
-}
-
-function runFreePiRole({ role, resolution, task, cwd, sessionID }) {
-  if (!freepi || typeof freepi.runFreePi !== "function") {
-    return { ok: false, runtime: "freepi-cli", message: "freepi-cli adapter module is unavailable." };
-  }
-  if (!admission || typeof admission.acquireAdmission !== "function") {
-    return { ok: false, runtime: "freepi-cli", message: "External admission store is unavailable; refusing to run without the concurrency cap." };
-  }
-  const stateBase = process.env.XDG_STATE_HOME && process.env.XDG_STATE_HOME.startsWith("/")
-    ? process.env.XDG_STATE_HOME
-    : join(homedir(), ".local", "state");
-  const stateDir = join(stateBase, "ecc-agent-routing", crypto.createHash("sha256").update(cwd).digest("hex"));
-  const runId = `mention-freepi-${role}-${process.pid}-${Date.now()}`;
-  const admitted = admission.acquireAdmission({
-    stateDir,
-    runId,
-    executionId: runId,
-    transport: "freepi-cli",
-    collectOccupants: () => ({ managed: [], herdr: [] }),
-  });
-  if (!admitted.ok) {
-    logRecord({ event: "freepi_run", sessionID, role, ok: false, code: admitted.code || "ROUTING_CONCURRENCY_LIMIT", message: admitted.message || null });
-    return {
-      ok: false,
-      runtime: "freepi-cli",
-      message: `${admitted.code || "ROUTING_CONCURRENCY_LIMIT"}: ${admitted.message || "external dispatch limit reached"}`,
-    };
-  }
-  let run;
-  try {
-    run = freepi.runFreePi({
-      role,
-      task: task,
-      model: resolution.model,
-      variant: resolution.variant,
-      cwd,
-      timeoutMs: 240_000,
-    });
-  } finally {
-    admission.releaseAdmission({ stateDir, reservation: admitted.reservation, disposition: "settled" });
-  }
-  logRecord({
-    event: "freepi_run",
-    sessionID,
-    role,
-    model: resolution.model,
-    variant: resolution.variant ?? null,
-    ok: run.ok === true,
-    code: run.code || null,
-    message: run.message || null,
-    observedThinking: run.observedThinking || null,
-    sessionId: run.sessionId || null,
-  });
-  if (!run.ok) {
-    return {
-      ok: false,
-      runtime: "freepi-cli",
-      message: `${run.code || "FREEPI_FAILED"}: ${run.message || "freepi-cli request failed."}`,
-    };
-  }
-  return {
-    ok: true,
-    runtime: "freepi-cli",
-    model: resolution.model,
-    variant: resolution.variant,
-    text: run.text,
-    sessionId: run.sessionId || null,
-    observedThinking: run.observedThinking || null,
-  };
-}
-function runAgyRole({ role, resolution, task, cwd, sessionID }) {
-  const agy = process.env.AGY_PATH || join(homedir(), ".local", "bin", "agy");
-  if (!existsSync(agy)) {
-    return { ok: false, runtime: "antigravity-cli", message: `AGY executable not found at ${agy}.` };
-  }
-  const args = [
-    "--model", resolution.model,
-    "--mode", "plan",
-    "--sandbox",
-    "--output-format", "json",
-    `--print=${task}`,
-  ];
-  if (resolution.variant) args.push("--effort", resolution.variant);
-  const proc = spawnSync(agy, args, {
-    cwd,
-    env: process.env,
-    encoding: "utf8",
-    timeout: 180_000,
-    maxBuffer: 16 * 1024 * 1024,
-    shell: false,
-  });
-  const stdout = proc.stdout || "";
-  const stderr = proc.stderr || "";
-  let parsed = null;
-  try {
-    parsed = JSON.parse(stdout);
-  } catch {
-    parsed = null;
-  }
-  const ok = !proc.error && proc.status === 0 && parsed && parsed.status === "SUCCESS";
-  logRecord({
-    event: "agy_run",
-    sessionID,
-    role,
-    model: resolution.model,
-    variant: resolution.variant ?? null,
-    ok,
-    exitCode: proc.status ?? null,
-    error: proc.error ? String(proc.error.message || proc.error) : null,
-    conversationId: parsed?.conversation_id || null,
-    status: parsed?.status || null,
-    responseHead: typeof parsed?.response === "string" ? parsed.response.slice(0, 200) : null,
-    stderrHead: stderr.slice(0, 200),
-  });
-  if (!ok) {
-    const detail = parsed?.error || stderr.trim() || (proc.error ? String(proc.error.message || proc.error) : `exit ${proc.status}`);
-    return { ok: false, runtime: "antigravity-cli", message: `AGY request failed: ${detail}` };
-  }
-  return {
-    ok: true,
-    runtime: "antigravity-cli",
-    model: resolution.model,
-    variant: resolution.variant ?? null,
-    text: typeof parsed.response === "string" ? parsed.response.trim() : "",
-    conversationId: parsed.conversation_id || null,
-  };
-}
-
-function formatExternalResult(role, resolution, result) {
+function formatExternalResult(role, result) {
+  const runtime = result.effectiveRuntime || result.requestedRuntime || "external";
   const meta = [
-    `runtime=${result.runtime || resolution.runtime}`,
-    `model=${resolution.model}`,
-    resolution.variant ? `variant=${resolution.variant}` : null,
+    `runtime=${runtime}`,
+    result.requestedModel ? `requestedModel=${result.requestedModel}` : null,
+    result.observedModel ? `observedModel=${result.observedModel}` : null,
+    result.requestedVariant ? `requestedVariant=${result.requestedVariant}` : null,
+    result.observedVariant ? `observedVariant=${result.observedVariant}` : null,
     result.sessionId ? `session=${result.sessionId}` : null,
-    result.conversationId ? `conversation=${result.conversationId}` : null,
-    result.observedThinking ? `thinking=${result.observedThinking}` : null,
+    `taskStatus=${result.taskStatus || (result.ok ? "RESULT_AVAILABLE" : "FAILED")}`,
   ].filter(Boolean).join(" ");
   if (!result.ok) {
     return [
-      `[ECC mention routing] @${role} was routed to ${resolution.runtime} but failed (${meta}).`,
-      `Error: ${result.message || "external runtime failed"}`,
+      `[ECC mention routing] @${role} was routed to ${runtime} but failed (${meta}).`,
+      `Error (${result.code || "FAILED"}): ${result.message || "external runtime failed"}`,
       `Do not dispatch @${role} as a native OpenCode subagent.`,
     ].join("\n");
   }
   return [
-    `[ECC mention routing] @${role} was executed via ${resolution.runtime} (${meta}).`,
+    `[ECC mention routing] @${role} was executed via ${runtime} (${meta}).`,
     "Result:",
     result.text || "(external runtime returned no text)",
   ].join("\n");
 }
 
+async function listLiveNativeOccupants(ctx, parentSessionId) {
+  if (typeof ctx?.session?.list !== "function") return [];
+  try {
+    const listed = await ctx.session.list({});
+    const rows = Array.isArray(listed) ? listed : listed?.data;
+    if (!Array.isArray(rows)) return [];
+    const active = [];
+    for (const row of rows) {
+      if (!row || row.outcome) continue;
+      if (!parentSessionId || row.parentID === parentSessionId) {
+        if (row.parentID) {
+          active.push({ sessionId: row.id, allocationId: `child:${row.id}`, parentSessionId: row.parentID });
+        }
+      }
+    }
+    return active;
+  } catch {
+    throw new Error("Failed to read active native OpenCode child sessions.");
+  }
+}
+
+export function createRoutingHandlers(ctx, deps = {}) {
+  const projectRoot =
+    deps.projectRoot ||
+    (ctx && ctx.location && ctx.location.directory) ||
+    (ctx && ctx.worktree) ||
+    process.cwd();
+  const env = deps.env || process.env;
+  const homeDir = deps.homeDir || homedir();
+  const execDelegate = deps.delegateRole || (delegator && delegator.delegateRole);
+  const completedCalls = new Map();
+
+  const shadow = (entry) => {
+    try {
+      const file = join(canonicalRepo(projectRoot), ".opencode", "workflows", "routing-shadow.jsonl");
+      mkdirSync(dirname(file), { recursive: true });
+      try {
+        if (statSync(file).size >= 256 * 1024) renameSync(file, `${file}.1`);
+      } catch (error) {
+        if (error?.code !== "ENOENT") throw error;
+      }
+      appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`, "utf8");
+    } catch {
+      // Observation may never change execution.
+    }
+  };
+
+  async function onPrompt(event) {
+    const prompt = event?.prompt;
+    if (!prompt || typeof prompt !== "object") return;
+    const roles = loadRoles(projectRoot, { env, homeDir });
+    if (!roles) return;
+    const names = Object.keys(roles);
+    const mentioned = mentionedRoles(prompt, roles);
+    if (mentioned.length === 0) return;
+
+    const external = [];
+    for (const role of mentioned) {
+      const resolution = resolveRole(role, names, projectRoot, { env, homeDir });
+      if (!resolution) continue;
+      if (resolution.runtime === "opencode") continue;
+      external.push({ role, resolution });
+    }
+    if (external.length === 0) return;
+
+    const nativeOccupants = await listLiveNativeOccupants(ctx, event.sessionID || null).catch(() => null);
+    let text = typeof prompt.text === "string" ? prompt.text : "";
+    const results = [];
+    for (const { role, resolution } of external) {
+      const taskText = stripMention(text, role).trim() || text.trim();
+      let result;
+      if (typeof execDelegate !== "function") {
+        result = { ok: false, requestedRuntime: resolution.runtime, code: "DELEGATE_UNAVAILABLE", message: "Shared ECC delegate executor is unavailable." };
+      } else if (nativeOccupants === null) {
+        result = { ok: false, requestedRuntime: resolution.runtime, code: "ROUTING_ADMISSION_STATE_UNAVAILABLE", message: "Could not verify native OpenCode child occupancy." };
+      } else {
+        result = execDelegate(
+          {
+            role,
+            task: taskText,
+            repository: projectRoot,
+            parentSessionId: event.sessionID || null,
+            trigger: "explicit_mention",
+          },
+          {
+            mainRuntime: "opencode",
+            env,
+            homeDir,
+            stateDir: deps.stateDir,
+            logPath: deps.logPath,
+            run: deps.run,
+            opencodeRun: deps.opencodeRun,
+            codebuddyRun: deps.codebuddyRun,
+            agyRun: deps.agyRun,
+            herdrRun: deps.herdrRun,
+            collectOccupants: () => ({ managed: [], herdr: [], native: nativeOccupants }),
+          },
+        );
+      }
+      logMentionRecord({
+        event: `${resolution.runtime}_run`,
+        sessionID: event.sessionID || null,
+        role,
+        model: resolution.model ?? null,
+        variant: resolution.variant ?? null,
+        ok: result.ok === true,
+        code: result.code || null,
+        observedModel: result.observedModel ?? null,
+        sessionId: result.sessionId ?? null,
+      }, env);
+      results.push({ role, resolution, result });
+      text = stripMention(text, role);
+    }
+
+    if (Array.isArray(prompt.agents)) {
+      prompt.agents = prompt.agents.filter((agent) => !external.some(({ role }) => agent?.name === role));
+    }
+    const blocks = results.map(({ role, result }) => formatExternalResult(role, result));
+    prompt.text = `${text.trim()}\n\n${blocks.join("\n\n")}`.trim();
+    logMentionRecord({
+      event: "prompt_routed",
+      sessionID: event.sessionID || null,
+      mentions: external.map(({ role, resolution }) => ({
+        role,
+        runtime: resolution.runtime,
+        model: resolution.model,
+        variant: resolution.variant ?? null,
+      })),
+      ok: results.every(({ result }) => result.ok === true),
+    }, env);
+  }
+
+  async function onToolExecuteBefore(event) {
+    const tool = String(event?.tool || "").toLowerCase();
+    if (tool !== "task" && tool !== "subagent") return;
+    const input = event?.input || {};
+    const role = String(input.agent ?? input.subagent_type ?? input.category ?? "").trim();
+    const sessionID = event?.sessionID || null;
+    if (!role) return;
+
+    const roles = loadRoles(projectRoot, { env, homeDir });
+    if (!roles) {
+      shadow({ kind: "routing", predicate: "config-unreadable", decision: "deny", enforced: true, would_deny: true, role, tool, session_id: sessionID });
+      throw new Error(
+        `[ecc-mention-routing] Native ${tool} dispatch of "${role}" refused: the ECC role configuration could not be read. ` +
+        "No silent native fallback is allowed; fix the configuration and retry.",
+      );
+    }
+    if (!Object.prototype.hasOwnProperty.call(roles, role)) {
+      shadow({ kind: "routing", predicate: "unknown-role", decision: "allow", enforced: false, would_deny: false, role, tool, session_id: sessionID });
+      return;
+    }
+    const resolution = resolveRole(role, Object.keys(roles), projectRoot, { env, homeDir });
+    if (!resolution) {
+      shadow({ kind: "routing", predicate: "resolve-error", decision: "deny", enforced: true, would_deny: true, role, tool, session_id: sessionID });
+      throw new Error(
+        `[ecc-mention-routing] Native ${tool} dispatch of "${role}" refused: the ECC role resolution failed. ` +
+        "No silent native fallback is allowed.",
+      );
+    }
+    const runtime = typeof resolution.runtime === "string" ? resolution.runtime : "";
+    const deviation = runtime !== "opencode";
+    shadow({
+      kind: "routing",
+      predicate: "runtime-mismatch",
+      decision: deviation ? "deny" : "allow",
+      enforced: deviation,
+      would_deny: deviation,
+      role,
+      tool,
+      session_id: sessionID,
+      configured_runtime: runtime || null,
+      configured_model: resolution.model ?? null,
+      configured_variant: resolution.variant ?? null,
+    });
+    if (!deviation) return;
+    throw new Error(
+      `Role "${role}" uses ${runtime}.\n` +
+      `Native OpenCode dispatch is refused.\n` +
+      `Use ecc_delegate with role="${role}".\n` +
+      `Do not substitute a different runtime.`,
+    );
+  }
+
+  async function executeEccDelegate(args = {}, toolCtx = {}) {
+    const sid = toolCtx?.sessionID || null;
+    if (sid && typeof ctx?.session?.get === "function") {
+      const info = await ctx.session.get({ sessionID: sid });
+      const parentID = info?.parentID || info?.parent_id || null;
+      if (parentID) {
+        const denied = {
+          dispatchId: null,
+          role: typeof args.role === "string" ? args.role : null,
+          requestedRuntime: null,
+          effectiveRuntime: null,
+          requestedModel: null,
+          observedModel: null,
+          requestedVariant: null,
+          observedVariant: null,
+          dispatched: false,
+          transportOk: false,
+          ok: false,
+          taskStatus: "FAILED",
+          sessionId: null,
+          sessionVerified: false,
+          code: "RECURSION_DENIED",
+          message: `Child session "${sid}" (parent=${parentID}) cannot call ecc_delegate recursively.`,
+          retryable: false,
+          text: null,
+          limitations: [],
+        };
+        return {
+          output: denied,
+          content: JSON.stringify(denied),
+          title: `ecc_delegate:denied`,
+        };
+      }
+    }
+
+    const callId = toolCtx?.callID || toolCtx?.id || null;
+    if (callId && completedCalls.has(callId)) {
+      const cached = completedCalls.get(callId);
+      return {
+        output: cached,
+        content: JSON.stringify(cached),
+        title: `ecc_delegate:${cached.role || "cached"}`,
+      };
+    }
+
+    let result;
+    if (typeof execDelegate !== "function") {
+      result = {
+        dispatchId: null,
+        role: typeof args.role === "string" ? args.role : null,
+        requestedRuntime: null,
+        effectiveRuntime: null,
+        requestedModel: null,
+        observedModel: null,
+        requestedVariant: null,
+        observedVariant: null,
+        dispatched: false,
+        transportOk: false,
+        ok: false,
+        taskStatus: "FAILED",
+        sessionId: null,
+        sessionVerified: false,
+        code: "DELEGATE_UNAVAILABLE",
+        message: "Shared ECC delegate executor module is unavailable.",
+        retryable: false,
+        text: null,
+        limitations: [],
+      };
+    } else {
+      let nativeOccupants = [];
+      let occupancyError = null;
+      try {
+        nativeOccupants = await listLiveNativeOccupants(ctx, sid);
+      } catch (error) {
+        occupancyError = error?.message || String(error);
+      }
+      if (occupancyError) {
+        result = {
+          dispatchId: null,
+          role: typeof args.role === "string" ? args.role : null,
+          requestedRuntime: null,
+          effectiveRuntime: null,
+          requestedModel: null,
+          observedModel: null,
+          requestedVariant: null,
+          observedVariant: null,
+          dispatched: false,
+          transportOk: false,
+          ok: false,
+          taskStatus: "BLOCKED",
+          sessionId: null,
+          sessionVerified: false,
+          code: "ROUTING_ADMISSION_STATE_UNAVAILABLE",
+          message: occupancyError,
+          retryable: false,
+          text: null,
+          limitations: [],
+        };
+      } else {
+        const trigger = deps.trigger || "autonomous";
+        result = execDelegate(
+          {
+            ...args,
+            repository: projectRoot,
+            parentSessionId: sid,
+            idempotencyKey: callId ? `opencode:${sid || "root"}:${callId}` : undefined,
+            trigger,
+            signal: toolCtx?.signal,
+          },
+          {
+            mainRuntime: "opencode",
+            env,
+            homeDir,
+            stateDir: deps.stateDir,
+            logPath: deps.logPath,
+            run: deps.run,
+            opencodeRun: deps.opencodeRun,
+            codebuddyRun: deps.codebuddyRun,
+            agyRun: deps.agyRun,
+            herdrRun: deps.herdrRun,
+            collectOccupants: () => ({ managed: [], herdr: [], native: nativeOccupants }),
+          },
+        );
+      }
+    }
+
+    if (callId) completedCalls.set(callId, result);
+    const outPayload = {
+      dispatchId: result.dispatchId || "",
+      role: result.role ?? null,
+      requestedRuntime: result.requestedRuntime ?? null,
+      effectiveRuntime: result.effectiveRuntime ?? null,
+      requestedModel: result.requestedModel ?? null,
+      observedModel: result.observedModel ?? null,
+      requestedVariant: result.requestedVariant ?? null,
+      observedVariant: result.observedVariant ?? null,
+      dispatched: result.dispatched === true,
+      transportOk: result.transportOk === true,
+      ok: result.ok === true,
+      taskStatus: result.taskStatus || (result.ok ? "RESULT_AVAILABLE" : "FAILED"),
+      sessionId: result.sessionId ?? null,
+      sessionVerified: result.sessionVerified === true,
+      code: result.code ?? null,
+      message: result.message ?? null,
+      retryable: result.retryable === true,
+      text: result.text ?? null,
+      limitations: Array.isArray(result.limitations) ? result.limitations : [],
+    };
+    return {
+      output: outPayload,
+      content: JSON.stringify(outPayload),
+      title: `ecc_delegate:${outPayload.role || "role"}`,
+    };
+  }
+
+  return {
+    onPrompt,
+    onToolExecuteBefore,
+    executeEccDelegate,
+  };
+}
+
 export default {
   id: "ecc-mention-routing",
   async setup(ctx) {
-    const projectRoot =
-      (ctx && ctx.location && ctx.location.directory) ||
-      (ctx && ctx.worktree) ||
-      process.cwd();
+    const handlers = createRoutingHandlers(ctx);
 
-    if (ctx?.session?.hook) {
-      ctx.session.hook("prompt", async (event) => {
-        const prompt = event?.prompt;
-        if (!prompt || typeof prompt !== "object") return;
-        const roles = loadRoles(projectRoot);
-        if (!roles) return;
-        const names = Object.keys(roles);
-        const mentioned = mentionedRoles(prompt, roles);
-        if (mentioned.length === 0) return;
-        const external = [];
-        for (const role of mentioned) {
-          const resolution = resolveRole(role, names, projectRoot);
-          if (!resolution) continue;
-          if (resolution.runtime === "opencode") continue;
-          external.push({ role, resolution });
-        }
-        if (external.length === 0) return;
-
-        let text = typeof prompt.text === "string" ? prompt.text : "";
-        const results = [];
-        for (const { role, resolution } of external) {
-          const taskText = stripMention(text, role).trim() || text.trim();
-          const result = resolution.runtime === "codebuddy-cli"
-            ? runCodeBuddyRole({ role, resolution, task: taskText, cwd: projectRoot, sessionID: event.sessionID })
-            : resolution.runtime === "antigravity-cli"
-              ? runAgyRole({ role, resolution, task: taskText, cwd: projectRoot, sessionID: event.sessionID })
-              : resolution.runtime === "freepi-cli"
-                ? runFreePiRole({ role, resolution, task: taskText, cwd: projectRoot, sessionID: event.sessionID })
-                : { ok: false, runtime: resolution.runtime, message: `Unsupported external runtime "${resolution.runtime}".` };
-          results.push({ role, resolution, result });
-          text = stripMention(text, role);
-        }
-        if (Array.isArray(prompt.agents)) {
-          prompt.agents = prompt.agents.filter((agent) => !external.some(({ role }) => agent?.name === role));
-        }
-        const blocks = results.map(({ role, resolution, result }) => formatExternalResult(role, resolution, result));
-        prompt.text = `${text.trim()}\n\n${blocks.join("\n\n")}`.trim();
-        logRecord({
-          event: "prompt_routed",
-          sessionID: event.sessionID || null,
-          mentions: external.map(({ role, resolution }) => ({
-            role,
-            runtime: resolution.runtime,
-            model: resolution.model,
-            variant: resolution.variant ?? null,
-          })),
-          ok: results.every(({ result }) => result.ok === true),
+    if (ctx?.tool?.transform) {
+      await ctx.tool.transform((registry) => {
+        registry.add({
+          name: "ecc_delegate",
+          description:
+            "Delegate a bounded task to an ECC configured role (autonomous non-prompt delegation). " +
+            "ECC resolves runtime, model, and variant automatically from configuration; do not pass overrides.",
+          options: { codemode: false },
+          input: ECC_DELEGATE_INPUT_SCHEMA,
+          output: ECC_DELEGATE_OUTPUT_SCHEMA,
+          execute: handlers.executeEccDelegate,
         });
       });
     }
 
+    if (ctx?.session?.hook) {
+      ctx.session.hook("prompt", handlers.onPrompt);
+    }
+
     if (ctx?.tool?.hook) {
-      // This guard runs first among the installed plugins, so it owns the routing
-      // shadow record for every dispatch it evaluates: one line per evaluation
-      // with the predicate's verdict, whether it was enforced, and whether it
-      // would have denied. Promotion of any further predicate needs this counted
-      // denominator, never an assumption.
-      const shadow = (entry) => {
-        try {
-          const file = join(projectRoot, ".opencode", "workflows", "routing-shadow.jsonl");
-          mkdirSync(dirname(file), { recursive: true });
-          try {
-            if (statSync(file).size >= 256 * 1024) renameSync(file, `${file}.1`);
-          } catch (error) {
-            if (error?.code !== "ENOENT") throw error;
-          }
-          appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`, "utf8");
-        } catch {
-          // Observation may never change execution.
-        }
-      };
-      ctx.tool.hook("execute.before", async (event) => {
-        const tool = String(event?.tool || "").toLowerCase();
-        if (tool !== "task" && tool !== "subagent") return;
-        const input = event?.input || {};
-        const role = String(input.agent ?? input.subagent_type ?? input.category ?? "").trim();
-        const sessionID = event?.sessionID || null;
-        if (!role) return;
-        const roles = loadRoles(projectRoot);
-        if (!roles) {
-          // Fail closed: an unreadable role table must not become a silent native
-          // fallback for a role that may be configured for an external runtime.
-          shadow({ kind: "routing", predicate: "config-unreadable", decision: "deny", enforced: true, would_deny: true, role, tool, session_id: sessionID });
-          throw new Error(
-            `[ecc-mention-routing] Native ${tool} dispatch of "${role}" refused: the ECC role configuration could not be read. ` +
-            "No silent native fallback is allowed; fix the configuration and retry.",
-          );
-        }
-        if (!Object.prototype.hasOwnProperty.call(roles, role)) {
-          shadow({ kind: "routing", predicate: "unknown-role", decision: "allow", enforced: false, would_deny: false, role, tool, session_id: sessionID });
-          return;
-        }
-        const resolution = resolveRole(role, Object.keys(roles), projectRoot);
-        if (!resolution) {
-          shadow({ kind: "routing", predicate: "resolve-error", decision: "deny", enforced: true, would_deny: true, role, tool, session_id: sessionID });
-          throw new Error(
-            `[ecc-mention-routing] Native ${tool} dispatch of "${role}" refused: the ECC role resolution failed. ` +
-            "No silent native fallback is allowed.",
-          );
-        }
-        const runtime = typeof resolution.runtime === "string" ? resolution.runtime : "";
-        const deviation = runtime !== "opencode";
-        shadow({
-          kind: "routing",
-          predicate: "runtime-mismatch",
-          decision: deviation ? "deny" : "allow",
-          enforced: deviation,
-          would_deny: deviation,
-          role,
-          tool,
-          session_id: sessionID,
-          configured_runtime: runtime || null,
-          configured_model: resolution.model ?? null,
-          configured_variant: resolution.variant ?? null,
-        });
-        if (!deviation) return;
-        const detail = `${runtime}${resolution.model ? ` / ${resolution.model}` : ""}${resolution.variant ? ` / ${resolution.variant}` : ""}`;
-        throw new Error(
-          `[ecc-mention-routing] Role "${role}" is configured for ECC runtime ${detail}; native OpenCode subagent dispatch is refused. ` +
-          `Use @${role} in the prompt so ECC routes it through ${runtime}.`,
-        );
-      });
+      ctx.tool.hook("execute.before", handlers.onToolExecuteBefore);
     }
   },
 };
