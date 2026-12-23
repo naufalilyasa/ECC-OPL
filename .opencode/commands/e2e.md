@@ -145,13 +145,13 @@ AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function
 node "$AR" resolve --command e2e --role e2e-runner --current-runtime <runtime> --repository "$PWD" --json
 ```
 
-- `mode: "native"` → continue with the native dispatch in 3.3.
-- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
-  native dispatch in 3.3.
-- `mode: "external"` → `/e2e` is class B and permits only evidence-only roles; the runner is not one: print `code: reason` and stop.
+- Read-only modes (`status`, `help`, read-only `map`) NEVER delegate (`PROHIBITED`).
+- `mode: "native"` (or `mode: "none"` with `runtime === "opencode"`) → continue with native dispatch in 3.3.
+- `mode: "external"` OR `runtime !== "opencode"` (`codebuddy-cli`, `freepi-cli`, `antigravity-cli`) → for `run`/`full`, route via Universal Delegation **`ecc_delegate`** (`role: "e2e-runner"`, bounded `task`, `acceptance`, `context`, `sessionId?`) backed by `delegate-role.js`, NEVER native `subagent(agent="e2e-runner")`.
+- **Capability boundary check (mandatory)**: evaluate the resolved runtime's capabilities (`codebuddy-cli` runs `--permission-mode plan --tools Read` with `fileModification: false`, `commandExecution: false`, limitation `codebuddy_plan_read_only_proposal_only`). Do NOT pretend a read-only external runtime wrote specs or ran Playwright browsers: use external `ecc_delegate` only for read-only spec/selector analysis & proposals, or fail closed **`BLOCKED` (`CAPABILITY_UNAVAILABLE`)** when autonomous external Playwright execution/editing is required; Main may execute Playwright directly only under authorized narrow `run` mode with full DEC-07 + RUN-ID + hashed artifacts + behavioral coverage.
 - `ok: false` → print `code: reason` and stop; never silently dispatch native.
 
-### 3.3 Dispatch the runner
+### 3.3 Dispatch the runner (native if `runtime === "opencode"`, or `ecc_delegate` for read-only analysis when external)
 
 ```
 subagent(agent="e2e-runner", description="E2E test: <flow>")

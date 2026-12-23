@@ -210,10 +210,8 @@ AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function
 node "$AR" resolve --command update-docs --role doc-updater --current-runtime <runtime> --repository "$PWD" --json
 ```
 
-`mode: "none"` means the configuration selects **no external delegation** — it is not a ban on
-running. With `ok: true`, continue to the native `doc-updater` dispatch below. `mode: "external"`
-continues on the external peer route (with its owner opt-in gate intact). Only `ok: false` prints
-`code: reason` and stops without a silent native fallback.
+`mode: "native"` or `mode: "none"` with `runtime === "opencode"` continues to the native `doc-updater` dispatch below.
+When `runtime !== "opencode"` or `mode === "external"` (`codebuddy-cli`, `freepi-cli`, `antigravity-cli`), route substantial doc analysis via Universal Delegation **`ecc_delegate`** (`role: "doc-updater"`, `task`, `acceptance`, `context`, `sessionId?`) instead of native `subagent(agent="doc-updater")`. Under `codebuddy-cli` (`--permission-mode plan --tools Read`, limitation `codebuddy_plan_read_only_proposal_only`), `doc-updater` returns scoped delta analysis/proposals only and does not write files; Main applies the scoped doc edits and runs section 4 validation. Only `ok: false` prints `code: reason` and stops without a silent native fallback.
 
 ```
 subagent(agent="doc-updater", description="Docs: <scope>")

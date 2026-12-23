@@ -157,7 +157,25 @@ function resolveRole(role, knownRoles, projectRoot, { env = process.env, homeDir
   }
 }
 
-function mentionedRoles(prompt, roles) {
+function stripNonAssignmentMentions(rawText) {
+  let cleaned = String(rawText || "");
+  // 1. Remove fenced code blocks (``` or ~~~)
+  cleaned = cleaned.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ");
+  // 2. Remove inline code spans (`...`)
+  cleaned = cleaned.replace(/`[^`\n]*`/g, " ");
+  // 3. Remove markdown blockquote lines (> ...)
+  cleaned = cleaned.replace(/^[ \t]*>.*$/gm, " ");
+  // 4. Remove quoted literal strings containing @role ("..." or '...')
+  cleaned = cleaned.replace(/"[^"\n]*@[a-z][a-z0-9-]*[^"\n]*"|'[^'\n]*@[a-z][a-z0-9-]*[^'\n]*'/g, " ");
+  // 5. Remove explicit negation / example / meta-syntax mentions (e.g. "do not run @explore", "contoh: @explore", "explain @explore syntax")
+  cleaned = cleaned.replace(
+    /\b(?:do\s+not|don't|never|avoid|skip|without|jangan|tidak\s+perlu|bukan|example|contoh|literal|e\.g\.|for\s+example|such\s+as|explain|jelaskan|mention(?:ed|ing)?|about)\s+(?:use|call|run|dispatch|execute|jalankan|panggil|kirim|pakai|the|syntax|for)?\s*:?\s*@[a-z][a-z0-9-]*\b/gi,
+    " ",
+  );
+  return cleaned;
+}
+
+export function mentionedRoles(prompt, roles) {
   const found = new Set();
   if (Array.isArray(prompt?.agents)) {
     for (const agent of prompt.agents) {
@@ -165,7 +183,7 @@ function mentionedRoles(prompt, roles) {
       if (name && Object.prototype.hasOwnProperty.call(roles, name)) found.add(name);
     }
   }
-  const text = typeof prompt?.text === "string" ? prompt.text : "";
+  const text = stripNonAssignmentMentions(typeof prompt?.text === "string" ? prompt.text : "");
   const mention = /(^|[^A-Za-z0-9_./-])@([a-z][a-z0-9-]*)\b/g;
   let match;
   while ((match = mention.exec(text))) {
@@ -247,7 +265,7 @@ export function createRoutingHandlers(ctx, deps = {}) {
       } catch (error) {
         if (error?.code !== "ENOENT") throw error;
       }
-      appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`, "utf8");
+      appendFileSync(file, `${JSON.stringify({ schemaVersion: 1, sourceLabel: "AUDIT_DERIVED", at: new Date().toISOString(), ...entry })}\n`);
     } catch {
       // Observation may never change execution.
     }
@@ -562,8 +580,11 @@ export default {
         registry.add({
           name: "ecc_delegate",
           description:
-            "Delegate a bounded task to an ECC configured role (autonomous non-prompt delegation). " +
-            "ECC resolves runtime, model, and variant automatically from configuration; do not pass overrides.",
+            "Delegate a bounded, separable material task to a configured ECC role (explore, planner, tdd-guide, " +
+            "code-reviewer, doc-updater, docs-lookup, architect, e2e-runner, etc.) via autonomous non-prompt dispatch. " +
+            "Provide role, clear bounded task, acceptance criteria, and bounded context; ECC resolves runtime/model/variant " +
+            "automatically (do not pass overrides, and never bypass external-runtime refusals with native subagent/task). " +
+            "Returned output is evidence for you to verify against acceptance, not automatic completion.",
           options: { codemode: false },
           input: ECC_DELEGATE_INPUT_SCHEMA,
           output: ECC_DELEGATE_OUTPUT_SCHEMA,

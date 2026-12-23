@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026-12-23.1",
+  "owner": "rules/task-orchestration-router.md",
+  "delegationPolicies": {
+    "REQUIRED": "Contract requires specialized role dispatch where authorized.",
+    "CONDITIONAL": "Delegate when scope is substantial, separable, and verifiable.",
+    "OPTIONAL": "Main may handle proportionally or delegate bounded sub-tasks.",
+    "PROHIBITED": "Read-only/status/preview modes forbid mutating subagent dispatch."
+  },
+  "workflows": [
+    {
+      "id": "WF-01",
+      "command": "/plan-prd",
+      "kind": "workflow",
+      "commandClass": "B",
+      "shortCue": "unclear product/users/scope -> PRD before planning",
+      "purpose": "Define product problem, target users, requirements, scope boundaries, and success indicators before technical design.",
+      "useWhen": [
+        "Product idea or user problem is ambiguous",
+        "MVP scope or product acceptance criteria are missing"
+      ],
+      "avoidWhen": [
+        "Technical brief or acceptance criteria already complete",
+        "Small clear bugfix or explanatory question"
+      ],
+      "requiredInput": ["problem idea, user context, or discovery notes"],
+      "outputs": ["PRD document", "scope", "success criteria", "open questions"],
+      "delegation": {
+        "policy": "OPTIONAL",
+        "roles": ["explore", "docs-lookup"],
+        "note": "Optional read-only discovery/research support; main synthesizes PRD with owner."
+      },
+      "ownerGates": ["PRD requirement & scope confirmation"],
+      "relativeCost": "medium",
+      "entrypoint": ".opencode/commands/plan-prd.md",
+      "canonicalSource": "commands/plan-prd.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-02",
+      "command": "/plan",
+      "kind": "workflow",
+      "commandClass": "A",
+      "shortCue": "clear need, unresolved technical approach -> plan",
+      "purpose": "Produce an executable technical implementation plan with file scope, steps, acceptance, and risks before editing production code.",
+      "useWhen": [
+        "Requirements are clear but architecture/approach is unresolved",
+        "Multi-module, high-risk, or hard-to-reverse change"
+      ],
+      "avoidWhen": [
+        "Valid approved plan or complete executable brief already exists",
+        "Small low-risk clear task"
+      ],
+      "requiredInput": ["clear requirements/acceptance", "repository context"],
+      "outputs": ["frozen executable plan", "IS/GAP & verification steps", "work-item handoff"],
+      "delegation": {
+        "policy": "REQUIRED",
+        "roles": ["planner", "plan-reviewer"],
+        "note": "Planner routes externally via ecc_delegate when runtime != opencode; plan-reviewer preserves mandatory P4b review."
+      },
+      "ownerGates": ["independent plan-reviewer APPROVE", "explicit owner implementation approval"],
+      "relativeCost": "high",
+      "entrypoint": ".opencode/commands/plan.md",
+      "canonicalSource": "commands/plan.md",
+      "compatibilityStatus": "COMPATIBLE_VIA_ECC_DELEGATE"
+    },
+    {
+      "id": "WF-03",
+      "command": "/tdd",
+      "kind": "workflow",
+      "commandClass": "C",
+      "shortCue": "approved behavior change/bugfix -> RED/GREEN/REFACTOR",
+      "purpose": "Implement behavior changes or bugfixes test-first (RED -> GREEN -> REFACTOR) bound to current task identity.",
+      "useWhen": [
+        "Behavioral feature implementation or bugfix with testable acceptance",
+        "Applicable plan/brief authorization already satisfied"
+      ],
+      "avoidWhen": [
+        "Analysis, audit, review, or docs-only edits",
+        "Consultation without implementation authorization",
+        "Completed valid TDD task already verified"
+      ],
+      "requiredInput": ["testable acceptance", "authorization/preflight if linked plan"],
+      "outputs": ["task-bound RED_VALID evidence", "passing GREEN evidence", "reviewed code + tests"],
+      "delegation": {
+        "policy": "REQUIRED",
+        "roles": ["tdd-guide"],
+        "note": "Routes externally via ecc_delegate (freepi-cli requires HERDR_ENV=1 + exact variant/session verification; fail-closed otherwise)."
+      },
+      "ownerGates": ["approved plan preflight when linked", "real test runner execution"],
+      "relativeCost": "medium-high",
+      "entrypoint": ".opencode/commands/tdd.md",
+      "canonicalSource": "skills/tdd-workflow/SKILL.md",
+      "compatibilityStatus": "COMPATIBLE_VIA_ECC_DELEGATE_WITH_HERDR"
+    },
+    {
+      "id": "WF-04",
+      "command": "/verify",
+      "kind": "workflow",
+      "commandClass": "A",
+      "shortCue": "prove change passes real checks -> honest verdict",
+      "purpose": "Run stack-aware project checks on current changes and report verified per-check + aggregate verdicts without auto-fixing.",
+      "useWhen": [
+        "Implementation exists and acceptance must be freshly verified",
+        "Closing or refreshing stale verification evidence"
+      ],
+      "avoidWhen": [
+        "Expected to automatically mutate source after a failure",
+        "Re-running expensive unchanged checks whose digest evidence is still fresh"
+      ],
+      "requiredInput": ["target scope/work-item or changed files"],
+      "outputs": ["per-check PASS/FAIL/BLOCKED/NOT_RUN matrix", "honest aggregate verdict"],
+      "delegation": {
+        "policy": "OPTIONAL",
+        "byMode": { "quick": "OPTIONAL", "full": "CONDITIONAL", "release": "CONDITIONAL" },
+        "roles": ["explore"],
+        "note": "Main executes/observes checks; optional bounded inspection delegation."
+      },
+      "ownerGates": ["truthful qualification when checks are mocked or unrun"],
+      "relativeCost": "low-high",
+      "modes": ["auto", "quick", "full", "release"],
+      "entrypoint": ".opencode/commands/verify.md",
+      "canonicalSource": "skills/verification-loop/SKILL.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-05",
+      "command": "/code-review-quick",
+      "kind": "workflow",
+      "commandClass": "A",
+      "shortCue": "review defined diff -> mandatory code-reviewer",
+      "purpose": "Fast single-pass review of defined diff for correctness, security, quality, and adherence to scope.",
+      "useWhen": [
+        "Owner requests diff review or pre-merge quality check",
+        "Material implementation requires independent code-reviewer verdict"
+      ],
+      "avoidWhen": [
+        "Deep performance profiling or broad architectural design review",
+        "Authorizing unapproved source edits"
+      ],
+      "requiredInput": ["diff/scope", "snapshot digest when mandatory"],
+      "outputs": ["severity-ordered findings with file:line", "APPROVE/REQUEST_CHANGES/BLOCKED disposition"],
+      "delegation": {
+        "policy": "REQUIRED",
+        "roles": ["code-reviewer"],
+        "note": "Mandatory review preserves P4b external digest/scope/independence binding via workflow-bridge.js (never downgraded to plain ecc_delegate)."
+      },
+      "ownerGates": ["P4b per-run owner opt-in & attestation when external mandatory review is used"],
+      "relativeCost": "medium",
+      "entrypoint": ".opencode/commands/code-review-quick.md",
+      "canonicalSource": ".opencode/commands/code-review-quick.md",
+      "compatibilityStatus": "COMPATIBLE_MANDATORY_P4B"
+    },
+    {
+      "id": "WF-06",
+      "command": "/security-audit",
+      "kind": "workflow",
+      "commandClass": "C",
+      "shortCue": "EXPLICIT/MANUAL ONLY -> scoped security harness",
+      "purpose": "Deep multi-phase security audit/verification across an explicitly authorized scope.",
+      "useWhen": [
+        "Owner explicitly invokes /security-audit for a defined scope"
+      ],
+      "avoidWhen": [
+        "NEVER auto-select from keywords like login, auth, token, API, permission, or security"
+      ],
+      "requiredInput": ["explicit owner scope & budget authorization"],
+      "outputs": ["verified vulnerability findings", "PoC/harness report"],
+      "delegation": {
+        "policy": "CONDITIONAL",
+        "roles": ["security-hunter", "security-verifier", "security-reviewer"],
+        "note": "Manual explicit trigger only; mapper must never auto-dispatch security-audit."
+      },
+      "ownerGates": ["explicit owner security-audit invocation & target authorization"],
+      "relativeCost": "high",
+      "manualOnly": true,
+      "entrypoint": ".opencode/commands/security-audit.md",
+      "canonicalSource": ".opencode/commands/security-audit.md",
+      "compatibilityStatus": "MANUAL_EXPLICIT_ONLY"
+    },
+    {
+      "id": "WF-07",
+      "command": "/performance-audit",
+      "kind": "workflow",
+      "commandClass": "B",
+      "shortCue": "latency/query/memory bottleneck -> measure & report",
+      "purpose": "Measure and diagnose latency, query, memory, render, or throughput issues without claiming invented numbers or auto-fixing.",
+      "useWhen": [
+        "Slow endpoint, query regression, high memory, or benchmark comparison request"
+      ],
+      "avoidWhen": [
+        "Optimizing code without measurement or owner approval",
+        "Fabricating benchmark numbers from source reading alone"
+      ],
+      "requiredInput": ["slow path/scope", "permitted measurement environment"],
+      "outputs": ["measured baseline/profile", "evidence-labeled findings"],
+      "delegation": {
+        "policy": "CONDITIONAL",
+        "roles": ["explore", "database-reviewer", "code-reviewer", "architect"],
+        "note": "Read-only inspection/review delegation allowed; measurements belong in owner-permitted env."
+      },
+      "ownerGates": ["environment authorization before load/profile"],
+      "relativeCost": "variable",
+      "modes": ["auto", "static", "profile", "benchmark", "compare"],
+      "entrypoint": ".opencode/commands/performance-audit.md",
+      "canonicalSource": "skills/performance-audit/SKILL.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-08",
+      "command": "/e2e",
+      "kind": "workflow",
+      "commandClass": "B",
+      "shortCue": "user-journey Playwright flow -> mode-gated e2e",
+      "purpose": "Map, inspect status, or run Playwright E2E behavioral user journeys with single-mode argument validation.",
+      "useWhen": [
+        "UI/cross-layer user-journey acceptance verification requested"
+      ],
+      "avoidWhen": [
+        "Replacing unit tests for pure logic",
+        "Invoking browser runs without target authorization or with ambiguous empty mode"
+      ],
+      "requiredInput": ["single explicit mode (map|run|full|status|help)", "target or TEST-E2E-NNN"],
+      "outputs": ["E2E journey map or executed RUN-ID artifact/report"],
+      "delegation": {
+        "policy": "CONDITIONAL",
+        "byMode": {
+          "status": "PROHIBITED",
+          "help": "PROHIBITED",
+          "map": "OPTIONAL",
+          "run": "CONDITIONAL",
+          "full": "REQUIRED"
+        },
+        "roles": ["e2e-runner"],
+        "note": "Routes via ecc_delegate when external; codebuddy-cli (--tools Read) is read-only/proposal-only and fails closed/BLOCKED when Playwright exec/edit is required."
+      },
+      "ownerGates": ["DEC-07 target & registry authorization"],
+      "relativeCost": "medium-high",
+      "modes": ["map", "run", "full", "status", "help"],
+      "entrypoint": ".opencode/commands/e2e.md",
+      "canonicalSource": "skills/e2e-testing/SKILL.md",
+      "compatibilityStatus": "PARTIAL_CAPABILITY_READ_ONLY"
+    },
+    {
+      "id": "WF-09",
+      "command": "/deep-research",
+      "kind": "workflow",
+      "commandClass": "A",
+      "shortCue": "multi-source external synthesis -> skill-led research",
+      "purpose": "Conduct structured multi-source technical or ecosystem research using the deep-research skill.",
+      "useWhen": [
+        "External ecosystem comparison or multi-source investigation needed"
+      ],
+      "avoidWhen": [
+        "Simple local codebase lookup or factual question answered from repo reads"
+      ],
+      "requiredInput": ["research topic/question"],
+      "outputs": ["sourced research synthesis", "gap register"],
+      "delegation": {
+        "policy": "CONDITIONAL",
+        "roles": ["docs-lookup", "explore"],
+        "note": "Methodology lives in deep-research skill; conditional lookup delegation."
+      },
+      "ownerGates": ["clarify gate when topic ambiguous"],
+      "relativeCost": "medium-high",
+      "entrypoint": ".opencode/commands/deep-research.md",
+      "canonicalSource": "skills/deep-research/SKILL.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-10",
+      "command": "/design-build",
+      "kind": "workflow",
+      "commandClass": "B",
+      "shortCue": "new/redesign UI page -> section canvas loop",
+      "purpose": "Design and build UI pages section-by-section with interactive owner visual approval and build-state tracking.",
+      "useWhen": [
+        "New landing/UI page, redesign, or visual approval workflow requested"
+      ],
+      "avoidWhen": [
+        "Small UI copy typo, minor fix inside approved design, or pure backend work"
+      ],
+      "requiredInput": ["design brief/requirements", "design-build skill loaded"],
+      "outputs": ["sectioned UI build", "canvas verdicts", "BUILD-STATE.md"],
+      "delegation": {
+        "policy": "CONDITIONAL",
+        "roles": ["explore", "code-reviewer"],
+        "note": "Follows skills/design-build/SKILL.md; per-section approval remains mandatory."
+      },
+      "ownerGates": ["freeze contract", "per-section canvas approval"],
+      "relativeCost": "high",
+      "entrypoint": ".opencode/commands/design-build.md",
+      "canonicalSource": "skills/design-build/SKILL.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-11",
+      "command": "/refactor-clean",
+      "kind": "workflow",
+      "commandClass": "C",
+      "shortCue": "behavior-preserving cleanup -> baseline + guarded write",
+      "purpose": "Clean up dead code or complexity while proving identical behavior through a baseline pass and guarded write channel.",
+      "useWhen": [
+        "Owner requests cleanup, dead-code removal, or structural simplification without behavior change"
+      ],
+      "avoidWhen": [
+        "Requested behavior changes or new features",
+        "No baseline test suite or guard present"
+      ],
+      "requiredInput": ["explicit target path/module", "green baseline tests"],
+      "outputs": ["clean diff", "passing before/after baseline", "cleanup report"],
+      "delegation": {
+        "policy": "REQUIRED",
+        "roles": ["code-simplifier"],
+        "note": "Main stays read-only; routes externally via ecc_delegate and stops at ANALYSIS_ONLY/BLOCKED if external sandbox cannot run guarded apply-module."
+      },
+      "ownerGates": ["explicit target scope", "guarded write confirmation where required"],
+      "relativeCost": "medium-high",
+      "entrypoint": ".opencode/commands/refactor-clean.md",
+      "canonicalSource": "commands/refactor-clean.md",
+      "compatibilityStatus": "PARTIAL_CAPABILITY_READ_ONLY"
+    },
+    {
+      "id": "WF-12",
+      "command": "/update-docs",
+      "kind": "workflow",
+      "commandClass": "A",
+      "shortCue": "reconcile docs with actual delta -> doc-updater if big",
+      "purpose": "Reconcile documentation with verified actual source behavior using worktree baseline and impact scoping.",
+      "useWhen": [
+        "Source changes affect guides/contracts or owner asks to sync docs/reports"
+      ],
+      "avoidWhen": [
+        "Docs already accurate or pretending docs match buggy/wrong implementation"
+      ],
+      "requiredInput": ["source diff or doc scope"],
+      "outputs": ["reconciled docs", "honest validation check", "report if bound"],
+      "delegation": {
+        "policy": "CONDITIONAL",
+        "roles": ["doc-updater"],
+        "note": "Small localized fix: main direct; substantial multi-doc delta: ecc_delegate doc-updater analysis (Read-only plan on codebuddy-cli), main edits."
+      },
+      "ownerGates": ["docs accuracy check; no speculative claims"],
+      "relativeCost": "low-medium",
+      "entrypoint": ".opencode/commands/update-docs.md",
+      "canonicalSource": "commands/update-docs.md",
+      "compatibilityStatus": "PARTIAL_CAPABILITY_READ_ONLY"
+    },
+    {
+      "id": "WF-13",
+      "command": "/typography",
+      "kind": "workflow",
+      "commandClass": "D",
+      "shortCue": "font pairing/hierarchy/type tokens -> design/verify/amend",
+      "purpose": "Design, verify, or amend font pairing, modular type scale, and typographic craft tokens.",
+      "useWhen": [
+        "Typography selection, scale tokens, hierarchy, or font contract verification"
+      ],
+      "avoidWhen": [
+        "Non-typographic layout changes",
+        "Modifying frozen typography contract without AMEND approval"
+      ],
+      "requiredInput": ["--inspect|--fix or brand/hierarchy brief"],
+      "outputs": ["typography tokens/scale", "DESIGN/VERIFY/AMEND evidence"],
+      "delegation": {
+        "policy": "OPTIONAL",
+        "roles": ["explore"],
+        "note": "Optional inspection; AMEND requires explicit owner approval."
+      },
+      "ownerGates": ["DESIGN freeze", "AMEND owner approval"],
+      "relativeCost": "low-medium",
+      "modes": ["inspect", "fix"],
+      "entrypoint": ".opencode/commands/typography.md",
+      "canonicalSource": "commands/typography.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    }
+  ],
+  "supportingSurfaces": [
+    {
+      "id": "SUP-01",
+      "name": "orch-pipeline",
+      "role": "End-to-end pipeline sizing & phase structure",
+      "source": "skills/orch-pipeline/SKILL.md"
+    },
+    {
+      "id": "SUP-02",
+      "name": "plan-orchestrate",
+      "role": "Maps approved plan steps to concrete commands",
+      "source": "skills/plan-orchestrate/SKILL.md"
+    },
+    {
+      "id": "SUP-03",
+      "name": "plan-canvas",
+      "role": "Interactive browser canvas review/approval surface",
+      "source": "commands/plan-canvas.md"
+    },
+    {
+      "id": "SUP-04",
+      "name": "search-first",
+      "role": "Bounded codebase/asset discovery before designing or editing",
+      "source": "skills/search-first/SKILL.md"
+    }
+  ]
+}

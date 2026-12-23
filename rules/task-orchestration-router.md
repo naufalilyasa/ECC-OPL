@@ -18,7 +18,7 @@ This document is a thin policy layer. It does not redefine any workflow.
 |---|---|---|
 | `skills/orch-pipeline` (+ `orch-*` operations) | Pipeline phases (Research → Plan → TDD → Review → Record), the size classifier, the two human gates | Route multi-step work into it; never restate or replace its phases |
 | `skills/plan-orchestrate` | Turning an approved plan into the right slash command per step | May be used by the Plan stage; no second plan-to-command scheme is defined here |
-| Workflow commands (`/plan`, `/plan-prd`, `/tdd`, `/design-build`, `/plan-canvas`, `/verify`, `/code-review-quick`, `/security-audit`, `/performance-audit`, `/e2e`, `/deep-research`, `/update-docs`, `/refactor-clean`, …) | Their own contracts, gates and output artifacts | Choose the entry point; the command's contract wins for its procedure |
+| Workflow commands (`/plan`, `/plan-prd`, `/tdd`, `/design-build`, `/plan-canvas`, `/verify`, `/code-review-quick`, `/security-audit`, `/performance-audit`, `/e2e`, `/deep-research`, `/update-docs`, `/refactor-clean`, `/typography`) | Their own contracts, gates and output artifacts | Choose the entry point using `rules/workflow-routing-catalog.json` (`WF-01..WF-13`); command contract wins for its procedure; treat unverified external conflicts honestly |
 | `verify` verdict vocabulary | Honest closing verdicts and report sections | Reused for completion reporting (section 4) |
 
 If this document and an existing workflow disagree about how that workflow runs, the workflow
@@ -53,6 +53,8 @@ A task has one stage and several characteristics. There is no exclusive 8-class 
 
 State the chosen route and its reason in one line at the start of a non-trivial task
 (`Rute: /plan karena ...`), so the owner can correct it early.
+
+Canonical capability selection lives in `rules/workflow-routing-catalog.json` (`WF-01`..`WF-13`, distinguishing `REQUIRED` / `CONDITIONAL` / `OPTIONAL` / `PROHIBITED` delegation, manual-only `/security-audit`, and brief/plan/TDD reuse). Keep small/clear changes and plain questions direct; never confuse workflow selection (`selected` -> `found` -> `started` -> `delegated` -> `result` -> `verified`) with actual execution or completion.
 
 ## 2. Routing table (to existing workflows)
 
@@ -138,8 +140,9 @@ Current status of the tracked enforcement controls:
 | Thing | Source present | Configured / registered | Observed active | Behavior verified | Scope | Instruction-level policy |
 |---|---|---|---|---|---|---|
 | Native per-parent subagent cap (max 2) | Yes (`ecc-subagent-cap.js`) | Yes (`opencode.jsonc` plugin list) | Observed on native OpenCode tests (`opencode.db`) | Verified per-parent native + candidate unified admission | OpenCode native `task`/`subagent` + shared `external-admission` stateDir | Yes - owner requirement max 2 |
-| External dispatch & `ecc_delegate` admission (max 2) | Yes (`external-admission.js`, `delegate-role.js`) | Candidate repo (live OpenCode `ctx.tool.transform` smoke PASS; global install HOLD) | Observed in historical `agy-main-dispatch.log` & candidate suite | Unified native+external candidate verified in mock/isolated tests; live production pilot `NOT_VERIFIED` | Per-repository canonical worktree stateDir | n/a |
-| AGY native `invoke_subagent` cap & execution telemetry | Candidate hook (`scripts/hooks/agy-subagent-observe.js`) | Not yet registered in global `hooks.json` (HOLD) | `NOT_VERIFIED` | `NOT_VERIFIED` | Native AGY observation only (user hooks fail open) | Yes |
+| External dispatch & `ecc_delegate` admission (max 2) | Yes (`external-admission.js`, `delegate-role.js`) | Installed globally (`2026-12-22 20:15 WIB`); OpenCode `v2.6.7` exposure verified | Observed in `agy-main-dispatch.log`, `dispatch-routing.log`, and `v2.6.7` fresh/resumed probes | Mock/isolated tests + global smoke PASS; real paid production pilot `NOT_VERIFIED` (`UD-LOCK-14`) | Per-repository canonical worktree stateDir | n/a |
+| Intent catalog & bounded dynamic intake guidance | Candidate repo (`rules/workflow-routing-catalog.json`, `scripts/lib/workflow-intent.js`, `workflow-gate.ts`) | Candidate repo only (global install HOLD pending K1 review) | Verified in isolated tests & mock OpenCode `v2.6.7` host (`NOT_RUN` in live owner sessions) | Deterministic catalog, context dedup, child skip, quoted-mention guard verified; model adoption rate `NOT_VERIFIED` | Root session intake (`missing` / `done`); off switch `ECC_INTENT_GUIDANCE_OFF=1` | Yes - `Rute:` + direct reason advisory |
+| AGY native `invoke_subagent` cap & execution telemetry | Yes (`scripts/hooks/agy-subagent-observe.js`) | Registered in `~/.gemini/config/hooks.json` (`2026-12-22 20:25 WIB`) | CLI `hooks_manager.go` loaded `3 named hooks`; live billable `invoke_subagent` turn `NOT_VERIFIED` | Command dry-run & CLI load PASS; native AGY cap enforcement unproven (`NOT_VERIFIED`) | Native AGY observation only (user hooks fail open) | Yes |
 | Owner approval gates | Text only | No permission mechanism | n/a | `NOT_VERIFIED` | n/a | Yes |
 
 Do not claim global runtime enforcement or AGY native cap enforcement beyond what is proved in the table above. The maximum-2 requirement remains recorded and must be followed even where enforcement is unproven.

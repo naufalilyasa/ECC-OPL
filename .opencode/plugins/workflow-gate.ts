@@ -43,6 +43,13 @@ const agentSelection: any = (() => {
   return existsSync(file) ? requireLocal(file) : null;
 })();
 
+const workflowIntent: any = (() => {
+  const file = existsSync(resolve(pluginDir, "../scripts/lib/workflow-intent.js"))
+    ? resolve(pluginDir, "../scripts/lib/workflow-intent.js")
+    : resolve(pluginDir, "../../scripts/lib/workflow-intent.js");
+  return existsSync(file) ? requireLocal(file) : null;
+})();
+
 // Require the native confirmation helper lazily. On a Node runtime without
 // node:sqlite the module must still load so RED/plan guards keep working; only
 // an approved-plan authorization check fails closed.
@@ -354,6 +361,7 @@ export function gateState(root: string, opts: SessionScope = {}): GateResult {
 export interface SessionScope {
   sessionWorkItem?: string;
   sessionId?: string;
+  suppressIntakeGuidance?: boolean;
 }
 
 function liveSessionId(opts: SessionScope): string {
@@ -469,8 +477,22 @@ function computeInjection(
 
   if (!payload) {
     if (!reason) return { text: null, diagnostic: null };
-    if (reason === "missing") return { text: NO_STATE_LIFECYCLE_REMINDER, diagnostic: null };
-    if (reason === "done") return { text: null, diagnostic: null };
+    if (reason === "missing") {
+      if (opts.suppressIntakeGuidance) return { text: null, diagnostic: null };
+      const guidanceEnabled = workflowIntent?.isIntentGuidanceEnabled?.(process.env) ?? false;
+      const dynamic = guidanceEnabled
+        ? workflowIntent?.buildIntakeGuidance?.({ root, reason: "missing" })
+        : null;
+      return { text: dynamic || NO_STATE_LIFECYCLE_REMINDER, diagnostic: null };
+    }
+    if (reason === "done") {
+      if (opts.suppressIntakeGuidance) return { text: null, diagnostic: null };
+      const guidanceEnabled = workflowIntent?.isIntentGuidanceEnabled?.(process.env) ?? false;
+      const dynamic = guidanceEnabled
+        ? workflowIntent?.buildIntakeGuidance?.({ root, reason: "done" })
+        : null;
+      return { text: dynamic || null, diagnostic: null };
+    }
     const key = reason === "foreign" ? `${file}:${reason}:${bound}:${active}` : `${file}:${reason}`;
     if (reported.has(key)) return { text: null, diagnostic: null };
     rememberReport(key);
@@ -615,6 +637,21 @@ export function externalRoleRefusal(
 ): string | null {
   const id = typeof role === "string" ? role.trim() : "";
   if (!id || !agentConfigResolver) return null;
+  // An empty roles table means the unified config is missing/unreadable; never
+  // let that become a silent native fallback for an external role.
+  try {
+    const loaded = agentConfigResolver.loadAgentConfig({
+      homeDir: process.env.HOME,
+      projectRoot: opts.projectRoot,
+      env: process.env,
+    });
+    const roles = loaded?.config?.roles;
+    if (!roles || typeof roles !== "object" || Object.keys(roles).length === 0) {
+      return "Role configuration could not be validated; dispatch refused.";
+    }
+  } catch (error: any) {
+    return `Role configuration could not be validated; dispatch refused (${error?.message || error}).`;
+  }
   let resolved: any;
   try {
     resolved = agentConfigResolver.resolveAgentConfig({
@@ -627,11 +664,27 @@ export function externalRoleRefusal(
     // An unknown role keeps the builtin native default: nothing to refuse.
     return null;
   }
-  if (resolved?.delegation !== "herdr") return null;
+  // Any configured runtime other than OpenCode itself must not run as a native
+  // OpenCode subagent. The delegation class alone is not enough: CodeBuddy roles
+  // resolve with `delegation: "none"` and were silently falling back to a native
+  // dispatch. The runtime is the authoritative field.
+  const runtime = typeof resolved?.runtime === "string" ? resolved.runtime : "";
+  if (!runtime || runtime === "opencode") return null;
+  if (typeof workflowIntent?.formatExternalRefusalMessage === "function") {
+    return workflowIntent.formatExternalRefusalMessage({
+      role: id,
+      runtime,
+      model: resolved?.model,
+      variant: resolved?.variant,
+    });
+  }
+  const agyHint = runtime === "antigravity-cli" ? " (Antigravity CLI / AGY external route)" : "";
   return (
-    `Role "${id}" is delegated externally (runtime "${resolved.runtime}"). ` +
-    "Do not dispatch it natively from OpenCode: route the assignment through " +
-    "Herdr to the Antigravity CLI (AGY) instead."
+    `Role "${id}" is configured for ECC runtime "${runtime}"` +
+    `${resolved?.model ? ` (model ${resolved.model}${resolved?.variant ? ` / ${resolved.variant}` : ""})` : ""}${agyHint}. ` +
+    "Native OpenCode dispatch is refused: a configured external runtime never " +
+    `silently falls back to a native subagent. Use ecc_delegate with role="${id}" ` +
+    `(or an explicit owner-authorized command contract where required); do not substitute another runtime.`
   );
 }
 
@@ -1691,12 +1744,44 @@ const V2_PLUGIN = {
       const sess = await ctx.session.hook("context", async (event: any) => {
         if (off()) return;
         if (!Array.isArray(event?.system)) return;
+        const sessionId = event?.sessionID ?? event?.sessionId;
+        let isChild = Boolean(event?.parentID || event?.parent_id);
+        if (!isChild && sessionId && typeof ctx?.session?.get === "function") {
+          try {
+            const info = await ctx.session.get({ sessionID: sessionId });
+            isChild = Boolean(info?.parentID || info?.parent_id);
+          } catch {
+            // Keep injection conservative if child-session lookup fails.
+          }
+        }
         const { text, diagnostic } = stateForInjection(root, {
           sessionWorkItem,
-          sessionId: event?.sessionID ?? event?.sessionId,
+          sessionId,
+          suppressIntakeGuidance: isChild,
         });
-        if (text) event.system.push({ type: "text", text });
-        else if (diagnostic) {
+        const existingText = event.system
+          .map((item: any) => (typeof item === "string" ? item : item?.text || ""))
+          .join("\n");
+        if (text) {
+          const alreadyPresent =
+            existingText.includes(text) ||
+            (text.startsWith("Lifecycle:") &&
+              (existingText.includes("Lifecycle: no active workflow.") ||
+                existingText.includes("Lifecycle: previous workflow is done")));
+          if (!alreadyPresent) {
+            event.system.push({ type: "text", text });
+            if (text.startsWith("Lifecycle:") && process.env.ECC_SHADOW_OBSERVE_OFF !== "1") {
+              workflowIntent?.recordRoutingShadow?.(root, {
+                event: "intake_guidance_applied",
+                sourceLabel: "AUDIT_DERIVED",
+                mainRuntime: "opencode",
+                intakeType: existingText.includes("Lifecycle:") ? "repeat" : "initial",
+                guidanceChars: text.length,
+                sessionId: typeof sessionId === "string" ? sessionId : null,
+              });
+            }
+          }
+        } else if (diagnostic && !existingText.includes(diagnostic)) {
           event.system.push({ type: "text", text: diagnostic });
           log(diagnostic);
         }

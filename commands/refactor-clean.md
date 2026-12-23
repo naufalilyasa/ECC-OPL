@@ -70,7 +70,7 @@ originals into a writable context. A missing safe skill is `SKILL_UNSAFE_OR_UNAV
 
 ## 3. Pass A — remove-deadcode
 
-Dispatch exactly one existing `code-simplifier` child; it loads the safe skill with the native `skill`
+Dispatch exactly one existing `code-simplifier` child (via native dispatch if `opencode`, or via `ecc_delegate` when configured externally — staying `ANALYSIS_ONLY` / `CAPABILITY_UNAVAILABLE` if external sandbox lacks guarded `apply-module` write/shell execution); it loads the safe skill with the native `skill`
 tool before analysis or edit. The child writes a request JSON in private scratch containing the plan,
 S0, the executed baseline, its loaded-skill result, `stage:'apply-A'`, the same run id, and exact
 unique hunks with `authorizedPaths` inside the frozen scope; then calls file-based `apply-module`.

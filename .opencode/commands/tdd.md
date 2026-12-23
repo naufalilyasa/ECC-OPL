@@ -53,10 +53,12 @@ AR=$(node -e "const p=require('path'),f=require('fs'),a=process.argv,r=(function
 node "$AR" resolve --command tdd --role tdd-guide --current-runtime <runtime> --repository "$PWD" --json
 ```
 
-- `mode: "native"` → continue with the native dispatch in section 2.
-- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
-  native dispatch in section 2.
-- `mode: "external"` → `/tdd` has no authorized external role; print `code: reason` and stop.
+Check both `mode` and the resolved `runtime` for `tdd-guide`:
+
+- `mode: "native"` (or `mode: "none"` with `runtime === "opencode"`) → continue with the native dispatch in section 2.
+- `mode: "external"` OR `runtime !== "opencode"` (e.g., `freepi-cli`, `codebuddy-cli`, `antigravity-cli`) → delegate `tdd-guide` via Universal Delegation **`ecc_delegate`** (`{ role: "tdd-guide", task, acceptance, context, sessionId? }`) backed by `delegate-role.js`, never native `subagent()`. Fail-closed requirements remain mandatory:
+  - `freepi-cli`: requires `HERDR_ENV=1` (`FREEPI_HERDR_REQUIRED` blocks outside Herdr; never fall back to native or direct); folder trust resources fail closed (`FREEPI_PROJECT_TRUST_REQUIRED`); thinking level (`variant`) stays preserved & verified on new and resumed runs (`FREEPI_VARIANT_UNVERIFIED` / `FREEPI_SESSION_MISMATCH` fail closed).
+  - Read-only external runtimes (`codebuddy-cli` `--tools Read`): return proposal/test-plan analysis only; Main enforces real RED -> GREEN -> REFACTOR runner gates via `workflow-gate` and `preflight-plan.js`.
 - `ok: false` → print `code: reason` and stop; never silently dispatch native.
 
 ### 0.5 Arm the Workflow State (required)
@@ -95,7 +97,7 @@ Gather the target specification from the active session:
 - **Test Runner Context**: Detect the project test runner (npm, Bun, pnpm, Vitest, Jest, pytest, cargo test) and note it.
 
 ### 2. Dispatch TDD-Guide Subagent
-Invoke the `tdd-guide` subagent with the synthesized brief:
+If resolved `runtime === "opencode"`, invoke native `subagent(agent="tdd-guide", ...)`; when `runtime !== "opencode"` (e.g., `freepi-cli`), invoke **`ecc_delegate(role="tdd-guide", task=..., acceptance=[...], context=..., sessionId?)`** with the exact same Target Specification, Plan Context, Requirement Identity, and Mandatory TDD Rules below (never pass runtime/model/variant overrides):
 
 ```
 subagent(agent="tdd-guide", description="TDD: <feature-or-function>")

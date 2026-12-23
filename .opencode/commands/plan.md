@@ -57,11 +57,13 @@ node "$AR" resolve --command plan --role planner --current-runtime <runtime> --r
 
 `<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
 
-- `mode: "native"` → continue with the native dispatch in section 2.
-- `mode: "none"` → `none` means no external delegation, not a ban on running: continue with the
-  native dispatch in section 2.
-- `mode: "external"` → `/plan` has no authorized external role for the planner; print `code: reason` and stop.
-- `ok: false` → print `code: reason` and stop. Never silently dispatch native when the configuration selects another route.
+Check both `mode` and the effective configured `runtime` of `planner` (from Universal Delegation / `~/.config/ecc-opl/config.jsonc`):
+
+- `mode: "native"` (or `mode: "none"` with `runtime === "opencode"`) → continue with native `subagent(agent="planner")` in section 2.
+- `mode: "external"` OR `runtime !== "opencode"` (e.g., `antigravity-cli`, `codebuddy-cli`, `freepi-cli`; note `workflow-bridge.js` on non-mandatory `planner` may return `ROUTING_MODEL_CATALOGUE_MISSING` / `ROUTING_EXTERNAL_ROLE_MISMATCH` because P4a/P4b only governs advisory/mandatory reviewers) → verify `planner` role config is valid, then delegate `planner` through Universal Delegation **`ecc_delegate`** (`{ role: "planner", task, acceptance, context, sessionId? }`) backed by `delegate-role.js`. Never run `planner` natively via `subagent()` when `runtime !== "opencode"`.
+- Config/validation errors (`ok: false` with `CONFIG_*`, `ROLE_UNKNOWN`, or `ROUTING_RUNTIME_UNKNOWN`) → print `code: reason` and stop. Never silently substitute another runtime.
+
+Independent `plan-reviewer` review in section 2a/2b keeps its governing mandatory-review contract intact (never weakened or replaced by generic `ecc_delegate`).
 
 ### 0.5 Arm the Workflow State (required)
 Write `.opencode/workflows/active.json` so the approval gate survives context
@@ -92,7 +94,9 @@ Gather the working context from the active session:
 - **Relevant Files & Paths**: List specific files modified, inspected, or referenced in recent turns.
 
 ### 2. Dispatch Planner Subagent
-Invoke the `planner` subagent with the synthesized brief:
+Check resolved `runtime` for `planner` from section 0:
+- If `runtime !== "opencode"` (Universal Delegation route), call `ecc_delegate` (`role: "planner"`, bounded `task`, explicit `acceptance` including IS/GAP, inline gap pass, template `2.1` + `[REQ:<id>]` + `Status: FROZEN`, `context`, and exact verified `sessionId` if resuming). Do not pass runtime/model/variant overrides. Evaluate returned plan text against template `2.1`; if external runtime is read-only/sandboxed and returned plan text rather than writing disk, Main validates and writes the frozen plan artifact at the authorized path before section 2a/2b. If dispatch fails or returns `UNKNOWN_OUTCOME`, reconcile before retrying and never fall back silently to native.
+- If `runtime === "opencode"`, invoke native `subagent`:
 
 ```
 subagent(agent="planner", description="Plan: <feature-or-task-slug>")
