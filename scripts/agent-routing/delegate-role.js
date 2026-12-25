@@ -17,11 +17,13 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const { loadAgentConfig, resolveAgentConfig, AgentConfigError } = require('../lib/agent-config/resolver');
-const { runCodeBuddy } = require('./codebuddy');
-const { runFreePi } = require('./freepi-cli');
+const { runCodeBuddy, runCodeBuddyAsync } = require('./codebuddy');
+const { runFreePi, runFreePiAsync } = require('./freepi-cli');
 const { sameRepositoryWorktree } = require('./herdr');
+const { spawnProcessAsync, DEFAULT_KILL_GRACE_MS } = require('./async-process');
 const {
   acquireAdmission,
+  rebindReservation,
   releaseAdmission,
   resolveCanonicalRepository,
   resolveRoutingStateDir,
@@ -287,19 +289,7 @@ function parseOpenCodeStream(stdout) {
   return { sessionId, text: texts.join('\n').trim() };
 }
 
-function exportOpenCodeSession(sessionId, repository, { run, homeDir = os.homedir() } = {}) {
-  const args = ['session', 'export', sessionId];
-  const options = {
-    cwd: repository,
-    env: { ...process.env, HOME: homeDir, XDG_STATE_HOME: path.join(homeDir, '.local', 'state') },
-    encoding: 'utf8',
-    timeout: 15_000,
-    maxBuffer: 64 * 1024 * 1024,
-    shell: false,
-  };
-  const result = typeof run === 'function'
-    ? run(args, options)
-    : spawnSync(process.env.OPENCODE_BIN || 'opencode', args, options);
+function parseExportedOpenCodeSession(result, sessionId, repository) {
   if (!result || result.error || result.status !== 0) {
     return { ok: false, code: 'OPENCODE_SESSION_UNVERIFIED', message: 'OpenCode session export failed.' };
   }
@@ -325,18 +315,32 @@ function exportOpenCodeSession(sessionId, repository, { run, homeDir = os.homedi
   return { ok: true, info };
 }
 
-function runOpenCodeAdapter({ role, task, resolution, repository, session, run, homeDir, signal }) {
-  if (signal && signal.aborted) {
-    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_CANCELLED', taskStatus: 'FAILED', message: 'Cancelled before dispatch.' };
-  }
-  const model = composeOpenCodeModel(resolution.model, resolution.variant);
-  if (!model) {
-    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_MODEL_MISSING', taskStatus: 'FAILED', message: `Role "${role}" has no OpenCode model configured.` };
-  }
-  if (typeof session === 'string' && session.trim() !== '') {
-    const verified = exportOpenCodeSession(session, repository, { run, homeDir });
-    if (!verified.ok) return { ...verified, transportOk: false, dispatched: false, taskStatus: 'FAILED' };
-  }
+function exportOpenCodeSession(sessionId, repository, { run, homeDir = os.homedir() } = {}) {
+  const args = ['session', 'export', sessionId];
+  const options = {
+    cwd: repository,
+    env: { ...process.env, HOME: homeDir, XDG_STATE_HOME: path.join(homeDir, '.local', 'state') },
+    encoding: 'utf8',
+    timeout: 15_000,
+    maxBuffer: 64 * 1024 * 1024,
+    shell: false,
+  };
+  const result = typeof run === 'function'
+    ? run(args, options)
+    : spawnSync(process.env.OPENCODE_BIN || 'opencode', args, options);
+  return parseExportedOpenCodeSession(result, sessionId, repository);
+}
+
+async function exportOpenCodeSessionAsync(sessionId, repository, { run, homeDir = os.homedir(), signal = null } = {}) {
+  const args = ['session', 'export', sessionId];
+  const env = { ...process.env, HOME: homeDir, XDG_STATE_HOME: path.join(homeDir, '.local', 'state') };
+  const result = typeof run === 'function'
+    ? await Promise.resolve(run(args, { cwd: repository, env, encoding: 'utf8', timeout: 15_000, maxBuffer: 64 * 1024 * 1024, shell: false, signal }))
+    : await spawnProcessAsync(process.env.OPENCODE_BIN || 'opencode', args, { cwd: repository, env, timeoutMs: 15_000, maxBuffer: 64 * 1024 * 1024, signal });
+  return parseExportedOpenCodeSession(result, sessionId, repository);
+}
+
+function buildOpenCodeArgs({ role, model, session, task }) {
   const args = [
     'run', '--auto', '--format', 'json',
     '--agent', role,
@@ -345,29 +349,30 @@ function runOpenCodeAdapter({ role, task, resolution, repository, session, run, 
   ];
   if (typeof session === 'string' && session.trim() !== '') args.push('--session', session);
   args.push(task);
-  const options = {
-    cwd: repository,
-    env: process.env,
-    encoding: 'utf8',
-    timeout: OPENCODE_TIMEOUT_MS,
-    maxBuffer: 64 * 1024 * 1024,
-    shell: false,
-  };
-  const proc = typeof run === 'function'
-    ? run(args, options)
-    : spawnSync(process.env.OPENCODE_BIN || 'opencode', args, options);
+  return args;
+}
+
+function normalizeOpenCodeProcResult(proc, { session }) {
   if (!proc) {
-    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_RUN_FAILED', taskStatus: 'FAILED', message: 'opencode run produced no result.' };
+    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_RUN_FAILED', taskStatus: 'FAILED', retryable: false, message: 'opencode run produced no result.' };
   }
-  const timedOut = proc.signal === 'SIGTERM' || proc.signal === 'SIGKILL' || proc.error?.code === 'ETIMEDOUT';
+  if (proc.aborted) {
+    if (proc.dispatched === false) {
+      return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_CANCELLED', taskStatus: 'FAILED', unknownOutcome: false, cleanupConfirmed: proc.cleanupConfirmed !== false, retryable: false, message: 'Cancelled before dispatch.' };
+    }
+    return { ok: false, transportOk: false, dispatched: true, code: 'OPENCODE_ABORTED_UNKNOWN', taskStatus: 'UNKNOWN_OUTCOME', unknownOutcome: true, cleanupConfirmed: proc.cleanupConfirmed === true, retryable: false, message: 'OpenCode dispatch aborted in flight.' };
+  }
+  const timedOut = proc.timedOut === true || proc.signal === 'SIGTERM' || proc.signal === 'SIGKILL' || proc.error?.code === 'ETIMEDOUT';
   if (proc.error) {
     return {
       ok: false,
       transportOk: false,
-      dispatched: timedOut,
+      dispatched: timedOut || proc.dispatched === true,
       code: timedOut ? 'OPENCODE_TIMEOUT_UNKNOWN' : 'OPENCODE_RUN_FAILED',
       taskStatus: timedOut ? 'UNKNOWN_OUTCOME' : 'FAILED',
       unknownOutcome: timedOut,
+      cleanupConfirmed: timedOut ? proc.cleanupConfirmed === true : proc.cleanupConfirmed !== false,
+      retryable: false,
       message: String(proc.error.message || proc.error),
     };
   }
@@ -380,6 +385,8 @@ function runOpenCodeAdapter({ role, task, resolution, repository, session, run, 
       code: timedOut ? 'OPENCODE_TIMEOUT_UNKNOWN' : 'OPENCODE_RUN_FAILED',
       taskStatus: timedOut ? 'UNKNOWN_OUTCOME' : 'FAILED',
       unknownOutcome: timedOut,
+      cleanupConfirmed: timedOut ? proc.cleanupConfirmed === true : true,
+      retryable: false,
       message: `opencode run exited with ${String(proc.status)}.`,
       sessionId: parsed.sessionId,
     };
@@ -392,6 +399,8 @@ function runOpenCodeAdapter({ role, task, resolution, repository, session, run, 
       code: 'OPENCODE_RESULT_MISSING',
       taskStatus: 'UNKNOWN_OUTCOME',
       unknownOutcome: true,
+      cleanupConfirmed: true,
+      retryable: false,
       message: 'opencode run emitted no session or text result.',
       sessionId: parsed.sessionId,
     };
@@ -403,6 +412,7 @@ function runOpenCodeAdapter({ role, task, resolution, repository, session, run, 
       dispatched: true,
       code: 'OPENCODE_SESSION_MISMATCH',
       taskStatus: 'FAILED',
+      retryable: false,
       message: `Requested session "${session}" but OpenCode reported "${parsed.sessionId}".`,
       sessionId: parsed.sessionId,
     };
@@ -416,25 +426,88 @@ function runOpenCodeAdapter({ role, task, resolution, repository, session, run, 
     observedVariant: null,
     sessionId: parsed.sessionId,
     sessionVerified: true,
+    retryable: false,
     text: parsed.text,
   };
 }
 
-function runAgyHeadlessAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run }) {
+function runOpenCodeAdapter({ role, task, resolution, repository, session, run, homeDir, signal }) {
+  if (signal && signal.aborted) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_CANCELLED', taskStatus: 'FAILED', retryable: false, message: 'Cancelled before dispatch.' };
+  }
+  const model = composeOpenCodeModel(resolution.model, resolution.variant);
+  if (!model) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no OpenCode model configured.` };
+  }
+  if (typeof session === 'string' && session.trim() !== '') {
+    const verified = exportOpenCodeSession(session, repository, { run, homeDir });
+    if (!verified.ok) return { ...verified, transportOk: false, dispatched: false, taskStatus: 'FAILED', retryable: false };
+  }
+  const args = buildOpenCodeArgs({ role, model, session, task });
+  const options = {
+    cwd: repository,
+    env: process.env,
+    encoding: 'utf8',
+    timeout: OPENCODE_TIMEOUT_MS,
+    maxBuffer: 64 * 1024 * 1024,
+    shell: false,
+  };
+  const proc = typeof run === 'function'
+    ? run(args, options)
+    : spawnSync(process.env.OPENCODE_BIN || 'opencode', args, options);
+  return normalizeOpenCodeProcResult(proc, { session });
+}
+
+async function runOpenCodeAdapterAsync({ role, task, resolution, repository, session, run, homeDir, signal, timeoutMs, killGraceMs, onSpawn }) {
+  if (signal && signal.aborted) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_CANCELLED', taskStatus: 'FAILED', retryable: false, message: 'Cancelled before dispatch.' };
+  }
+  const model = composeOpenCodeModel(resolution.model, resolution.variant);
+  if (!model) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'OPENCODE_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no OpenCode model configured.` };
+  }
+  if (typeof session === 'string' && session.trim() !== '') {
+    const verified = await exportOpenCodeSessionAsync(session, repository, { run, homeDir, signal });
+    if (!verified.ok) return { ...verified, transportOk: false, dispatched: false, taskStatus: 'FAILED', retryable: false };
+  }
+  const args = buildOpenCodeArgs({ role, model, session, task });
+  const effectiveTimeout = timeoutMs ?? OPENCODE_TIMEOUT_MS;
+  const proc = typeof run === 'function'
+    ? await Promise.resolve(run(args, { cwd: repository, env: process.env, encoding: 'utf8', timeout: effectiveTimeout, maxBuffer: 64 * 1024 * 1024, shell: false, signal, onSpawn }))
+    : await spawnProcessAsync(process.env.OPENCODE_BIN || 'opencode', args, {
+      cwd: repository,
+      env: process.env,
+      timeoutMs: effectiveTimeout,
+      maxBuffer: 64 * 1024 * 1024,
+      signal,
+      killGraceMs: killGraceMs ?? DEFAULT_KILL_GRACE_MS,
+      onSpawn,
+    });
+  if (proc && Number.isInteger(proc.pid) && proc.pid > 0 && typeof onSpawn === 'function') {
+    try { onSpawn(proc.pid); } catch {}
+  }
+  return normalizeOpenCodeProcResult(proc, { session });
+}
+
+function prepareAgyRequest({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run }) {
   const agy = (env && env.AGY_PATH) || path.join(homeDir, '.local', 'bin', 'agy');
   if (typeof run !== 'function' && !fs.existsSync(agy)) {
-    return { ok: false, transportOk: false, dispatched: false, code: 'AGY_UNAVAILABLE', taskStatus: 'FAILED', message: `AGY executable not found at ${agy}.` };
+    return { ok: false, errorResult: { ok: false, transportOk: false, dispatched: false, code: 'AGY_UNAVAILABLE', taskStatus: 'FAILED', retryable: false, message: `AGY executable not found at ${agy}.` } };
   }
   if (typeof session === 'string' && session.trim() !== '') {
     const owned = verifyExternalSessionOwnership({ stateDir, runtime: 'antigravity-cli', sessionId: session.trim(), repository, env, homeDir });
     if (!owned.ok) {
       return {
         ok: false,
-        transportOk: false,
-        dispatched: false,
-        code: owned.code === 'ANTIGRAVITY_CLI_SESSION_WRONG_REPOSITORY' ? 'AGY_SESSION_WRONG_REPOSITORY' : 'AGY_SESSION_UNVERIFIED',
-        taskStatus: 'FAILED',
-        message: owned.message,
+        errorResult: {
+          ok: false,
+          transportOk: false,
+          dispatched: false,
+          code: owned.code === 'ANTIGRAVITY_CLI_SESSION_WRONG_REPOSITORY' ? 'AGY_SESSION_WRONG_REPOSITORY' : 'AGY_SESSION_UNVERIFIED',
+          taskStatus: 'FAILED',
+          retryable: false,
+          message: owned.message,
+        },
       };
     }
   }
@@ -449,29 +522,50 @@ function runAgyHeadlessAdapter({ role, task, resolution, repository, session, st
   }
   if (resolution.variant) args.push('--effort', resolution.variant);
   args.push(`--print=${task}`);
+  return { ok: true, agy, args };
+}
 
-  const proc = typeof run === 'function'
-    ? run(agy, args, { cwd: repository, env, timeoutMs: AGY_TIMEOUT_MS })
-    : spawnSync(agy, args, {
-      cwd: repository,
-      env,
-      encoding: 'utf8',
-      timeout: AGY_TIMEOUT_MS,
-      maxBuffer: 16 * 1024 * 1024,
-      shell: false,
-    });
+function normalizeAgyProcResult(proc, { role, repository, session, stateDir }) {
   if (!proc) {
-    return { ok: false, transportOk: false, dispatched: false, code: 'AGY_RUN_FAILED', taskStatus: 'FAILED', message: 'AGY produced no result.' };
+    return { ok: false, transportOk: false, dispatched: false, code: 'AGY_RUN_FAILED', taskStatus: 'FAILED', retryable: false, message: 'AGY produced no result.' };
   }
-  const timedOut = proc.signal === 'SIGTERM' || proc.signal === 'SIGKILL' || proc.error?.code === 'ETIMEDOUT';
+  if (proc.aborted) {
+    if (proc.dispatched === false) {
+      return {
+        ok: false,
+        transportOk: false,
+        dispatched: false,
+        code: 'AGY_CANCELLED',
+        taskStatus: 'FAILED',
+        unknownOutcome: false,
+        cleanupConfirmed: proc.cleanupConfirmed !== false,
+        retryable: false,
+        message: 'AGY dispatch aborted before start.',
+      };
+    }
+    return {
+      ok: false,
+      transportOk: false,
+      dispatched: true,
+      code: 'AGY_ABORTED_UNKNOWN',
+      taskStatus: 'UNKNOWN_OUTCOME',
+      unknownOutcome: true,
+      cleanupConfirmed: proc.cleanupConfirmed === true,
+      retryable: false,
+      message: 'AGY dispatch aborted in flight; outcome unknown.',
+    };
+  }
+  const timedOut = proc.timedOut === true || proc.signal === 'SIGTERM' || proc.signal === 'SIGKILL' || proc.error?.code === 'ETIMEDOUT';
   if (proc.error) {
     return {
       ok: false,
       transportOk: false,
-      dispatched: timedOut,
+      dispatched: timedOut || proc.dispatched === true,
       code: timedOut ? 'AGY_TIMEOUT_UNKNOWN' : 'AGY_RUN_FAILED',
       taskStatus: timedOut ? 'UNKNOWN_OUTCOME' : 'FAILED',
       unknownOutcome: timedOut,
+      cleanupConfirmed: timedOut ? proc.cleanupConfirmed === true : proc.cleanupConfirmed !== false,
+      retryable: false,
       message: String(proc.error.message || proc.error),
     };
   }
@@ -491,6 +585,8 @@ function runAgyHeadlessAdapter({ role, task, resolution, repository, session, st
       code: cancelled ? 'AGY_CANCELLED' : (timedOut ? 'AGY_TIMEOUT_UNKNOWN' : 'AGY_RUN_FAILED'),
       taskStatus: timedOut ? 'UNKNOWN_OUTCOME' : 'FAILED',
       unknownOutcome: timedOut,
+      cleanupConfirmed: timedOut ? proc.cleanupConfirmed === true : true,
+      retryable: false,
       message: `AGY request failed: ${detail}`,
       sessionId: parsed?.conversation_id || null,
     };
@@ -506,6 +602,7 @@ function runAgyHeadlessAdapter({ role, task, resolution, repository, session, st
       dispatched: true,
       code: 'AGY_SESSION_MISMATCH',
       taskStatus: 'FAILED',
+      retryable: false,
       message: `Requested conversation "${session}" but AGY returned "${convId}".`,
       sessionId: convId,
     };
@@ -517,6 +614,7 @@ function runAgyHeadlessAdapter({ role, task, resolution, repository, session, st
       dispatched: true,
       code: 'AGY_RESULT_EMPTY',
       taskStatus: 'BLOCKED',
+      retryable: false,
       message: 'AGY returned an empty response.',
       sessionId: convId,
     };
@@ -531,13 +629,91 @@ function runAgyHeadlessAdapter({ role, task, resolution, repository, session, st
     observedVariant: null,
     sessionId: convId,
     sessionVerified: Boolean(convId),
+    retryable: false,
     text,
+  };
+}
+
+function runAgyHeadlessAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run }) {
+  const prep = prepareAgyRequest({ role, task, resolution, repository, session, stateDir, env, homeDir, run });
+  if (!prep.ok) return prep.errorResult;
+  const proc = typeof run === 'function'
+    ? run(prep.agy, prep.args, { cwd: repository, env, timeoutMs: AGY_TIMEOUT_MS })
+    : spawnSync(prep.agy, prep.args, {
+      cwd: repository,
+      env,
+      encoding: 'utf8',
+      timeout: AGY_TIMEOUT_MS,
+      maxBuffer: 16 * 1024 * 1024,
+      shell: false,
+    });
+  return normalizeAgyProcResult(proc, { role, repository, session, stateDir });
+}
+
+async function runAgyHeadlessAdapterAsync({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, signal, timeoutMs, killGraceMs, onSpawn }) {
+  if (signal && signal.aborted) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'AGY_CANCELLED', taskStatus: 'FAILED', unknownOutcome: false, cleanupConfirmed: true, retryable: false, message: 'AGY dispatch aborted before start.' };
+  }
+  const prep = prepareAgyRequest({ role, task, resolution, repository, session, stateDir, env, homeDir, run });
+  if (!prep.ok) return prep.errorResult;
+  const effectiveTimeout = timeoutMs ?? AGY_TIMEOUT_MS;
+  const proc = typeof run === 'function'
+    ? await Promise.resolve(run(prep.agy, prep.args, { cwd: repository, env, timeoutMs: effectiveTimeout, signal, onSpawn }))
+    : await spawnProcessAsync(prep.agy, prep.args, {
+      cwd: repository,
+      env,
+      timeoutMs: effectiveTimeout,
+      maxBuffer: 16 * 1024 * 1024,
+      signal,
+      killGraceMs: killGraceMs ?? DEFAULT_KILL_GRACE_MS,
+      onSpawn,
+    });
+  if (proc && Number.isInteger(proc.pid) && proc.pid > 0 && typeof onSpawn === 'function') {
+    try { onSpawn(proc.pid); } catch {}
+  }
+  return normalizeAgyProcResult(proc, { role, repository, session, stateDir });
+}
+
+function normalizeCodeBuddyAdapterResult(runResult, { stateDir, role, repository }) {
+  const timedOut = runResult.signal === 'SIGTERM' || runResult.signal === 'SIGKILL' || runResult.code === 'CODEBUDDY_OUTCOME_UNKNOWN' || runResult.taskStatus === 'UNKNOWN_OUTCOME';
+  if (!runResult.ok) {
+    return {
+      ok: false,
+      transportOk: runResult.transportOk === true,
+      dispatched: runResult.dispatched !== false && !['CODEBUDDY_EXEC_FAILED', 'CODEBUDDY_MODEL_NOT_ALLOWED', 'CODEBUDDY_EFFORT_INVALID', 'CODEBUDDY_SESSION_UNVERIFIED', 'CODEBUDDY_CANCELLED'].includes(runResult.code),
+      code: runResult.code || 'CODEBUDDY_RUN_FAILED',
+      taskStatus: timedOut ? 'UNKNOWN_OUTCOME' : (runResult.taskStatus || 'FAILED'),
+      unknownOutcome: timedOut || runResult.taskStatus === 'UNKNOWN_OUTCOME',
+      cleanupConfirmed: runResult.cleanupConfirmed,
+      retryable: false,
+      observedModel: runResult.observedModel || null,
+      observedVariant: null,
+      sessionId: runResult.sessionId || null,
+      sessionVerified: false,
+      message: runResult.message || 'CodeBuddy run failed.',
+      limitations: runResult.limitations || [],
+      permissionDenials: runResult.permissionDenials || [],
+    };
+  }
+  if (runResult.sessionId) recordVerifiedSession(stateDir, 'codebuddy-cli', { sessionId: runResult.sessionId, role, repository });
+  return {
+    ok: true,
+    transportOk: true,
+    dispatched: true,
+    taskStatus: 'RESULT_AVAILABLE',
+    retryable: false,
+    observedModel: runResult.observedModel || null,
+    observedVariant: null,
+    sessionId: runResult.sessionId || null,
+    sessionVerified: Boolean(runResult.sessionId),
+    text: runResult.text,
+    limitations: runResult.limitations || [],
   };
 }
 
 function runCodeBuddyAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools }) {
   if (typeof resolution.model !== 'string' || resolution.model.trim() === '') {
-    return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_MODEL_MISSING', taskStatus: 'FAILED', message: `Role "${role}" has no CodeBuddy model configured.` };
+    return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no CodeBuddy model configured.` };
   }
   if (typeof session === 'string' && session.trim() !== '') {
     const owned = verifyExternalSessionOwnership({ stateDir, runtime: 'codebuddy-cli', sessionId: session.trim(), repository, env, homeDir });
@@ -548,6 +724,7 @@ function runCodeBuddyAdapter({ role, task, resolution, repository, session, stat
         dispatched: false,
         code: owned.code === 'CODEBUDDY_CLI_SESSION_WRONG_REPOSITORY' ? 'CODEBUDDY_SESSION_WRONG_REPOSITORY' : 'CODEBUDDY_SESSION_UNVERIFIED',
         taskStatus: 'FAILED',
+        retryable: false,
         message: owned.message,
       };
     }
@@ -569,42 +746,91 @@ function runCodeBuddyAdapter({ role, task, resolution, repository, session, stat
     env,
     ...(typeof run === 'function' ? { run } : {}),
   });
-  const timedOut = runResult.signal === 'SIGTERM' || runResult.signal === 'SIGKILL' || runResult.code === 'CODEBUDDY_OUTCOME_UNKNOWN';
+  return normalizeCodeBuddyAdapterResult(runResult, { stateDir, role, repository });
+}
+
+async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools, signal, timeoutMs, killGraceMs, onSpawn }) {
+  if (signal && signal.aborted) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_CANCELLED', taskStatus: 'FAILED', unknownOutcome: false, cleanupConfirmed: true, retryable: false, message: 'CodeBuddy dispatch aborted before start.' };
+  }
+  if (typeof resolution.model !== 'string' || resolution.model.trim() === '') {
+    return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no CodeBuddy model configured.` };
+  }
+  if (typeof session === 'string' && session.trim() !== '') {
+    const owned = verifyExternalSessionOwnership({ stateDir, runtime: 'codebuddy-cli', sessionId: session.trim(), repository, env, homeDir });
+    if (!owned.ok) {
+      return {
+        ok: false,
+        transportOk: false,
+        dispatched: false,
+        code: owned.code === 'CODEBUDDY_CLI_SESSION_WRONG_REPOSITORY' ? 'CODEBUDDY_SESSION_WRONG_REPOSITORY' : 'CODEBUDDY_SESSION_UNVERIFIED',
+        taskStatus: 'FAILED',
+        retryable: false,
+        message: owned.message,
+      };
+    }
+  }
+  const runResult = await runCodeBuddyAsync({
+    prompt: task,
+    model: resolution.model,
+    modelAllowlist: [resolution.model],
+    agent: role,
+    variant: resolution.variant ?? undefined,
+    ...(typeof session === 'string' && session.trim() !== '' ? { resumeSessionId: session.trim() } : {}),
+    permissionMode: 'plan',
+    tools: ['Read'],
+    requiredTools,
+    optionalTools,
+    maxTurns: 4,
+    cwd: repository,
+    timeoutMs: timeoutMs ?? CODEBUDDY_TIMEOUT_MS,
+    killGraceMs: killGraceMs ?? DEFAULT_KILL_GRACE_MS,
+    signal,
+    onSpawn,
+    env,
+    ...(typeof run === 'function' ? { runAsync: run } : {}),
+  });
+  return normalizeCodeBuddyAdapterResult(runResult, { stateDir, role, repository });
+}
+
+function normalizeFreePiAdapterResult(runResult) {
+  const unknownOutcome = runResult.code === 'FREEPI_TIMEOUT' || runResult.code === 'FREEPI_ABORTED_UNKNOWN' || runResult.unknownOutcome === true;
   if (!runResult.ok) {
     return {
       ok: false,
-      transportOk: runResult.transportOk === true,
-      dispatched: runResult.dispatched !== false && !['CODEBUDDY_EXEC_FAILED', 'CODEBUDDY_MODEL_NOT_ALLOWED', 'CODEBUDDY_EFFORT_INVALID', 'CODEBUDDY_SESSION_UNVERIFIED'].includes(runResult.code),
-      code: runResult.code || 'CODEBUDDY_RUN_FAILED',
-      taskStatus: timedOut ? 'UNKNOWN_OUTCOME' : (runResult.taskStatus || 'FAILED'),
-      unknownOutcome: timedOut || runResult.taskStatus === 'UNKNOWN_OUTCOME',
-      observedModel: runResult.observedModel || null,
+      transportOk: false,
+      dispatched: runResult.dispatched !== undefined
+        ? runResult.dispatched === true
+        : !['FREEPI_HERDR_REQUIRED', 'FREEPI_MODEL_UNKNOWN', 'FREEPI_VARIANT_INVALID', 'FREEPI_SESSION_UNVERIFIED', 'FREEPI_SESSION_INVALID', 'FREEPI_LOGIN_REQUIRED', 'FREEPI_PROJECT_TRUST_REQUIRED', 'FREEPI_CANCELLED'].includes(runResult.code),
+      code: runResult.code || 'FREEPI_FAILED',
+      taskStatus: unknownOutcome ? 'UNKNOWN_OUTCOME' : 'FAILED',
+      unknownOutcome,
+      cleanupConfirmed: runResult.cleanupConfirmed,
+      retryable: false,
+      observedModel: null,
       observedVariant: null,
       sessionId: runResult.sessionId || null,
       sessionVerified: false,
-      message: runResult.message || 'CodeBuddy run failed.',
-      limitations: runResult.limitations || [],
-      permissionDenials: runResult.permissionDenials || [],
+      message: runResult.message || 'freepi-cli run failed.',
     };
   }
-  if (runResult.sessionId) recordVerifiedSession(stateDir, 'codebuddy-cli', { sessionId: runResult.sessionId, role, repository });
   return {
     ok: true,
     transportOk: true,
     dispatched: true,
     taskStatus: 'RESULT_AVAILABLE',
-    observedModel: runResult.observedModel || null,
-    observedVariant: null,
+    retryable: false,
+    observedModel: null,
+    observedVariant: runResult.observedThinking || null,
     sessionId: runResult.sessionId || null,
     sessionVerified: Boolean(runResult.sessionId),
     text: runResult.text,
-    limitations: runResult.limitations || [],
   };
 }
 
 function runFreePiAdapter({ role, task, resolution, repository, session, env = process.env, binary, herdrRun }) {
   if (typeof resolution.model !== 'string' || resolution.model.trim() === '') {
-    return { ok: false, transportOk: false, dispatched: false, code: 'FREEPI_MODEL_MISSING', taskStatus: 'FAILED', message: `Role "${role}" has no freepi model configured.` };
+    return { ok: false, transportOk: false, dispatched: false, code: 'FREEPI_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no freepi model configured.` };
   }
   const runResult = runFreePi({
     role,
@@ -618,33 +844,30 @@ function runFreePiAdapter({ role, task, resolution, repository, session, env = p
     ...(binary ? { binary } : {}),
     ...(typeof herdrRun === 'function' ? { herdrRun } : {}),
   });
-  const unknownOutcome = runResult.code === 'FREEPI_TIMEOUT';
-  if (!runResult.ok) {
-    return {
-      ok: false,
-      transportOk: false,
-      dispatched: !['FREEPI_HERDR_REQUIRED', 'FREEPI_MODEL_UNKNOWN', 'FREEPI_VARIANT_INVALID', 'FREEPI_SESSION_UNVERIFIED', 'FREEPI_SESSION_INVALID', 'FREEPI_LOGIN_REQUIRED', 'FREEPI_PROJECT_TRUST_REQUIRED'].includes(runResult.code),
-      code: runResult.code || 'FREEPI_FAILED',
-      taskStatus: unknownOutcome ? 'UNKNOWN_OUTCOME' : 'FAILED',
-      unknownOutcome,
-      observedModel: null,
-      observedVariant: null,
-      sessionId: runResult.sessionId || null,
-      sessionVerified: false,
-      message: runResult.message || 'freepi-cli run failed.',
-    };
+  return normalizeFreePiAdapterResult(runResult);
+}
+
+async function runFreePiAdapterAsync({ role, task, resolution, repository, session, env = process.env, binary, herdrRun, signal, timeoutMs }) {
+  if (signal && signal.aborted) {
+    return { ok: false, transportOk: false, dispatched: false, code: 'FREEPI_CANCELLED', taskStatus: 'FAILED', unknownOutcome: false, cleanupConfirmed: true, retryable: false, message: 'freepi-cli dispatch aborted before start.' };
   }
-  return {
-    ok: true,
-    transportOk: true,
-    dispatched: true,
-    taskStatus: 'RESULT_AVAILABLE',
-    observedModel: null,
-    observedVariant: runResult.observedThinking || null,
-    sessionId: runResult.sessionId || null,
-    sessionVerified: Boolean(runResult.sessionId),
-    text: runResult.text,
-  };
+  if (typeof resolution.model !== 'string' || resolution.model.trim() === '') {
+    return { ok: false, transportOk: false, dispatched: false, code: 'FREEPI_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no freepi model configured.` };
+  }
+  const runResult = await runFreePiAsync({
+    role,
+    task,
+    model: resolution.model,
+    variant: resolution.variant,
+    cwd: repository,
+    sessionId: typeof session === 'string' && session.trim() !== '' ? session.trim() : null,
+    timeoutMs: timeoutMs ?? FREEPI_TIMEOUT_MS,
+    env,
+    signal,
+    ...(binary ? { binary } : {}),
+    ...(typeof herdrRun === 'function' ? { herdrRunAsync: herdrRun } : {}),
+  });
+  return normalizeFreePiAdapterResult(runResult);
 }
 
 function buildComposedTask({ task, context = null, acceptance = null }) {
@@ -666,7 +889,7 @@ function buildComposedTask({ task, context = null, acceptance = null }) {
  * Designed for shared consumption by OpenCode-main (`ecc_delegate`),
  * `@mention` prompt routing, and AGY-main (`agy-main-dispatch.js`).
  */
-function delegateRole(input = {}, deps = {}) {
+function prepareDelegation(input = {}, deps = {}) {
   const startedMs = Date.now();
   const env = deps.env || process.env;
   const homeDir = deps.homeDir || os.homedir();
@@ -680,25 +903,28 @@ function delegateRole(input = {}, deps = {}) {
     if (Object.hasOwn(input, forbidden) && input[forbidden] !== undefined && input[forbidden] !== null) {
       return {
         ok: false,
-        dispatchId,
-        role: typeof input.role === 'string' ? input.role : null,
-        requestedRuntime: null,
-        effectiveRuntime: null,
-        requestedModel: null,
-        observedModel: null,
-        requestedVariant: null,
-        observedVariant: null,
-        dispatched: false,
-        transportOk: false,
-        taskStatus: 'FAILED',
-        sessionId: null,
-        sessionVerified: false,
-        code: 'ROUTING_OVERRIDE_FORBIDDEN',
-        message: `Caller cannot override "${forbidden}"; runtime, model, variant, permissions, and limits come strictly from ECC configuration.`,
-        retryable: false,
-        text: null,
-        limitations: [],
-        trigger,
+        earlyResult: {
+          ok: false,
+          dispatchId,
+          role: typeof input.role === 'string' ? input.role : null,
+          requestedRuntime: null,
+          effectiveRuntime: null,
+          requestedModel: null,
+          observedModel: null,
+          requestedVariant: null,
+          observedVariant: null,
+          dispatched: false,
+          transportOk: false,
+          taskStatus: 'FAILED',
+          sessionId: null,
+          sessionVerified: false,
+          code: 'ROUTING_OVERRIDE_FORBIDDEN',
+          message: `Caller cannot override "${forbidden}"; runtime, model, variant, permissions, and limits come strictly from ECC configuration.`,
+          retryable: false,
+          text: null,
+          limitations: [],
+          trigger,
+        },
       };
     }
   }
@@ -735,25 +961,24 @@ function delegateRole(input = {}, deps = {}) {
   });
 
   if (!role || !ROLE_RE.test(role)) {
-    return emitFailure({ code: 'ROLE_INVALID', message: 'A valid role identifier is required.' });
+    return { ok: false, earlyResult: emitFailure({ code: 'ROLE_INVALID', message: 'A valid role identifier is required.' }) };
   }
   if (!rawTask) {
-    return emitFailure({ code: 'TASK_INVALID', message: 'A non-empty task description is required.' });
+    return { ok: false, earlyResult: emitFailure({ code: 'TASK_INVALID', message: 'A non-empty task description is required.' }) };
   }
   if (!fs.existsSync(rawRepo) || !fs.statSync(rawRepo).isDirectory()) {
-    return emitFailure({ code: 'REPOSITORY_INVALID', message: `Repository path "${rawRepo}" is not a directory.` });
+    return { ok: false, earlyResult: emitFailure({ code: 'REPOSITORY_INVALID', message: `Repository path "${rawRepo}" is not a directory.` }) };
   }
 
   const canonicalRepo = resolveCanonicalRepository(rawRepo);
   const repositoryTag = repoRef(canonicalRepo);
 
-  let loaded;
   let resolution;
   try {
-    loaded = loadAgentConfig({ homeDir, projectRoot: canonicalRepo, env });
+    const loaded = loadAgentConfig({ homeDir, projectRoot: canonicalRepo, env });
     const declaredRoles = Object.keys(loaded?.config?.roles || {});
     if (declaredRoles.length === 0) {
-      return emitFailure({ code: 'CONFIG_UNREADABLE', message: 'ECC agent role table is empty or missing; refusing silent native fallback.' });
+      return { ok: false, earlyResult: emitFailure({ code: 'CONFIG_UNREADABLE', message: 'ECC agent role table is empty or missing; refusing silent native fallback.' }) };
     }
     resolution = resolveAgentConfig({
       role,
@@ -766,33 +991,73 @@ function delegateRole(input = {}, deps = {}) {
   } catch (error) {
     if (error instanceof AgentConfigError) {
       const code = error.code === 'ROLE_UNKNOWN' ? 'ROLE_UNKNOWN' : 'CONFIG_UNREADABLE';
-      return emitFailure({ code, message: error.message });
+      return { ok: false, earlyResult: emitFailure({ code, message: error.message }) };
     }
-    return emitFailure({ code: 'CONFIG_UNREADABLE', message: error?.message || String(error) });
+    return { ok: false, earlyResult: emitFailure({ code: 'CONFIG_UNREADABLE', message: error?.message || String(error) }) };
   }
 
   const { capabilities, limitations: roleLimitations } = capabilitiesFor(resolution.runtime, role);
   const dedupeKey = input.idempotencyKey ? String(input.idempotencyKey) : null;
   if (dedupeKey && inFlightKeys.has(dedupeKey)) {
-    return emitFailure({
-      code: 'DUPLICATE_DISPATCH_REFUSED',
-      message: `Dispatch key "${dedupeKey}" is already in progress; refusing duplicate execution.`,
-      runtime: resolution.runtime,
-      model: resolution.model,
-      variant: resolution.variant ?? null,
-    });
+    return {
+      ok: false,
+      earlyResult: emitFailure({
+        code: 'DUPLICATE_DISPATCH_REFUSED',
+        message: `Dispatch key "${dedupeKey}" is already in progress; refusing duplicate execution.`,
+        runtime: resolution.runtime,
+        model: resolution.model,
+        variant: resolution.variant ?? null,
+      }),
+    };
   }
   if (dedupeKey) inFlightKeys.add(dedupeKey);
 
   const stateDir = deps.stateDir || resolveRoutingStateDir({ repository: canonicalRepo, env, homeDir });
   const composedTask = buildComposedTask({ task: rawTask, context: input.context, acceptance: input.acceptance });
 
-  writeDispatchLog({
-    event: 'start',
+  return {
+    ok: true,
+    ctx: {
+      startedMs,
+      env,
+      homeDir,
+      mainRuntime,
+      trigger,
+      dispatchId,
+      parentSessionRef,
+      workItemRef,
+      role,
+      session,
+      canonicalRepo,
+      repositoryTag,
+      resolution,
+      capabilities,
+      roleLimitations,
+      dedupeKey,
+      stateDir,
+      composedTask,
+    },
+  };
+}
+
+function finalizeDelegationRecord(ctx, out, { admissionDecision, admissionHeld, childPid = null }, deps = {}) {
+  const {
+    startedMs, env, mainRuntime, trigger, dispatchId, parentSessionRef, workItemRef,
+    role, session, canonicalRepo, repositoryTag, resolution, capabilities, roleLimitations,
+  } = ctx;
+  const durationMs = Date.now() - startedMs;
+  const combinedLimitations = [...new Set([...(roleLimitations || []), ...((out && out.limitations) || [])])];
+  const terminalStatus = out?.taskStatus || (out?.ok ? 'RESULT_AVAILABLE' : 'FAILED');
+  const resumeVerified = Boolean(session) && Boolean(out?.sessionVerified);
+
+  const logError = writeDispatchLog({
+    event: 'end',
     timestamp: new Date().toISOString(),
     at: new Date().toISOString(),
     dispatchId,
     parentSessionRef,
+    childSessionRef: redactRef(out?.sessionId || null),
+    sessionId: out?.sessionId || null,
     repositoryRef: repositoryTag,
     workItemRef,
     mainRuntime,
@@ -803,19 +1068,112 @@ function delegateRole(input = {}, deps = {}) {
     runtime: resolution.runtime,
     requestedModel: resolution.model ?? null,
     model: resolution.model ?? null,
+    observedModel: out?.observedModel ?? null,
     requestedVariant: resolution.variant ?? null,
     variant: resolution.variant ?? null,
+    observedVariant: out?.observedVariant ?? null,
+    admissionDecision,
+    admissionHeld,
+    dispatchStatus: out?.dispatched === true ? 'dispatched' : (out?.mode === 'native' ? 'native_route_only' : 'refused'),
+    terminalStatus,
+    ok: out?.ok === true,
+    code: out?.code || null,
+    durationMs,
+    childPid,
     resumeRequested: Boolean(session),
-    resumeVerified: false,
+    resumeVerified,
+    retryable: false,
+    message: out?.code || terminalStatus,
   }, { env, logPath: deps.logPath });
 
-  let out;
+  return {
+    dispatchId,
+    role,
+    requestedRuntime: resolution.runtime,
+    effectiveRuntime: resolution.runtime,
+    runtime: resolution.runtime,
+    requestedModel: resolution.model ?? null,
+    model: resolution.model ?? null,
+    observedModel: out?.observedModel ?? null,
+    requestedVariant: resolution.variant ?? null,
+    variant: resolution.variant ?? null,
+    observedVariant: out?.observedVariant ?? null,
+    dispatched: out?.dispatched === true,
+    transportOk: out?.transportOk === true,
+    ok: out?.ok === true,
+    taskStatus: terminalStatus,
+    mode: out?.mode || (out?.dispatched ? 'external' : 'refused'),
+    sessionId: out?.sessionId || null,
+    sessionRequested: session || null,
+    sessionVerified: out?.sessionVerified === true,
+    resumeVerified,
+    code: out?.code || null,
+    message: out?.message || null,
+    retryable: false,
+    text: out?.text ?? null,
+    capabilities,
+    limitations: combinedLimitations,
+    admissionDecision,
+    admissionHeld,
+    trigger,
+    repository: canonicalRepo,
+    childPid,
+    ...(out?.capacity ? { capacity: out.capacity } : {}),
+    ...(out?.permissionDenials ? { permissionDenials: out.permissionDenials } : {}),
+    ...(logError ? { logError } : {}),
+  };
+}
+
+function buildStartLogRecord(ctx, childPid = null) {
+  return {
+    event: 'start',
+    timestamp: new Date().toISOString(),
+    at: new Date().toISOString(),
+    dispatchId: ctx.dispatchId,
+    parentSessionRef: ctx.parentSessionRef,
+    repositoryRef: ctx.repositoryTag,
+    workItemRef: ctx.workItemRef,
+    mainRuntime: ctx.mainRuntime,
+    trigger: ctx.trigger,
+    role: ctx.role,
+    configuredRuntime: ctx.resolution.runtime,
+    effectiveRuntime: ctx.resolution.runtime,
+    runtime: ctx.resolution.runtime,
+    requestedModel: ctx.resolution.model ?? null,
+    model: ctx.resolution.model ?? null,
+    requestedVariant: ctx.resolution.variant ?? null,
+    variant: ctx.resolution.variant ?? null,
+    childPid: Number.isInteger(childPid) && childPid > 0 ? childPid : null,
+    resumeRequested: Boolean(ctx.session),
+    resumeVerified: false,
+  };
+}
+
+/**
+ * Synchronous role delegation wrapper retained for sync CLI/unit-test callers.
+ * Async hosts (OpenCode server plugin / CLI) should use `delegateRoleAsync`.
+ */
+function delegateRole(input = {}, deps = {}) {
+  const prep = prepareDelegation(input, deps);
+  if (!prep.ok) return prep.earlyResult;
+  const ctx = prep.ctx;
+
+  let startLogged = false;
+  let currentChildPid = null;
+  let out = null;
   let admissionDecision = 'not_required';
   let admissionHeld = false;
+  let admitted = null;
+
+  const ensureStartLogged = (pid = null) => {
+    if (startLogged) return;
+    startLogged = true;
+    currentChildPid = Number.isInteger(pid) && pid > 0 ? pid : null;
+    writeDispatchLog(buildStartLogRecord(ctx, currentChildPid), { env: ctx.env, logPath: deps.logPath });
+  };
 
   try {
-    // Same-host native route when caller is AGY-main and configured runtime is AGY.
-    if (mainRuntime === 'antigravity-cli' && resolution.runtime === 'antigravity-cli') {
+    if (ctx.mainRuntime === 'antigravity-cli' && ctx.resolution.runtime === 'antigravity-cli') {
       out = {
         ok: true,
         transportOk: true,
@@ -827,27 +1185,26 @@ function delegateRole(input = {}, deps = {}) {
         sessionId: null,
         sessionVerified: false,
         text: null,
-        message: `Role "${role}" is configured for antigravity-cli; route via AGY native subagent (route selection only, not yet executed).`,
+        message: `Role "${ctx.role}" is configured for antigravity-cli; route via AGY native subagent (route selection only, not yet executed).`,
       };
-    } else if (!['opencode', 'codebuddy-cli', 'freepi-cli', 'antigravity-cli'].includes(resolution.runtime)) {
+    } else if (!['opencode', 'codebuddy-cli', 'freepi-cli', 'antigravity-cli'].includes(ctx.resolution.runtime)) {
       out = {
         ok: false,
         transportOk: false,
         dispatched: false,
         taskStatus: 'FAILED',
         code: 'ROUTING_RUNTIME_UNSUPPORTED',
-        message: `Unsupported runtime "${resolution.runtime}".`,
+        message: `Unsupported runtime "${ctx.resolution.runtime}".`,
       };
     } else {
-      const runId = `${mainRuntime}-${role}-${process.pid}-${Date.now()}`;
-      const admitted = acquireAdmission({
-        stateDir,
+      const runId = `${ctx.mainRuntime}-${ctx.role}-${process.pid}-${Date.now()}`;
+      admitted = acquireAdmission({
+        stateDir: ctx.stateDir,
         runId,
         executionId: runId,
-        transport: resolution.runtime,
+        transport: ctx.resolution.runtime,
         parentSessionId: input.parentSessionId || null,
         collectOccupants: typeof deps.collectOccupants === 'function' ? deps.collectOccupants : () => ({ managed: [], herdr: [] }),
-        // Do not auto-release on ownerPid death alone: cleanup must be confirmed.
         resolveReservation: typeof deps.resolveReservation === 'function' ? deps.resolveReservation : null,
       });
       if (!admitted.ok) {
@@ -863,144 +1220,202 @@ function delegateRole(input = {}, deps = {}) {
         };
       } else {
         admissionDecision = 'admitted';
-        try {
-          if (resolution.runtime === 'opencode') {
-            out = runOpenCodeAdapter({
-              role,
-              task: composedTask,
-              resolution,
-              repository: canonicalRepo,
-              session,
-              run: deps.opencodeRun || deps.run,
-              homeDir,
-              signal: input.signal,
-            });
-          } else if (resolution.runtime === 'codebuddy-cli') {
-            out = runCodeBuddyAdapter({
-              role,
-              task: composedTask,
-              resolution,
-              repository: canonicalRepo,
-              session,
-              stateDir,
-              env,
-              homeDir,
-              run: deps.codebuddyRun || deps.run,
-              requiredTools: deps.requiredTools,
-              optionalTools: deps.optionalTools,
-            });
-          } else if (resolution.runtime === 'antigravity-cli') {
-            out = runAgyHeadlessAdapter({
-              role,
-              task: composedTask,
-              resolution,
-              repository: canonicalRepo,
-              session,
-              stateDir,
-              env,
-              homeDir,
-              run: deps.agyRun || deps.run,
-            });
-          } else {
-            out = runFreePiAdapter({
-              role,
-              task: composedTask,
-              resolution,
-              repository: canonicalRepo,
-              session,
-              env,
-              binary: deps.freepiBinary,
-              herdrRun: deps.herdrRun,
-            });
-          }
-        } finally {
-          if (out && out.unknownOutcome === true) {
-            admissionHeld = true;
-          } else {
-            releaseAdmission({ stateDir, reservation: admitted.reservation, disposition: out?.ok ? 'settled' : 'settled-error' });
-          }
+        ensureStartLogged(null);
+        if (ctx.resolution.runtime === 'opencode') {
+          out = runOpenCodeAdapter({
+            role: ctx.role, task: ctx.composedTask, resolution: ctx.resolution, repository: ctx.canonicalRepo,
+            session: ctx.session, run: deps.opencodeRun || deps.run, homeDir: ctx.homeDir, signal: input.signal,
+          });
+        } else if (ctx.resolution.runtime === 'codebuddy-cli') {
+          out = runCodeBuddyAdapter({
+            role: ctx.role, task: ctx.composedTask, resolution: ctx.resolution, repository: ctx.canonicalRepo,
+            session: ctx.session, stateDir: ctx.stateDir, env: ctx.env, homeDir: ctx.homeDir,
+            run: deps.codebuddyRun || deps.run, requiredTools: deps.requiredTools, optionalTools: deps.optionalTools,
+          });
+        } else if (ctx.resolution.runtime === 'antigravity-cli') {
+          out = runAgyHeadlessAdapter({
+            role: ctx.role, task: ctx.composedTask, resolution: ctx.resolution, repository: ctx.canonicalRepo,
+            session: ctx.session, stateDir: ctx.stateDir, env: ctx.env, homeDir: ctx.homeDir, run: deps.agyRun || deps.run,
+          });
+        } else {
+          out = runFreePiAdapter({
+            role: ctx.role, task: ctx.composedTask, resolution: ctx.resolution, repository: ctx.canonicalRepo,
+            session: ctx.session, env: ctx.env, binary: deps.freepiBinary, herdrRun: deps.herdrRun,
+          });
         }
       }
     }
+  } catch (error) {
+    out = {
+      ok: false,
+      transportOk: false,
+      dispatched: Boolean(currentChildPid),
+      taskStatus: currentChildPid ? 'UNKNOWN_OUTCOME' : 'FAILED',
+      unknownOutcome: Boolean(currentChildPid),
+      code: 'DELEGATE_INTERNAL_ERROR',
+      message: error?.message || String(error),
+    };
   } finally {
-    if (dedupeKey) inFlightKeys.delete(dedupeKey);
+    try { ensureStartLogged(currentChildPid); } catch {}
+    try {
+      if (admitted && admitted.ok) {
+        const shouldHold = Boolean(out && out.unknownOutcome === true && out.cleanupConfirmed !== true);
+        if (shouldHold) {
+          admissionHeld = true;
+        } else {
+          releaseAdmission({
+            stateDir: ctx.stateDir,
+            reservation: admitted.reservation,
+            disposition: out?.ok ? 'settled' : (out?.unknownOutcome ? 'settled-cleanup-confirmed' : 'settled-error'),
+          });
+        }
+      }
+    } catch {}
+    if (ctx.dedupeKey) inFlightKeys.delete(ctx.dedupeKey);
   }
 
-  const durationMs = Date.now() - startedMs;
-  const combinedLimitations = [...new Set([...(roleLimitations || []), ...((out && out.limitations) || [])])];
-  const terminalStatus = out.taskStatus || (out.ok ? 'RESULT_AVAILABLE' : 'FAILED');
-  const resumeVerified = Boolean(session) && Boolean(out.sessionVerified);
+  return finalizeDelegationRecord(ctx, out, { admissionDecision, admissionHeld, childPid: currentChildPid }, deps);
+}
 
-  const logError = writeDispatchLog({
-    event: 'end',
-    timestamp: new Date().toISOString(),
-    at: new Date().toISOString(),
-    dispatchId,
-    parentSessionRef,
-    childSessionRef: redactRef(out.sessionId || null),
-    sessionId: out.sessionId || null,
-    repositoryRef: repositoryTag,
-    workItemRef,
-    mainRuntime,
-    trigger,
-    role,
-    configuredRuntime: resolution.runtime,
-    effectiveRuntime: resolution.runtime,
-    runtime: resolution.runtime,
-    requestedModel: resolution.model ?? null,
-    model: resolution.model ?? null,
-    observedModel: out.observedModel ?? null,
-    requestedVariant: resolution.variant ?? null,
-    variant: resolution.variant ?? null,
-    observedVariant: out.observedVariant ?? null,
-    admissionDecision,
-    admissionHeld,
-    dispatchStatus: out.dispatched === true ? 'dispatched' : (out.mode === 'native' ? 'native_route_only' : 'refused'),
-    terminalStatus,
-    ok: out.ok === true,
-    code: out.code || null,
-    durationMs,
-    resumeRequested: Boolean(session),
-    resumeVerified,
-    message: out.code || terminalStatus,
-  }, { env, logPath: deps.logPath });
+/**
+ * Non-blocking async role delegation for OpenCode serve hosts and abort-aware
+ * callers. Never freezes the event loop, records childPid on spawn, propagates
+ * AbortSignal to child process groups, and guarantees admission release + end record.
+ */
+async function delegateRoleAsync(input = {}, deps = {}) {
+  const prep = prepareDelegation(input, deps);
+  if (!prep.ok) return prep.earlyResult;
+  const ctx = prep.ctx;
 
-  const normalized = {
-    dispatchId,
-    role,
-    requestedRuntime: resolution.runtime,
-    effectiveRuntime: resolution.runtime,
-    runtime: resolution.runtime,
-    requestedModel: resolution.model ?? null,
-    model: resolution.model ?? null,
-    observedModel: out.observedModel ?? null,
-    requestedVariant: resolution.variant ?? null,
-    variant: resolution.variant ?? null,
-    observedVariant: out.observedVariant ?? null,
-    dispatched: out.dispatched === true,
-    transportOk: out.transportOk === true,
-    ok: out.ok === true,
-    taskStatus: terminalStatus,
-    mode: out.mode || (out.dispatched ? 'external' : 'refused'),
-    sessionId: out.sessionId || null,
-    sessionRequested: session || null,
-    sessionVerified: out.sessionVerified === true,
-    resumeVerified,
-    code: out.code || null,
-    message: out.message || null,
-    retryable: false,
-    text: out.text ?? null,
-    capabilities,
-    limitations: combinedLimitations,
-    admissionDecision,
-    admissionHeld,
-    trigger,
-    repository: canonicalRepo,
-    ...(out.capacity ? { capacity: out.capacity } : {}),
-    ...(out.permissionDenials ? { permissionDenials: out.permissionDenials } : {}),
-    ...(logError ? { logError } : {}),
+  let startLogged = false;
+  let currentChildPid = null;
+  let out = null;
+  let admissionDecision = 'not_required';
+  let admissionHeld = false;
+  let admitted = null;
+
+  const ensureStartLogged = (pid = null) => {
+    if (Number.isInteger(pid) && pid > 0) currentChildPid = pid;
+    if (startLogged) return;
+    startLogged = true;
+    writeDispatchLog(buildStartLogRecord(ctx, currentChildPid), { env: ctx.env, logPath: deps.logPath });
+    if (currentChildPid && admitted && admitted.reservation) {
+      try {
+        rebindReservation({ stateDir: ctx.stateDir, reservation: admitted.reservation, childPid: currentChildPid });
+      } catch {}
+    }
   };
-  return normalized;
+
+  try {
+    if (ctx.mainRuntime === 'antigravity-cli' && ctx.resolution.runtime === 'antigravity-cli') {
+      out = {
+        ok: true,
+        transportOk: true,
+        dispatched: false,
+        mode: 'native',
+        taskStatus: 'NATIVE_ROUTE_SELECTED',
+        observedModel: null,
+        observedVariant: null,
+        sessionId: null,
+        sessionVerified: false,
+        text: null,
+        message: `Role "${ctx.role}" is configured for antigravity-cli; route via AGY native subagent (route selection only, not yet executed).`,
+      };
+    } else if (!['opencode', 'codebuddy-cli', 'freepi-cli', 'antigravity-cli'].includes(ctx.resolution.runtime)) {
+      out = {
+        ok: false,
+        transportOk: false,
+        dispatched: false,
+        taskStatus: 'FAILED',
+        code: 'ROUTING_RUNTIME_UNSUPPORTED',
+        message: `Unsupported runtime "${ctx.resolution.runtime}".`,
+      };
+    } else {
+      const runId = `${ctx.mainRuntime}-${ctx.role}-${process.pid}-${Date.now()}`;
+      admitted = acquireAdmission({
+        stateDir: ctx.stateDir,
+        runId,
+        executionId: runId,
+        transport: ctx.resolution.runtime,
+        parentSessionId: input.parentSessionId || null,
+        collectOccupants: typeof deps.collectOccupants === 'function' ? deps.collectOccupants : () => ({ managed: [], herdr: [] }),
+        resolveReservation: typeof deps.resolveReservation === 'function' ? deps.resolveReservation : null,
+      });
+      if (!admitted.ok) {
+        admissionDecision = admitted.code || 'ROUTING_CONCURRENCY_LIMIT';
+        out = {
+          ok: false,
+          transportOk: false,
+          dispatched: false,
+          taskStatus: 'BLOCKED',
+          code: admitted.code || 'ROUTING_CONCURRENCY_LIMIT',
+          message: admitted.message || 'Concurrency limit reached (max 2 active subagents).',
+          capacity: admitted.capacity || null,
+        };
+      } else {
+        admissionDecision = 'admitted';
+        const onSpawn = (pid) => ensureStartLogged(pid);
+        const commonAsyncOpts = {
+          role: ctx.role,
+          task: ctx.composedTask,
+          resolution: ctx.resolution,
+          repository: ctx.canonicalRepo,
+          session: ctx.session,
+          stateDir: ctx.stateDir,
+          env: ctx.env,
+          homeDir: ctx.homeDir,
+          signal: input.signal || deps.signal || null,
+          timeoutMs: deps.timeoutMs,
+          killGraceMs: deps.killGraceMs,
+          onSpawn,
+        };
+        if (ctx.resolution.runtime === 'opencode') {
+          out = await runOpenCodeAdapterAsync({ ...commonAsyncOpts, run: deps.opencodeRun || deps.run });
+        } else if (ctx.resolution.runtime === 'codebuddy-cli') {
+          out = await runCodeBuddyAdapterAsync({
+            ...commonAsyncOpts,
+            run: deps.codebuddyRun || deps.run,
+            requiredTools: deps.requiredTools,
+            optionalTools: deps.optionalTools,
+          });
+        } else if (ctx.resolution.runtime === 'antigravity-cli') {
+          out = await runAgyHeadlessAdapterAsync({ ...commonAsyncOpts, run: deps.agyRun || deps.run });
+        } else {
+          out = await runFreePiAdapterAsync({ ...commonAsyncOpts, binary: deps.freepiBinary, herdrRun: deps.herdrRun });
+        }
+      }
+    }
+  } catch (error) {
+    out = {
+      ok: false,
+      transportOk: false,
+      dispatched: Boolean(currentChildPid),
+      taskStatus: currentChildPid ? 'UNKNOWN_OUTCOME' : 'FAILED',
+      unknownOutcome: Boolean(currentChildPid),
+      cleanupConfirmed: !currentChildPid,
+      code: 'DELEGATE_INTERNAL_ERROR',
+      message: error?.message || String(error),
+    };
+  } finally {
+    try { ensureStartLogged(currentChildPid); } catch {}
+    try {
+      if (admitted && admitted.ok) {
+        const shouldHold = Boolean(out && out.unknownOutcome === true && out.cleanupConfirmed !== true);
+        if (shouldHold) {
+          admissionHeld = true;
+        } else {
+          releaseAdmission({
+            stateDir: ctx.stateDir,
+            reservation: admitted.reservation,
+            disposition: out?.ok ? 'settled' : (out?.unknownOutcome ? 'settled-cleanup-confirmed' : 'settled-error'),
+          });
+        }
+      }
+    } catch {}
+    if (ctx.dedupeKey) inFlightKeys.delete(ctx.dedupeKey);
+  }
+
+  return finalizeDelegationRecord(ctx, out, { admissionDecision, admissionHeld, childPid: currentChildPid }, deps);
 }
 
 module.exports = {
@@ -1014,6 +1429,7 @@ module.exports = {
   capabilitiesFor,
   composeOpenCodeModel,
   delegateRole,
+  delegateRoleAsync,
   exportOpenCodeSession,
   parseOpenCodeStream,
   recordVerifiedSession,

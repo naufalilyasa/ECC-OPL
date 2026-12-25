@@ -22,6 +22,7 @@
  */
 
 const { spawnSync } = require('node:child_process');
+const { spawnProcessAsync, DEFAULT_KILL_GRACE_MS } = require('./async-process');
 
 const EFFORT_LEVELS = Object.freeze(['minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
 const SAFE_PERMISSION_MODES = Object.freeze(['default', 'plan', 'dontAsk', 'acceptEdits', 'auto']);
@@ -367,20 +368,7 @@ function defaultRun(command, args, options) {
   });
 }
 
-function runCodeBuddy(options = {}) {
-  const plan = resolveCodeBuddyPlan(options);
-  if (!plan.ok) return plan;
-  const run = options.run || defaultRun;
-  let proc;
-  try {
-    proc = run(options.command || plan.command, plan.args, {
-      cwd: plan.cwd,
-      env: plan.env,
-      timeoutMs: plan.timeoutMs,
-    });
-  } catch (error) {
-    return failure('CODEBUDDY_EXEC_FAILED', `CodeBuddy could not be executed: ${error.message}`);
-  }
+function finalizeCodeBuddyResult(plan, proc, options = {}) {
   if (!proc || typeof proc !== 'object') {
     return failure('CODEBUDDY_EXEC_FAILED', 'CodeBuddy returned no process result.');
   }
@@ -394,8 +382,42 @@ function runCodeBuddy(options = {}) {
     signal,
     stderr,
   };
+  if (proc.aborted) {
+    if (proc.dispatched === false) {
+      return failure('CODEBUDDY_CANCELLED', 'CodeBuddy dispatch aborted before start.', {
+        ...base,
+        dispatched: false,
+        taskStatus: 'FAILED',
+        unknownOutcome: false,
+        cleanupConfirmed: proc.cleanupConfirmed !== false,
+        retryable: false,
+      });
+    }
+    return failure('CODEBUDDY_OUTCOME_UNKNOWN', 'CodeBuddy dispatch aborted in flight; outcome unknown.', {
+      ...base,
+      dispatched: true,
+      taskStatus: 'UNKNOWN_OUTCOME',
+      unknownOutcome: true,
+      cleanupConfirmed: proc.cleanupConfirmed === true,
+      retryable: false,
+    });
+  }
+  if (proc.timedOut || proc.error?.code === 'ETIMEDOUT') {
+    return failure('CODEBUDDY_OUTCOME_UNKNOWN', `CodeBuddy timed out after ${plan.timeoutMs}ms; outcome unknown.`, {
+      ...base,
+      dispatched: proc.dispatched !== false,
+      taskStatus: 'UNKNOWN_OUTCOME',
+      unknownOutcome: true,
+      cleanupConfirmed: proc.cleanupConfirmed === true,
+      retryable: false,
+    });
+  }
   if (proc.error) {
-    return failure('CODEBUDDY_EXEC_FAILED', `CodeBuddy execution error: ${proc.error.message || String(proc.error)}`, base);
+    return failure('CODEBUDDY_EXEC_FAILED', `CodeBuddy execution error: ${proc.error.message || String(proc.error)}`, {
+      ...base,
+      dispatched: false,
+      cleanupConfirmed: proc.cleanupConfirmed !== false,
+    });
   }
 
   const parsed = parseCodeBuddyStream(stdout);
@@ -547,6 +569,68 @@ function runCodeBuddy(options = {}) {
   };
 }
 
+function runCodeBuddy(options = {}) {
+  const plan = resolveCodeBuddyPlan(options);
+  if (!plan.ok) return plan;
+  const run = options.run || defaultRun;
+  let proc;
+  try {
+    proc = run(options.command || plan.command, plan.args, {
+      cwd: plan.cwd,
+      env: plan.env,
+      timeoutMs: plan.timeoutMs,
+    });
+  } catch (error) {
+    return failure('CODEBUDDY_EXEC_FAILED', `CodeBuddy could not be executed: ${error.message}`);
+  }
+  return finalizeCodeBuddyResult(plan, proc, options);
+}
+
+async function runCodeBuddyAsync(options = {}) {
+  const plan = resolveCodeBuddyPlan(options);
+  if (!plan.ok) return plan;
+  if (options.signal && options.signal.aborted) {
+    return failure('CODEBUDDY_CANCELLED', 'CodeBuddy dispatch aborted before start.', {
+      dispatched: false,
+      taskStatus: 'FAILED',
+      unknownOutcome: false,
+      cleanupConfirmed: true,
+      retryable: false,
+      requested: plan.requested,
+    });
+  }
+  const run = options.runAsync || options.run;
+  let proc;
+  try {
+    if (typeof run === 'function') {
+      proc = await Promise.resolve(run(options.command || plan.command, plan.args, {
+        cwd: plan.cwd,
+        env: plan.env,
+        timeoutMs: plan.timeoutMs,
+        signal: options.signal,
+        onSpawn: options.onSpawn,
+        killGraceMs: options.killGraceMs ?? DEFAULT_KILL_GRACE_MS,
+      }));
+      if (proc && Number.isInteger(proc.pid) && proc.pid > 0 && typeof options.onSpawn === 'function') {
+        try { options.onSpawn(proc.pid); } catch {}
+      }
+    } else {
+      proc = await spawnProcessAsync(options.command || plan.command, plan.args, {
+        cwd: plan.cwd,
+        env: plan.env,
+        timeoutMs: plan.timeoutMs,
+        maxBuffer: DEFAULT_MAX_BUFFER,
+        signal: options.signal,
+        killGraceMs: options.killGraceMs ?? DEFAULT_KILL_GRACE_MS,
+        onSpawn: options.onSpawn,
+      });
+    }
+  } catch (error) {
+    return failure('CODEBUDDY_EXEC_FAILED', `CodeBuddy could not be executed: ${error.message}`);
+  }
+  return finalizeCodeBuddyResult(plan, proc, options);
+}
+
 module.exports = {
   EFFORT_LEVELS,
   SAFE_PERMISSION_MODES,
@@ -556,4 +640,5 @@ module.exports = {
   parseCodeBuddyStream,
   resolveCodeBuddyPlan,
   runCodeBuddy,
+  runCodeBuddyAsync,
 };

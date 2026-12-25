@@ -19,6 +19,7 @@ const {
   parseOpenCodeStream,
   exportOpenCodeSession,
   delegateRole,
+  delegateRoleAsync,
 } = require('./delegate-role');
 
 const CURRENT_RUNTIME = 'antigravity-cli';
@@ -50,7 +51,7 @@ function resolveRoleForMain({ role, repository, env = process.env }) {
   return resolveAgentConfig({ role, currentRuntime: CURRENT_RUNTIME, knownRoles, projectRoot: repository, env });
 }
 
-function main(argv = process.argv.slice(2), deps = {}) {
+function prepareCliDispatch(argv = process.argv.slice(2), deps = {}) {
   const flags = parseFlags(argv);
   let role = typeof flags.role === 'string' ? flags.role.trim() : '';
   let task = typeof flags.task === 'string' ? flags.task.trim() : '';
@@ -68,22 +69,25 @@ function main(argv = process.argv.slice(2), deps = {}) {
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return result.ok ? 0 : 1;
   };
-  if (!role || !ROLE_RE.test(role)) return emit({ ok: false, code: 'CLI_USAGE', message: '--role (or a leading @role in --task) is required.' });
-  if (!task) return emit({ ok: false, code: 'CLI_USAGE', message: '--task is required.' });
+  if (!role || !ROLE_RE.test(role)) return { ok: false, exitCode: emit({ ok: false, code: 'CLI_USAGE', message: '--role (or a leading @role in --task) is required.' }) };
+  if (!task) return { ok: false, exitCode: emit({ ok: false, code: 'CLI_USAGE', message: '--task is required.' }) };
   if (!fs.existsSync(repository) || !fs.statSync(repository).isDirectory()) {
-    return emit({ ok: false, code: 'REPOSITORY_INVALID', message: `Repository path "${repository}" is not a directory.` });
+    return { ok: false, exitCode: emit({ ok: false, code: 'REPOSITORY_INVALID', message: `Repository path "${repository}" is not a directory.` }) };
   }
 
   let precheck;
   try {
     precheck = resolveRoleForMain({ role, repository, env: deps.env });
   } catch (error) {
-    if (error instanceof AgentConfigError) return emit({ ok: false, code: error.code, message: error.message });
-    return emit({ ok: false, code: 'CONFIG_UNREADABLE', message: error.message });
+    if (error instanceof AgentConfigError) return { ok: false, exitCode: emit({ ok: false, code: error.code, message: error.message }) };
+    return { ok: false, exitCode: emit({ ok: false, code: 'CONFIG_UNREADABLE', message: error.message }) };
   }
 
-  const result = delegateRole(
-    {
+  return {
+    ok: true,
+    emit,
+    precheck,
+    input: {
       role,
       task,
       repository,
@@ -91,7 +95,7 @@ function main(argv = process.argv.slice(2), deps = {}) {
       trigger,
       ...(typeof flags['work-item'] === 'string' ? { workItemId: flags['work-item'] } : {}),
     },
-    {
+    callDeps: {
       mainRuntime: CURRENT_RUNTIME,
       stateDir: deps.stateDir,
       run: deps.run,
@@ -104,14 +108,39 @@ function main(argv = process.argv.slice(2), deps = {}) {
       collectOccupants: deps.collectOccupants,
       resolveReservation: deps.resolveReservation,
     },
-  );
+  };
+}
+
+function main(argv = process.argv.slice(2), deps = {}) {
+  const prep = prepareCliDispatch(argv, deps);
+  if (!prep.ok) return prep.exitCode;
+  const result = delegateRole(prep.input, prep.callDeps);
   // Preserve historical helper check if resolver differed cleanly.
-  if (!result.runtime && precheck) result.runtime = precheck.runtime;
-  return emit(result);
+  if (!result.runtime && prep.precheck) result.runtime = prep.precheck.runtime;
+  return prep.emit(result);
+}
+
+async function mainAsync(argv = process.argv.slice(2), deps = {}) {
+  const prep = prepareCliDispatch(argv, deps);
+  if (!prep.ok) return prep.exitCode;
+  const ac = new AbortController();
+  const onSig = () => ac.abort(new Error('CLI interrupted'));
+  process.on('SIGINT', onSig);
+  process.on('SIGTERM', onSig);
+  try {
+    const result = await delegateRoleAsync({ ...prep.input, signal: ac.signal }, prep.callDeps);
+    if (!result.runtime && prep.precheck) result.runtime = prep.precheck.runtime;
+    return prep.emit(result);
+  } finally {
+    process.off('SIGINT', onSig);
+    process.off('SIGTERM', onSig);
+  }
 }
 
 if (require.main === module) {
-  process.exitCode = main();
+  mainAsync().then((code) => {
+    process.exitCode = code;
+  });
 }
 
 module.exports = {
@@ -124,4 +153,5 @@ module.exports = {
   resolveRoleForMain,
   exportOpenCodeSession,
   main,
+  mainAsync,
 };

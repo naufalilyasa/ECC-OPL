@@ -250,7 +250,7 @@ function markReservationReleased({ stateDir, reservation, disposition, now = now
  * Update a live native reservation identity (e.g. pending call -> child session ID)
  * atomically inside the admission lock so in-flight and child state never double-count.
  */
-function rebindReservation({ stateDir, reservation, executionId, allocationId, transport, waitMs, sleepImpl } = {}) {
+function rebindReservation({ stateDir, reservation, executionId, allocationId, transport, childPid, waitMs, sleepImpl } = {}) {
   if (!reservation || typeof reservation.reservationId !== 'string') {
     return { ok: false, reason: 'no-reservation' };
   }
@@ -263,6 +263,7 @@ function rebindReservation({ stateDir, reservation, executionId, allocationId, t
       ...(executionId ? { executionId } : {}),
       ...(allocationId ? { allocationId } : {}),
       ...(transport ? { transport } : {}),
+      ...(Number.isInteger(childPid) && childPid > 0 ? { childPid } : {}),
     };
     writeJsonAtomic(file, updated);
     return { ok: true, reservation: updated };
@@ -587,4 +588,5 @@ module.exports = {
   resolveRoutingStateDir,
   sha256,
   terminalCleanupConfirmed,
+  withAdmissionLock,
 };

@@ -254,6 +254,16 @@ export function createRoutingHandlers(ctx, deps = {}) {
   const env = deps.env || process.env;
   const homeDir = deps.homeDir || homedir();
   const execDelegate = deps.delegateRole || (delegator && delegator.delegateRole);
+  const execDelegateAsync = deps.delegateRoleAsync || (delegator && delegator.delegateRoleAsync);
+  const invokeDelegate = async (input, callDeps) => {
+    if (typeof deps.delegateRole === "function") {
+      return Promise.resolve(deps.delegateRole(input, callDeps));
+    }
+    if (typeof execDelegateAsync === "function") {
+      return execDelegateAsync(input, callDeps);
+    }
+    return Promise.resolve(execDelegate(input, callDeps));
+  };
   const completedCalls = new Map();
 
   const shadow = (entry) => {
@@ -295,12 +305,12 @@ export function createRoutingHandlers(ctx, deps = {}) {
     for (const { role, resolution } of external) {
       const taskText = stripMention(text, role).trim() || text.trim();
       let result;
-      if (typeof execDelegate !== "function") {
+      if (typeof execDelegate !== "function" && typeof execDelegateAsync !== "function") {
         result = { ok: false, requestedRuntime: resolution.runtime, code: "DELEGATE_UNAVAILABLE", message: "Shared ECC delegate executor is unavailable." };
       } else if (nativeOccupants === null) {
         result = { ok: false, requestedRuntime: resolution.runtime, code: "ROUTING_ADMISSION_STATE_UNAVAILABLE", message: "Could not verify native OpenCode child occupancy." };
       } else {
-        result = execDelegate(
+        result = await invokeDelegate(
           {
             role,
             task: taskText,
@@ -454,7 +464,7 @@ export function createRoutingHandlers(ctx, deps = {}) {
     }
 
     let result;
-    if (typeof execDelegate !== "function") {
+    if (typeof execDelegate !== "function" && typeof execDelegateAsync !== "function") {
       result = {
         dispatchId: null,
         role: typeof args.role === "string" ? args.role : null,
@@ -508,7 +518,7 @@ export function createRoutingHandlers(ctx, deps = {}) {
         };
       } else {
         const trigger = deps.trigger || "autonomous";
-        result = execDelegate(
+        result = await invokeDelegate(
           {
             ...args,
             repository: projectRoot,
@@ -528,6 +538,8 @@ export function createRoutingHandlers(ctx, deps = {}) {
             codebuddyRun: deps.codebuddyRun,
             agyRun: deps.agyRun,
             herdrRun: deps.herdrRun,
+            timeoutMs: deps.timeoutMs,
+            killGraceMs: deps.killGraceMs,
             collectOccupants: () => ({ managed: [], herdr: [], native: nativeOccupants }),
           },
         );

@@ -23,6 +23,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { spawnProcessAsync, sleepAsync } = require('./async-process');
 
 const RUNTIME = 'freepi-cli';
 const FREEPI_VARIANTS = Object.freeze(['off', 'minimal', 'low', 'medium', 'high']);
@@ -45,14 +46,7 @@ function stateRoot(env = process.env) {
   return path.join(base, 'ecc-freepi-cli');
 }
 
-function runHerdr(args, { env = process.env, timeoutMs = 30_000 } = {}) {
-  const result = spawnSync('herdr', args, {
-    encoding: 'utf8',
-    timeout: timeoutMs,
-    maxBuffer: 8 * 1024 * 1024,
-    shell: false,
-    env,
-  });
+function parseHerdrEnvelope(result) {
   let parsed = null;
   const text = String(result.stdout || '').trim();
   if (text) {
@@ -63,6 +57,29 @@ function runHerdr(args, { env = process.env, timeoutMs = 30_000 } = {}) {
     }
   }
   return { status: result.status, signal: result.signal, stdout: text, stderr: String(result.stderr || '').trim(), parsed, error: result.error || null };
+}
+
+function runHerdr(args, { env = process.env, timeoutMs = 30_000 } = {}) {
+  const result = spawnSync('herdr', args, {
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    maxBuffer: 8 * 1024 * 1024,
+    shell: false,
+    env,
+  });
+  return parseHerdrEnvelope(result);
+}
+
+async function runHerdrAsync(args, { env = process.env, timeoutMs = 30_000, signal = null, killGraceMs } = {}) {
+  const result = await spawnProcessAsync('herdr', args, {
+    encoding: 'utf8',
+    timeoutMs,
+    maxBuffer: 8 * 1024 * 1024,
+    signal,
+    killGraceMs,
+    env,
+  });
+  return parseHerdrEnvelope(result);
 }
 
 function failure(code, message, details = {}) {
@@ -324,7 +341,7 @@ function paneIdOf(payload) {
  * One bounded freepi-cli dispatch.
  * Returns { ok, runtime, role, model, variant, sessionId, text, observedThinking, ... }
  */
-function runFreePi(options = {}) {
+function prepareFreePiRun(options = {}) {
   const {
     role = null,
     task,
@@ -336,34 +353,33 @@ function runFreePi(options = {}) {
     ownerAgentDir = path.join(os.homedir(), '.free-pi', 'agent'),
     env = process.env,
     binary = env.FREEPI_BIN || 'free-pi-cli',
-    herdrRun = runHerdr,
     waitMs = READY_TIMEOUT_MS,
   } = options;
-  if (typeof task !== 'string' || task.trim() === '') return failure('FREEPI_TASK_INVALID', 'A non-empty task is required.');
-  if (typeof model !== 'string' || model.trim() === '') return failure('FREEPI_MODEL_MISSING', 'An explicit freepi model id is required.');
+  if (typeof task !== 'string' || task.trim() === '') return { ok: false, result: failure('FREEPI_TASK_INVALID', 'A non-empty task is required.') };
+  if (typeof model !== 'string' || model.trim() === '') return { ok: false, result: failure('FREEPI_MODEL_MISSING', 'An explicit freepi model id is required.') };
   if (!FREEPI_VARIANTS.includes(variant)) {
-    return failure('FREEPI_VARIANT_INVALID', `Variant "${String(variant)}" is not one of: ${FREEPI_VARIANTS.join(', ')}.`, { allowed: [...FREEPI_VARIANTS] });
+    return { ok: false, result: failure('FREEPI_VARIANT_INVALID', `Variant "${String(variant)}" is not one of: ${FREEPI_VARIANTS.join(', ')}.`, { allowed: [...FREEPI_VARIANTS] }) };
   }
   const allowlist = loadModelAllowlist({ env });
-  if (!allowlist.ok) return failure(allowlist.code, allowlist.message);
+  if (!allowlist.ok) return { ok: false, result: failure(allowlist.code, allowlist.message) };
   if (!allowlist.ids.includes(model.trim())) {
-    return failure('FREEPI_MODEL_UNKNOWN', `Model "${model}" is not in the local freepi catalogue (${allowlist.source}).`, { allowed: allowlist.ids });
+    return { ok: false, result: failure('FREEPI_MODEL_UNKNOWN', `Model "${model}" is not in the local freepi catalogue (${allowlist.source}).`, { allowed: allowlist.ids }) };
   }
-  if (typeof cwd !== 'string' || !fs.existsSync(cwd)) return failure('FREEPI_CWD_INVALID', 'An existing cwd is required.');
+  if (typeof cwd !== 'string' || !fs.existsSync(cwd)) return { ok: false, result: failure('FREEPI_CWD_INVALID', 'An existing cwd is required.') };
   if (env.HERDR_ENV !== '1') {
-    return failure('FREEPI_HERDR_REQUIRED', 'freepi-cli has no headless mode; the adapter needs a Herdr session (HERDR_ENV=1).');
+    return { ok: false, result: failure('FREEPI_HERDR_REQUIRED', 'freepi-cli has no headless mode; the adapter needs a Herdr session (HERDR_ENV=1).') };
   }
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000) return failure('FREEPI_TIMEOUT_INVALID', 'timeoutMs must be a positive integer.');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000) return { ok: false, result: failure('FREEPI_TIMEOUT_INVALID', 'timeoutMs must be a positive integer.') };
 
   const root = stateRoot(env);
   const resumeEntry = sessionId === null ? null : lookupSession(root, sessionId);
   if (sessionId !== null) {
-    if (typeof sessionId !== 'string' || sessionId.trim() === '') return failure('FREEPI_SESSION_INVALID', 'A session id is required to resume.');
+    if (typeof sessionId !== 'string' || sessionId.trim() === '') return { ok: false, result: failure('FREEPI_SESSION_INVALID', 'A session id is required to resume.') };
     if (!resumeEntry) {
-      return failure('FREEPI_SESSION_UNVERIFIED', `Session "${sessionId}" was not produced by this adapter; refusing to resume it.`, { sessionId });
+      return { ok: false, result: failure('FREEPI_SESSION_UNVERIFIED', `Session "${sessionId}" was not produced by this adapter; refusing to resume it.`, { sessionId }) };
     }
     if (!fs.existsSync(resumeEntry.sessionFile)) {
-      return failure('FREEPI_SESSION_UNVERIFIED', `Session "${sessionId}" index entry has no session file on disk.`, { sessionId });
+      return { ok: false, result: failure('FREEPI_SESSION_UNVERIFIED', `Session "${sessionId}" index entry has no session file on disk.`, { sessionId }) };
     }
   }
 
@@ -371,11 +387,11 @@ function runFreePi(options = {}) {
   const homeDir = resumeEntry ? resumeEntry.home : path.join(root, 'homes', runId);
   if (!resumeEntry) copyTemplate({ root, homeDir, ownerAgentDir });
   const prepared = prepareHome({ homeDir, ownerAgentDir });
-  if (!prepared.ok) return failure(prepared.code, prepared.message);
+  if (!prepared.ok) return { ok: false, result: failure(prepared.code, prepared.message) };
   const agentDir = prepared.agentDir;
 
   const lock = acquireRunLock(homeDir);
-  if (!lock.ok) return failure(lock.code, lock.message, { holder: lock.holder });
+  if (!lock.ok) return { ok: false, result: failure(lock.code, lock.message, { holder: lock.holder }) };
 
   const runDir = path.join(root, 'runs', runId);
   fs.mkdirSync(runDir, { recursive: true, mode: 0o700 });
@@ -402,34 +418,105 @@ function runFreePi(options = {}) {
   ].join('\n');
   fs.writeFileSync(briefFile, brief, { mode: 0o600 });
 
-  const startedMs = Date.now();
+  const envArgs = [
+    ['HOME', homeDir],
+    ['FREEPI_NO_AUTO_UPDATE', '1'],
+    ['FREEPI_NO_INTRO', '1'],
+    ['FREEPI_NO_CHOICE', '1'],
+    ['FREEPI_NO_GRAVITY_PIXEL', '1'],
+    ['FREEPI_HERDR', '0'],
+    ['PI_SKIP_VERSION_CHECK', '1'],
+  ].flatMap(([key, value]) => ['--env', `${key}=${value}`]);
+  const modelFile = writeDefaultModel(agentDir, { model: model.trim(), variant });
+  const launch = sessionId
+    ? `${binary} --model ${model.trim()} --session ${sessionId.trim()}`
+    : `${binary} --model ${model.trim()} --new`;
+
+  return {
+    ok: true,
+    ctx: {
+      role, model: model.trim(), variant, cwd, sessionId, timeoutMs, env, waitMs,
+      root, resumeEntry, runId, homeDir, agentDir, lock, briefFile, resultFile, doneFile,
+      brief, envArgs, modelFile, launch,
+      startedMs: Date.now(),
+    },
+  };
+}
+
+function finalizeFreePiResult(ctx, { paneId, workspaceId }) {
+  const { resultFile, agentDir, cwd, sessionId, startedMs, variant, root, resumeEntry, homeDir, role, model, briefFile } = ctx;
+  const text = fs.readFileSync(resultFile, 'utf8').trim();
+  if (text === '') return failure('FREEPI_RESULT_EMPTY', 'The agent wrote an empty result file.', { resultFile });
+  const session = findSession(agentDir, cwd, { sessionId: sessionId ? sessionId.trim() : null, sinceMs: startedMs - 2_000 });
+  if (!session) {
+    return failure('FREEPI_SESSION_UNVERIFIED', 'The run produced no verifiable freepi session record.', { resultFile });
+  }
+  if (sessionId && session.id !== sessionId.trim()) {
+    return failure('FREEPI_SESSION_MISMATCH', `Requested session "${sessionId}" but freepi reported "${session.id}".`, { sessionId: session.id });
+  }
+  const observedThinking = observedThinkingLevel(session.file);
+  if (observedThinking !== variant) {
+    return failure('FREEPI_VARIANT_UNVERIFIED', `Requested thinking level "${variant}" but the session recorded "${String(observedThinking)}".`, {
+      requested: variant,
+      observed: observedThinking,
+      sessionId: session.id,
+      text,
+    });
+  }
+  if (!resumeEntry) {
+    indexSession(root, {
+      sessionId: session.id,
+      home: homeDir,
+      sessionFile: session.file,
+      cwd: path.resolve(cwd),
+      role,
+      model,
+      variant,
+      at: nowIso(),
+    });
+  }
+  return {
+    ok: true,
+    runtime: RUNTIME,
+    role,
+    model,
+    variant,
+    sessionId: session.id,
+    text,
+    paneId,
+    workspaceId,
+    observedThinking,
+    briefFile,
+    resultFile,
+    durationMs: Date.now() - startedMs,
+  };
+}
+
+/**
+ * One bounded freepi-cli dispatch (sync variant for direct CLI tests).
+ */
+function runFreePi(options = {}) {
+  const prep = prepareFreePiRun(options);
+  if (!prep.ok) return prep.result;
+  const ctx = prep.ctx;
+  const herdrRun = options.herdrRun || runHerdr;
   let workspaceId = null;
   let paneId = null;
   const cleanup = () => {
     try {
-      if (workspaceId) herdrRun(['workspace', 'close', workspaceId], { env });
+      if (workspaceId) herdrRun(['workspace', 'close', workspaceId], { env: ctx.env });
     } catch { /* best effort */ }
-    lock.release();
+    ctx.lock.release();
   };
 
   try {
-    const modelFile = writeDefaultModel(agentDir, { model: model.trim(), variant });
-    const envArgs = [
-      ['HOME', homeDir],
-      ['FREEPI_NO_AUTO_UPDATE', '1'],
-      ['FREEPI_NO_INTRO', '1'],
-      ['FREEPI_NO_CHOICE', '1'],
-      ['FREEPI_NO_GRAVITY_PIXEL', '1'],
-      ['FREEPI_HERDR', '0'],
-      ['PI_SKIP_VERSION_CHECK', '1'],
-    ].flatMap(([key, value]) => ['--env', `${key}=${value}`]);
     const created = herdrRun([
       'workspace', 'create',
-      '--cwd', path.resolve(cwd),
-      '--label', runId,
+      '--cwd', path.resolve(ctx.cwd),
+      '--label', ctx.runId,
       '--no-focus',
-      ...envArgs,
-    ], { env, timeoutMs: 30_000 });
+      ...ctx.envArgs,
+    ], { env: ctx.env, timeoutMs: 30_000 });
     if (created.status !== 0 || !created.parsed) {
       return failure('FREEPI_PANE_FAILED', `herdr workspace create failed: ${created.stderr || created.error?.message || `exit ${created.status}`}`);
     }
@@ -438,33 +525,27 @@ function runFreePi(options = {}) {
     paneId = ids.paneId;
     if (!workspaceId || !paneId) return failure('FREEPI_PANE_FAILED', 'herdr workspace create returned no workspace or pane id.', { payload: created.parsed });
 
-    const launch = sessionId
-      ? `${binary} --model ${model.trim()} --session ${sessionId.trim()}`
-      : `${binary} --model ${model.trim()} --new`;
-    herdrRun(['pane', 'run', paneId, launch], { env, timeoutMs: 30_000 });
+    herdrRun(['pane', 'run', paneId, ctx.launch], { env: ctx.env, timeoutMs: 30_000 });
 
-    // Readiness is the TUI footer. `wait-output` alone is not enough: the footer
-    // line can match while the TUI still prints "Startup is still in progress"
-    // and would swallow the brief.
     const readyPattern = new RegExp(`thinking: (${FREEPI_VARIANTS.join('|')})`);
     const trustPattern = /Trust this folder\? \[y\/N\]/;
-    const readyDeadline = Date.now() + waitMs;
+    const readyDeadline = Date.now() + ctx.waitMs;
     let ready = false;
     let trustAnswered = false;
     while (Date.now() < readyDeadline) {
-      const snapshot = herdrRun(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '40'], { env, timeoutMs: 15_000 });
+      const snapshot = herdrRun(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '40'], { env: ctx.env, timeoutMs: 15_000 });
       const body = String(snapshot.stdout || '');
       if (!trustAnswered && trustPattern.test(body)) {
-        const local = localTrustResources(path.resolve(cwd));
+        const local = localTrustResources(path.resolve(ctx.cwd));
         if (local.length > 0) {
           return failure(
             'FREEPI_PROJECT_TRUST_REQUIRED',
             `The assignment folder carries trust-requiring project settings (${local.join(', ')}); trusting them runs repository-supplied code and needs an explicit owner decision.`,
-            { cwd: path.resolve(cwd), resources: local },
+            { cwd: path.resolve(ctx.cwd), resources: local },
           );
         }
-        herdrRun(['pane', 'send-text', paneId, 'y'], { env, timeoutMs: 15_000 });
-        herdrRun(['pane', 'send-keys', paneId, 'enter'], { env, timeoutMs: 15_000 });
+        herdrRun(['pane', 'send-text', paneId, 'y'], { env: ctx.env, timeoutMs: 15_000 });
+        herdrRun(['pane', 'send-keys', paneId, 'enter'], { env: ctx.env, timeoutMs: 15_000 });
         trustAnswered = true;
         sleepSync(POLL_MS);
         continue;
@@ -476,73 +557,167 @@ function runFreePi(options = {}) {
       sleepSync(POLL_MS);
     }
     if (!ready) {
-      const tail = herdrRun(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '40'], { env });
-      return failure('FREEPI_READY_TIMEOUT', 'free-pi-cli did not reach an interactive prompt.', { paneTail: tail.stdout.slice(-1200), modelFile });
+      const tail = herdrRun(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '40'], { env: ctx.env });
+      return failure('FREEPI_READY_TIMEOUT', 'free-pi-cli did not reach an interactive prompt.', { paneTail: tail.stdout.slice(-1200), modelFile: ctx.modelFile });
     }
 
-    herdrRun(['pane', 'send-text', paneId, brief], { env, timeoutMs: 30_000 });
-    herdrRun(['pane', 'send-keys', paneId, 'enter'], { env, timeoutMs: 30_000 });
+    herdrRun(['pane', 'send-text', paneId, ctx.brief], { env: ctx.env, timeoutMs: 30_000 });
+    herdrRun(['pane', 'send-keys', paneId, 'enter'], { env: ctx.env, timeoutMs: 30_000 });
 
-    const deadline = Date.now() + timeoutMs;
+    const deadline = Date.now() + ctx.timeoutMs;
     while (Date.now() < deadline) {
-      if (fs.existsSync(doneFile) && fs.existsSync(resultFile)) break;
+      if (fs.existsSync(ctx.doneFile) && fs.existsSync(ctx.resultFile)) break;
       sleepSync(POLL_MS);
     }
-    if (!(fs.existsSync(doneFile) && fs.existsSync(resultFile))) {
-      const tail = herdrRun(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '60'], { env });
-      return failure('FREEPI_TIMEOUT', `free-pi-cli did not write the done marker within ${timeoutMs} ms.`, {
+    if (!(fs.existsSync(ctx.doneFile) && fs.existsSync(ctx.resultFile))) {
+      const tail = herdrRun(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '60'], { env: ctx.env });
+      return failure('FREEPI_TIMEOUT', `free-pi-cli did not write the done marker within ${ctx.timeoutMs} ms.`, {
         paneTail: tail.stdout.slice(-1500),
-        briefFile,
+        briefFile: ctx.briefFile,
+        unknownOutcome: true,
+        retryable: false,
       });
     }
 
-    const text = fs.readFileSync(resultFile, 'utf8').trim();
-    if (text === '') return failure('FREEPI_RESULT_EMPTY', 'The agent wrote an empty result file.', { resultFile });
-    const session = findSession(agentDir, cwd, { sessionId: sessionId ? sessionId.trim() : null, sinceMs: startedMs - 2_000 });
-    if (!session) {
-      return failure('FREEPI_SESSION_UNVERIFIED', 'The run produced no verifiable freepi session record.', { resultFile });
-    }
-    if (sessionId && session.id !== sessionId.trim()) {
-      return failure('FREEPI_SESSION_MISMATCH', `Requested session "${sessionId}" but freepi reported "${session.id}".`, { sessionId: session.id });
-    }
-    const observedThinking = observedThinkingLevel(session.file);
-    if (observedThinking !== variant) {
-      return failure('FREEPI_VARIANT_UNVERIFIED', `Requested thinking level "${variant}" but the session recorded "${String(observedThinking)}".`, {
-        requested: variant,
-        observed: observedThinking,
-        sessionId: session.id,
-        text,
-      });
-    }
-    if (!resumeEntry) {
-      indexSession(root, {
-        sessionId: session.id,
-        home: homeDir,
-        sessionFile: session.file,
-        cwd: path.resolve(cwd),
-        role,
-        model: model.trim(),
-        variant,
-        at: nowIso(),
-      });
-    }
-    return {
-      ok: true,
-      runtime: RUNTIME,
-      role,
-      model: model.trim(),
-      variant,
-      sessionId: session.id,
-      text,
-      paneId,
-      workspaceId,
-      observedThinking,
-      briefFile,
-      resultFile,
-      durationMs: Date.now() - startedMs,
-    };
+    return finalizeFreePiResult(ctx, { paneId, workspaceId });
   } finally {
     cleanup();
+  }
+}
+
+/**
+ * Non-blocking async freepi-cli dispatch with AbortSignal cleanup.
+ */
+async function runFreePiAsync(options = {}) {
+  const signal = options.signal || null;
+  if (signal && signal.aborted) {
+    return failure('FREEPI_CANCELLED', 'freepi-cli dispatch aborted before start.', {
+      dispatched: false,
+      taskStatus: 'FAILED',
+      unknownOutcome: false,
+      cleanupConfirmed: true,
+      retryable: false,
+    });
+  }
+  const prep = prepareFreePiRun(options);
+  if (!prep.ok) return prep.result;
+  const ctx = prep.ctx;
+  const invokeHerdr = options.herdrRunAsync
+    || (typeof options.herdrRun === 'function' ? async (a, o) => Promise.resolve(options.herdrRun(a, o)) : null)
+    || ((a, o) => runHerdrAsync(a, { ...o, signal }));
+
+  let workspaceId = null;
+  let paneId = null;
+  let workspaceClosed = false;
+  const cleanup = async () => {
+    try {
+      if (workspaceId) {
+        const closed = await runHerdrAsync(['workspace', 'close', workspaceId], { env: ctx.env, timeoutMs: 15_000 });
+        workspaceClosed = closed.status === 0;
+      }
+    } catch { /* best effort */ }
+    ctx.lock.release();
+  };
+
+  try {
+    const created = await invokeHerdr([
+      'workspace', 'create',
+      '--cwd', path.resolve(ctx.cwd),
+      '--label', ctx.runId,
+      '--no-focus',
+      ...ctx.envArgs,
+    ], { env: ctx.env, timeoutMs: 30_000 });
+    if (signal && signal.aborted) {
+      return failure('FREEPI_ABORTED_UNKNOWN', 'freepi-cli dispatch aborted during workspace setup.', {
+        dispatched: Boolean(workspaceId),
+        taskStatus: workspaceId ? 'UNKNOWN_OUTCOME' : 'FAILED',
+        unknownOutcome: Boolean(workspaceId),
+        retryable: false,
+      });
+    }
+    if (created.status !== 0 || !created.parsed) {
+      return failure('FREEPI_PANE_FAILED', `herdr workspace create failed: ${created.stderr || created.error?.message || `exit ${created.status}`}`);
+    }
+    const ids = paneIdOf(created.parsed);
+    workspaceId = ids.workspaceId;
+    paneId = ids.paneId;
+    if (!workspaceId || !paneId) return failure('FREEPI_PANE_FAILED', 'herdr workspace create returned no workspace or pane id.', { payload: created.parsed });
+
+    await invokeHerdr(['pane', 'run', paneId, ctx.launch], { env: ctx.env, timeoutMs: 30_000 });
+
+    const readyPattern = new RegExp(`thinking: (${FREEPI_VARIANTS.join('|')})`);
+    const trustPattern = /Trust this folder\? \[y\/N\]/;
+    const readyDeadline = Date.now() + ctx.waitMs;
+    let ready = false;
+    let trustAnswered = false;
+    while (Date.now() < readyDeadline) {
+      if (signal && signal.aborted) {
+        return failure('FREEPI_ABORTED_UNKNOWN', 'freepi-cli dispatch aborted while waiting for ready prompt.', {
+          dispatched: true,
+          taskStatus: 'UNKNOWN_OUTCOME',
+          unknownOutcome: true,
+          retryable: false,
+        });
+      }
+      const snapshot = await invokeHerdr(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '40'], { env: ctx.env, timeoutMs: 15_000 });
+      const body = String(snapshot.stdout || '');
+      if (!trustAnswered && trustPattern.test(body)) {
+        const local = localTrustResources(path.resolve(ctx.cwd));
+        if (local.length > 0) {
+          return failure(
+            'FREEPI_PROJECT_TRUST_REQUIRED',
+            `The assignment folder carries trust-requiring project settings (${local.join(', ')}); trusting them runs repository-supplied code and needs an explicit owner decision.`,
+            { cwd: path.resolve(ctx.cwd), resources: local },
+          );
+        }
+        await invokeHerdr(['pane', 'send-text', paneId, 'y'], { env: ctx.env, timeoutMs: 15_000 });
+        await invokeHerdr(['pane', 'send-keys', paneId, 'enter'], { env: ctx.env, timeoutMs: 15_000 });
+        trustAnswered = true;
+        await sleepAsync(POLL_MS, signal);
+        continue;
+      }
+      if (readyPattern.test(body) && !body.includes('Startup is still in progress')) {
+        ready = true;
+        break;
+      }
+      await sleepAsync(POLL_MS, signal);
+    }
+    if (!ready) {
+      const tail = await invokeHerdr(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '40'], { env: ctx.env });
+      return failure('FREEPI_READY_TIMEOUT', 'free-pi-cli did not reach an interactive prompt.', { paneTail: tail.stdout.slice(-1200), modelFile: ctx.modelFile });
+    }
+
+    await invokeHerdr(['pane', 'send-text', paneId, ctx.brief], { env: ctx.env, timeoutMs: 30_000 });
+    await invokeHerdr(['pane', 'send-keys', paneId, 'enter'], { env: ctx.env, timeoutMs: 30_000 });
+
+    const deadline = Date.now() + ctx.timeoutMs;
+    while (Date.now() < deadline) {
+      if (fs.existsSync(ctx.doneFile) && fs.existsSync(ctx.resultFile)) break;
+      if (signal && signal.aborted) {
+        return failure('FREEPI_ABORTED_UNKNOWN', 'freepi-cli dispatch aborted in flight; outcome unknown.', {
+          dispatched: true,
+          taskStatus: 'UNKNOWN_OUTCOME',
+          unknownOutcome: true,
+          retryable: false,
+        });
+      }
+      await sleepAsync(POLL_MS, signal);
+    }
+    if (!(fs.existsSync(ctx.doneFile) && fs.existsSync(ctx.resultFile))) {
+      const tail = await invokeHerdr(['pane', 'read', paneId, '--source', 'recent-unwrapped', '--lines', '60'], { env: ctx.env });
+      return failure('FREEPI_TIMEOUT', `free-pi-cli did not write the done marker within ${ctx.timeoutMs} ms.`, {
+        paneTail: tail.stdout.slice(-1500),
+        briefFile: ctx.briefFile,
+        unknownOutcome: true,
+        retryable: false,
+      });
+    }
+
+    return finalizeFreePiResult(ctx, { paneId, workspaceId });
+  } finally {
+    await cleanup();
+    // eslint-disable-next-line no-unused-vars
+    void workspaceClosed;
   }
 }
 
@@ -564,4 +739,5 @@ module.exports = {
   lookupSession,
   acquireRunLock,
   runFreePi,
+  runFreePiAsync,
 };
