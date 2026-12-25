@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ecc-opl.local/schemas/design-contract.schema.json",
+  "title": "ECC-OPL Design Contract v2 Frontmatter Schema",
+  "description": "Structured token frontmatter schema for DESIGN.md combining Foldline-style structured tokens (colors, typography, rounded, spacing, components) with ECC-OPL contract primitives (10 mandatory system states, optional data-viz namespace separation, and page contract bindings).",
+  "type": "object",
+  "required": [
+    "version",
+    "name",
+    "colors",
+    "typography",
+    "rounded",
+    "spacing",
+    "components",
+    "states"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[a-z0-9.-]+)?$"
+    },
+    "contractId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "defaultMode": { "enum": ["light", "dark"] },
+        "modes": {
+          "type": "array",
+          "items": { "enum": ["light", "dark"] },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["defaultMode", "modes"]
+    },
+    "colors": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["light", "dark"],
+            "properties": {
+              "light": { "type": "string", "minLength": 1 },
+              "dark": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": ["families", "scale"],
+      "properties": {
+        "families": {
+          "type": "object",
+          "required": ["sans", "mono"],
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "scale": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["size", "lineHeight", "weight"],
+            "properties": {
+              "size": { "type": "string" },
+              "lineHeight": { "oneOf": [{ "type": "string" }, { "type": "number" }] },
+              "weight": { "type": "integer", "minimum": 100, "maximum": 900 }
+            }
+          }
+        },
+        "tabularNumbers": { "type": "boolean" },
+        "tableCellMinPx": { "type": "number", "minimum": 10 }
+      }
+    },
+    "rounded": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "spacing": {
+      "type": "object",
+      "required": ["gridBasePx", "scale"],
+      "properties": {
+        "gridBasePx": { "type": "number", "minimum": 1 },
+        "scale": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "density": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "states": {
+      "type": "object",
+      "required": [
+        "loading",
+        "empty",
+        "noSearchResult",
+        "error",
+        "offline",
+        "slowNetwork",
+        "permissionDenied",
+        "sessionExpired",
+        "formValidation",
+        "success"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["pattern"],
+        "properties": {
+          "pattern": { "type": "string", "minLength": 1 },
+          "tokens": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "dataViz": {
+      "type": "object",
+      "required": ["categorical", "severity", "structural"],
+      "properties": {
+        "categorical": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string" }
+        },
+        "severity": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string" }
+        },
+        "structural": {
+          "type": "object",
+          "required": ["grid", "axis", "axisLabel", "track"],
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "pageContract": {
+      "type": "object",
+      "properties": {
+        "breakpoints": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "components"],
+            "properties": {
+              "id": { "type": "string" },
+              "patternSkills": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "components": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "tokens": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

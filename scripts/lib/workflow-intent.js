@@ -33,6 +33,8 @@ const REQUIRED_COMMANDS = Object.freeze([
   '/refactor-clean',
   '/update-docs',
   '/typography',
+  '/design-contract',
+  '/ui-ux-gate',
 ]);
 
 const VALID_POLICIES = new Set(['REQUIRED', 'CONDITIONAL', 'OPTIONAL', 'PROHIBITED']);

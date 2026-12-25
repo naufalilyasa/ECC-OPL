@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LedgerLite Invoices — Golden Pass Fixture</title>
+<style>
+  :root {
+    --surface: #ffffff;
+    --header-bg: #f3f5f8;
+    --hover-bg: #f1f5f9;
+    --border: #e5e7eb;
+    --text-strong: #111827;
+    --text-default: #374151;
+    --text-muted: #6b7280;
+    --row-h: 48px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text-default); background: #f8f9fb; }
+  .table-wrap { width: 820px; max-height: 360px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 1080px; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 20px; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    height: 44px; padding: 0 16px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-strong); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap;
+  }
+  thead th.num, tbody td.num, tfoot td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  thead th.center, tbody td.center { text-align: center; }
+  thead th.id-col, tbody td.id-col {
+    position: sticky; left: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+  }
+  thead th.id-col { z-index: 3; background: var(--header-bg); }
+  tbody tr { height: var(--row-h); background: var(--surface); transition: background-color 120ms ease; }
+  tbody tr:hover { background: var(--hover-bg); }
+  tbody tr:hover td.id-col { background: var(--hover-bg); }
+  tbody td {
+    height: var(--row-h); padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .truncate { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sort-btn {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; color: inherit;
+  }
+  .sort-btn:focus-visible { outline: 2px solid #0369a1; outline-offset: 2px; border-radius: 4px; }
+  .sort-arrow { display: none; }
+  th[aria-sort="ascending"] .sort-arrow, th[aria-sort="descending"] .sort-arrow { display: inline; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
+  .badge.paid { background: #dcfce7; color: #166534; }
+  .badge.pending { background: #fef3c7; color: #92400e; }
+  .badge.overdue { background: #fee2e2; color: #991b1b; }
+  .row-actions { display: inline-flex; gap: 6px; opacity: 0; transition: opacity 120ms ease; }
+  tbody tr:hover .row-actions, tbody tr:focus-within .row-actions { opacity: 1; }
+  .row-actions button { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); cursor: pointer; font-size: 12px; }
+  .kebab { margin-left: 6px; padding: 4px 6px; border: 1px solid transparent; background: transparent; cursor: pointer; }
+  tfoot td { height: 44px; padding: 0 16px; font-weight: 600; background: var(--header-bg); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th class="id-col" data-identity-col="true" aria-sort="ascending">
+          <button type="button" class="sort-btn">Invoice <span class="sort-arrow" data-sort-indicator="true">▲</span></button>
+        </th>
+        <th aria-sort="none">
+          <button type="button" class="sort-btn">Customer <span class="sort-arrow" data-sort-indicator="true">▲</span></button>
+        </th>
+        <th class="center">Status</th>
+        <th>PO Reference</th>
+        <th class="num" aria-sort="none">
+          <button type="button" class="sort-btn">Qty <span class="sort-arrow" data-sort-indicator="true">▲</span></button>
+        </th>
+        <th class="num" aria-sort="none">
+          <button type="button" class="sort-btn">Amount <span class="sort-arrow" data-sort-indicator="true">▲</span></button>
+        </th>
+        <th data-col="actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="id-col" data-identity-col="true">INV-2026-001</td>
+        <td class="truncate" title="Northwind Logistics & Supply Chain International">Northwind Logistics &amp; Supply Chain International</td>
+        <td class="center"><span class="badge paid">Paid</span></td>
+        <td>PO-8812</td>
+        <td class="num" data-type="number">12</td>
+        <td class="num" data-type="number">$1,450.00</td>
+        <td data-col="actions">
+          <span class="row-actions" data-row-actions="secondary"><button type="button">Edit</button><button type="button">Delete</button></span>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="Row menu">⋮</button>
+        </td>
+      </tr>
+      <tr>
+        <td class="id-col" data-identity-col="true">INV-2026-002</td>
+        <td class="truncate" title="Meridian Cloud Systems">Meridian Cloud Systems</td>
+        <td class="center"><span class="badge pending">Pending</span></td>
+        <td>—</td>
+        <td class="num" data-type="number">5</td>
+        <td class="num" data-type="number">$820.50</td>
+        <td data-col="actions">
+          <span class="row-actions" data-row-actions="secondary"><button type="button">Edit</button><button type="button">Delete</button></span>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="Row menu">⋮</button>
+        </td>
+      </tr>
+      <tr>
+        <td class="id-col" data-identity-col="true">INV-2026-003</td>
+        <td class="truncate" title="Harborview Medical Diagnostics Group">Harborview Medical Diagnostics Group</td>
+        <td class="center"><span class="badge overdue">Overdue</span></td>
+        <td>PO-8840</td>
+        <td class="num" data-type="number">0</td>
+        <td class="num" data-type="number">$0.00</td>
+        <td data-col="actions">
+          <span class="row-actions" data-row-actions="secondary"><button type="button">Edit</button><button type="button">Delete</button></span>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="Row menu">⋮</button>
+        </td>
+      </tr>
+      <tr>
+        <td class="id-col" data-identity-col="true">INV-2026-004</td>
+        <td class="truncate" title="Atlas Precision Components">Atlas Precision Components</td>
+        <td class="center"><span class="badge paid">Paid</span></td>
+        <td>PO-8891</td>
+        <td class="num" data-type="number">28</td>
+        <td class="num" data-type="number">$14,200.00</td>
+        <td data-col="actions">
+          <span class="row-actions" data-row-actions="secondary"><button type="button">Edit</button><button type="button">Delete</button></span>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="Row menu">⋮</button>
+        </td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td class="id-col">Total</td>
+        <td>4 invoices</td>
+        <td class="center">—</td>
+        <td>—</td>
+        <td class="num">45</td>
+        <td class="num">$16,470.50</td>
+        <td>—</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+</body>
+</html>

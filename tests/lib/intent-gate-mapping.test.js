@@ -22,11 +22,11 @@ const {
 } = require('../../scripts/lib/workflow-intent');
 const { inspectPriorityCompatibility } = require('../../scripts/lib/workflow-compatibility');
 
-test('canonical catalog contains exactly 13 valid workflows with existing sources and zero shell overrides', () => {
+test('canonical catalog contains exactly 15 valid workflows with existing sources and zero shell overrides', () => {
   const loaded = loadWorkflowCatalog({ root: REPO });
   assert.equal(loaded.ok, true, loaded.reason);
   const { catalog } = loaded;
-  assert.equal(catalog.workflows.length, 13);
+  assert.equal(catalog.workflows.length, 15);
   assert.deepEqual(catalog.workflows.map(w => w.command).sort(), [...REQUIRED_COMMANDS].sort());
 
   for (const wf of catalog.workflows) {
@@ -46,7 +46,7 @@ test('dynamic intake guidance covers missing/done states, enforces <= 2400 char 
 
   const missingText = buildIntakeGuidance({ reason: 'missing', catalog: loaded.catalog });
   assert.ok(missingText.startsWith('Lifecycle: no active workflow.'));
-  assert.ok(missingText.includes('Workflows (13'));
+  assert.ok(missingText.includes('Workflows (15'));
   assert.ok(missingText.includes('ecc_delegate'));
   assert.ok(missingText.length <= DEFAULT_MAX_GUIDANCE_CHARS, `exceeded cap: ${missingText.length}`);
   assert.doesNotMatch(missingText, /@[a-z][a-z0-9-]*/);
@@ -107,7 +107,7 @@ test('workflow-gate V2 context hook handles missing/done/active/stale/malformed/
   const ev = { sessionID: 'ses_root', system: [] };
   await contextHandler(ev);
   assert.equal(ev.system.length, 1);
-  assert.match(ev.system[0].text, /Workflows \(13/);
+  assert.match(ev.system[0].text, /Workflows \(15/);
   await contextHandler(ev);
   assert.equal(ev.system.length, 1, 'repeat context hook must not duplicate guidance');
 
@@ -127,7 +127,7 @@ test('workflow-gate V2 context hook handles missing/done/active/stale/malformed/
   try {
     assert.equal(stateForInjection(root).text, null);
     fs.unlinkSync(stateFile);
-    assert.doesNotMatch(stateForInjection(root).text || '', /Workflows \(13/);
+    assert.doesNotMatch(stateForInjection(root).text || '', /Workflows \(15/);
     // Mechanical TDD RED guard STILL enforces when guidance switch is off
     const denial = checkGuards({ workflow: 'tdd', phase: 'red', current_task: 'T1' }, root, 'write', { filePath: path.join(root, 'src', 'a.js') });
     assert.ok(denial);

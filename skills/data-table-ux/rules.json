@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "skill": "data-table-ux",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "data-table",
+    "selectors": ["table", "[role='table']", "[role='grid']"]
+  },
+  "rules": [
+    {
+      "id": "dtu-01-numeric-right-align",
+      "decision": "1. Align by data type",
+      "evaluation": "deterministic",
+      "check": "numeric-right-align",
+      "appliesTo": "table tbody td (numeric columns detected via data-type='number' or >=80% numeric values)",
+      "params": {
+        "minNumericRatio": 0.8,
+        "minSamples": 2
+      },
+      "severity": "block",
+      "message": "Numeric column cells must be right-aligned (text-align: right/end) so digits line up vertically for comparison.",
+      "skillRef": "SKILL.md#1-align-by-data-type",
+      "fixtures": {
+        "pass": "fixtures/dtu-01-numeric-right-align.pass.html",
+        "fail": "fixtures/dtu-01-numeric-right-align.fail.html"
+      }
+    },
+    {
+      "id": "dtu-02-numeric-tabular-nums",
+      "decision": "1. Align by data type",
+      "evaluation": "deterministic",
+      "check": "numeric-tabular-nums",
+      "appliesTo": "table tbody td (numeric columns)",
+      "params": {
+        "minNumericRatio": 0.8,
+        "minSamples": 2,
+        "acceptMonospace": true
+      },
+      "designTokens": ["$typography.tabularNumbers"],
+      "severity": "block",
+      "message": "Numeric column cells must enable tabular figures (font-variant-numeric: tabular-nums, font-feature-settings 'tnum', or a verified monospace font family).",
+      "skillRef": "SKILL.md#1-align-by-data-type",
+      "fixtures": {
+        "pass": "fixtures/dtu-02-numeric-tabular-nums.pass.html",
+        "fail": "fixtures/dtu-02-numeric-tabular-nums.fail.html"
+      }
+    },
+    {
+      "id": "dtu-03-header-column-alignment",
+      "decision": "1. Align by data type",
+      "evaluation": "deterministic",
+      "check": "header-column-alignment",
+      "appliesTo": "table thead th paired with tbody td (and tfoot td when present)",
+      "params": {},
+      "severity": "block",
+      "message": "Column header alignment must match its body (and footer) column alignment.",
+      "skillRef": "SKILL.md#1-align-by-data-type",
+      "fixtures": {
+        "pass": "fixtures/dtu-03-header-column-alignment.pass.html",
+        "fail": "fixtures/dtu-03-header-column-alignment.fail.html"
+      }
+    },
+    {
+      "id": "dtu-04-text-left-align",
+      "decision": "1. Align by data type",
+      "evaluation": "deterministic",
+      "check": "text-left-align",
+      "appliesTo": "table tbody td (multi-word or long text columns, excluding short fixed badges/icons/checkboxes)",
+      "params": {
+        "minAvgTextLength": 10
+      },
+      "severity": "warn",
+      "message": "Text columns (names, labels, descriptions) should be left-aligned rather than centered or right-aligned.",
+      "skillRef": "SKILL.md#1-align-by-data-type",
+      "fixtures": {
+        "pass": "fixtures/dtu-04-text-left-align.pass.html",
+        "fail": "fixtures/dtu-04-text-left-align.fail.html"
+      }
+    },
+    {
+      "id": "dtu-05-no-zebra-default",
+      "decision": "2. Calm rows, no zebra by default",
+      "evaluation": "deterministic",
+      "check": "no-zebra-default",
+      "appliesTo": "table tbody tr (tables with >=4 rows without data-zebra-justified='true')",
+      "params": {
+        "minRows": 4,
+        "allowOptInAttr": "data-zebra-justified"
+      },
+      "severity": "block",
+      "message": "Default tables must not use alternating zebra row striping; use uniform row surfaces with subtle hairline dividers unless explicitly justified.",
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default",
+      "fixtures": {
+        "pass": "fixtures/dtu-05-no-zebra-default.pass.html",
+        "fail": "fixtures/dtu-05-no-zebra-default.fail.html"
+      }
+    },
+    {
+      "id": "dtu-06-row-hairline-divider",
+      "decision": "2. Calm rows, no zebra by default",
+      "evaluation": "deterministic",
+      "check": "row-hairline-divider",
+      "appliesTo": "table tbody tr / td horizontal separators",
+      "params": {
+        "minBorderPx": 0.5,
+        "maxBorderPx": 1.5
+      },
+      "severity": "warn",
+      "message": "Body rows should be separated by a single subtle hairline divider (0.5px–1.5px border-bottom or subtle inset shadow).",
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default",
+      "fixtures": {
+        "pass": "fixtures/dtu-06-row-hairline-divider.pass.html",
+        "fail": "fixtures/dtu-06-row-hairline-divider.fail.html"
+      }
+    },
+    {
+      "id": "dtu-07-row-hover-feedback",
+      "decision": "2. Calm rows, no zebra by default",
+      "evaluation": "deterministic",
+      "check": "row-hover-feedback",
+      "appliesTo": "table tbody tr on real pointer hover",
+      "params": {},
+      "severity": "warn",
+      "message": "Hovering a data row should provide visible feedback (background, outline, or box-shadow change).",
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default",
+      "fixtures": {
+        "pass": "fixtures/dtu-07-row-hover-feedback.pass.html",
+        "fail": "fixtures/dtu-07-row-hover-feedback.fail.html"
+      }
+    },
+    {
+      "id": "dtu-08-row-height-density-token",
+      "decision": "3. Density is a token, not a guess",
+      "evaluation": "deterministic",
+      "check": "row-height-density-token",
+      "appliesTo": "table tbody tr rendered height",
+      "params": {
+        "allowedHeightsPx": [40, 48, 56],
+        "tolerancePx": 2,
+        "maxVariancePx": 4
+      },
+      "designTokens": ["$spacing.density"],
+      "severity": "warn",
+      "message": "Standard single-line row heights should match a declared density preset (e.g. Compact 40px, Default 48px, Comfortable 56px +/- 2px) with consistent rhythm.",
+      "skillRef": "SKILL.md#3-density-is-a-token-not-a-guess",
+      "fixtures": {
+        "pass": "fixtures/dtu-08-row-height-density-token.pass.html",
+        "fail": "fixtures/dtu-08-row-height-density-token.fail.html"
+      }
+    },
+    {
+      "id": "dtu-09-no-shrunk-font-for-density",
+      "decision": "3. Density is a token, not a guess",
+      "evaluation": "deterministic",
+      "check": "no-shrunk-font-for-density",
+      "appliesTo": "table tbody td computed font-size",
+      "params": {
+        "minFontSizePx": 13
+      },
+      "designTokens": ["$typography.tableCellMinPx"],
+      "severity": "block",
+      "message": "Body cell font-size must not shrink below readable minimum (13px or DESIGN.md tableCellMinPx) to fake density.",
+      "skillRef": "SKILL.md#3-density-is-a-token-not-a-guess",
+      "fixtures": {
+        "pass": "fixtures/dtu-09-no-shrunk-font-for-density.pass.html",
+        "fail": "fixtures/dtu-09-no-shrunk-font-for-density.fail.html"
+      }
+    },
+    {
+      "id": "dtu-10-sticky-header",
+      "decision": "4. Sticky context while scrolling",
+      "evaluation": "deterministic",
+      "check": "sticky-header",
+      "appliesTo": "table thead th (or sticky thead)",
+      "params": {
+        "minBackgroundAlpha": 0.95
+      },
+      "severity": "block",
+      "message": "Table headers must use position: sticky at top: 0 with an opaque background so scrolling rows never bleed through.",
+      "skillRef": "SKILL.md#4-sticky-context-while-scrolling",
+      "fixtures": {
+        "pass": "fixtures/dtu-10-sticky-header.pass.html",
+        "fail": "fixtures/dtu-10-sticky-header.fail.html"
+      }
+    },
+    {
+      "id": "dtu-11-sticky-identity-on-overflow",
+      "decision": "4. Sticky context while scrolling",
+      "evaluation": "deterministic",
+      "check": "sticky-identity-on-overflow",
+      "appliesTo": "first/identity column (th/td) when table container overflows horizontally",
+      "params": {
+        "overflowThresholdPx": 8,
+        "minBackgroundAlpha": 0.95
+      },
+      "severity": "warn",
+      "message": "When a table overflows horizontally, pin the identity column (position: sticky; left: 0) with an opaque background and edge divider/shadow.",
+      "skillRef": "SKILL.md#4-sticky-context-while-scrolling",
+      "fixtures": {
+        "pass": "fixtures/dtu-11-sticky-identity-on-overflow.pass.html",
+        "fail": "fixtures/dtu-11-sticky-identity-on-overflow.fail.html"
+      }
+    },
+    {
+      "id": "dtu-12-no-blank-empty-cells",
+      "decision": "5. Cells answer questions",
+      "evaluation": "deterministic",
+      "check": "no-blank-empty-cells",
+      "appliesTo": "table tbody td data cells (excluding pure control/icon/checkbox cells)",
+      "params": {
+        "recommendedPlaceholder": "—"
+      },
+      "severity": "block",
+      "message": "Data cells must not render blank/empty; display an explicit em-dash (—) for missing values so absence is distinguishable from zero or load failure.",
+      "skillRef": "SKILL.md#5-cells-answer-questions",
+      "fixtures": {
+        "pass": "fixtures/dtu-12-no-blank-empty-cells.pass.html",
+        "fail": "fixtures/dtu-12-no-blank-empty-cells.fail.html"
+      }
+    },
+    {
+      "id": "dtu-13-no-truncated-numbers",
+      "decision": "5. Cells answer questions",
+      "evaluation": "deterministic",
+      "check": "no-truncated-numbers",
+      "appliesTo": "table tbody td (numeric columns)",
+      "params": {},
+      "severity": "block",
+      "message": "Numeric values must never be truncated by overflow ellipsis or literal '...' clipping; widen the column or use explicit formatted abbreviations with tooltip.",
+      "skillRef": "SKILL.md#5-cells-answer-questions",
+      "fixtures": {
+        "pass": "fixtures/dtu-13-no-truncated-numbers.pass.html",
+        "fail": "fixtures/dtu-13-no-truncated-numbers.fail.html"
+      }
+    },
+    {
+      "id": "dtu-14-text-truncation-css-complete",
+      "decision": "5. Cells answer questions",
+      "evaluation": "deterministic",
+      "check": "text-truncation-css-complete",
+      "appliesTo": "table tbody td text cells (excluding explicit data-wrap='true' / data-type='description')",
+      "params": {
+        "maxLineRatio": 1.85
+      },
+      "severity": "warn",
+      "message": "Long cell text should truncate cleanly with overflow: hidden, text-overflow: ellipsis, and white-space: nowrap instead of wrapping into multi-line rows (unless explicitly marked as a description column).",
+      "skillRef": "SKILL.md#5-cells-answer-questions",
+      "fixtures": {
+        "pass": "fixtures/dtu-14-text-truncation-css-complete.pass.html",
+        "fail": "fixtures/dtu-14-text-truncation-css-complete.fail.html"
+      }
+    },
+    {
+      "id": "dtu-15-consistent-column-number-format",
+      "decision": "5. Cells answer questions",
+      "evaluation": "deterministic",
+      "check": "consistent-column-number-format",
+      "appliesTo": "table tbody td (numeric columns with >=2 non-placeholder values)",
+      "params": {},
+      "severity": "warn",
+      "message": "Values within a numeric column should share consistent decimal places and currency/unit placement across rows.",
+      "skillRef": "SKILL.md#5-cells-answer-questions",
+      "fixtures": {
+        "pass": "fixtures/dtu-15-consistent-column-number-format.pass.html",
+        "fail": "fixtures/dtu-15-consistent-column-number-format.fail.html"
+      }
+    },
+    {
+      "id": "dtu-16-no-always-visible-row-action-icons",
+      "decision": "6. Actions without noise",
+      "evaluation": "deterministic",
+      "check": "no-always-visible-row-action-icons",
+      "appliesTo": "table tbody td action columns with >=2 secondary row action buttons",
+      "params": {
+        "minRows": 3,
+        "minSecondaryButtons": 2,
+        "restingOpacityMax": 0.35
+      },
+      "severity": "warn",
+      "message": "Avoid showing multiple edit/delete action buttons at full opacity on every row at rest; reveal secondary row actions on hover and :focus-within while keeping a single primary CTA or touch kebab reachable.",
+      "skillRef": "SKILL.md#6-actions-without-noise",
+      "fixtures": {
+        "pass": "fixtures/dtu-16-no-always-visible-row-action-icons.pass.html",
+        "fail": "fixtures/dtu-16-no-always-visible-row-action-icons.fail.html"
+      }
+    },
+    {
+      "id": "dtu-17-sort-headers-accessible-buttons",
+      "decision": "6. Actions without noise",
+      "evaluation": "deterministic",
+      "check": "sort-headers-accessible-buttons",
+      "appliesTo": "table thead th[aria-sort], table thead th[data-sortable]",
+      "params": {},
+      "severity": "block",
+      "message": "Sortable column headers must expose valid aria-sort ('ascending' | 'descending' | 'none') and use a real <button> element for keyboard accessibility.",
+      "skillRef": "SKILL.md#6-actions-without-noise",
+      "fixtures": {
+        "pass": "fixtures/dtu-17-sort-headers-accessible-buttons.pass.html",
+        "fail": "fixtures/dtu-17-sort-headers-accessible-buttons.fail.html"
+      }
+    },
+    {
+      "id": "dtu-18-sort-arrow-active-only",
+      "decision": "6. Actions without noise",
+      "evaluation": "deterministic",
+      "check": "sort-arrow-active-only",
+      "appliesTo": "table thead th[aria-sort='none'] sort indicators",
+      "params": {},
+      "severity": "warn",
+      "message": "Show directional sort arrows only on the actively sorted column, not permanently visible on every unsorted column.",
+      "skillRef": "SKILL.md#6-actions-without-noise",
+      "fixtures": {
+        "pass": "fixtures/dtu-18-sort-arrow-active-only.pass.html",
+        "fail": "fixtures/dtu-18-sort-arrow-active-only.fail.html"
+      }
+    },
+    {
+      "id": "dtu-j01-zebra-justification",
+      "decision": "2. Calm rows, no zebra by default",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tables opting into zebra striping via data-zebra-justified='true'",
+      "severity": "info",
+      "message": "Confirm on canvas that zebra striping is genuinely earned (very wide horizontal scan or comfortable read-only report) and uses extremely low contrast.",
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default"
+    },
+    {
+      "id": "dtu-j02-selectable-row-target",
+      "decision": "2. Calm rows, no zebra by default",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "selectable tables with row checkboxes",
+      "severity": "info",
+      "message": "Confirm on canvas/interaction that the whole row acts as selection target with full-row tint, accent edge bar, and distinct indeterminate partial selection.",
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default"
+    },
+    {
+      "id": "dtu-j03-density-preset-task-fit",
+      "decision": "3. Density is a token, not a guess",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "table density control and default preset choice",
+      "severity": "info",
+      "message": "Confirm default density matches user task (compact for ops scanning, comfortable for customer review) and density preference persists where appropriate.",
+      "skillRef": "SKILL.md#3-density-is-a-token-not-a-guess"
+    },
+    {
+      "id": "dtu-j04-sticky-under-virtualization",
+      "decision": "4. Sticky context while scrolling",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "e2e-interaction",
+      "appliesTo": "virtualized or large scrolling tables",
+      "severity": "info",
+      "message": "Verify sticky header and identity column remain stable under live vertical/horizontal scrolling, sorting, filtering, and virtualization.",
+      "skillRef": "SKILL.md#4-sticky-context-while-scrolling"
+    },
+    {
+      "id": "dtu-j05-tooltip-and-abbreviation-clarity",
+      "decision": "5. Cells answer questions",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "truncated text cells and abbreviated large numbers",
+      "severity": "info",
+      "message": "Confirm truncated text and abbreviated figures (e.g. 1.2M) reveal full exact values cleanly via hover and keyboard-focus tooltips.",
+      "skillRef": "SKILL.md#5-cells-answer-questions"
+    },
+    {
+      "id": "dtu-j06-tri-state-sort-and-touch-actions",
+      "decision": "6. Actions without noise",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "e2e-interaction",
+      "appliesTo": "sortable columns and touch/keyboard row action paths",
+      "severity": "info",
+      "message": "Confirm sort cycles tri-state (asc -> desc -> natural order), touch devices have a reachable kebab/primary action, and keyboard :focus-within reveals all row actions.",
+      "skillRef": "SKILL.md#6-actions-without-noise"
+    },
+    {
+      "id": "dtu-j07-table-lifecycle-states",
+      "decision": "Audit checklist",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty, skeleton loading, error, pagination, and narrow-screen responsive layout",
+      "severity": "info",
+      "message": "Confirm empty state, density-matched skeleton loading state, error recovery, pagination/virtualization, and narrow-screen prioritized inline-expandable rows.",
+      "skillRef": "SKILL.md#audit-checklist"
+    }
+  ]
+}

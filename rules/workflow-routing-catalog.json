@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-23.1",
+  "catalogVersion": "2026-12-25.1",
   "owner": "rules/task-orchestration-router.md",
   "delegationPolicies": {
     "REQUIRED": "Contract requires specialized role dispatch where authorized.",
@@ -373,6 +373,63 @@
       "modes": ["inspect", "fix"],
       "entrypoint": ".opencode/commands/typography.md",
       "canonicalSource": "commands/typography.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-14",
+      "command": "/design-contract",
+      "kind": "workflow",
+      "commandClass": "B",
+      "shortCue": "project tokens/states/brand -> freeze DESIGN.md v2",
+      "purpose": "Discover visual direction, brand, typography, structured tokens, 10 mandatory states, and page contracts into a validated DESIGN.md v2 frozen by owner approval before per-page UI builds.",
+      "useWhen": [
+        "Starting a new multi-page UI project or establishing/rebuilding a project-wide DESIGN.md v2 contract"
+      ],
+      "avoidWhen": [
+        "Small UI bugfix/copy edit inside an already frozen contract",
+        "Pure backend/CLI work or amending a frozen token (use versioned AMEND)"
+      ],
+      "requiredInput": ["brand/visual direction or reference", "project directory"],
+      "outputs": ["validated DESIGN.md v2", "frozen contract SHA-256 in build-state.json"],
+      "delegation": {
+        "policy": "OPTIONAL",
+        "roles": ["explore"],
+        "note": "Reuses design-contract-system; freeze requires explicit owner digest token."
+      },
+      "ownerGates": ["DESIGN.md schema validation", "explicit owner APPROVE DESIGN-CONTRACT <sha256>"],
+      "relativeCost": "medium",
+      "entrypoint": ".opencode/commands/design-contract.md",
+      "canonicalSource": "skills/design-contract/SKILL.md",
+      "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
+    },
+    {
+      "id": "WF-15",
+      "command": "/ui-ux-gate",
+      "kind": "workflow",
+      "commandClass": "A",
+      "shortCue": "check rendered UI vs pattern rules + DESIGN.md",
+      "purpose": "Run deterministic rendered-DOM checks against mapped pattern skill rules.json and DESIGN.md tokens in fast section mode or full-page mode with clear PASS/WARN/BLOCK verdicts.",
+      "useWhen": [
+        "Verifying an implemented UI section before canvas or full page after canvas approval against pattern rules and DESIGN.md tokens",
+        "Re-gating stale sections after a versioned DESIGN.md AMEND"
+      ],
+      "avoidWhen": [
+        "Pure backend/CLI changes with no rendered UI",
+        "Replacing multi-step behavioral E2E tests (/e2e) or visual owner curation (/plan-canvas)",
+        "Probing production URLs or surfaces requiring login credentials"
+      ],
+      "requiredInput": ["local HTML file or local URL", "mapped rules.json and optional DESIGN.md"],
+      "outputs": ["per-rule PASS/WARN/BLOCK report", "deferred judgment checklist for canvas"],
+      "delegation": {
+        "policy": "PROHIBITED",
+        "roles": [],
+        "note": "Read-only deterministic verification engine; never mutates source code."
+      },
+      "ownerGates": ["honest PASS/WARN/BLOCK reporting; judgment items remain for canvas review"],
+      "relativeCost": "low-medium",
+      "modes": ["section", "full"],
+      "entrypoint": ".opencode/commands/ui-ux-gate.md",
+      "canonicalSource": "skills/ui-ux-gate/SKILL.md",
       "compatibilityStatus": "COMPATIBLE_MAIN_DRIVEN"
     }
   ],

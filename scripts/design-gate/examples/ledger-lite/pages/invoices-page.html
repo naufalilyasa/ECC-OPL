@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LedgerLite — Invoices Page (Pass)</title>
+<style>
+  :root {
+    --color-canvas: #f8f9fb;
+    --color-surface: #ffffff;
+    --color-surface-subdued: #f3f5f8;
+    --color-surface-hover: #f1f5f9;
+    --color-border-subtle: #e5e7eb;
+    --spacing-density-default: 48px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--color-canvas); color: #374151; }
+  .kpi-row { display: flex; gap: 16px; margin-bottom: 20px; }
+  .kpi-card { background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; padding: 16px; min-width: 220px; }
+  .kpi-card h3 { margin: 0 0 6px; font-size: 13px; color: #6b7280; }
+  .kpi-card p { margin: 0; font-size: 22px; font-weight: 600; color: #111827; font-variant-numeric: tabular-nums; }
+  .table-wrap { width: 800px; max-height: 360px; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 20px; }
+  thead th { position: sticky; top: 0; z-index: 2; height: 44px; padding: 0 16px; background: var(--color-surface-subdued); border-bottom: 1px solid var(--color-border-subtle); text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { height: var(--spacing-density-default); background: var(--color-surface); }
+  tbody tr:hover { background: var(--color-surface-hover); }
+  tbody td { height: var(--spacing-density-default); padding: 0 16px; border-bottom: 1px solid var(--color-border-subtle); vertical-align: middle; white-space: nowrap; }
+  .sort-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .sort-arrow { display: none; }
+  th[aria-sort="ascending"] .sort-arrow { display: inline; }
+</style>
+</head>
+<body>
+  <section id="invoice-kpi-summary" class="kpi-row">
+    <article class="kpi-card"><h3>Open Receivables</h3><p>$16,470.50</p></article>
+    <article class="kpi-card"><h3>Active Invoices</h3><p>4</p></article>
+  </section>
+  <section id="invoice-ledger-table">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th aria-sort="ascending"><button type="button" class="sort-btn">Invoice <span class="sort-arrow" data-sort-indicator="true">▲</span></button></th>
+            <th aria-sort="none"><button type="button" class="sort-btn">Customer <span class="sort-arrow" data-sort-indicator="true">▲</span></button></th>
+            <th>PO Ref</th>
+            <th class="num" aria-sort="none"><button type="button" class="sort-btn">Amount <span class="sort-arrow" data-sort-indicator="true">▲</span></button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>INV-2026-001</td><td>Northwind Logistics Corp</td><td>PO-8812</td><td class="num">$1,450.00</td></tr>
+          <tr><td>INV-2026-002</td><td>Meridian Cloud Systems</td><td>—</td><td class="num">$820.50</td></tr>
+          <tr><td>INV-2026-003</td><td>Harborview Medical Group</td><td>PO-8840</td><td class="num">$0.00</td></tr>
+          <tr><td>INV-2026-004</td><td>Atlas Precision Tools</td><td>PO-8891</td><td class="num">$14,200.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</body>
+</html>

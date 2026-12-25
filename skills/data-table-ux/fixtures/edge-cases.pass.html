@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Data Table UX — Legitimate Edge Cases Pass Fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #374151; background: #f8f9fb; }
+  .table-wrap { width: 960px; overflow: auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 20px; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    height: 44px; padding: 0 14px; background: #f3f5f8; border-bottom: 1px solid #e5e7eb;
+    text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  thead th.center, tbody td.center { text-align: center; }
+  tbody tr { height: 56px; background: #ffffff; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  tbody tr:hover { background: #eff6ff; }
+  tbody td { padding: 8px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+  tbody td.desc { max-width: 240px; white-space: normal; }
+  .primary-cta { padding: 6px 12px; border-radius: 8px; border: 1px solid #1e40af; background: #1e40af; color: #fff; font-size: 12px; cursor: pointer; }
+  .kebab { margin-left: 6px; padding: 4px 6px; border: none; background: transparent; cursor: pointer; }
+</style>
+</head>
+<body>
+<!-- Tests legitimate patterns that MUST NOT trigger false positives:
+     - checkbox selection column (empty text content)
+     - centered short status icons
+     - explicitly opted-in low-contrast zebra (data-zebra-justified="true")
+     - comfortable density (56px)
+     - explicit description column allowed to wrap (data-type="description" data-wrap="true")
+     - single discoverable primary CTA button + touch kebab
+     - negative currency values and zero alongside em-dash missing value -->
+<div class="table-wrap">
+  <table data-zebra-justified="true">
+    <thead>
+      <tr>
+        <th class="center" data-col="select"><input type="checkbox" aria-label="Select all" /></th>
+        <th>Account</th>
+        <th class="center">Flag</th>
+        <th>Notes</th>
+        <th class="num">Delta</th>
+        <th data-col="actions">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center" data-col="select"><input type="checkbox" aria-label="Select row 1" /></td>
+        <td>Acme Manufacturing</td>
+        <td class="center">●</td>
+        <td class="desc" data-type="description" data-wrap="true">Approved credit memo for seasonal adjustment and freight rebate.</td>
+        <td class="num" data-type="number">-$240.00</td>
+        <td data-col="actions">
+          <button type="button" class="primary-cta" data-action-role="primary">Settle</button>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="More">⋮</button>
+        </td>
+      </tr>
+      <tr>
+        <td class="center" data-col="select"><input type="checkbox" aria-label="Select row 2" /></td>
+        <td>Beacon Retail</td>
+        <td class="center">●</td>
+        <td class="desc" data-type="description" data-wrap="true">Standard net-30 terms.</td>
+        <td class="num" data-type="number">$0.00</td>
+        <td data-col="actions">
+          <button type="button" class="primary-cta" data-action-role="primary">Settle</button>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="More">⋮</button>
+        </td>
+      </tr>
+      <tr>
+        <td class="center" data-col="select"><input type="checkbox" aria-label="Select row 3" /></td>
+        <td>Cobalt Energy</td>
+        <td class="center">●</td>
+        <td class="desc" data-type="description" data-wrap="true">—</td>
+        <td class="num" data-type="number">$3,120.50</td>
+        <td data-col="actions">
+          <button type="button" class="primary-cta" data-action-role="primary">Settle</button>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="More">⋮</button>
+        </td>
+      </tr>
+      <tr>
+        <td class="center" data-col="select"><input type="checkbox" aria-label="Select row 4" /></td>
+        <td>Delta Freight</td>
+        <td class="center">●</td>
+        <td class="desc" data-type="description" data-wrap="true">Awaiting warehouse confirmation slip.</td>
+        <td class="num" data-type="number">—</td>
+        <td data-col="actions">
+          <button type="button" class="primary-cta" data-action-role="primary">Settle</button>
+          <button type="button" class="kebab" data-action-trigger="kebab" aria-label="More">⋮</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
