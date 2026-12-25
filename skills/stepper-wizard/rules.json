@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "stepper-wizard",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "stepper-wizard",
+    "selectors": [
+      "nav",
+      "[role=\"navigation\"]",
+      "[role=\"tree\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "step-01",
+      "decision": "Katalog kurasi: long form structure",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "long form structure",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "chunk into small groups; 3 fields effortless, 12 in a row = scroll fatigue, never one scrolling wall",
+        "katalogSource": "Facebook (18).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/stepper-wizard (all rules match); IG/FB posts of this version not indexed 2026-12-25; 4x3 example, cognitive-load bars, localStorage wizardState frame-only"
+      },
+      "severity": "warn",
+      "message": "Pecah form panjang jadi chunk kecil, jangan satu dinding 12 field.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "step-02",
+      "decision": "Katalog kurasi: wizard progress",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "wizard progress",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "exactly one progress indicator: linear bar OR numbered dots OR step labels",
+        "katalogSource": "Facebook (18).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/stepper-wizard (all rules match); IG/FB posts of this version not indexed 2026-12-25; 4x3 example, cognitive-load bars, localStorage wizardState frame-only"
+      },
+      "severity": "warn",
+      "message": "Tampilkan progres dengan satu indikator saja: bar, dots, atau label.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "step-03",
+      "decision": "Katalog kurasi: step boundaries",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "step boundaries",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "group fields by context/meaning (Personal/Shipping/Payment/Review), each step earns its own screen, not arbitrary count splits",
+        "katalogSource": "Facebook (18).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/stepper-wizard (all rules match); IG/FB posts of this version not indexed 2026-12-25; 4x3 example, cognitive-load bars, localStorage wizardState frame-only"
+      },
+      "severity": "warn",
+      "message": "Kelompokkan per konteks, bukan per jumlah; tiap step layak layar sendiri.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "step-04",
+      "decision": "Katalog kurasi: step validation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "step validation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validate inside the step, block Next while invalid, inline errors; never surface step-1 error at final step",
+        "katalogSource": "Facebook (18).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/stepper-wizard (all rules match); IG/FB posts of this version not indexed 2026-12-25; 4x3 example, cognitive-load bars, localStorage wizardState frame-only"
+      },
+      "severity": "warn",
+      "message": "Validasi di dalam step, blokir Next saat invalid, error inline.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "step-05",
+      "decision": "Katalog kurasi: wizard state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "wizard state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "persist state on every step change; Back and Refresh preserve entered data",
+        "katalogSource": "Facebook (18).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/stepper-wizard (all rules match); IG/FB posts of this version not indexed 2026-12-25; 4x3 example, cognitive-load bars, localStorage wizardState frame-only"
+      },
+      "severity": "warn",
+      "message": "Simpan state tiap ganti step; Back dan Refresh jangan menghapus data.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

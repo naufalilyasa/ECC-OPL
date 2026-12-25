@@ -1,0 +1,29 @@
+{
+  "skill_name": "voice-note-recorder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Voice note hold to record feedback-nya gimana?",
+      "expected_output": "Timer + tombol swell past thumb same frame, sebelum kata pertama.",
+      "assertions": [
+        "thumb"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Batalin voice note di tengah gimana?",
+      "expected_output": "Slide left lewat garis tetap jadi trash, lepas = hapus; slide up lock buat pesan panjang.",
+      "assertions": [
+        "lock"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Mic ternyata mute, user taunya gimana?",
+      "expected_output": "Waveform flat, peringatan no sound 2 detik + Unmute.",
+      "assertions": [
+        "2"
+      ]
+    }
+  ]
+}

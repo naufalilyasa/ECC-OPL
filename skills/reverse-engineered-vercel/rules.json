@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "reverse-engineered-vercel",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "reverse-engineered-vercel",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "reverse-engineered-vercel-01",
+      "decision": "Katalog kurasi: status-dot-one-word",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "status-dot-one-word",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "status is a small dot and one word (Ready / Building / Error); color never fills the card, so 20 projects still look calm (frame: 20 alarms avoid)",
+        "katalogSource": "Facebook (97).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Vercel belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web memuat sibling Reverse-Engineered Linear), posting IG/FB resmi tidak terindeks saat cek; video sumb"
+      },
+      "severity": "warn",
+      "message": "status is a small dot and one word (Ready / Building / Error); color never fills the card, so 20 projects still look calm (frame: 20 alarms avoid)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-vercel-02",
+      "decision": "Katalog kurasi: card-says-what-shipped",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "card-says-what-shipped",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "each card tells what shipped last: commit message, branch, and when (frame feat: export invoices as CSV, main, 1h ago), so you see what changed without opening anything, instead of a vanity chart",
+        "katalogSource": "Facebook (97).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Vercel belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web memuat sibling Reverse-Engineered Linear), posting IG/FB resmi tidak terindeks saat cek; video sumb"
+      },
+      "severity": "warn",
+      "message": "each card tells what shipped last: commit message, branch, and when (frame feat: export invoices as CSV, main, 1h ago), so you see what changed without opening anything, instead of a vanity chart",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-vercel-03",
+      "decision": "Katalog kurasi: one-solid-button-per-screen",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-solid-button-per-screen",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "the screen has one solid button (Add New) and every other control stays ghost (frame solid 1, ghost 4), so the eye finds the next action without hunting",
+        "katalogSource": "Facebook (97).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Vercel belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web memuat sibling Reverse-Engineered Linear), posting IG/FB resmi tidak terindeks saat cek; video sumb"
+      },
+      "severity": "warn",
+      "message": "the screen has one solid button (Add New) and every other control stays ghost (frame solid 1, ghost 4), so the eye finds the next action without hunting",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-vercel-04",
+      "decision": "Katalog kurasi: mono-only-for-copy",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mono-only-for-copy",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "monospace appears only on strings you copy, like a domain or commit hash (frame a3f9c21); the rest stays sans so each card reads like a sentence",
+        "katalogSource": "Facebook (97).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Vercel belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web memuat sibling Reverse-Engineered Linear), posting IG/FB resmi tidak terindeks saat cek; video sumb"
+      },
+      "severity": "warn",
+      "message": "monospace appears only on strings you copy, like a domain or commit hash (frame a3f9c21); the rest stays sans so each card reads like a sentence",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-vercel-05",
+      "decision": "Katalog kurasi: actions-wait-in-one-menu",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "actions-wait-in-one-menu",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Visit, Logs and Settings stay in one menu until you reach for a card, so 20 cards never turn into a wall of icons",
+        "katalogSource": "Facebook (97).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Vercel belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web memuat sibling Reverse-Engineered Linear), posting IG/FB resmi tidak terindeks saat cek; video sumb"
+      },
+      "severity": "warn",
+      "message": "Visit, Logs and Settings stay in one menu until you reach for a card, so 20 cards never turn into a wall of icons",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

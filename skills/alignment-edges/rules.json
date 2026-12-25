@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "alignment-edges",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "alignment-edges",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "alignment-edges-01",
+      "decision": "Katalog kurasi: one-main-edge",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-main-edge",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "count the vertical lines your left edges draw: one screen needs one main edge and two or three in total at most (frame 5 left edges wrong, 2 edges right)",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s"
+      },
+      "severity": "warn",
+      "message": "count the vertical lines your left edges draw: one screen needs one main edge and two or three in total at most (frame 5 left edges wrong, 2 edges right)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "alignment-edges-02",
+      "decision": "Katalog kurasi: exact-or-16-apart",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "exact-or-16-apart",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a gap of 1-4px between two edges reads as a mistake (frame gap 3px): align exactly, or offset by 16 or more so it looks intended",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s"
+      },
+      "severity": "warn",
+      "message": "a gap of 1-4px between two edges reads as a mistake (frame gap 3px): align exactly, or offset by 16 or more so it looks intended",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "alignment-edges-03",
+      "decision": "Katalog kurasi: edges-on-8-grid",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "edges-on-8-grid",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put every edge on an 8px grid, 16/24/32 (frame 13, 19, 27px wrong): edges then line up on their own",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s"
+      },
+      "severity": "warn",
+      "message": "put every edge on an 8px grid, 16/24/32 (frame 13, 19, 27px wrong): edges then line up on their own",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "alignment-edges-04",
+      "decision": "Katalog kurasi: numbers-right-text-left",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "numbers-right-text-left",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "numbers align right, text aligns left (frame numbers centered wrong): those two rules cover every column of a table",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s"
+      },
+      "severity": "warn",
+      "message": "numbers align right, text aligns left (frame numbers centered wrong): those two rules cover every column of a table",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "alignment-edges-05",
+      "decision": "Katalog kurasi: share-an-edge",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "share-an-edge",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "every element should share an edge with at least one other (frame 2 orphans wrong): anything that aligns with nothing looks dropped there",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s"
+      },
+      "severity": "warn",
+      "message": "every element should share an edge with at least one other (frame 2 orphans wrong): anything that aligns with nothing looks dropped there",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

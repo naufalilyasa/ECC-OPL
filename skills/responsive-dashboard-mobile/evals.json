@@ -1,0 +1,29 @@
+{
+  "skill_name": "responsive-dashboard-mobile",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dashboard table di HP 375px gimana?",
+      "expected_output": "Under 640px tiap row jadi card, status/deadline tidak sembunyi di swipe.",
+      "assertions": [
+        "640"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Input 14px di iPhone, tombol 28px?",
+      "expected_output": "Input 16px biar iOS tidak zoom + keyboard sesuai field; touch target 44px pointer coarse saja, mouse tetap dense.",
+      "assertions": [
+        "44"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Angka KPI gede wrap, bottom bar nutup row terakhir?",
+      "expected_output": "Amount nowrap tabular shrink ke 30px; bottom bar safe-area padding + ruang di bawah konten.",
+      "assertions": [
+        "30"
+      ]
+    }
+  ]
+}

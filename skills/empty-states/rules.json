@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "empty-states",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "empty-states",
+    "selectors": [
+      "main",
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      ".skeleton"
+    ]
+  },
+  "rules": [
+    {
+      "id": "es-01",
+      "decision": "Katalog kurasi: any empty/no-data view",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "any empty/no-data view",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "small illustration or icon present; not a bare blank area or plain 'No data' text alone",
+        "katalogSource": "Facebook (2).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-16 + designmotionhq.com/patterns/empty-states; FB post not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Empty state perlu ilustrasi/ikon kecil, bukan layar kosong polos.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "es-02",
+      "decision": "Katalog kurasi: empty state copy",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty state copy",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "human brand-voice copy; no corporate/log-file error copy such as 'ERROR 404' or 'result set empty'",
+        "katalogSource": "Facebook (2).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-16 + designmotionhq.com/patterns/empty-states; FB post not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Copy empty state harus manusiawi sesuai brand voice, bukan log file.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "es-03",
+      "decision": "Katalog kurasi: every empty state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "every empty state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "exactly one clear primary CTA pointing at the next real step; 'try refreshing' is not the only action",
+        "katalogSource": "Facebook (2).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-16 + designmotionhq.com/patterns/empty-states; FB post not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Setiap empty state wajib satu CTA utama, bukan sekadar refresh.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "es-04",
+      "decision": "Katalog kurasi: empty state variants",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty state variants",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "first run, no results, error, and filtered-out are distinct states with own copy and CTA (create/tutorial, clear search, retry, reset filters)",
+        "katalogSource": "Facebook (2).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-16 + designmotionhq.com/patterns/empty-states; FB post not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Empat jenis kosong (first run, no results, error, filtered) didesain terpisah.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "es-05",
+      "decision": "Katalog kurasi: first-run empty state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "first-run empty state",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "teaches the feature before use, e.g. ghost preview of a real item",
+        "katalogSource": "Facebook (2).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-16 + designmotionhq.com/patterns/empty-states; FB post not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Empty state first-run dipakai onboarding: ajarkan fitur, tampilkan ghost preview.",
+      "skillRef": "SKILL.md"
+    }
+  ]
+}

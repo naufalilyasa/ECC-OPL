@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "command-palette",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "command-palette",
+    "selectors": [
+      "[role=\"combobox\"]",
+      "[role=\"search\"]",
+      "input[type=\"search\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "command-01",
+      "decision": "Katalog kurasi: matching",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "matching",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fuzzy subsequence matching with matched letters highlighted; stg finds Settings",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se"
+      },
+      "severity": "warn",
+      "message": "Fuzzy, bukan exact; huruf cocok di-highlight.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "command-02",
+      "decision": "Katalog kurasi: structure",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "structure",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "group results Recent, Actions, Pages; never one flat list",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se"
+      },
+      "severity": "warn",
+      "message": "Grup Recent/Actions/Pages, jangan list datar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "command-03",
+      "decision": "Katalog kurasi: keyboard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keyboard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrows move, Enter runs, Esc closes; no mouse needed",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se"
+      },
+      "severity": "warn",
+      "message": "Panah gerak, Enter jalan, Esc tutup.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "command-04",
+      "decision": "Katalog kurasi: empty state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "open prefilled with recent/suggested commands, never blank void",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se"
+      },
+      "severity": "warn",
+      "message": "Buka terisi recent, jangan kosong.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "command-05",
+      "decision": "Katalog kurasi: async",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "async",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "async command shows inline spinner, palette stays open, screen never freezes",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se"
+      },
+      "severity": "warn",
+      "message": "Spinner inline, palette tetap buka, layar jangan freeze.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "command-06",
+      "decision": "Katalog kurasi: nesting",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "nesting",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "command can drill into submenu with breadcrumb; Esc back exactly one level",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se"
+      },
+      "severity": "warn",
+      "message": "Submenu + breadcrumb, Esc mundur satu level.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

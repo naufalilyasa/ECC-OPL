@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "skill": "charts-that-lie",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "charts-that-lie",
+    "selectors": [
+      "svg",
+      "canvas",
+      "[role=\"img\"]",
+      ".chart"
+    ]
+  },
+  "rules": [
+    {
+      "id": "chart-01",
+      "decision": "Katalog kurasi: bar axis",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "bar axis",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "bar chart y-axis starts at zero, no exceptions; truncated baseline exaggerates small gaps",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "Bar chart mulai dari nol, tanpa pengecualian.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-02",
+      "decision": "Katalog kurasi: chart type",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "chart type",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "bars compare values, lines change over time, pie breaks past 5 slices",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "Bar banding nilai, line perubahan waktu, pie rusak lewat 5 slice.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-03",
+      "decision": "Katalog kurasi: color encoding",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "color encoding",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "categorical=groups, sequential=scale, diverging=above/below; one accent, rest gray",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "Warna itu encoding: kategorikal grup, sekuensial skala, divergen atas/bawah; satu aksen.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-04",
+      "decision": "Katalog kurasi: chartjunk",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "chartjunk",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "strip heavy gridlines/3D/shadows; maximize data-ink; label line directly, drop legend",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "Bunuh chartjunk, label langsung, buang legend.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-05",
+      "decision": "Katalog kurasi: aspect ratio",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "aspect ratio",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "balance aspect so average slope near 45 degrees; squished kills trend, stretched spikes it",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "Rasio aspek jaga slope rata-rata dekat 45 derajat.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-06",
+      "decision": "Katalog kurasi: chart title",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "chart title",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "title states takeaway not metric (web/frame: 'Revenue flat since March')",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "Judul chart = takeaway, bukan nama metrik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-five-fixes-01",
+      "decision": "Katalog kurasi: zero-baseline-bars",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "zero-baseline-bars",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "bars compare length so axis goes to zero (frame starts at 90, W8/W3 4x, narasi small gain looks 3x bigger); line charts may skip zero, label it",
+        "mergedFrom": "chart-five-fixes",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "bars compare length so axis goes to zero (frame starts at 90, W8/W3 4x, narasi small gain looks 3x bigger); line charts may skip zero, label it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-five-fixes-02",
+      "decision": "Katalog kurasi: one-accent-rest-gray",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-accent-rest-gray",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "five plans five bright colors nothing stands out; make the plan that matters teal/accent and rest gray so eye lands there",
+        "mergedFrom": "chart-five-fixes",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "five plans five bright colors nothing stands out; make the plan that matters teal/accent and rest gray so eye lands there",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-five-fixes-03",
+      "decision": "Katalog kurasi: direct-labels-no-legend-trip",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "direct-labels-no-legend-trip",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "legend box makes every line cost a trip down and back (frame trips: 5); move each name to end of its line",
+        "mergedFrom": "chart-five-fixes",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "legend box makes every line cost a trip down and back (frame trips: 5); move each name to end of its line",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-five-fixes-04",
+      "decision": "Katalog kurasi: table-past-five-series",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "table-past-five-series",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change)",
+        "mergedFrom": "chart-five-fixes",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chart-five-fixes-05",
+      "decision": "Katalog kurasi: annotate-the-peak",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "annotate-the-peak",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "spike gets short note on the peak itself (frame Launch day, Product Hunt) so team stops guessing why",
+        "mergedFrom": "chart-five-fixes",
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+      },
+      "severity": "warn",
+      "message": "spike gets short note on the peak itself (frame Launch day, Product Hunt) so team stops guessing why",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

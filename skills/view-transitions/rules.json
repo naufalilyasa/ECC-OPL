@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "view-transitions",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "view-transitions",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "view-transitions-01",
+      "decision": "Katalog kurasi: same-name-morph",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "same-name-morph",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "card becomes page: card image and page header same view-transition-name (frame hero); browser snapshots both states and morphs size, position, corners interpolated; one line CSS no animation library",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10"
+      },
+      "severity": "warn",
+      "message": "card becomes page: card image and page header same view-transition-name (frame hero); browser snapshots both states and morphs size, position, corners interpolated; one line CSS no animation library",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "view-transitions-02",
+      "decision": "Katalog kurasi: spa-start-view-transition",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spa-start-view-transition",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in SPA one document.startViewTransition call wraps DOM update",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10"
+      },
+      "severity": "warn",
+      "message": "in SPA one document.startViewTransition call wraps DOM update",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "view-transitions-03",
+      "decision": "Katalog kurasi: unique-name-per-item",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "unique-name-per-item",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "reorder list: every item own unique view-transition-name (frame var(--trip), trip-1..5); sort/filter/delete each row slides to new spot; two items same name and whole transition is skipped",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10"
+      },
+      "severity": "warn",
+      "message": "reorder list: every item own unique view-transition-name (frame var(--trip), trip-1..5); sort/filter/delete each row slides to new spot; two items same name and whole transition is skipped",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "view-transitions-04",
+      "decision": "Katalog kurasi: theme-root-circular-wipe",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "theme-root-circular-wipe",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "theme toggle: whole page one snapshot root; animate clip-path circle on ::view-transition-new(root) (frame reveal 600ms circle(0 at var(--x) var(--y))); dark mode spreads from clicked button",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10"
+      },
+      "severity": "warn",
+      "message": "theme toggle: whole page one snapshot root; animate clip-path circle on ::view-transition-new(root) (frame reveal 600ms circle(0 at var(--x) var(--y))); dark mode spreads from clicked button",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "view-transitions-05",
+      "decision": "Katalog kurasi: modal-born-from-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "modal-born-from-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "modal grows from its button: button holds name (share), on open name moves to dialog (button none, dialog share, showModal); expands from tapped place instead of fading from nowhere",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10"
+      },
+      "severity": "warn",
+      "message": "modal grows from its button: button holds name (share), on open name moves to dialog (button none, dialog share, showModal); expands from tapped place instead of fading from nowhere",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "view-transitions-06",
+      "decision": "Katalog kurasi: cross-page-navigation-auto",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cross-page-navigation-auto",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "works across real page loads: @view-transition { navigation: auto } on both pages, multi-page no framework same morph; frame Chrome 126+ Safari 18.2+; without support instant swap, nothing breaks",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10"
+      },
+      "severity": "warn",
+      "message": "works across real page loads: @view-transition { navigation: auto } on both pages, multi-page no framework same morph; frame Chrome 126+ Safari 18.2+; without support instant swap, nothing breaks",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "hicks-law",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Toolbar 12 ikon sejajar semua ditampilkan?",
+      "expected_output": "Tidak: daily tools only three to five, rare behind More.",
+      "assertions": [
+        "three to five"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Ikon tanpa label biar bersih?",
+      "expected_output": "Tidak: word under every icon.",
+      "assertions": [
+        "label"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Semua aksi sama menonjol?",
+      "expected_output": "Tidak: one accent, rest stay quiet; group by job.",
+      "assertions": [
+        "one accent"
+      ]
+    }
+  ]
+}

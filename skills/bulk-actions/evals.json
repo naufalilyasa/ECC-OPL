@@ -1,0 +1,32 @@
+{
+  "skill_name": "bulk-actions",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Checkbox header tabel cuma dua state, sebagian baris kepilih nggak kelihatan.",
+      "expected_output": "Tiga state empty/partial/checked, dash indeterminate, klik partial select-all bukan clear.",
+      "assertions": [
+        "partial",
+        "select-all"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Select all di tabel 247 baris tapi yang tampil 6.",
+      "expected_output": "Label sebut angka 'Select all 247 matching', count live ikut filter.",
+      "assertions": [
+        "247",
+        "matching"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Hapus 247 baris pakai modal konfirmasi.",
+      "expected_output": "Tanpa modal: echo count di tombol, jalan langsung, undo 10 detik.",
+      "assertions": [
+        "undo",
+        "10"
+      ]
+    }
+  ]
+}

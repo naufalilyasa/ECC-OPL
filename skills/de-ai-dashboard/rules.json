@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "de-ai-dashboard",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "de-ai-dashboard",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "de-ai-dashboard-01",
+      "decision": "Katalog kurasi: flat-accent",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "flat-accent",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tell 1 gradient: purple-to-blue on header, button and chart fill — a generated UI paints gradients where it has nothing to say; one flat accent, now color means something",
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
+      },
+      "severity": "warn",
+      "message": "tell 1 gradient: purple-to-blue on header, button and chart fill — a generated UI paints gradients where it has nothing to say; one flat accent, now color means something",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "de-ai-dashboard-02",
+      "decision": "Katalog kurasi: number-hero",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "number-hero",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tell 2 icon tiles: pastel tiles blue/green/purple/orange, one per card — four colors for four numbers is decoration, not information; drop the tiles, the number is the hero",
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
+      },
+      "severity": "warn",
+      "message": "tell 2 icon tiles: pastel tiles blue/green/purple/orange, one per card — four colors for four numbers is decoration, not information; drop the tiles, the number is the hero",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "de-ai-dashboard-03",
+      "decision": "Katalog kurasi: one-primary",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-primary",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tell 3 hierarchy: four identical cards, same size, same weight, same green badge (frame 402x160 each, +12.5% on all) is a spreadsheet with padding; one primary metric big, three secondary small, the eye lands once",
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
+      },
+      "severity": "warn",
+      "message": "tell 3 hierarchy: four identical cards, same size, same weight, same green badge (frame 402x160 each, +12.5% on all) is a spreadsheet with padding; one primary metric big, three secondary small, the eye lands once",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "de-ai-dashboard-04",
+      "decision": "Katalog kurasi: shadow-only-floats",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "shadow-only-floats",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tell 4 shadows: 16px corners and a drop shadow on everything (cards, inputs, badges, chart) — when everything floats, nothing does; hairline borders, tighter radius on smaller parts (frame 16->12/8/6), shadow only on what opens above the page",
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
+      },
+      "severity": "warn",
+      "message": "tell 4 shadows: 16px corners and a drop shadow on everything (cards, inputs, badges, chart) — when everything floats, nothing does; hairline borders, tighter radius on smaller parts (frame 16->12/8/6), shadow only on what opens above the page",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "de-ai-dashboard-05",
+      "decision": "Katalog kurasi: numbers-with-shape",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "numbers-with-shape",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tell 5 copy: 'Welcome back, Jordan' + wave and '+12.5% from last month' is placeholder copy, numbers with no shape; name the period (frame Revenue Aug 1 to Aug 31, 2026), tabular digits, a sparkline instead of a badge",
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
+      },
+      "severity": "warn",
+      "message": "tell 5 copy: 'Welcome back, Jordan' + wave and '+12.5% from last month' is placeholder copy, numbers with no shape; name the period (frame Revenue Aug 1 to Aug 31, 2026), tabular digits, a sparkline instead of a badge",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

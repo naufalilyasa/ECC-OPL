@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "skill": "shadow-one-sun",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "shadow-one-sun",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "shadow-one-sun-01",
+      "decision": "Katalog kurasi: follow-the-shadows",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "follow-the-shadows",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "follow the shadows to diagnose: card lit from the right, menu from the left, dialog from below is three suns, so nothing looks like it belongs together",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "follow the shadows to diagnose: card lit from the right, menu from the left, dialog from below is three suns, so nothing looks like it belongs together",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-one-sun-02",
+      "decision": "Katalog kurasi: one-sun-up-top",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-sun-up-top",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "switch two of them off: one sun, up top, now every shadow falls the same way",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "switch two of them off: one sun, up top, now every shadow falls the same way",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-one-sun-03",
+      "decision": "Katalog kurasi: higher-drops-softer",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "higher-drops-softer",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "the higher it floats, the further the shadow drops and the softer it gets; both numbers grow together",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "the higher it floats, the further the shadow drops and the softer it gets; both numbers grow together",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-one-sun-04",
+      "decision": "Katalog kurasi: blur-twice-drop",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blur-twice-drop",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep the blur at twice the drop (frame drop 16, blur 32, box-shadow: 0 16px 32px)",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "keep the blur at twice the drop (frame drop 16, blur 32, box-shadow: 0 16px 32px)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-one-sun-05",
+      "decision": "Katalog kurasi: one-number-per-height",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-number-per-height",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one sun, one number per height: card 4 (0 4px 8px), menu 12 (0 12px 24px), dialog 24 (0 24px 48px)",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "one sun, one number per height: card 4 (0 4px 8px), menu 12 (0 12px 24px), dialog 24 (0 24px 48px)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-system-01",
+      "decision": "Katalog kurasi: stack-two-shadows",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "stack-two-shadows",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stop using one shadow, stack two: tight contact 0 1px 2px, wide lift 0 8px 24px",
+        "mergedFrom": "shadow-system",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "stop using one shadow, stack two: tight contact 0 1px 2px, wide lift 0 8px 24px",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-system-02",
+      "decision": "Katalog kurasi: tint-not-blacken",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tint-not-blacken",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stop black at 25% rgba(0,0,0,.25); tint shadow with background hue around 8% rgba(24,24,27,.08) zinc-900 not black, mud disappears",
+        "mergedFrom": "shadow-system",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "stop black at 25% rgba(0,0,0,.25); tint shadow with background hue around 8% rgba(24,24,27,.08) zinc-900 not black, mud disappears",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-system-03",
+      "decision": "Katalog kurasi: light-from-above",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "light-from-above",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "light comes from above: positive Y offset, 0 X offset, on every shadow in the app (frame y:+10px), nothing lit by two suns",
+        "mergedFrom": "shadow-system",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "light comes from above: positive Y offset, 0 X offset, on every shadow in the app (frame y:+10px), nothing lit by two suns",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-system-04",
+      "decision": "Katalog kurasi: elevation-scale",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "elevation-scale",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "elevation is a scale not a guess: card, dropdown, modal each gets one shadow token (frame shadow-1/2/3), no component gets a custom value",
+        "mergedFrom": "shadow-system",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "elevation is a scale not a guess: card, dropdown, modal each gets one shadow token (frame shadow-1/2/3), no component gets a custom value",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "shadow-system-05",
+      "decision": "Katalog kurasi: dark-mode-lighter-surface",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dark-mode-lighter-surface",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in dark mode shadows vanish: raise elevation with a lighter surface and a 1px top border instead",
+        "mergedFrom": "shadow-system",
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+      },
+      "severity": "warn",
+      "message": "in dark mode shadows vanish: raise elevation with a lighter surface and a 1px top border instead",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

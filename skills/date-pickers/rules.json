@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "date-pickers",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "date-pickers",
+    "selectors": [
+      "input[type=\"date\"]",
+      "[role=\"grid\"]",
+      ".calendar",
+      ".datepicker"
+    ]
+  },
+  "rules": [
+    {
+      "id": "date-01",
+      "decision": "Katalog kurasi: date range picker",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "date range picker",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one-click presets Today/Yesterday/Last 7 days/Last 30 days/Last quarter first, custom range for the rest",
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+      },
+      "severity": "warn",
+      "message": "Presets dulu (~90% kasus) — custom range hanya untuk sisanya.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "date-02",
+      "decision": "Katalog kurasi: custom range selection",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "custom range selection",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hover paints live preview, click locks start, click locks end, edges draggable to refine",
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+      },
+      "severity": "warn",
+      "message": "Hover preview, klik-klik kunci start/end, drag tepi untuk refine.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "date-03",
+      "decision": "Katalog kurasi: calendar months shown",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "calendar months shown",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two months side by side, three on widescreen; no repeated next-clicks for cross-month ranges",
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+      },
+      "severity": "warn",
+      "message": "Dua bulan berdampingan (tiga di layar lebar), cross-month itu normal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "date-04",
+      "decision": "Katalog kurasi: date picker keyboard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "date picker keyboard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrows move cursor, direct typing, Enter validates, Escape closes, PageUp month, Shift+PageUp year",
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+      },
+      "severity": "warn",
+      "message": "Keyboard lengkap: panah, ketik langsung, Enter, Escape, PageUp/Shift+PageUp.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "date-05",
+      "decision": "Katalog kurasi: mobile date picker",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mobile date picker",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "full-screen sheet not popover, vertical scroll, today anchored top, big confirm bottom, touch target >=44px",
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+      },
+      "severity": "warn",
+      "message": "Mobile itu sheet full-screen, bukan popover kecil; confirm besar di bawah.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

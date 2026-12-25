@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "bulk-actions",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "bulk-actions",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "bulk-actions-01",
+      "decision": "Katalog kurasi: tri-state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tri-state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "header checkbox three states empty/partial/checked; indeterminate dash not optional; clicking partial selects everything, never clears",
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+      },
+      "severity": "warn",
+      "message": "header checkbox three states empty/partial/checked; indeterminate dash not optional; clicking partial selects everything, never clears",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "bulk-actions-02",
+      "decision": "Katalog kurasi: name-the-number",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "name-the-number",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "select-all grabs visible rows only (6 on screen, 247 in table): label 'Select all 247 matching', never bare 'all'; count re-reads live as filter changes",
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+      },
+      "severity": "warn",
+      "message": "select-all grabs visible rows only (6 on screen, 247 in table): label 'Select all 247 matching', never bare 'all'; count re-reads live as filter changes",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "bulk-actions-03",
+      "decision": "Katalog kurasi: shift-range",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "shift-range",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "shift-click picks a range; desktop users expect it",
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+      },
+      "severity": "warn",
+      "message": "shift-click picks a range; desktop users expect it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "bulk-actions-04",
+      "decision": "Katalog kurasi: selection-is-state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "selection-is-state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "selection lives in app state (selectedIds), not visible rows/DOM; survives paging",
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+      },
+      "severity": "warn",
+      "message": "selection lives in app state (selectedIds), not visible rows/DOM; survives paging",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "bulk-actions-05",
+      "decision": "Katalog kurasi: undo-not-confirm",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "undo-not-confirm",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "destructive bulk: no confirm modal; echo count in button (Delete 247), run immediately, undo 10 seconds with countdown; reversible beats careful",
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+      },
+      "severity": "warn",
+      "message": "destructive bulk: no confirm modal; echo count in button (Delete 247), run immediately, undo 10 seconds with countdown; reversible beats careful",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

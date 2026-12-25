@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "share-dialog-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "share-dialog-system",
+    "selectors": [
+      "dialog",
+      "[role=\"dialog\"]",
+      "[role=\"alertdialog\"]",
+      ".drawer",
+      ".sheet"
+    ]
+  },
+  "rules": [
+    {
+      "id": "share-dialog-system-01",
+      "decision": "Katalog kurasi: two-sections",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-sections",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "split the dialog in two: people you invited on top (frame People with access), anyone with the link below (frame General access); never mix them in one list",
+        "katalogSource": "Facebook (123).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola share dialog belum ada di indeks web designmotionhq.com/patterns; posting IG/FB resmi tidak terindeks saat cek. Frame: Share Q3 roadmap, People with access vs General access Anyone with the link"
+      },
+      "severity": "warn",
+      "message": "split the dialog in two: people you invited on top (frame People with access), anyone with the link below (frame General access); never mix them in one list",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "share-dialog-system-02",
+      "decision": "Katalog kurasi: role-per-person-owner-locked",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "role-per-person-owner-locked",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give every person a role dropdown, viewer commenter editor; the owner row stays locked (frame owner = locked) so nobody removes the last owner",
+        "katalogSource": "Facebook (123).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola share dialog belum ada di indeks web designmotionhq.com/patterns; posting IG/FB resmi tidak terindeks saat cek. Frame: Share Q3 roadmap, People with access vs General access Anyone with the link"
+      },
+      "severity": "warn",
+      "message": "give every person a role dropdown, viewer commenter editor; the owner row stays locked (frame owner = locked) so nobody removes the last owner",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "share-dialog-system-03",
+      "decision": "Katalog kurasi: copy-link-primary",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "copy-link-primary",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "make Copy link the primary button (frame primary = copy link, Link copied); most shares are a pasted link, not an email invite",
+        "katalogSource": "Facebook (123).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola share dialog belum ada di indeks web designmotionhq.com/patterns; posting IG/FB resmi tidak terindeks saat cek. Frame: Share Q3 roadmap, People with access vs General access Anyone with the link"
+      },
+      "severity": "warn",
+      "message": "make Copy link the primary button (frame primary = copy link, Link copied); most shares are a pasted link, not an email invite",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "share-dialog-system-04",
+      "decision": "Katalog kurasi: pending-own-state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pending-own-state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pending invites get their own state: dashed avatar, a Pending label, and a Resend action (frame invite sent 2 days ago, pending != member); never a fake member row",
+        "katalogSource": "Facebook (123).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola share dialog belum ada di indeks web designmotionhq.com/patterns; posting IG/FB resmi tidak terindeks saat cek. Frame: Share Q3 roadmap, People with access vs General access Anyone with the link"
+      },
+      "severity": "warn",
+      "message": "pending invites get their own state: dashed avatar, a Pending label, and a Resend action (frame invite sent 2 days ago, pending != member); never a fake member row",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "share-dialog-system-05",
+      "decision": "Katalog kurasi: public-link-amber",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "public-link-amber",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "when link access flips to anyone with the link, the row turns amber and says who can open it; that toggle is a security decision",
+        "katalogSource": "Facebook (123).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola share dialog belum ada di indeks web designmotionhq.com/patterns; posting IG/FB resmi tidak terindeks saat cek. Frame: Share Q3 roadmap, People with access vs General access Anyone with the link"
+      },
+      "severity": "warn",
+      "message": "when link access flips to anyone with the link, the row turns amber and says who can open it; that toggle is a security decision",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

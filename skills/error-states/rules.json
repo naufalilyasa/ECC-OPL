@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "error-states",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "error-states",
+    "selectors": [
+      "main",
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      ".skeleton"
+    ]
+  },
+  "rules": [
+    {
+      "id": "err-01",
+      "decision": "Katalog kurasi: error surface selection by type",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "error surface selection by type",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validation errors inline+specific under the field, network non-blocking/transient, server full-surface/blocking, permission gated requiring action; never a 500 modal for a typo",
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+      },
+      "severity": "warn",
+      "message": "Cocokkan tipe error ke surface: validasi inline, network non-blocking, server full-surface, permission gated.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "err-02",
+      "decision": "Katalog kurasi: every error state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "every error state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "every error offers a real way out (retry/refresh/contact/help), never a dead-end OK-only dialog",
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+      },
+      "severity": "warn",
+      "message": "Setiap error wajib punya jalan keluar: retry/refresh/kontak, bukan dead-end OK.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "err-03",
+      "decision": "Katalog kurasi: error surface selection by severity",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "error surface selection by severity",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "severity drives surface: inline recoverable, toast transient, modal only for true blockers when nothing else works",
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+      },
+      "severity": "warn",
+      "message": "Severity menentukan surface: inline recoverable, toast transient, modal hanya blocker sejati.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "err-04",
+      "decision": "Katalog kurasi: error copy",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "error copy",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "error copy is human and specific (what broke, what next, e.g. 'Lost connection, reconnecting in 5 seconds'), never raw codes or 'An error occurred' alone",
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+      },
+      "severity": "warn",
+      "message": "Copy error untuk manusia: apa yang rusak dan langkah berikutnya, bukan kode mentah.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "err-05",
+      "decision": "Katalog kurasi: form validation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "form validation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "live inline validation as the user types with visible criteria progress, submit disabled until valid, problems caught before submit",
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+      },
+      "severity": "warn",
+      "message": "Cegah dengan live validation: progres kriteria terlihat, submit nonaktif sampai valid.",
+      "skillRef": "SKILL.md"
+    }
+  ]
+}

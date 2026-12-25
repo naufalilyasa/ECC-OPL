@@ -1,0 +1,32 @@
+{
+  "skill_name": "pull-to-refresh",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Pull-to-refresh langsung reload walau tarikan pendek.",
+      "expected_output": "Refresh hanya lewat threshold; lepas di bawah garis snap back tanpa reload.",
+      "assertions": [
+        "threshold",
+        "snap"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tarik list geraknya 1:1 sama jari terasa murah.",
+      "expected_output": "Resistance elastis, konten bergerak lebih sedikit dari jari, terasa berbobot.",
+      "assertions": [
+        "resistance",
+        "elastis"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Saat refresh list dikunci nggak bisa scroll.",
+      "expected_output": "Jangan freeze list; scroll tetap hidup, update in place.",
+      "assertions": [
+        "freeze",
+        "scroll"
+      ]
+    }
+  ]
+}

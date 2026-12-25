@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "skill": "tooltip-timing",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "tooltip-timing",
+    "selectors": [
+      "[role=\"tooltip\"]",
+      "[data-tooltip]",
+      "[title]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "tooltip-timing-01",
+      "decision": "Katalog kurasi: delay-in-delay-out",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "delay-in-delay-out",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stop opening tooltips instantly: wait 400ms, open after 400 to 600ms (frame open 500ms) and close 100ms after the pointer leaves; moving to the next icon, skip the delay",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "stop opening tooltips instantly: wait 400ms, open after 400 to 600ms (frame open 500ms) and close 100ms after the pointer leaves; moving to the next icon, skip the delay",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tooltip-timing-02",
+      "decision": "Katalog kurasi: touch-no-hover",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "touch-no-hover",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "touch screens have no hover, so never hide essential information in a tooltip; the button has to make sense without it",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "touch screens have no hover, so never hide essential information in a tooltip; the button has to make sense without it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tooltip-timing-03",
+      "decision": "Katalog kurasi: label-and-shortcut",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-and-shortcut",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a tooltip holds a label and a shortcut, nothing else (frame Duplicate with shortcut); if it needs a full sentence (frame 3 lines, no shortcut), it is a popover",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "a tooltip holds a label and a shortcut, nothing else (frame Duplicate with shortcut); if it needs a full sentence (frame 3 lines, no shortcut), it is a popover",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tooltip-timing-04",
+      "decision": "Katalog kurasi: offset-arrow-flip",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "offset-arrow-flip",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "place it 6 to 8px from the button (frame offset 8px) with a small arrow and let it flip so it never covers its own trigger",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "place it 6 to 8px from the button (frame offset 8px) with a small arrow and let it flip so it never covers its own trigger",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tooltip-timing-05",
+      "decision": "Katalog kurasi: label-not-card",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-not-card",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "cap the width around 240px with 13px text in strong contrast; it is a label, not a card (frame bad 360px, 2.1:1)",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "cap the width around 240px with 13px text in strong contrast; it is a label, not a card (frame bad 360px, 2.1:1)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tt-01",
+      "decision": "Katalog kurasi: tooltip show timing",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tooltip show timing",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hover tooltip waits 300ms before showing; it never fires instantly on a cursor pass-by",
+        "mergedFrom": "tooltip-design",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "Tooltip menunggu 300ms sebelum tampil agar tidak menyala tiap kursor lewat.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tt-02",
+      "decision": "Katalog kurasi: tooltip visual anchor",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tooltip visual anchor",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tooltip has an arrow/tail pointing at its trigger so the reference is unambiguous",
+        "mergedFrom": "tooltip-design",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "Tooltip memakai panah yang menunjuk trigger-nya.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tt-03",
+      "decision": "Katalog kurasi: tooltip positioning",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tooltip positioning",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tooltip flips position near viewport edges (detect bounds, adjust anchor) and is never clipped off-screen",
+        "mergedFrom": "tooltip-design",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "Tooltip di tepi viewport membalik posisi, tidak boleh terpotong layar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tt-04",
+      "decision": "Katalog kurasi: tooltip dismissal",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tooltip dismissal",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "mouse leave, Escape key, focus out, and tap outside all dismiss the tooltip",
+        "mergedFrom": "tooltip-design",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "Tooltip bisa ditutup dari mana saja: mouse leave, Esc, focus out, tap di luar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tt-05",
+      "decision": "Katalog kurasi: tooltip size and copy",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tooltip size and copy",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tooltip width is capped at 300px (web: around 300px) and copy is one sentence maximum, not documentation",
+        "mergedFrom": "tooltip-design",
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+      },
+      "severity": "warn",
+      "message": "Tooltip maksimal 300px dan satu kalimat; ini petunjuk, bukan dokumentasi.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

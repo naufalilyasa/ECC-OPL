@@ -92,9 +92,29 @@ function inventoryComponentsFromFiles(projectRoot, scanPaths = []) {
   return items;
 }
 
+const GENERIC_STOPWORDS = new Set([
+  'data', 'system', 'design', 'rules', 'states', 'state', 'ux', 'ui', 'page',
+  'pattern', 'patterns', 'component', 'components', 'from', 'that', 'with',
+  'only', 'without', 'seven', 'five', 'four', 'three', 'two', 'one', 'six',
+  'scale', 'ratio', 'timing', 'anatomy', 'preset', 'presets', 'mode', 'first',
+  'real', 'same', 'very', 'different', 'behind', 'the', 'and', 'for', 'into',
+]);
+
+function splitWords(name) {
+  return String(name || '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[^a-zA-Z0-9]+/g, ' ')
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
 function matchComponentToSkills(item, skills) {
   const nameLower = String(item.component || '').toLowerCase();
-  const signalLower = String(item.signal || '').toLowerCase();
+  const compWords = new Set(splitWords(item.component));
+  const signal = String(item.signal || '');
+  const markupTag = signal.startsWith('markup:') ? signal.slice('markup:'.length).toLowerCase() : null;
   const hits = [];
 
   for (const sk of skills) {
@@ -102,14 +122,19 @@ function matchComponentToSkills(item, skills) {
     if (Array.isArray(item.declaredSkills) && item.declaredSkills.includes(sk.skill)) {
       reasons.push(`declared in DESIGN.md pageContract (${sk.skill})`);
     }
-    const compToken = sk.component.toLowerCase(); // e.g. "data-table"
-    const keywords = compToken.split('-').filter(k => k.length >= 4); // ["data", "table"]
-    if (sk.selectors.some(sel => signalLower.includes(sel.toLowerCase()) || nameLower === sel.toLowerCase())) {
-      reasons.push(`selector match (${sk.selectors.join(', ')})`);
-    } else if (keywords.some(kw => kw !== 'data' && nameLower.includes(kw))) {
-      reasons.push(`component name matches "${sk.component}"`);
-    } else if (/grid$/i.test(nameLower) && sk.selectors.some(s => s.includes('grid'))) {
-      reasons.push(`grid component matches "${sk.component}"`);
+    // Exact tag/selector match only for real markup:<tag> signals (never substring match on "p" or "section")
+    if (markupTag && sk.selectors.some(sel => sel.toLowerCase() === markupTag)) {
+      reasons.push(`exact markup selector match (${markupTag})`);
+    } else if (!markupTag) {
+      const skillWords = splitWords(sk.component).filter(w => w.length >= 4 && !GENERIC_STOPWORDS.has(w));
+      const matchedWord = skillWords.find(kw => compWords.has(kw));
+      if (matchedWord) {
+        reasons.push(`component word "${matchedWord}" matches "${sk.component}"`);
+      } else if (compWords.has('grid') && sk.selectors.some(s => s.includes('grid'))) {
+        reasons.push(`grid component matches "${sk.component}"`);
+      } else if (nameLower === sk.component.toLowerCase()) {
+        reasons.push(`exact component match "${sk.component}"`);
+      }
     }
 
     if (reasons.length > 0) {

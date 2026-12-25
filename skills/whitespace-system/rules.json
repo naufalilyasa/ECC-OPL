@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "whitespace-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "whitespace-system",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "whitespace-system-01",
+      "decision": "Katalog kurasi: 30-to-50-empty",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "30-to-50-empty",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "leave 30-50% of a screen empty (frame empty 0% wrong): empty space is where the eye starts",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida"
+      },
+      "severity": "warn",
+      "message": "leave 30-50% of a screen empty (frame empty 0% wrong): empty space is where the eye starts",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "whitespace-system-02",
+      "decision": "Katalog kurasi: around-twice-inside",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "around-twice-inside",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "space around a group at least twice the space inside it (Wertheimer 1923; frame inside 8 around 24, equal 16|16 wrong): things close together read as one group",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida"
+      },
+      "severity": "warn",
+      "message": "space around a group at least twice the space inside it (Wertheimer 1923; frame inside 8 around 24, equal 16|16 wrong): things close together read as one group",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "whitespace-system-03",
+      "decision": "Katalog kurasi: most-room-most-important",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "most-room-most-important",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give the most important element the most room: at least twice the gap used anywhere else (frame others 12, button 32)",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida"
+      },
+      "severity": "warn",
+      "message": "give the most important element the most room: at least twice the gap used anywhere else (frame others 12, button 32)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "whitespace-system-04",
+      "decision": "Katalog kurasi: 45-to-75-chars",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "45-to-75-chars",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep lines of text 45-75 characters (frame 112 chars per line wrong): narrow the column instead of filling the width",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida"
+      },
+      "severity": "warn",
+      "message": "keep lines of text 45-75 characters (frame 112 chars per line wrong): narrow the column instead of filling the width",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "whitespace-system-05",
+      "decision": "Katalog kurasi: remove-before-squeeze",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "remove-before-squeeze",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "running out of room remove one element before you shrink the gaps (frame gap 4 wrong): fewer items with space look richer than everything squeezed in",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida"
+      },
+      "severity": "warn",
+      "message": "running out of room remove one element before you shrink the gaps (frame gap 4 wrong): fewer items with space look richer than everything squeezed in",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

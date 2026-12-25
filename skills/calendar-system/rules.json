@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "calendar-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "calendar-system",
+    "selectors": [
+      "input[type=\"date\"]",
+      "[role=\"grid\"]",
+      ".calendar",
+      ".datepicker"
+    ]
+  },
+  "rules": [
+    {
+      "id": "calendar-system-01",
+      "decision": "Katalog kurasi: grid-and-now",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "grid-and-now",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "seven columns, 24 rows, one hour each; hour labels sit on the line, not in the cell; a red line marks now and the view opens scrolled to it, not to midnight (frame scroll 8:00)",
+        "katalogSource": "Facebook (70).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame contrast: white on amber full fill 1.9:1 vs st"
+      },
+      "severity": "warn",
+      "message": "seven columns, 24 rows, one hour each; hour labels sit on the line, not in the cell; a red line marks now and the view opens scrolled to it, not to midnight (frame scroll 8:00)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "calendar-system-02",
+      "decision": "Katalog kurasi: stripe-not-fill",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "stripe-not-fill",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "color per calendar as a 3px stripe on the left with the fill at 10%, title readable on every color (frame white-on-amber full fill 1.9:1 vs stripe+10% 11.4:1); full fills turn a busy week into a rainbow",
+        "katalogSource": "Facebook (70).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame contrast: white on amber full fill 1.9:1 vs st"
+      },
+      "severity": "warn",
+      "message": "color per calendar as a 3px stripe on the left with the fill at 10%, title readable on every color (frame white-on-amber full fill 1.9:1 vs stripe+10% 11.4:1); full fills turn a busy week into a rainbow",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "calendar-system-03",
+      "decision": "Katalog kurasi: overlap-columns",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "overlap-columns",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two events the same hour sit side by side at half width each, three at a third — never stacked, never hidden behind a +1",
+        "katalogSource": "Facebook (70).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame contrast: white on amber full fill 1.9:1 vs st"
+      },
+      "severity": "warn",
+      "message": "two events the same hour sit side by side at half width each, three at a third — never stacked, never hidden behind a +1",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "calendar-system-04",
+      "decision": "Katalog kurasi: height-is-duration",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "height-is-duration",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "height is duration at 60px an hour (2h = 120px, 1h = 60px); 15 minutes still gets a title on a single clipped line (frame min 30px), under that a bar you hover for the title (frame 5 min = 6px)",
+        "katalogSource": "Facebook (70).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame contrast: white on amber full fill 1.9:1 vs st"
+      },
+      "severity": "warn",
+      "message": "height is duration at 60px an hour (2h = 120px, 1h = 60px); 15 minutes still gets a title on a single clipped line (frame min 30px), under that a bar you hover for the title (frame 5 min = 6px)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "calendar-system-05",
+      "decision": "Katalog kurasi: drag-snap-resize",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "drag-snap-resize",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drag on empty space and the event draws, snapping to 15 minutes; move by the body, resize by the bottom edge only (frame resize-top-edge crossed out); the time label updates while you drag, not after",
+        "katalogSource": "Facebook (70).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame contrast: white on amber full fill 1.9:1 vs st"
+      },
+      "severity": "warn",
+      "message": "drag on empty space and the event draws, snapping to 15 minutes; move by the body, resize by the bottom edge only (frame resize-top-edge crossed out); the time label updates while you drag, not after",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "calendar-system-06",
+      "decision": "Katalog kurasi: pinned-all-day",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pinned-all-day",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "all-day events live in a pinned row above the grid and never eat the morning; scroll the hours and the row stays",
+        "katalogSource": "Facebook (70).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame contrast: white on amber full fill 1.9:1 vs st"
+      },
+      "severity": "warn",
+      "message": "all-day events live in a pinned row above the grid and never eat the morning; scroll the hours and the row stays",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

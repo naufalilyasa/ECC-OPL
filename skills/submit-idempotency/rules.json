@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "submit-idempotency",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "submit-idempotency",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "submit-idempotency-01",
+      "decision": "Katalog kurasi: disable-first-tap",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "disable-first-tap",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "disable button instantly on first tap; slow network must not let user buy second time — one intent, one request, extra taps ignored",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha"
+      },
+      "severity": "warn",
+      "message": "disable button instantly on first tap; slow network must not let user buy second time — one intent, one request, extra taps ignored",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "submit-idempotency-02",
+      "decision": "Katalog kurasi: spinner-width-locked",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spinner-width-locked",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "swap label for spinner inside same button with width locked so nothing jumps; layout shift reads as broken (frame 0px, nothing moved)",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha"
+      },
+      "severity": "warn",
+      "message": "swap label for spinner inside same button with width locked so nothing jumps; layout shift reads as broken (frame 0px, nothing moved)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "submit-idempotency-03",
+      "decision": "Katalog kurasi: guard-plus-key",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "guard-plus-key",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "disabling UI is not enough: guard handler in code (frame if(inFlight) return) and hand server a real Idempotency-Key so duplicate returns same charge",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha"
+      },
+      "severity": "warn",
+      "message": "disabling UI is not enough: guard handler in code (frame if(inFlight) return) and hand server a real Idempotency-Key so duplicate returns same charge",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "submit-idempotency-04",
+      "decision": "Katalog kurasi: resolve-check-or-error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "resolve-check-or-error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on success morph spinner into check for a full beat before moving user along; on error snap back and say why right there on the button",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha"
+      },
+      "severity": "warn",
+      "message": "on success morph spinner into check for a full beat before moving user along; on error snap back and say why right there on the button",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "submit-idempotency-05",
+      "decision": "Katalog kurasi: reenable-on-response",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "reenable-on-response",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "re-enable only after real request resolves (frame onSettled), not on a timer (frame setTimeout 2000) and not on a guess",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha"
+      },
+      "severity": "warn",
+      "message": "re-enable only after real request resolves (frame onSettled), not on a timer (frame setTimeout 2000) and not on a guess",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

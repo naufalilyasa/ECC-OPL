@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "otp-input",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "otp-input",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "otp-01",
+      "decision": "Katalog kurasi: paste path",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "paste path",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "strip non-digits from pasted code, distribute one digit per box across all six",
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+      },
+      "severity": "warn",
+      "message": "Paste sekali, enam kotak terisi; strip non-digit.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "otp-02",
+      "decision": "Katalog kurasi: focus flow",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "focus flow",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "typing a digit jumps to next box; backspace on empty jumps back",
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+      },
+      "severity": "warn",
+      "message": "Ketik maju sendiri, backspace di kosong lompat balik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "otp-03",
+      "decision": "Katalog kurasi: state model",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "state model",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one string source of truth, boxes are a view; not six independent states",
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+      },
+      "severity": "warn",
+      "message": "Satu string sumber kebenaran, kotak hanya tampilan.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "otp-04",
+      "decision": "Katalog kurasi: mobile",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mobile",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "inputmode=numeric + autocomplete=one-time-code for SMS autofill",
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+      },
+      "severity": "warn",
+      "message": "Number pad + autofill SMS, user tap nol kali.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "otp-05",
+      "decision": "Katalog kurasi: resend",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "resend",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "resend locked behind visible 30s countdown timer",
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+      },
+      "severity": "warn",
+      "message": "Resend dikunci timer 30 detik terlihat.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "otp-06",
+      "decision": "Katalog kurasi: feedback",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "feedback",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "wrong code shakes+clears+refocuses box one; right code locks all boxes green Verified",
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+      },
+      "severity": "warn",
+      "message": "Salah shake+clear+refocus, benar kunci hijau; jangan silent fail.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

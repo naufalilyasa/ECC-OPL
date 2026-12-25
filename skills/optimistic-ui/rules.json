@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "skill": "optimistic-ui",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "optimistic-ui",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "opt-01",
+      "decision": "Katalog kurasi: update-first",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "update-first",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "UI updates instant user acts, sync server background, do not block response",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "Update layar dulu, sinkron di belakang.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "opt-02",
+      "decision": "Katalog kurasi: 400ms",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "400ms",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "under 400ms reads instant; spinner past 400ms reads broken",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "Di bawah 400ms terasa instan.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "opt-03",
+      "decision": "Katalog kurasi: rollback",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rollback",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on request failure roll back cleanly, undo like restore count",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "Gagal = rollback bersih ke state awal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "opt-04",
+      "decision": "Katalog kurasi: bet-success",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "bet-success",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "assume happy path render now reconcile on server reply",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "Render happy path, rekonsiliasi saat server balas.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "opt-05",
+      "decision": "Katalog kurasi: boundaries",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "boundaries",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "only reversible low-stakes like/follow/save/bookmark; never payment/transfer/irreversible, show truth",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "Pembayaran/transfer/irreversible jangan difake.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optimistic-update-on-tap-01",
+      "decision": "Katalog kurasi: update-on-tap",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "update-on-tap",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "change screen on tap, then send request; like appears in one frame (frame 1 frame, 16ms) not after 800ms round trip",
+        "mergedFrom": "optimistic-update-on-tap",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "change screen on tap, then send request; like appears in one frame (frame 1 frame, 16ms) not after 800ms round trip",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optimistic-update-on-tap-02",
+      "decision": "Katalog kurasi: only-safe-actions",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "only-safe-actions",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "only actions that almost never fail: likes, checks, reorders (frame optimistic = rarelyFails && canUndo); never payments or deletes you cannot undo, those need real pending state",
+        "mergedFrom": "optimistic-update-on-tap",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "only actions that almost never fail: likes, checks, reorders (frame optimistic = rarelyFails && canUndo); never payments or deletes you cannot undo, those need real pending state",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optimistic-update-on-tap-03",
+      "decision": "Katalog kurasi: mark-pending-60",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mark-pending-60",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "mark new items pending at 60% opacity until server confirms (frame opacity 0.6 -> 1); subtle enough to ignore, clear enough if it sticks",
+        "mergedFrom": "optimistic-update-on-tap",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "mark new items pending at 60% opacity until server confirms (frame opacity 0.6 -> 1); subtle enough to ignore, clear enough if it sticks",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optimistic-update-on-tap-04",
+      "decision": "Katalog kurasi: retry-quietly",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "retry-quietly",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "retry quietly in background and queue taps made offline (frame retry 2/3); a tap should never show a spinner",
+        "mergedFrom": "optimistic-update-on-tap",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "retry quietly in background and queue taps made offline (frame retry 2/3); a tap should never show a spinner",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optimistic-update-on-tap-05",
+      "decision": "Katalog kurasi: rollback-out-loud",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rollback-out-loud",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "when retries run out roll back out loud: undo change with short shake (frame shake 300ms) and toast that says what failed, never silently",
+        "mergedFrom": "optimistic-update-on-tap",
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
+      },
+      "severity": "warn",
+      "message": "when retries run out roll back out loud: undo change with short shake (frame shake 300ms) and toast that says what failed, never silently",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

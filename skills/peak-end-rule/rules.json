@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "peak-end-rule",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "peak-end-rule",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "peak-01",
+      "decision": "Katalog kurasi: multi-step flows (checkout, onboarding)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "multi-step flows (checkout, onboarding)",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "at least one intentional peak (aha moment, surprise upgrade, free perk); one delight beats five neutrals, one is enough",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified"
+      },
+      "severity": "warn",
+      "message": "Tanam satu peak sengaja — satu delight mengalahkan lima interaksi netral.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "peak-02",
+      "decision": "Katalog kurasi: final screen of any flow",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "final screen of any flow",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "ending celebrates success (confetti/You're all set) instead of cold flat confirmation that just stops",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified"
+      },
+      "severity": "warn",
+      "message": "Poles akhir flow — ending joyful diingat ~40% lebih tinggi dari cold ending.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "peak-03",
+      "decision": "Katalog kurasi: final step error/friction states",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "final step error/friction states",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "flow never ends on payment error/friction/dead-end without recovery; bad ending erases the 99% that worked",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified"
+      },
+      "severity": "warn",
+      "message": "Ending buruk membunuh flow — user hanya ingat error terakhir.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "peak-04",
+      "decision": "Katalog kurasi: design effort allocation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "design effort allocation",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "effort concentrated on peak and end, not spread evenly across every step",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified"
+      },
+      "severity": "warn",
+      "message": "Lupakan rata-rata — konsentrasikan effort di peak dan end.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

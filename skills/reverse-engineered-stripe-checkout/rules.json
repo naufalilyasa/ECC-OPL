@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "reverse-engineered-stripe-checkout",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "reverse-engineered-stripe-checkout",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "reverse-engineered-stripe-checkout-01",
+      "decision": "Katalog kurasi: summary-sticky-total-matches-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "summary-sticky-total-matches-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "order summary stays beside/sticky next to form, total stays in view; total on pay button matches summary exactly (frame $148.00 = $148.00, position: sticky) so nothing changes at the end",
+        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:"
+      },
+      "severity": "warn",
+      "message": "order summary stays beside/sticky next to form, total stays in view; total on pay button matches summary exactly (frame $148.00 = $148.00, position: sticky) so nothing changes at the end",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-stripe-checkout-02",
+      "decision": "Katalog kurasi: brand-on-digit-one",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "brand-on-digit-one",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "card brand recognized on digit one, logo appears inside field (starts 4 Visa, 5 Mastercard, 3 Amex); recognized first, judged later — form recognizes card before it says something is wrong",
+        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:"
+      },
+      "severity": "warn",
+      "message": "card brand recognized on digit one, logo appears inside field (starts 4 Visa, 5 Mastercard, 3 Amex); recognized first, judged later — form recognizes card before it says something is wrong",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-stripe-checkout-03",
+      "decision": "Katalog kurasi: errors-on-blur-not-keystroke",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "errors-on-blur-not-keystroke",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "no red while typing: validate on blur when she leaves field, never on input/keystroke; only then flag missing digits (frame: event input, no error shown)",
+        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:"
+      },
+      "severity": "warn",
+      "message": "no red while typing: validate on blur when she leaves field, never on input/keystroke; only then flag missing digits (frame: event input, no error shown)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-stripe-checkout-04",
+      "decision": "Katalog kurasi: wallets-first",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "wallets-first",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Apple Pay and Google Pay sit above every card field; fastest way to pay is default, 1 tap no typing vs 6 fields before she can pay; or pay with card below",
+        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:"
+      },
+      "severity": "warn",
+      "message": "Apple Pay and Google Pay sit above every card field; fastest way to pay is default, 1 tap no typing vs 6 fields before she can pay; or pay with card below",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-stripe-checkout-05",
+      "decision": "Katalog kurasi: one-column-labels-above",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-column-labels-above",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "form runs in one column, every label above its field stays visible while typing; eyes go straight down, eye path 1 line vs 7 jumps zigzag",
+        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:"
+      },
+      "severity": "warn",
+      "message": "form runs in one column, every label above its field stays visible while typing; eyes go straight down, eye path 1 line vs 7 jumps zigzag",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

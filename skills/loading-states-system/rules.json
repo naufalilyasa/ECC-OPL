@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "skill": "loading-states-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "loading-states-system",
+    "selectors": [
+      "main",
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      ".skeleton"
+    ]
+  },
+  "rules": [
+    {
+      "id": "ls-01",
+      "decision": "Katalog kurasi: skeleton loading usage",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "skeleton loading usage",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "skeleton only for known-shape content (cards, lists, articles) when wait exceeds ~300ms; not the default for every fetch",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "Skeleton hanya untuk konten yang bentuknya diketahui dan tunggu >300ms, bukan default semua loading.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ls-02",
+      "decision": "Katalog kurasi: spinner usage",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spinner usage",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "spinner only for short unknown-duration waits under ~3s scoped to the action; never a full-page spinner",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "Spinner untuk tunggu singkat <3 dtk durasi tak diketahui, tidak pernah full-page.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ls-03",
+      "decision": "Katalog kurasi: progress bar usage",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "progress bar usage",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "known percentage and wait over ~3s (uploads, installs) uses progress bar with percent plus meta such as speed/time remaining",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "Progress diketahui dan >3 dtk pakai progress bar + persen dan meta nyata.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ls-04",
+      "decision": "Katalog kurasi: optimistic UI mutations",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "optimistic UI mutations",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "likes/saves/bookmarks and other ~99%-success mutations update instantly and roll back only on failure",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "Mutasi yang ~99% berhasil tampil instan (optimistic), rollback hanya bila gagal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ls-05",
+      "decision": "Katalog kurasi: sub-300ms responses",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "sub-300ms responses",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "no loading indicator shown for waits under ~300ms; no skeleton/spinner flash",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "Di bawah 300ms jangan tampilkan indikator loading apa pun; flash terasa seperti bug.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "skeleton-loading-01",
+      "decision": "Katalog kurasi: show-shape-not-spinner",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "show-shape-not-spinner",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "stop using spinners, show the shape instead: same loading time, different feeling — a spinner only says wait with nothing to hold onto, a skeleton says here's what's coming and turns anxiety into anticipation",
+        "mergedFrom": "skeleton-loading",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "stop using spinners, show the shape instead: same loading time, different feeling — a spinner only says wait with nothing to hold onto, a skeleton says here's what's coming and turns anxiety into anticipation",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "skeleton-loading-02",
+      "decision": "Katalog kurasi: match-real-content",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "match-real-content",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "match the real content: circle for the avatar, short bar for the name, long lines for the text (frame also photo/text/image blocks)",
+        "mergedFrom": "skeleton-loading",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "match the real content: circle for the avatar, short bar for the name, long lines for the text (frame also photo/text/image blocks)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "skeleton-loading-03",
+      "decision": "Katalog kurasi: shimmer-left-to-right",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "shimmer-left-to-right",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "the shimmer moves left to right, the way people read; reverse it and it feels broken (frame: Reversed feels broken)",
+        "mergedFrom": "skeleton-loading",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "the shimmer moves left to right, the way people read; reverse it and it feels broken (frame: Reversed feels broken)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "skeleton-loading-04",
+      "decision": "Katalog kurasi: same-slot-zero-jump",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "same-slot-zero-jump",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never let the layout jump: when data lands every block fills its exact slot (frame: Same slot, zero jump, Layout shift 0 px)",
+        "mergedFrom": "skeleton-loading",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "never let the layout jump: when data lands every block fills its exact slot (frame: Same slot, zero jump, Layout shift 0 px)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "skeleton-loading-05",
+      "decision": "Katalog kurasi: optimistic-for-actions",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "optimistic-for-actions",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "for actions go further with Optimistic UI: show the like instantly and quietly roll it back if the server fails (frame: 128, Server: failed)",
+        "mergedFrom": "skeleton-loading",
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
+      },
+      "severity": "warn",
+      "message": "for actions go further with Optimistic UI: show the like instantly and quietly roll it back if the server fails (frame: 128, Server: failed)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

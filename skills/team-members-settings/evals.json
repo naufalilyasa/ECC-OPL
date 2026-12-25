@@ -1,0 +1,29 @@
+{
+  "skill_name": "team-members-settings",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Pending invite dicampur tabel member?",
+      "expected_output": "Tidak: section sendiri + umur + rescind.",
+      "assertions": [
+        "pending"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Seat count tampil sesudah kena limit?",
+      "expected_output": "Tidak: di samping tombol Invite, 8 of 10.",
+      "assertions": [
+        "8 of 10"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Owner terakhir bisa di-demote?",
+      "expected_output": "Tidak: disable + tooltip transfer ownership first.",
+      "assertions": [
+        "transfer ownership"
+      ]
+    }
+  ]
+}

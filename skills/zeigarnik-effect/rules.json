@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "zeigarnik-effect",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "zeigarnik-effect",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "zeig-01",
+      "decision": "Katalog kurasi: onboarding/setup checklists",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "onboarding/setup checklists",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "leave 1 box visibly unchecked (narration variant 1-2); do not present setup as 100% closed",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim"
+      },
+      "severity": "warn",
+      "message": "Sisakan 1 kotak belum tercentang — loop terbuka menarik user kembali.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "zeig-02",
+      "decision": "Katalog kurasi: profile/setup progress meters",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "profile/setup progress meters",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "meter around 80% with concrete next step (e.g. add 3 more skills), remaining percentage salient",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim"
+      },
+      "severity": "warn",
+      "message": "Meter ~80% + langkah berikutnya konkret; 100% dilupakan, 80% mengganjal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "zeig-03",
+      "decision": "Katalog kurasi: any progress/open-loop mechanic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "any progress/open-loop mechanic",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "tied to an outcome the user wants to finish, never manufactured progress on chores (e.g. 30% reading bar on marketing email)",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim"
+      },
+      "severity": "warn",
+      "message": "Outcomes, bukan chores — progress palsu di chore cuma jadi friction.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "zeig-04",
+      "decision": "Katalog kurasi: re-engagement design",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "re-engagement design",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "open loop -> pull -> return; remaining gap visible wherever user re-enters",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim"
+      },
+      "severity": "warn",
+      "message": "Buka loop, biarkan menarik, bawa user kembali; gap harus terlihat.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

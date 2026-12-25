@@ -1,0 +1,29 @@
+{
+  "skill_name": "chat-ui-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Chat tiap pesan ada avatar dan jam, thread panjang berisik.",
+      "expected_output": "Grouping pengirim sama <2 menit satu avatar, gap 4px dalam/16px antar grup; divider tanggal, jam persis saat hover.",
+      "assertions": [
+        "4px"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Kirim pesan muncul spinner, gagal cuma toast umum.",
+      "expected_output": "Bubble langsung muncul, status Sent menyusul, gagal retry merah inline di pesan; 0 spinner.",
+      "assertions": [
+        "0 spinner"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Pesan baru bikin list loncat, typing bar di atas composer, composer tumbuh tanpa batas.",
+      "expected_output": "Pill hitungan pesan baru, anchor hanya bila sudah di bawah; typing di flow; composer maks 5 baris lalu scroll, lampiran di atas teks.",
+      "assertions": [
+        "5 baris"
+      ]
+    }
+  ]
+}

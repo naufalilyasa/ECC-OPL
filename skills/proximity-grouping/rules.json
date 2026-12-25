@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "proximity-grouping",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "proximity-grouping",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "proximity-grouping-01",
+      "decision": "Katalog kurasi: label-8-field-24-above",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-8-field-24-above",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put a label 8 pixels from its field and 24 from the one above: equal gaps (frame above 16 / field 16) make it belong to both",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr"
+      },
+      "severity": "warn",
+      "message": "put a label 8 pixels from its field and 24 from the one above: equal gaps (frame above 16 / field 16) make it belong to both",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "proximity-grouping-02",
+      "decision": "Katalog kurasi: heading-twice-above",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "heading-twice-above",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a section heading needs at least twice as much space above as below (frame above 32 / below 12): otherwise it floats between two sections",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr"
+      },
+      "severity": "warn",
+      "message": "a section heading needs at least twice as much space above as below (frame above 32 / below 12): otherwise it floats between two sections",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "proximity-grouping-03",
+      "decision": "Katalog kurasi: pair-within-600",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pair-within-600",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on a wide row a value far from its label gets lost (frame pair 1180 px wrong): keep the pair within about 600 pixels",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr"
+      },
+      "severity": "warn",
+      "message": "on a wide row a value far from its label gets lost (frame pair 1180 px wrong): keep the pair within about 600 pixels",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "proximity-grouping-04",
+      "decision": "Katalog kurasi: button-under-form",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "button-under-form",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "place the button 16 to 24 pixels under the last field (frame button 24 px under): pinned in a far corner, it belongs to nothing",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr"
+      },
+      "severity": "warn",
+      "message": "place the button 16 to 24 pixels under the last field (frame button 24 px under): pinned in a far corner, it belongs to nothing",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "proximity-grouping-05",
+      "decision": "Katalog kurasi: caption-hugs-photo",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "caption-hugs-photo",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a caption sits closer to its photo than to the next paragraph, half the gap or less (frame photo 8 / text 24)",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr"
+      },
+      "severity": "warn",
+      "message": "a caption sits closer to its photo than to the next paragraph, half the gap or less (frame photo 8 / text 24)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

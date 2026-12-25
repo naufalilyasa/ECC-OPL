@@ -1,0 +1,32 @@
+{
+  "skill_name": "number-formatting",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Kolom harga angkanya goyang, desimal nggak lurus.",
+      "expected_output": "font-variant-numeric tabular-nums, angka right-align teks left-align.",
+      "assertions": [
+        "tabular-nums",
+        "right-align"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "KPI 3,400,000 kepanjangan, timestamp 14:32 nggak kebaca konteksnya.",
+      "expected_output": "Compact 3.4M exact on hover; relatif di bawah sehari, absolut untuk lama.",
+      "assertions": [
+        "hover",
+        "relatif"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Simbol $ nempel angka bikin kolom mata uang berantakan.",
+      "expected_output": "Pin simbol mata uang di kiri, align desimalnya.",
+      "assertions": [
+        "desimal",
+        "pin"
+      ]
+    }
+  ]
+}

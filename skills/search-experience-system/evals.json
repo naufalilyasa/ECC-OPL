@@ -1,0 +1,62 @@
+{
+  "skill_name": "search-experience-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Search bar kami placeholder-nya cuma 'Search', user bingung bisa cari apa aja. Perbaiki gimana?",
+      "expected_output": "Placeholder deskriptif menyebut scope, mis. Search by name, SKU, or brand; placeholder = onboarding pertama.",
+      "assertions": [
+        "placeholder deskriptif scope",
+        "bukan bare Search",
+        "placeholder onboarding pertama"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Autocomplete kami urut alfabet, 10 hasil, tanpa label kategori. Bagus?",
+      "expected_output": "Tidak: rank by clicks/popularity, badge kategori tiap opsi, 3 hasil tajam mengalahkan 10 berisik.",
+      "assertions": [
+        "rank by clicks bukan alfabet",
+        "badge kategori",
+        "3 > 10"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Kalau pencarian nol hasil kami tampilkan 'No matches' saja. User langsung pergi.",
+      "expected_output": "Zero results jangan dead end: alternatif/pencarian populer/lompat kategori/recent; frame 4% vs 23%.",
+      "assertions": [
+        "bukan dead end",
+        "alternatif/populer/kategori",
+        "recent searches saat fokus disebut bila relevan"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Placeholder search yang benar?",
+      "expected_output": "Menyebut scope, mis. Search invoices, people, files; jangan cuma Search.",
+      "assertions": [
+        "invoices"
+      ],
+      "mergedFrom": "obvious-search-bar"
+    },
+    {
+      "id": 5,
+      "prompt": "Debounce hasil search-as-you-type?",
+      "expected_output": "150-200ms, frame 180ms.",
+      "assertions": [
+        "150"
+      ],
+      "mergedFrom": "obvious-search-bar"
+    },
+    {
+      "id": 6,
+      "prompt": "Escape di search ngapain dulu?",
+      "expected_output": "Clear query dulu, baru tutup hasil.",
+      "assertions": [
+        "clears"
+      ],
+      "mergedFrom": "obvious-search-bar"
+    }
+  ]
+}

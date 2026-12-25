@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "behind-the-button",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "behind-the-button",
+    "selectors": [
+      "button",
+      "[role=\"button\"]",
+      "a.btn"
+    ]
+  },
+  "rules": [
+    {
+      "id": "behind-the-button-01",
+      "decision": "Katalog kurasi: client-validate",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "client-validate",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "browser validates first, 0 network; instant feedback frontend job, speed not safety",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo"
+      },
+      "severity": "warn",
+      "message": "browser validates first, 0 network; instant feedback frontend job, speed not safety",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "behind-the-button-02",
+      "decision": "Katalog kurasi: request",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "request",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one JSON payload + headers + auth token leaves",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo"
+      },
+      "severity": "warn",
+      "message": "one JSON payload + headers + auth token leaves",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "behind-the-button-03",
+      "decision": "Katalog kurasi: server-trust",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "server-trust",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "backend revalidates stricter, never trust client; recompute total from catalog",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo"
+      },
+      "severity": "warn",
+      "message": "backend revalidates stricter, never trust client; recompute total from catalog",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "behind-the-button-04",
+      "decision": "Katalog kurasi: business-logic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "business-logic",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stock check, price check, payment charge server-side",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo"
+      },
+      "severity": "warn",
+      "message": "stock check, price check, payment charge server-side",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "behind-the-button-05",
+      "decision": "Katalog kurasi: transaction",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "transaction",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one transaction wraps order items inventory payment; all commit or none",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo"
+      },
+      "severity": "warn",
+      "message": "one transaction wraps order items inventory payment; all commit or none",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "behind-the-button-06",
+      "decision": "Katalog kurasi: server-truth-optimistic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "server-truth-optimistic",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "repaint server truth order ID; optimistic cheap like/rename only, money earns spinner",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo"
+      },
+      "severity": "warn",
+      "message": "repaint server truth order ID; optimistic cheap like/rename only, money earns spinner",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

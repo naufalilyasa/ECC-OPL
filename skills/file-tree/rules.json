@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "file-tree",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "file-tree",
+    "selectors": [
+      "nav",
+      "[role=\"navigation\"]",
+      "[role=\"tree\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "file-tree-01",
+      "decision": "Katalog kurasi: indent-guides",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "indent-guides",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "each level shifts right one step (frame 16px + guides, vs 8px no guides) and thin guideline drops from every open folder; four levels down follow the line instead of counting gaps",
+        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g"
+      },
+      "severity": "warn",
+      "message": "each level shifts right one step (frame 16px + guides, vs 8px no guides) and thin guideline drops from every open folder; four levels down follow the line instead of counting gaps",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-tree-02",
+      "decision": "Katalog kurasi: rotate-chevron-keep-icon",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rotate-chevron-keep-icon",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "folder opens chevron rotates quarter circle rotate(90deg), transition rotate 180ms; icon never swaps (two glyphs = eye jumps), eye stays put",
+        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g"
+      },
+      "severity": "warn",
+      "message": "folder opens chevron rotates quarter circle rotate(90deg), transition rotate 180ms; icon never swaps (two glyphs = eye jumps), eye stays put",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-tree-03",
+      "decision": "Katalog kurasi: arrow-keys-whole-tree",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "arrow-keys-whole-tree",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrow keys drive whole tree, never reach mouse: right opens folder, left closes it, up/down move between rows (frame role=tree, aria-expanded)",
+        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g"
+      },
+      "severity": "warn",
+      "message": "arrow keys drive whole tree, never reach mouse: right opens folder, left closes it, up/down move between rows (frame role=tree, aria-expanded)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-tree-04",
+      "decision": "Katalog kurasi: lazy-children-skeleton",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "lazy-children-skeleton",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "large folder fetches children only when opened (frame node_modules 1,284 items); skeleton rows hold place underneath while rest of tree stays usable — never one spinner over whole panel locking every click",
+        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g"
+      },
+      "severity": "warn",
+      "message": "large folder fetches children only when opened (frame node_modules 1,284 items); skeleton rows hold place underneath while rest of tree stays usable — never one spinner over whole panel locking every click",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-tree-05",
+      "decision": "Katalog kurasi: spring-loaded-folders",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spring-loaded-folders",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drag file onto closed folder and wait (frame wait 600ms hover); it springs open so file drops deeper without letting go",
+        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g"
+      },
+      "severity": "warn",
+      "message": "drag file onto closed folder and wait (frame wait 600ms hover); it springs open so file drops deeper without letting go",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

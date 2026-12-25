@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "responsive-dashboard-mobile",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "responsive-dashboard-mobile",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "responsive-dashboard-mobile-01",
+      "decision": "Katalog kurasi: under-640-row-becomes-card",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "under-640-row-becomes-card",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "under 640px each table row becomes a card (frame 375px); never keep every column so status/deadline hide behind a swipe",
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+      },
+      "severity": "warn",
+      "message": "under 640px each table row becomes a card (frame 375px); never keep every column so status/deadline hide behind a swipe",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "responsive-dashboard-mobile-02",
+      "decision": "Katalog kurasi: big-numbers-one-line",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "big-numbers-one-line",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep amounts on one line: white-space nowrap + tabular-nums, shrink big figures on phones (frame 48px wraps, plus sign alone, to 30px max)",
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+      },
+      "severity": "warn",
+      "message": "keep amounts on one line: white-space nowrap + tabular-nums, shrink big figures on phones (frame 48px wraps, plus sign alone, to 30px max)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "responsive-dashboard-mobile-03",
+      "decision": "Katalog kurasi: input-16px-right-keyboard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "input-16px-right-keyboard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "input text under 16px makes iOS Safari zoom on tap; use 16px on phones with right keyboard per field (frame inputmode=numeric, autocomplete=cc-number, enterkeyhint=next)",
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+      },
+      "severity": "warn",
+      "message": "input text under 16px makes iOS Safari zoom on tap; use 16px on phones with right keyboard per field (frame inputmode=numeric, autocomplete=cc-number, enterkeyhint=next)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "responsive-dashboard-mobile-04",
+      "decision": "Katalog kurasi: touch-44-pointer-coarse-only",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "touch-44-pointer-coarse-only",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "thumbs miss 28px buttons: @media (pointer: coarse) min-height 44px; mouse (pointer: fine) keeps dense layout, rule only applies to touch",
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+      },
+      "severity": "warn",
+      "message": "thumbs miss 28px buttons: @media (pointer: coarse) min-height 44px; mouse (pointer: fine) keeps dense layout, rule only applies to touch",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "responsive-dashboard-mobile-05",
+      "decision": "Katalog kurasi: bottom-bar-safe-area",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "bottom-bar-safe-area",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fixed bottom bar pad with safe-area inset and leave room under content so it never covers last row / slides under home indicator",
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+      },
+      "severity": "warn",
+      "message": "fixed bottom bar pad with safe-area inset and leave room under content so it never covers last row / slides under home indicator",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

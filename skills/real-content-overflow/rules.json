@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "real-content-overflow",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "real-content-overflow",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "real-content-overflow-01",
+      "decision": "Katalog kurasi: min-width-0",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "min-width-0",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "flex child that should shrink gets min-width 0 or ellipsis never fires; flex children default min-width auto",
+        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character"
+      },
+      "severity": "warn",
+      "message": "flex child that should shrink gets min-width 0 or ellipsis never fires; flex children default min-width auto",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "real-content-overflow-02",
+      "decision": "Katalog kurasi: truncate-middle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "truncate-middle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "truncate middle not end for filenames emails paths; extension/domain is the answer, both ends survive",
+        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character"
+      },
+      "severity": "warn",
+      "message": "truncate middle not end for filenames emails paths; extension/domain is the answer, both ends survive",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "real-content-overflow-03",
+      "decision": "Katalog kurasi: tabular-nums",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tabular-nums",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches",
+        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character"
+      },
+      "severity": "warn",
+      "message": "live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "real-content-overflow-04",
+      "decision": "Katalog kurasi: overflow-wrap",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "overflow-wrap",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "overflow-wrap anywhere for long URL/hash one word no break; not word-break break-all",
+        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character"
+      },
+      "severity": "warn",
+      "message": "overflow-wrap anywhere for long URL/hash one word no break; not word-break break-all",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

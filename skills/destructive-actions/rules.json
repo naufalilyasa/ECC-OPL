@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "destructive-actions",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "destructive-actions",
+    "selectors": [
+      "button",
+      "[role=\"button\"]",
+      "a.btn"
+    ]
+  },
+  "rules": [
+    {
+      "id": "destructive-01",
+      "decision": "Katalog kurasi: hold-confirm",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hold-confirm",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hold-to-confirm ring ~300ms replaces dialog; release early action never fires",
+        "katalogSource": "Facebook (41).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/destructive-actions; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules (300ms, verb labels, placement, red budget, danger zone, 14-day cooldown example)."
+      },
+      "severity": "warn",
+      "message": "Tahan 300ms, lepas awal batal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "destructive-02",
+      "decision": "Katalog kurasi: verb-labels",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "verb-labels",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "name action on button Delete project/Keep project; never generic Are you sure Yes/No",
+        "katalogSource": "Facebook (41).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/destructive-actions; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules (300ms, verb labels, placement, red budget, danger zone, 14-day cooldown example)."
+      },
+      "severity": "warn",
+      "message": "Label kata kerja, bukan Ya/Tidak generik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "destructive-03",
+      "decision": "Katalog kurasi: placement",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "placement",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "destructive never in primary/confirm spot; move off happy path against muscle memory",
+        "katalogSource": "Facebook (41).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/destructive-actions; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules (300ms, verb labels, placement, red budget, danger zone, 14-day cooldown example)."
+      },
+      "severity": "warn",
+      "message": "Delete jauh dari spot confirm.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "destructive-04",
+      "decision": "Katalog kurasi: red-budget",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "red-budget",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "red spent on destruction only; red logout/badges make delete look routine",
+        "katalogSource": "Facebook (41).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/destructive-actions; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules (300ms, verb labels, placement, red budget, danger zone, 14-day cooldown example)."
+      },
+      "severity": "warn",
+      "message": "Merah hanya untuk destruksi.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "destructive-05",
+      "decision": "Katalog kurasi: danger-zone",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "danger-zone",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "deletion buried bordered labeled danger zone, last position on page",
+        "katalogSource": "Facebook (41).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/destructive-actions; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules (300ms, verb labels, placement, red budget, danger zone, 14-day cooldown example)."
+      },
+      "severity": "warn",
+      "message": "Danger zone berbingkai berlabel paling bawah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "destructive-06",
+      "decision": "Katalog kurasi: cooldown",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cooldown",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "irreversible deletion scheduled with cooldown e.g. 14 days to cancel",
+        "katalogSource": "Facebook (41).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/destructive-actions; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules (300ms, verb labels, placement, red budget, danger zone, 14-day cooldown example)."
+      },
+      "severity": "warn",
+      "message": "Cooldown bisa dibatalkan, mis. 14 hari.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

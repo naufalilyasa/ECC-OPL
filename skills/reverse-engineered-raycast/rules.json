@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "reverse-engineered-raycast",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "reverse-engineered-raycast",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "reverse-engineered-raycast-01",
+      "decision": "Katalog kurasi: cached-first-stale-first",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cached-first-stale-first",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "last results show up first (cached/stale first, no spinner, frame 40 ms, rows on screen 7); fresh results replace them row by row (fresh 1/7)",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin"
+      },
+      "severity": "warn",
+      "message": "last results show up first (cached/stale first, no spinner, frame 40 ms, rows on screen 7); fresh results replace them row by row (fresh 1/7)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-raycast-02",
+      "decision": "Katalog kurasi: progress-line-not-spinner",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "progress-line-not-spinner",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "thin progress line under search bar shows the work while fresh results load; no spinner blocking the list",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin"
+      },
+      "severity": "warn",
+      "message": "thin progress line under search bar shows the work while fresh results load; no spinner blocking the list",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-raycast-03",
+      "decision": "Katalog kurasi: action-bar-names-action-and-key",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "action-bar-names-action-and-key",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "bottom bar always names main action + key that runs it (Open Command Enter, Actions Command K); same keys same spot every row, read every time so shortcuts stick without tutorial (times seen 10)",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin"
+      },
+      "severity": "warn",
+      "message": "bottom bar always names main action + key that runs it (Open Command Enter, Actions Command K); same keys same spot every row, read every time so shortcuts stick without tutorial (times seen 10)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-raycast-04",
+      "decision": "Katalog kurasi: cmdk-second-palette",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cmdk-second-palette",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Command K opens second palette/action panel on selected row (copy, paste, pin); every action lists its own shortcut so next time skip panel entirely",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin"
+      },
+      "severity": "warn",
+      "message": "Command K opens second palette/action panel on selected row (copy, paste, pin); every action lists its own shortcut so next time skip panel entirely",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-raycast-05",
+      "decision": "Katalog kurasi: blur-not-dim",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blur-not-dim",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "window blurs desktop behind (frame blur 20px, context kept) instead of dimming (black veil 60%, context lost); still see which app is behind, list stays readable",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin"
+      },
+      "severity": "warn",
+      "message": "window blurs desktop behind (frame blur 20px, context kept) instead of dimming (black veil 60%, context lost); still see which app is behind, list stays readable",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

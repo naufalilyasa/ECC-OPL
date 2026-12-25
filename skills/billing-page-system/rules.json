@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "billing-page-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "billing-page-system",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "billing-page-system-01",
+      "decision": "Katalog kurasi: next-charge-on-top",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "next-charge-on-top",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "next charge amount and date sits at the top above the plan name (frame $240.00 Nov 14), because that one number is what users came to check",
+        "katalogSource": "Facebook (95).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola billing belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh frame Ledgerly: next charge"
+      },
+      "severity": "warn",
+      "message": "next charge amount and date sits at the top above the plan name (frame $240.00 Nov 14), because that one number is what users came to check",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "billing-page-system-02",
+      "decision": "Katalog kurasi: warn-before-card-fails",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "warn-before-card-fails",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "when the saved card expires before the next charge, a warning shows beside it with Update card, so user fixes it before the charge fails, not after a failure email",
+        "katalogSource": "Facebook (95).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola billing belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh frame Ledgerly: next charge"
+      },
+      "severity": "warn",
+      "message": "when the saved card expires before the next charge, a warning shows beside it with Update card, so user fixes it before the charge fails, not after a failure email",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "billing-page-system-03",
+      "decision": "Katalog kurasi: invoice-row-date-first-id-last",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "invoice-row-date-first-id-last",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "invoice row shows date, amount, status pill and download icon; invoice ID moves to the end of the row because users scan by date first",
+        "katalogSource": "Facebook (95).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola billing belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh frame Ledgerly: next charge"
+      },
+      "severity": "warn",
+      "message": "invoice row shows date, amount, status pill and download icon; invoice ID moves to the end of the row because users scan by date first",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "billing-page-system-04",
+      "decision": "Katalog kurasi: prorated-above-confirm",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "prorated-above-confirm",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on plan switch the prorated amount due today appears above the confirm button (frame $63.33, then $360/month), so the next invoice holds no surprise",
+        "katalogSource": "Facebook (95).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola billing belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh frame Ledgerly: next charge"
+      },
+      "severity": "warn",
+      "message": "on plan switch the prorated amount due today appears above the confirm button (frame $63.33, then $360/month), so the next invoice holds no surprise",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "billing-page-system-05",
+      "decision": "Katalog kurasi: cancel-plain-link-bottom",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cancel-plain-link-bottom",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "cancel sits at the bottom as a plain text link: easy to find, never a red alarm button and never buried in a settings maze",
+        "katalogSource": "Facebook (95).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola billing belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh frame Ledgerly: next charge"
+      },
+      "severity": "warn",
+      "message": "cancel sits at the bottom as a plain text link: easy to find, never a red alarm button and never buried in a settings maze",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

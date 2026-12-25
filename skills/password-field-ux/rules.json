@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "password-field-ux",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "password-field-ux",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "pass-01",
+      "decision": "Katalog kurasi: entropy",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "entropy",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "strength is entropy not checkbox tally; length beats symbols",
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+      },
+      "severity": "warn",
+      "message": "Entropy/panjang mengalahkan simbol wajib.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pass-02",
+      "decision": "Katalog kurasi: checklist",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "checklist",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "requirements checklist while typing, ticks green before submit; never reveal rules only after submit",
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+      },
+      "severity": "warn",
+      "message": "Checklist live hijau sebelum submit.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pass-03",
+      "decision": "Katalog kurasi: meter",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "meter",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "live strength meter growing bar coaches in real time",
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+      },
+      "severity": "warn",
+      "message": "Meter tumbuh melatih saat mengetik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pass-04",
+      "decision": "Katalog kurasi: reveal",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "reveal",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "eye toggle to unmask; masked dots cause typos",
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+      },
+      "severity": "warn",
+      "message": "Eye toggle lawan typo titik mask.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pass-05",
+      "decision": "Katalog kurasi: paste",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "paste",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never block paste; password managers fill stronger passwords",
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+      },
+      "severity": "warn",
+      "message": "Jangan blokir paste/password manager.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pass-06",
+      "decision": "Katalog kurasi: generated",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "generated",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "offer one-tap generated unique saved password; zero typing weak reuse",
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+      },
+      "severity": "warn",
+      "message": "Tawarkan password generated unik tersimpan.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

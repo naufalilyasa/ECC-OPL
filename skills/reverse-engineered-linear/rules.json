@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "reverse-engineered-linear",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "reverse-engineered-linear",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "reverse-engineered-linear-01",
+      "decision": "Katalog kurasi: density-competence",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "density-competence",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "13px text, 32px rows, letter-spacing pulled in 1% (-0.01em): twice the issues on one screen, no scroll (frame 14 rows same height vs 8) — density reads as competence",
+        "katalogSource": "Facebook (67).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/reverse-engineered-linear agrees all five decisions incl. 14 vs 8 issues, 80ms/under 150ms, 4px grid; IG/FB official posts not indexed. Frame surface values canvas #0B0D10 "
+      },
+      "severity": "warn",
+      "message": "13px text, 32px rows, letter-spacing pulled in 1% (-0.01em): twice the issues on one screen, no scroll (frame 14 rows same height vs 8) — density reads as competence",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-linear-02",
+      "decision": "Katalog kurasi: borders-not-shadows",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "borders-not-shadows",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "no shadows: box-shadow none, 1px border at 8% white; depth from three background values (frame canvas #0B0D10, list surface #13161B, hover surface #1A1E25), hover changes surface value not elevation — flat looks engineered, shadows look decorated",
+        "katalogSource": "Facebook (67).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/reverse-engineered-linear agrees all five decisions incl. 14 vs 8 issues, 80ms/under 150ms, 4px grid; IG/FB official posts not indexed. Frame surface values canvas #0B0D10 "
+      },
+      "severity": "warn",
+      "message": "no shadows: box-shadow none, 1px border at 8% white; depth from three background values (frame canvas #0B0D10, list surface #13161B, hover surface #1A1E25), hover changes surface value not elevation — flat looks engineered, shadows look decorated",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-linear-03",
+      "decision": "Katalog kurasi: one-color",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-color",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one color: indigo on the selected row and the primary button, nowhere else; status is an icon, not a colored pill, everything else sits in grey (frame seven colors collapse to one brand color)",
+        "katalogSource": "Facebook (67).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/reverse-engineered-linear agrees all five decisions incl. 14 vs 8 issues, 80ms/under 150ms, 4px grid; IG/FB official posts not indexed. Frame surface values canvas #0B0D10 "
+      },
+      "severity": "warn",
+      "message": "one color: indigo on the selected row and the primary button, nowhere else; status is an icon, not a colored pill, everything else sits in grey (frame seven colors collapse to one brand color)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-linear-04",
+      "decision": "Katalog kurasi: keyboard-speed",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keyboard-speed",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "every action shows its shortcut (C creates, Cmd K searches); hover feedback in 80ms, transitions under 150ms, no bounce, no overshoot — the UI answers before you finish the gesture",
+        "katalogSource": "Facebook (67).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/reverse-engineered-linear agrees all five decisions incl. 14 vs 8 issues, 80ms/under 150ms, 4px grid; IG/FB official posts not indexed. Frame surface values canvas #0B0D10 "
+      },
+      "severity": "warn",
+      "message": "every action shows its shortcut (C creates, Cmd K searches); hover feedback in 80ms, transitions under 150ms, no bounce, no overshoot — the UI answers before you finish the gesture",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-linear-05",
+      "decision": "Katalog kurasi: alignment-grid",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "alignment-grid",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a 4px grid, 16px icons centered on the text line, labels left, numbers right, nothing centered — alignment is invisible when right and loud when wrong",
+        "katalogSource": "Facebook (67).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/reverse-engineered-linear agrees all five decisions incl. 14 vs 8 issues, 80ms/under 150ms, 4px grid; IG/FB official posts not indexed. Frame surface values canvas #0B0D10 "
+      },
+      "severity": "warn",
+      "message": "a 4px grid, 16px icons centered on the text line, labels left, numbers right, nothing centered — alignment is invisible when right and loud when wrong",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

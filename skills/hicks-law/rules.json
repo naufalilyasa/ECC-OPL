@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "hicks-law",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "hicks-law",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "hicks-law-01",
+      "decision": "Katalog kurasi: doubling-slower",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "doubling-slower",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Hick's law: the more equal choices you show, the longer people take to pick one; decision time grows with every doubling of options (frame 1/2/4/8/12, 12 icons feel slow before anyone taps)",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "Hick's law: the more equal choices you show, the longer people take to pick one; decision time grows with every doubling of options (frame 1/2/4/8/12, 12 icons feel slow before anyone taps)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hicks-law-02",
+      "decision": "Katalog kurasi: daily-tools-only",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "daily-tools-only",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stop showing every tool, keep four — the tools people use every day, three to five of them; count what they tap, not what you shipped",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "stop showing every tool, keep four — the tools people use every day, three to five of them; count what they tap, not what you shipped",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hicks-law-03",
+      "decision": "Katalog kurasi: one-accent",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-accent",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "give one action the accent, the rest stay quiet, so the eye lands on the first try",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "give one action the accent, the rest stay quiet, so the eye lands on the first try",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hicks-law-04",
+      "decision": "Katalog kurasi: label-every-icon",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-every-icon",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put a word under every icon: a label turns a guess into a glance (frame Crop/Adjust/Filters/Erase/More)",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "put a word under every icon: a label turns a guess into a glance (frame Crop/Adjust/Filters/Erase/More)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hicks-law-05",
+      "decision": "Katalog kurasi: rare-behind-more",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rare-behind-more",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "move rare tools behind More: rotate, flip, stickers stay one tap away, never in the way",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "move rare tools behind More: rotate, flip, stickers stay one tap away, never in the way",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hicks-law-06",
+      "decision": "Katalog kurasi: group-by-job",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "group-by-job",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "group what is left by job, edit then adjust (frame EDIT/ADJUST); two short groups read faster than one long row",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "group what is left by job, edit then adjust (frame EDIT/ADJUST); two short groups read faster than one long row",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hicks-law-07",
+      "decision": "Katalog kurasi: experts-shortcuts",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "experts-shortcuts",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one exception, experts: give them shortcuts so they skip the menu entirely (frame Cmd+R)",
+        "katalogSource": "Facebook (105).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Hick's law belum ada di indeks web resmi designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: grafik "
+      },
+      "severity": "warn",
+      "message": "one exception, experts: give them shortcuts so they skip the menu entirely (frame Cmd+R)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

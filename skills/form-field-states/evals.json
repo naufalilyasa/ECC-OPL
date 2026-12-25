@@ -1,0 +1,58 @@
+{
+  "skill_name": "form-field-states",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Form email ini labelnya cuma placeholder dan errornya cuma border merah. Perbaiki.",
+      "expected_output": "Label di luar + helper di bawah; error warna+ikon+pesan.",
+      "assertions": [
+        "label di luar field, helper di bawah, placeholder bukan label",
+        "error memakai warna, ikon, dan pesan di bawah field"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Ring fokus input kami glow biru tipis, susah kelihatan. Standarnya berapa?",
+      "expected_output": "Ring fokus kontras minimal 3:1.",
+      "assertions": [
+        "kontras ring fokus minimal 3:1 terhadap latar"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Cek ketersediaan username async sering ke-submit dua kali, dan field nonaktif kami pakai opacity 50%. Perbaiki dua-duanya.",
+      "expected_output": "Spinner dalam field + input disabled saat loading; disabled grayscale + cursor not-allowed.",
+      "assertions": [
+        "loading: spinner di dalam field dan input dinonaktifkan",
+        "disabled: latar grayscale + cursor not-allowed, bukan opacity 0.5"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Placeholder saja jadi label cukup?",
+      "expected_output": "Tidak: label outside, placeholder bukan label.",
+      "assertions": [
+        "outside"
+      ],
+      "mergedFrom": "text-input-anatomy"
+    },
+    {
+      "id": 5,
+      "prompt": "Input 36px teks 14px di iPhone?",
+      "expected_output": "Tidak: 44px tall, 16px text, Safari zoom di bawah 16.",
+      "assertions": [
+        "44px"
+      ],
+      "mergedFrom": "text-input-anatomy"
+    },
+    {
+      "id": 6,
+      "prompt": "Error merah saat masih mengetik?",
+      "expected_output": "Tidak: errors after blur, di bawah field dengan icon.",
+      "assertions": [
+        "blur"
+      ],
+      "mergedFrom": "text-input-anatomy"
+    }
+  ]
+}

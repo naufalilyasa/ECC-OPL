@@ -1,0 +1,29 @@
+{
+  "skill_name": "de-ai-dashboard",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Header dashboard gradasi ungu-biru, tombol dan chart fill ikut gradasi.",
+      "expected_output": "Satu flat accent; gradasi hanya muncul saat tidak ada yang dikatakan, warna harus berarti sesuatu.",
+      "assertions": [
+        "flat accent"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Empat kartu statistik sama besar, tile ikon pastel beda warna, badge hijau +12.5% semua.",
+      "expected_output": "Buang tile, angka jadi hero; satu primary metric besar, tiga secondary kecil.",
+      "assertions": [
+        "primary"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Semua kartu radius 16px plus drop shadow, sapaan Welcome back pakai emoji, delta tanpa periode.",
+      "expected_output": "Hairline border, radius lebih ketat di part kecil, shadow hanya yang melayang; sebut periode, tabular digits, sparkline ganti badge.",
+      "assertions": [
+        "hairline"
+      ]
+    }
+  ]
+}

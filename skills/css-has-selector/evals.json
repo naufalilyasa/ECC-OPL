@@ -1,0 +1,29 @@
+{
+  "skill_name": "css-has-selector",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Card plan terpilih harus highlight dari radio di dalamnya, sekarang pakai state React.",
+      "expected_output": ".plan:has(:checked) — parent selector, satu baris CSS, nol JavaScript.",
+      "assertions": [
+        ":has(:checked)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Error email: border, label, ikon harus merah bareng dan tombol Pay ikut abu-abu.",
+      "expected_output": ".field:has(:user-invalid) untuk field, form:has(:user-invalid) untuk tombol; tanpa onChange/useState error.",
+      "assertions": [
+        ":user-invalid"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Grid 4 kartu lega, kartu kelima datang semua harus rapat; modal terbuka scroll belakang harus terkunci.",
+      "expected_output": "Quantity query .plans:has(> :nth-child(n + 5)); body:has(dialog[open]) overflow hidden + dim, tutup modal semua kembali tanpa cleanup.",
+      "assertions": [
+        "nth-child(n + 5)"
+      ]
+    }
+  ]
+}

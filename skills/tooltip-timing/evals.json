@@ -1,0 +1,59 @@
+{
+  "skill_name": "tooltip-timing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tooltip buka instan saat hover?",
+      "expected_output": "Tidak: tunggu 400-600ms, tutup 100ms sesudah pointer pergi.",
+      "assertions": [
+        "400"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Info esensial hanya di tooltip mobile?",
+      "expected_output": "Tidak: touch tidak punya hover.",
+      "assertions": [
+        "hover"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Tooltip tiga kalimat lebar 360px?",
+      "expected_output": "Tidak: label+shortcut, cap ~240px; kalimat penuh = popover.",
+      "assertions": [
+        "240"
+      ]
+    },
+    {
+      "assertions": [
+        "delay tampil tooltip 300ms, tidak instan",
+        "tooltip punya panah menunjuk trigger"
+      ],
+      "expected_output": "Tooltip muncul setelah hover 300ms dengan panah ke trigger.",
+      "id": 4,
+      "prompt": "Tooltip ikon settings muncul seketika tiap kursor lewat dan mengganggu. Perbaiki.",
+      "mergedFrom": "tooltip-design"
+    },
+    {
+      "assertions": [
+        "tooltip membalik posisi di tepi viewport, tidak terpotong",
+        "Esc, mouse leave, focus out, dan tap di luar menutup tooltip"
+      ],
+      "expected_output": "Tooltip flip di tepi kanan layar dan bisa ditutup dari semua jalur.",
+      "id": 5,
+      "prompt": "Tooltip tombol di pojok kanan atas terpotong layar dan kadang tidak mau hilang. Perbaiki perilakunya.",
+      "mergedFrom": "tooltip-design"
+    },
+    {
+      "assertions": [
+        "lebar tooltip maksimal 300px",
+        "teks tooltip satu kalimat, bukan paragraf dokumentasi"
+      ],
+      "expected_output": "Tooltip ringkas 300px satu kalimat.",
+      "id": 6,
+      "prompt": "Tulis tooltip untuk setting notifikasi ini: penjelasan lengkap tiga kalimat soal default workspace, email digest, push, dan suara.",
+      "mergedFrom": "tooltip-design"
+    }
+  ]
+}

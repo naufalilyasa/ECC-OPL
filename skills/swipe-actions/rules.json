@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "swipe-actions",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "swipe-actions",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "swipe-01",
+      "decision": "Katalog kurasi: thresholds",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "thresholds",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two thresholds: short pull reveals buttons, further crosses commit, fires on release",
+        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback"
+      },
+      "severity": "warn",
+      "message": "Reveal menu, commit keputusan saat lepas.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "swipe-02",
+      "decision": "Katalog kurasi: rubber-band",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rubber-band",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "row resists rubber-band; at commit icon pops resistance dies haptic beat",
+        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback"
+      },
+      "severity": "warn",
+      "message": "Resistansi feedback, haptic di commit.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "swipe-03",
+      "decision": "Katalog kurasi: direction",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "direction",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "right safe archive/mark-read, left destructive delete/unsubscribe, never swap",
+        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback"
+      },
+      "severity": "warn",
+      "message": "Kanan aman, kiri destruktif, jangan tukar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "swipe-04",
+      "decision": "Katalog kurasi: discoverability",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "discoverability",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "peek first row first launch half-revealed then settle, teach once",
+        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback"
+      },
+      "severity": "warn",
+      "message": "Peek baris pertama launch pertama.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "swipe-05",
+      "decision": "Katalog kurasi: safety-net",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "safety-net",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "full swipe no dialog only with toast undo 5 seconds grace",
+        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback"
+      },
+      "severity": "warn",
+      "message": "Full swipe wajib toast undo 5 detik.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

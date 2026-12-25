@@ -1,0 +1,52 @@
+{
+  "evals": [
+    {
+      "assertions": [
+        "daftar artikel pakai skeleton sesuai bentuk konten",
+        "tombol simpan spinner scoped, bukan full-page",
+        "upload progress bar dengan persen dan meta (kecepatan/sisa waktu)"
+      ],
+      "expected_output": "Skeleton bentuk artikel, spinner scoped di tombol, progress bar persen+meta.",
+      "id": 1,
+      "prompt": "Tambahkan loading state untuk: daftar artikel dari API, tombol simpan form, dan upload file 200MB dengan persen dari server."
+    },
+    {
+      "assertions": [
+        "status favorit berubah instan sebelum server balas",
+        "rollback hanya bila request gagal",
+        "tidak ada flash skeleton/spinner untuk respons <300ms"
+      ],
+      "expected_output": "Optimistic UI instan dengan rollback, tanpa flash indikator di bawah 300ms.",
+      "id": 2,
+      "prompt": "Endpoint favorit biasanya balas dalam 150ms tapi kadang 2 detik. Atur feedback klik tombol favorit."
+    },
+    {
+      "id": 3,
+      "prompt": "Loading feed pakai spinner di tengah saja?",
+      "expected_output": "Tidak: show the shape, skeleton match real content.",
+      "assertions": [
+        "shape"
+      ],
+      "mergedFrom": "skeleton-loading"
+    },
+    {
+      "id": 4,
+      "prompt": "Shimmer skeleton arah kanan ke kiri boleh?",
+      "expected_output": "Tidak: left to right, reversed feels broken.",
+      "assertions": [
+        "left to right"
+      ],
+      "mergedFrom": "skeleton-loading"
+    },
+    {
+      "id": 5,
+      "prompt": "Konten datang layout geser sedikit wajar?",
+      "expected_output": "Tidak: same slot, zero jump, layout shift 0px.",
+      "assertions": [
+        "0"
+      ],
+      "mergedFrom": "skeleton-loading"
+    }
+  ],
+  "skill_name": "loading-states-system"
+}

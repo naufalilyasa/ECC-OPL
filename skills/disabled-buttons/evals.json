@@ -1,0 +1,32 @@
+{
+  "skill_name": "disabled-buttons",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Submit disabled user nggak tahu kurang apa.",
+      "expected_output": "Button tetap live, klik validasi, fokus field penghalang pertama.",
+      "assertions": [
+        "live",
+        "fokus"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tooltip penjelasan di tombol disabled.",
+      "expected_output": "Pointer events mati, tooltip tak pernah muncul; alasan di teks terjangkau.",
+      "assertions": [
+        "pointer",
+        "alasan"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Saat request tombol di-grey disabled.",
+      "expected_output": "Busy bukan disabled: aria-busy, spinner, fokus dipertahankan.",
+      "assertions": [
+        "aria-busy",
+        "fokus"
+      ]
+    }
+  ]
+}

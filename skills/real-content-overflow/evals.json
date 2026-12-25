@@ -1,0 +1,32 @@
+{
+  "skill_name": "real-content-overflow",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Nama panjang mendorong tombol keluar card, ellipsis nggak jalan.",
+      "expected_output": "min-width 0 pada flex child yang harus menyusut.",
+      "assertions": [
+        "min-width: 0",
+        "ellipsis"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Nama file kepotong ekstensinya hilang.",
+      "expected_output": "Truncate tengah, kedua ujung selamat.",
+      "assertions": [
+        "tengah",
+        "ekstensi"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Angka live bikin layout goyang tiap update.",
+      "expected_output": "tabular-nums kunci lebar digit.",
+      "assertions": [
+        "tabular-nums",
+        "lebar"
+      ]
+    }
+  ]
+}

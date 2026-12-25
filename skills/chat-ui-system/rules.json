@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "chat-ui-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "chat-ui-system",
+    "selectors": [
+      "main",
+      ".chat",
+      "[role=\"log\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "chat-ui-system-01",
+      "decision": "Katalog kurasi: grouping",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "grouping",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "same sender under two minutes = one group, one avatar; 4px gap inside the group, 16px between groups (frame 13 avatars -> 6, 39% shorter) — the reader scans people, not lines",
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+      },
+      "severity": "warn",
+      "message": "same sender under two minutes = one group, one avatar; 4px gap inside the group, 16px between groups (frame 13 avatars -> 6, 39% shorter) — the reader scans people, not lines",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chat-ui-system-02",
+      "decision": "Katalog kurasi: timestamps",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "timestamps",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "no time on every bubble; a date divider when the date changes, the exact time only on hover — precision on demand, never in the way",
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+      },
+      "severity": "warn",
+      "message": "no time on every bubble; a date divider when the date changes, the exact time only on hover — precision on demand, never in the way",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chat-ui-system-03",
+      "decision": "Katalog kurasi: optimistic-send",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "optimistic-send",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hit Enter and the bubble is already there (frame bubble in list at 0f, Sent at +12f); sent state fades in after, failed shows a red inline retry on the message — never a spinner between you and your own words, 0 spinners",
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+      },
+      "severity": "warn",
+      "message": "hit Enter and the bubble is already there (frame bubble in list at 0f, Sent at +12f); sent state fades in after, failed shows a red inline retry on the message — never a spinner between you and your own words, 0 spinners",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chat-ui-system-04",
+      "decision": "Katalog kurasi: scroll-anchoring",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scroll-anchoring",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "new messages while reading do not make the list jump; a pill counts them, tap it to slide to the bottom; auto-anchor only when already at the bottom",
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+      },
+      "severity": "warn",
+      "message": "new messages while reading do not make the list jump; a pill counts them, tap it to slide to the bottom; auto-anchor only when already at the bottom",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chat-ui-system-05",
+      "decision": "Katalog kurasi: typing-in-flow",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "typing-in-flow",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "typing indicator lives in the flow where the next message lands, three dots with avatar attached, and leaves without moving anything else — not a bar above the composer",
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+      },
+      "severity": "warn",
+      "message": "typing indicator lives in the flow where the next message lands, three dots with avatar attached, and leaves without moving anything else — not a bar above the composer",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chat-ui-system-06",
+      "decision": "Katalog kurasi: composer",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "composer",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "composer grows to five lines then scrolls (max 5 lines); Enter sends, Shift+Enter breaks the line; attachment previews sit above the text, never inside it",
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+      },
+      "severity": "warn",
+      "message": "composer grows to five lines then scrolls (max 5 lines); Enter sends, Shift+Enter breaks the line; attachment previews sit above the text, never inside it",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

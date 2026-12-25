@@ -21,6 +21,7 @@ const {
   validateRulesObject,
 } = require('../../scripts/design-gate/validate-rules');
 const { KNOWN_CHECKS, isMonospaceFontFamily } = require('../../scripts/design-gate/checks/data-table-checks');
+const { discoverPatternSkills } = require('../../scripts/design-gate/pattern-mapper');
 const {
   launchBrowser,
   evaluateGate,
@@ -79,9 +80,16 @@ test('rules.json validator accepts data-table-ux/rules.json with verified anchor
   const res = validateRulesFile(RULES_PATH, { knownChecks: KNOWN_CHECKS, verifyFixtures: true });
   assert.equal(res.valid, true, `rules.json errors: ${JSON.stringify(res.errors)}`);
   assert.equal(res.summary.deterministic, 18);
-  assert.equal(res.summary.judgment, 7);
+  assert.equal(res.summary.judgment, 13);
   assert.equal(res.summary.block, 9);
   assert.equal(res.summary.warn, 9);
+
+  // Verify pattern-mapper discovers all 115 curated catalog pattern skills with zero invalid skips
+  const discovered = discoverPatternSkills(path.join(REPO_ROOT, 'skills'));
+  assert.equal(discovered.length, 115, `Expected 115 pattern skills, discovered ${discovered.length}`);
+  assert.ok(discovered.some(s => s.skill === 'data-table-ux'));
+  assert.ok(discovered.some(s => s.skill === 'typography-system'));
+  assert.ok(discovered.some(s => s.skill === 'toast-seven-rules'));
 
   const badJudgment = validateRulesObject({
     schemaVersion: 1,
@@ -136,7 +144,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
     assert.equal(golden.verdict, 'PASS', `Golden fixture failed:\n${formatReportText(golden)}`);
     assert.equal(golden.counts.blockFailed, 0);
     assert.equal(golden.counts.warnFailed, 0);
-    assert.equal(golden.counts.judgmentDeferred, 7);
+    assert.equal(golden.counts.judgmentDeferred, 13);
 
     // Legitimate edge cases pass (zero false positives)
     const edges = await evaluateGate({
@@ -235,7 +243,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
       assert.match(formatted, /dtu-08-row-height-density-token/);
       assert.match(formatted, /Actual:/);
       assert.match(formatted, /Expected:/);
-      assert.match(formatted, /Deferred to Canvas \/ Human Judgment \(7\)/);
+      assert.match(formatted, /Deferred to Canvas \/ Human Judgment \(13\)/);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

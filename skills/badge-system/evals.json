@@ -1,0 +1,56 @@
+{
+  "skill_name": "badge-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Badge unread nampil 200, pill-nya melebar ngerusak layout.",
+      "expected_output": "Cap di 99+, lebar terbatas bentuk stabil.",
+      "assertions": [
+        "99+"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Dot hijau online dan angka merah muncul bareng di row yang sama.",
+      "expected_output": "Count vs status dua sinyal beda; dot atau number, jangan dua-duanya satu row.",
+      "assertions": [
+        "dot atau number"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Badge tetap nempel sesudah inbox dibuka, semua menu dibadge.",
+      "expected_output": "Clear saat view dibuka; badge hanya yang butuh keputusan.",
+      "assertions": [
+        "clear"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Status kelima warna ungu?",
+      "expected_output": "Tidak: four meanings four colors, no fifth.",
+      "assertions": [
+        "four"
+      ],
+      "mergedFrom": "status-badge-system"
+    },
+    {
+      "id": 5,
+      "prompt": "Badge solid fill penuh satu tabel?",
+      "expected_output": "Tidak: tint 12%, lighter shade text.",
+      "assertions": [
+        "12%"
+      ],
+      "mergedFrom": "status-badge-system"
+    },
+    {
+      "id": 6,
+      "prompt": "Label badge 'Retry'?",
+      "expected_output": "Tidak: label state not action, Failed.",
+      "assertions": [
+        "state"
+      ],
+      "mergedFrom": "status-badge-system"
+    }
+  ]
+}

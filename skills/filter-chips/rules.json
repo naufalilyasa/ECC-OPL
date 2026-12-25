@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "filter-chips",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "filter-chips",
+    "selectors": [
+      "[role=\"listbox\"]",
+      ".chip",
+      ".filter-chip"
+    ]
+  },
+  "rules": [
+    {
+      "id": "chip-01",
+      "decision": "Katalog kurasi: chip states",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "chip states",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "idle surface+border, active filled+check, disabled dimmed; states clearly distinct",
+        "katalogSource": "Facebook (27).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/filter-chips; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds idle/active/disabled specs, example counts 31 chairs/19 results/3 results ill"
+      },
+      "severity": "warn",
+      "message": "Tiga state chip jelas beda: idle, active, disabled.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chip-02",
+      "decision": "Katalog kurasi: combine logic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "combine logic",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "OR within group widens, AND across groups narrows",
+        "katalogSource": "Facebook (27).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/filter-chips; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds idle/active/disabled specs, example counts 31 chairs/19 results/3 results ill"
+      },
+      "severity": "warn",
+      "message": "OR dalam grup melebar, AND antar grup menyempit.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chip-03",
+      "decision": "Katalog kurasi: count feedback",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "count feedback",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "update result count same frame as tap",
+        "katalogSource": "Facebook (27).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/filter-chips; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds idle/active/disabled specs, example counts 31 chairs/19 results/3 results ill"
+      },
+      "severity": "warn",
+      "message": "Count hasil update di frame yang sama saat tap.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chip-04",
+      "decision": "Katalog kurasi: clear-all",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "clear-all",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "single clear-all reset paired with live count",
+        "katalogSource": "Facebook (27).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/filter-chips; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds idle/active/disabled specs, example counts 31 chairs/19 results/3 results ill"
+      },
+      "severity": "warn",
+      "message": "Satu clear-all + count, selalu ada jalan keluar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chip-05",
+      "decision": "Katalog kurasi: overflow",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "overflow",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one horizontal scrolling row with edge fade, never wrap into wall",
+        "katalogSource": "Facebook (27).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/filter-chips; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds idle/active/disabled specs, example counts 31 chairs/19 results/3 results ill"
+      },
+      "severity": "warn",
+      "message": "Satu baris scroll horizontal + fade tepi, jangan wrap jadi tembok.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "chip-06",
+      "decision": "Katalog kurasi: active summary",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "active summary",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pin active filters sticky on top so users see why list shrank",
+        "katalogSource": "Facebook (27).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/filter-chips; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds idle/active/disabled specs, example counts 31 chairs/19 results/3 results ill"
+      },
+      "severity": "warn",
+      "message": "Filter aktif dipin di atas, terlihat alasannya.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

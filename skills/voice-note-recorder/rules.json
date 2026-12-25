@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "voice-note-recorder",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "voice-note-recorder",
+    "selectors": [
+      "main",
+      ".chat",
+      "[role=\"log\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "voice-note-recorder-01",
+      "decision": "Katalog kurasi: feedback-before-first-word",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "feedback-before-first-word",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on press timer starts same frame and button swells past the thumb; feedback before first word, she knows it hears her before she speaks (under thumb = is it recording?)",
+        "katalogSource": "Facebook (81).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola voice note belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: time"
+      },
+      "severity": "warn",
+      "message": "on press timer starts same frame and button swells past the thumb; feedback before first word, she knows it hears her before she speaks (under thumb = is it recording?)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "voice-note-recorder-02",
+      "decision": "Katalog kurasi: slide-past-line-deletes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "slide-past-line-deletes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "slide left past a fixed line, hint turns into trash can; letting go past the line deletes instead of sending (frame: drag distance, release: delete)",
+        "katalogSource": "Facebook (81).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola voice note belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: time"
+      },
+      "severity": "warn",
+      "message": "slide left past a fixed line, hint turns into trash can; letting go past the line deletes instead of sending (frame: drag distance, release: delete)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "voice-note-recorder-03",
+      "decision": "Katalog kurasi: slide-up-to-lock",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "slide-up-to-lock",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "long message slide up to lock, thumb free while recording continues; stop button replaces gesture so nothing ends by accident; short = hold, long = locked",
+        "katalogSource": "Facebook (81).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola voice note belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: time"
+      },
+      "severity": "warn",
+      "message": "long message slide up to lock, thumb free while recording continues; stop button replaces gesture so nothing ends by accident; short = hold, long = locked",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "voice-note-recorder-04",
+      "decision": "Katalog kurasi: flat-waveform-muted-warning",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "flat-waveform-muted-warning",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "waveform moves with voice; flat line means muted mic — warn no sound for 2 seconds, your mic looks muted, with Unmute action, before she waits a minute",
+        "katalogSource": "Facebook (81).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola voice note belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: time"
+      },
+      "severity": "warn",
+      "message": "waveform moves with voice; flat line means muted mic — warn no sound for 2 seconds, your mic looks muted, with Unmute action, before she waits a minute",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "voice-note-recorder-05",
+      "decision": "Katalog kurasi: playback-seek-speed",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "playback-seek-speed",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "receiver bubble shows length + waveform, drag to the part needed, bars fill as voice moves; speed control (frame 1.5x, position 1:00, time left 0:15)",
+        "katalogSource": "Facebook (81).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola voice note belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: time"
+      },
+      "severity": "warn",
+      "message": "receiver bubble shows length + waveform, drag to the part needed, bars fill as voice moves; speed control (frame 1.5x, position 1:00, time left 0:15)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

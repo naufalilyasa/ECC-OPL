@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "scroll-restoration",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "scroll-restoration",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "scroll-restoration-01",
+      "decision": "Katalog kurasi: save-per-entry",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "save-per-entry",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "save scrollY per history entry on leave, restore exact position on return; position is state (frame: scrollRestoration='manual', /feed 1840 restored)",
+        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll"
+      },
+      "severity": "warn",
+      "message": "save scrollY per history entry on leave, restore exact position on return; position is state (frame: scrollRestoration='manual', /feed 1840 restored)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "scroll-restoration-02",
+      "decision": "Katalog kurasi: route-not-reset",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "route-not-reset",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "client-side route change must not dump user at zero on back; browser used to remember, router must rehydrate",
+        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll"
+      },
+      "severity": "warn",
+      "message": "client-side route change must not dump user at zero on back; browser used to remember, router must rehydrate",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "scroll-restoration-03",
+      "decision": "Katalog kurasi: header-offset",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "header-offset",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "offset restore by sticky header height (frame scrollTo(y-88)) or landed row hides under header",
+        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll"
+      },
+      "severity": "warn",
+      "message": "offset restore by sticky header height (frame scrollTo(y-88)) or landed row hides under header",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "scroll-restoration-04",
+      "decision": "Katalog kurasi: scroll-margin-top",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scroll-margin-top",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "jump links/anchors need scroll-margin-top (frame :target 96px) or heading tucks under bar invisible",
+        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll"
+      },
+      "severity": "warn",
+      "message": "jump links/anchors need scroll-margin-top (frame :target 96px) or heading tucks under bar invisible",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "scroll-restoration-05",
+      "decision": "Katalog kurasi: infinite-footer",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "infinite-footer",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "infinite scroll buries footer forever (links/contact/terms unreachable); mind the infinite feed",
+        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll"
+      },
+      "severity": "warn",
+      "message": "infinite scroll buries footer forever (links/contact/terms unreachable); mind the infinite feed",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "number-formatting",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "number-formatting",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "number-formatting-01",
+      "decision": "Katalog kurasi: tabular-figures",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tabular-figures",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tabular figures lock every digit to same width (frame font-variant-numeric: tabular-nums); proportional 1 thin 0 wide makes columns wobble, decimals snap into straight column",
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+      },
+      "severity": "warn",
+      "message": "tabular figures lock every digit to same width (frame font-variant-numeric: tabular-nums); proportional 1 thin 0 wide makes columns wobble, decimals snap into straight column",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "number-formatting-02",
+      "decision": "Katalog kurasi: right-align-numbers",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "right-align-numbers",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "right-align numbers, left-align text; eye compares magnitude by last digit, not first",
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+      },
+      "severity": "warn",
+      "message": "right-align numbers, left-align text; eye compares magnitude by last digit, not first",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "number-formatting-03",
+      "decision": "Katalog kurasi: abbreviate-big",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "abbreviate-big",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "abbreviate big values compact by default (1K thousand, 1M million, frame 1B billion), full precision exact value on hover",
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+      },
+      "severity": "warn",
+      "message": "abbreviate big values compact by default (1K thousand, 1M million, frame 1B billion), full precision exact value on hover",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "number-formatting-04",
+      "decision": "Katalog kurasi: relative-recent",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "relative-recent",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "relative time for recent, absolute for old (frame relative under a day, 24h boundary: 2h ago beats 14:32, older shows Mar 3)",
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+      },
+      "severity": "warn",
+      "message": "relative time for recent, absolute for old (frame relative under a day, 24h boundary: 2h ago beats 14:32, older shows Mar 3)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "number-formatting-05",
+      "decision": "Katalog kurasi: pin-currency",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pin-currency",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pin currency symbol out of number column, align decimals not dollar signs (frame $ pinned left, decimals aligned)",
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+      },
+      "severity": "warn",
+      "message": "pin currency symbol out of number column, align decimals not dollar signs (frame $ pinned left, decimals aligned)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

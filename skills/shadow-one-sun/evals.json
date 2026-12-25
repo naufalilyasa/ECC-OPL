@@ -1,0 +1,56 @@
+{
+  "skill_name": "shadow-one-sun",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Shadow card ke kanan menu ke kiri?",
+      "expected_output": "Tidak: satu matahari di atas, semua jatuh searah.",
+      "assertions": [
+        "one sun"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Drop 16 blur berapa?",
+      "expected_output": "32: blur dua kali drop.",
+      "assertions": [
+        "32"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Dialog shadow sama dengan card?",
+      "expected_output": "Tidak: card 4, menu 12, dialog 24.",
+      "assertions": [
+        "24"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Satu shadow besar hitam 25% cukup?",
+      "expected_output": "Tidak: stack two, tint 8% not black 25%.",
+      "assertions": [
+        "two"
+      ],
+      "mergedFrom": "shadow-system"
+    },
+    {
+      "id": 5,
+      "prompt": "Shadow offset X miring beda-beda tiap komponen?",
+      "expected_output": "Tidak: light from above, x 0 y positive, elevation scale token.",
+      "assertions": [
+        "above"
+      ],
+      "mergedFrom": "shadow-system"
+    },
+    {
+      "id": 6,
+      "prompt": "Dark mode shadow dipertebal?",
+      "expected_output": "Tidak: shadows vanish, lighter surface + 1px top border.",
+      "assertions": [
+        "lighter surface"
+      ],
+      "mergedFrom": "shadow-system"
+    }
+  ]
+}

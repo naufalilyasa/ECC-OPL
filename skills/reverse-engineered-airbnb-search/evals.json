@@ -1,0 +1,29 @@
+{
+  "skill_name": "reverse-engineered-airbnb-search",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Form search booking satu halaman panjang?",
+      "expected_output": "Tidak: full-screen sheet, where/when/who satu langkah sekali, langkah selesai melipat jadi satu baris.",
+      "assertions": [
+        "sheet"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Jumlah hasil filter ditampilkan di mana?",
+      "expected_output": "Di tombolnya dan update live saat filter berubah, mis. Show 312 places.",
+      "assertions": [
+        "312"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Toggle map/list di atas?",
+      "expected_output": "Tidak: satu floating pill di bawah zona jempol; sebelum mengetik tampilkan recent + nearby.",
+      "assertions": [
+        "pill"
+      ]
+    }
+  ]
+}

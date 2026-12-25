@@ -1,0 +1,32 @@
+{
+  "skill_name": "settings-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Email ikut instant kayak toggle.",
+      "expected_output": "Identity explicit save/cancel, toggle instant.",
+      "assertions": [
+        "explicit",
+        "instant"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "40 setting satu list scroll.",
+      "expected_output": "Group by task + search highlight path.",
+      "assertions": [
+        "group by task",
+        "search"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Delete workspace satu klik.",
+      "expected_output": "Danger zone bawah, ketik nama persis.",
+      "assertions": [
+        "danger zone",
+        "ketik nama"
+      ]
+    }
+  ]
+}

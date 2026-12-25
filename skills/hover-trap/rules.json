@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "hover-trap",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "hover-trap",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "hover-trap-01",
+      "decision": "Katalog kurasi: sticky-hover",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "sticky-hover",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "touch has no hover; browser fakes it, first tap spent becoming sticky hover frozen until tap elsewhere",
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+      },
+      "severity": "warn",
+      "message": "touch has no hover; browser fakes it, first tap spent becoming sticky hover frozen until tap elsewhere",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hover-trap-02",
+      "decision": "Katalog kurasi: hover-media",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hover-media",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "gate hover styles @media (hover: hover), never device/UA sniff; tablet+mouse keeps full treatment",
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+      },
+      "severity": "warn",
+      "message": "gate hover styles @media (hover: hover), never device/UA sniff; tablet+mouse keeps full treatment",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hover-trap-03",
+      "decision": "Katalog kurasi: pointer-coarse",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pointer-coarse",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pair pointer coarse to grow targets (frame padding 12px) when pointer is thumb",
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+      },
+      "severity": "warn",
+      "message": "pair pointer coarse to grow targets (frame padding 12px) when pointer is thumb",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hover-trap-04",
+      "decision": "Katalog kurasi: hidden-home",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hidden-home",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hover-hidden actions get real home: in card, behind swipe, or bottom sheet",
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+      },
+      "severity": "warn",
+      "message": "hover-hidden actions get real home: in card, behind swipe, or bottom sheet",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hover-trap-05",
+      "decision": "Katalog kurasi: never-primary",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "never-primary",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hover reveals extras only, never primary action; primary always visible/tappable",
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+      },
+      "severity": "warn",
+      "message": "hover reveals extras only, never primary action; primary always visible/tappable",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "hover-trap-06",
+      "decision": "Katalog kurasi: tap-target",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tap-target",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tap target 44px hit area, icon stays 20px; pad box not icon",
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+      },
+      "severity": "warn",
+      "message": "tap target 44px hit area, icon stays 20px; pad box not icon",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

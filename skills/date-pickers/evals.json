@@ -1,0 +1,8 @@
+{
+ "skill_name": "date-pickers",
+ "evals": [
+  {"id":1,"prompt":"Filter laporan kami user harus klik kalender tiap mau lihat 30 hari terakhir. Perbaiki gimana?","expected_output":"Presets satu klik Today/Yesterday/Last 7/Last 30/Last quarter (~90%), custom range untuk sisanya.","assertions":["presets satu klik","custom untuk sisanya","~90% disebut"]},
+  {"id":2,"prompt":"Range picker kami cuma tampil satu bulan, user klik next berkali-kali untuk range lintas bulan.","expected_output":"Dua bulan berdampingan, tiga di widescreen; hover preview, klik-klik, drag tepi refine.","assertions":["dua bulan side by side","tiga widescreen","hover/click/drag"]},
+  {"id":3,"prompt":"Date picker mobile kami popover desktop yang dikecilkan. Oke?","expected_output":"Tidak: full-screen sheet scroll vertikal, today di atas, confirm besar di bawah, touch >=44px; keyboard lengkap di desktop.","assertions":["full-screen sheet bukan popover","today anchored top + confirm bottom","touch >=44px"]}
+ ]
+}

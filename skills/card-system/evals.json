@@ -1,0 +1,29 @@
+{
+  "skill_name": "card-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Section form/settings semua dibungkus card, card di dalam card.",
+      "expected_output": "Satu card satu entitas; section bukan card; jangan nest, flatten inner pakai divider.",
+      "assertions": [
+        "jangan nest"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Card di background putih pakai shadow, di panel pakai border+shadow.",
+      "expected_output": "Background menentukan: putih border, tinted shadow, panel flat.",
+      "assertions": [
+        "putih border"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Card clickable cuma judulnya, ada dua tombol di dalam, gambar beda rasio.",
+      "expected_output": "Seluruh surface satu aksi, dua tombol = panel; media 16:9 crop seragam.",
+      "assertions": [
+        "16:9"
+      ]
+    }
+  ]
+}

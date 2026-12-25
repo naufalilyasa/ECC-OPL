@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "success-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "success-system",
+    "selectors": [
+      "main",
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      ".skeleton"
+    ]
+  },
+  "rules": [
+    {
+      "id": "success-system-01",
+      "decision": "Katalog kurasi: say-what-happened",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "say-what-happened",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "say what happened with specifics what/who/when (frame Invoice sent to Northwind Labs, INV-2051, amount 2,400.00, recipient, due Oct 12 2026); 'Success! Your action was completed' tells nothing, vague success feels like a maybe",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e"
+      },
+      "severity": "warn",
+      "message": "say what happened with specifics what/who/when (frame Invoice sent to Northwind Labs, INV-2051, amount 2,400.00, recipient, due Oct 12 2026); 'Success! Your action was completed' tells nothing, vague success feels like a maybe",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "success-system-02",
+      "decision": "Katalog kurasi: offer-next-action",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "offer-next-action",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "every success screen offers the next action (frame 1 primary next 1 way back: View invoice, Send another, Back to invoices); checkmark with no button is a dead end, user closes the tab right there",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e"
+      },
+      "severity": "warn",
+      "message": "every success screen offers the next action (frame 1 primary next 1 way back: View invoice, Send another, Back to invoices); checkmark with no button is a dead end, user closes the tab right there",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "success-system-03",
+      "decision": "Katalog kurasi: dismissal-follows-stakes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dismissal-follows-stakes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "dismissal follows stakes (frame reversible = toast, money = page): saved setting gets a toast that leaves in four seconds, payment gets a page that stays with receipt and email — nobody screenshots a toast",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e"
+      },
+      "severity": "warn",
+      "message": "dismissal follows stakes (frame reversible = toast, money = page): saved setting gets a toast that leaves in four seconds, payment gets a page that stays with receipt and email — nobody screenshots a toast",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "success-system-04",
+      "decision": "Katalog kurasi: one-open-loop",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-open-loop",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "success is not the end: leave one open loop / one thread to pull (track the payment, share the report, invite the team; frame Sent -> Opened -> Paid, Notify me when paid); finished task with a thread brings people back",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e"
+      },
+      "severity": "warn",
+      "message": "success is not the end: leave one open loop / one thread to pull (track the payment, share the report, invite the team; frame Sent -> Opened -> Paid, Notify me when paid); finished task with a thread brings people back",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "success-system-05",
+      "decision": "Katalog kurasi: celebrate-rare-win",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "celebrate-rare-win",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "celebration scales with rarity (frame confetti = milestones only, celebration saved for the first paid invoice); confetti on every save trains people to ignore it — rare joy lands, constant joy is noise",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e"
+      },
+      "severity": "warn",
+      "message": "celebration scales with rarity (frame confetti = milestones only, celebration saved for the first paid invoice); confetti on every save trains people to ignore it — rare joy lands, constant joy is noise",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "focus-states",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "focus-states",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "focus-01",
+      "decision": "Katalog kurasi: ring",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "ring",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never outline none without better replacement; ring 2px width 2px offset 3:1 contrast light+dark",
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+      },
+      "severity": "warn",
+      "message": "Ring 2px offset 2px kontras 3:1.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "focus-02",
+      "decision": "Katalog kurasi: focus-visible",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "focus-visible",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "focus-visible: mouse click no ring, Tab ring",
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+      },
+      "severity": "warn",
+      "message": "Klik tanpa ring, Tab dengan ring.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "focus-03",
+      "decision": "Katalog kurasi: dom-order",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dom-order",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "focus follows DOM; visual order = DOM order, no CSS reorder teleport",
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+      },
+      "severity": "warn",
+      "message": "Urutan visual = urutan DOM.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "focus-04",
+      "decision": "Katalog kurasi: trap",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "trap",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "modal traps focus Tab wraps; Escape closes returns focus to opener",
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+      },
+      "severity": "warn",
+      "message": "Modal kunci fokus, Escape kembalikan ke pembuka.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "focus-05",
+      "decision": "Katalog kurasi: skip-link",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "skip-link",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "skip link first element invisible until focused jumps nav one press",
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+      },
+      "severity": "warn",
+      "message": "Skip link elemen pertama, muncul saat fokus.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

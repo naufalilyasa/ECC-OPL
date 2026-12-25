@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "color-picker-ux",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "color-picker-ux",
+    "selectors": [
+      "input[type=\"color\"]",
+      ".color-picker"
+    ]
+  },
+  "rules": [
+    {
+      "id": "color-01",
+      "decision": "Katalog kurasi: format",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "format",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "offer OKLCH lightness chroma hue beside hex; one number predictable shade",
+        "katalogSource": "Facebook (33).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/color-picker-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five parts. Frame-only examples: oklch(0.62 0.19 259), L steps 0.35/0.45/0.55/0.65/0.75; contras"
+      },
+      "severity": "warn",
+      "message": "OKLCH di samping hex.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "color-02",
+      "decision": "Katalog kurasi: memory",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "memory",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "recent swatches and saved palettes; last five picks one tap away",
+        "katalogSource": "Facebook (33).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/color-picker-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five parts. Frame-only examples: oklch(0.62 0.19 259), L steps 0.35/0.45/0.55/0.65/0.75; contras"
+      },
+      "severity": "warn",
+      "message": "Lima pick terakhir satu tap.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "color-03",
+      "decision": "Katalog kurasi: contrast",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "contrast",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "live contrast ratio badge at pick time flips red to green",
+        "katalogSource": "Facebook (33).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/color-picker-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five parts. Frame-only examples: oklch(0.62 0.19 259), L steps 0.35/0.45/0.55/0.65/0.75; contras"
+      },
+      "severity": "warn",
+      "message": "Rasio kontras live saat pick.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "color-04",
+      "decision": "Katalog kurasi: alpha",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "alpha",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "preview alpha on checkerboard light and dark before commit",
+        "katalogSource": "Facebook (33).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/color-picker-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five parts. Frame-only examples: oklch(0.62 0.19 259), L steps 0.35/0.45/0.55/0.65/0.75; contras"
+      },
+      "severity": "warn",
+      "message": "Alpha di checkerboard terang+gelap.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "color-05",
+      "decision": "Katalog kurasi: palette",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "palette",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "generate tints and shades from single hue; 10 tokens one decision",
+        "katalogSource": "Facebook (33).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/color-picker-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five parts. Frame-only examples: oklch(0.62 0.19 259), L steps 0.35/0.45/0.55/0.65/0.75; contras"
+      },
+      "severity": "warn",
+      "message": "Satu hue jadi 10 token.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "skill": "gradient-oklch",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "gradient-oklch",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "gradient-oklch-01",
+      "decision": "Katalog kurasi: interpolate-in-oklch",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "interpolate-in-oklch",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "browser mixes in RGB by default so blue-to-yellow middle drops to muddy gray; interpolate in oklch, one clause linear-gradient(in oklch 98deg, #3b5bdb, #f5d98a), same two colors middle stays bright (frame gray #989a72 vs vivid #00c3ad)",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "browser mixes in RGB by default so blue-to-yellow middle drops to muddy gray; interpolate in oklch, one clause linear-gradient(in oklch 98deg, #3b5bdb, #f5d98a), same two colors middle stays bright (frame gray #989a72 vs vivid #00c3ad)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-02",
+      "decision": "Katalog kurasi: add-middle-stop",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "add-middle-stop",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "add a middle stop: you pick the color in between instead of letting the math pick it",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "add a middle stop: you pick the color in between instead of letting the math pick it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-03",
+      "decision": "Katalog kurasi: route-far-hues",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "route-far-hues",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "far apart needs a route: opposite hues (frame 168 degrees far apart) go gray on a straight path, use oklch and a middle stop to route it; neighbors blend fine",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "far apart needs a route: opposite hues (frame 168 degrees far apart) go gray on a straight path, use oklch and a middle stop to route it; neighbors blend fine",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-04",
+      "decision": "Katalog kurasi: add-grain",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "add-grain",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "add grain: on big dark gradients a faint noise layer hides the banding (frame + grain, no bands)",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "add grain: on big dark gradients a faint noise layer hides the banding (frame + grain, no bands)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-05",
+      "decision": "Katalog kurasi: calm-behind-text",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "calm-behind-text",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "behind text keep the stops close in lightness so every word stays readable (frame white text 8.2:1)",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "behind text keep the stops close in lightness so every word stays readable (frame white text 8.2:1)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-mixing-01",
+      "decision": "Katalog kurasi: rgb-line-through-gray",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rgb-line-through-gray",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "browser mixes hex colors in RGB: every color is a point in the cube, gradient is a straight line between two points; blue to yellow that line runs through the gray center",
+        "mergedFrom": "gradient-oklch-mixing",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "browser mixes hex colors in RGB: every color is a point in the cube, gradient is a straight line between two points; blue to yellow that line runs through the gray center",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-mixing-02",
+      "decision": "Katalog kurasi: halfway-loses-color",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "halfway-loses-color",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "halfway there it keeps less than a fifth of its color (frame 18%) — muddy midpoint is interpolation, not the endpoints",
+        "mergedFrom": "gradient-oklch-mixing",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "halfway there it keeps less than a fifth of its color (frame 18%) — muddy midpoint is interpolation, not the endpoints",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-mixing-03",
+      "decision": "Katalog kurasi: mix-in-oklch",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mix-in-oklch",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "mix in OKLCH instead: path keeps its color and curves around the gray through teal",
+        "mergedFrom": "gradient-oklch-mixing",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "mix in OKLCH instead: path keeps its color and curves around the gray through teal",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gradient-oklch-mixing-04",
+      "decision": "Katalog kurasi: in-oklch-syntax",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "in-oklch-syntax",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "add in oklch to your linear gradient: background: linear-gradient(in oklch, #2563EB, #FACC15); Chrome, Safari, and Firefox all support it",
+        "mergedFrom": "gradient-oklch-mixing",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d"
+      },
+      "severity": "warn",
+      "message": "add in oklch to your linear gradient: background: linear-gradient(in oklch, #2563EB, #FACC15); Chrome, Safari, and Firefox all support it",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

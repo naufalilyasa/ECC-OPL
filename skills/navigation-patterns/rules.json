@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "navigation-patterns",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "navigation-patterns",
+    "selectors": [
+      "nav",
+      "[role=\"navigation\"]",
+      "[role=\"tree\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "nav-01",
+      "decision": "Katalog kurasi: mobile primary navigation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mobile primary navigation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "mobile primary nav is a bottom tab bar with 3-5 top-level destinations, always visible and thumb-reachable",
+        "katalogSource": "Facebook (9).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/navigation-patterns (all five patterns match); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Mobile: bottom tabs 3-5 destinasi utama, selalu terlihat dan terjangkau jempol.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "nav-02",
+      "decision": "Katalog kurasi: desktop primary navigation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "desktop primary navigation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "desktop nav for hierarchical content or 5+ sections is a persistent sidebar, never hidden behind a click or collapsed by default",
+        "katalogSource": "Facebook (9).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/navigation-patterns (all five patterns match); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Desktop: sidebar persisten untuk konten hierarkis/5+ section, jangan disembunyikan atau collapsed by default.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "nav-03",
+      "decision": "Katalog kurasi: hamburger menu",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hamburger menu",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "hamburger holds only secondary mobile content (settings/account/support), never primary navigation, and is not used on desktop",
+        "katalogSource": "Facebook (9).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/navigation-patterns (all five patterns match); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Hamburger hanya konten sekunder mobile, bukan navigasi utama, dan bukan di desktop.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "nav-04",
+      "decision": "Katalog kurasi: command palette",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "command palette",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "Cmd K command palette is a power-user accelerator paired with visible nav, never the primary nav for new users",
+        "katalogSource": "Facebook (9).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/navigation-patterns (all five patterns match); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Command palette hanya akselerator power user di atas nav yang terlihat, bukan nav utama user baru.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "nav-05",
+      "decision": "Katalog kurasi: breadcrumbs",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "breadcrumbs",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "breadcrumbs appear only when hierarchy is deeper than 2 levels (nested 3+), showing position not navigation; never on flat structures",
+        "katalogSource": "Facebook (9).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/navigation-patterns (all five patterns match); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Breadcrumb hanya untuk hierarki >2 level; di struktur datar cuma jadi noise.",
+      "skillRef": "SKILL.md"
+    }
+  ]
+}

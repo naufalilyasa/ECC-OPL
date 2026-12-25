@@ -1,0 +1,59 @@
+{
+  "skill_name": "optimistic-ui",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tombol like nunggu server, terasa lambat.",
+      "expected_output": "Update UI dulu sync background, under 400ms instant.",
+      "assertions": [
+        "400ms",
+        "background"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Request like gagal, UI sudah berubah.",
+      "expected_output": "Roll back count ke awal.",
+      "assertions": [
+        "roll back",
+        "count"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Boleh optimistic untuk pembayaran?",
+      "expected_output": "Tidak, payment/transfer show truth tunggu server.",
+      "assertions": [
+        "payment",
+        "truth"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Like nunggu round trip 800ms?",
+      "expected_output": "Tidak: update on tap, one frame.",
+      "assertions": [
+        "one frame"
+      ],
+      "mergedFrom": "optimistic-update-on-tap"
+    },
+    {
+      "id": 5,
+      "prompt": "Payment optimistis juga?",
+      "expected_output": "Tidak: only safe actions, never payments.",
+      "assertions": [
+        "never"
+      ],
+      "mergedFrom": "optimistic-update-on-tap"
+    },
+    {
+      "id": 6,
+      "prompt": "Gagal diam-diam rollback?",
+      "expected_output": "Tidak: rollback out loud, shake + toast.",
+      "assertions": [
+        "out loud"
+      ],
+      "mergedFrom": "optimistic-update-on-tap"
+    }
+  ]
+}

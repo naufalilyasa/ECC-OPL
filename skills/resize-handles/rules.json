@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "resize-handles",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "resize-handles",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "resize-handles-01",
+      "decision": "Katalog kurasi: hit-area",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hit-area",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "visible divider 1px line, grab target 12px; miss it and resize feels stuck",
+        "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap"
+      },
+      "severity": "warn",
+      "message": "visible divider 1px line, grab target 12px; miss it and resize feels stuck",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "resize-handles-02",
+      "decision": "Katalog kurasi: clamp",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "clamp",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "clamp every drag between min and max width (frame sidebar 240-640) so panel never collapses un-reopenable; limits are the feature",
+        "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap"
+      },
+      "severity": "warn",
+      "message": "clamp every drag between min and max width (frame sidebar 240-640) so panel never collapses un-reopenable; limits are the feature",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "resize-handles-03",
+      "decision": "Katalog kurasi: snap-closed",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "snap-closed",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "near edge snap fully closed (width 0), never leave a sliver (frame 44px sliver reads broken); commit open or shut",
+        "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap"
+      },
+      "severity": "warn",
+      "message": "near edge snap fully closed (width 0), never leave a sliver (frame 44px sliver reads broken); commit open or shut",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "resize-handles-04",
+      "decision": "Katalog kurasi: drag-overlay",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "drag-overlay",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "while dragging, invisible overlay over whole page; otherwise iframe/text selection eats mouse and panel freezes mid-drag",
+        "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap"
+      },
+      "severity": "warn",
+      "message": "while dragging, invisible overlay over whole page; otherwise iframe/text selection eats mouse and panel freezes mid-drag",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "resize-handles-05",
+      "decision": "Katalog kurasi: body-cursor",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "body-cursor",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "set resize cursor (col-resize) on whole body, not handle alone; no flicker when pointer drifts off",
+        "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap"
+      },
+      "severity": "warn",
+      "message": "set resize cursor (col-resize) on whole body, not handle alone; no flicker when pointer drifts off",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "resize-handles-06",
+      "decision": "Katalog kurasi: persist-width",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "persist-width",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "remember width across reloads; don't throw away layout user set by hand",
+        "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap"
+      },
+      "severity": "warn",
+      "message": "remember width across reloads; don't throw away layout user set by hand",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

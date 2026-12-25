@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "toggle-anatomy",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "toggle-anatomy",
+    "selectors": [
+      "input[type=\"checkbox\"]",
+      "input[type=\"radio\"]",
+      "[role=\"switch\"]",
+      "[role=\"radiogroup\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "toggle-01",
+      "decision": "Katalog kurasi: toggle proportions",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle proportions",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "rail width = 2x knob diameter; padding = knob radius; knob anchored/centered both states (frame 600/260/20px contradicts ratios, curation pending)",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati"
+      },
+      "severity": "warn",
+      "message": "Rail 2x diameter knob, padding sebesar radius knob.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toggle-02",
+      "decision": "Katalog kurasi: toggle transition",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle transition",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "morph over 250ms ease-out, never snap instantly between states",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati"
+      },
+      "severity": "warn",
+      "message": "Morph 250ms ease-out, jangan snap.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toggle-03",
+      "decision": "Katalog kurasi: toggle transition properties",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle transition properties",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "four properties change at once: rail color, knob translateX, knob shadow, label crossfade OFF/ON",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati"
+      },
+      "severity": "warn",
+      "message": "Empat properti berubah bersamaan: warna rail, slide knob, shadow, label.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toggle-04",
+      "decision": "Katalog kurasi: toggle accessibility",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle accessibility",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Space toggles when focused, visible focus ring, aria-checked announces state; mouse-only = fake button",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati"
+      },
+      "severity": "warn",
+      "message": "Space, focus ring terlihat, aria-checked — tanpa itu tombol palsu.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toggle-05",
+      "decision": "Katalog kurasi: async toggle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "async toggle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "optimistic flip first, spinner in knob while pending, roll back with error feedback if server fails; user never waits for network",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati"
+      },
+      "severity": "warn",
+      "message": "Flip dulu, spinner di knob, rollback kalau server menolak.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

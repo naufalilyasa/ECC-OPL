@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "optical-sizing-overshoot",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "optical-sizing-overshoot",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "optical-sizing-overshoot-01",
+      "decision": "Katalog kurasi: same-height-not-same-size",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "same-height-not-same-size",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "same height, not the same size: a circle at the same height as a square shrinks visually (frame circle +4%, triangle +12% to match)",
+        "katalogSource": "Facebook (136).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola optical sizing/overshoot belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns; web Icon Design Rules sepakat arah tapi angka beda: circular/organic 5-8% larger than squar"
+      },
+      "severity": "warn",
+      "message": "same height, not the same size: a circle at the same height as a square shrinks visually (frame circle +4%, triangle +12% to match)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optical-sizing-overshoot-02",
+      "decision": "Katalog kurasi: o-overshoots-h",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "o-overshoots-h",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "type designers draw the O a little taller than the H, about 1 to 3% or it looks small (frame cap height 340px, O height 354px, O over H +2% per side)",
+        "katalogSource": "Facebook (136).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola optical sizing/overshoot belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns; web Icon Design Rules sepakat arah tapi angka beda: circular/organic 5-8% larger than squar"
+      },
+      "severity": "warn",
+      "message": "type designers draw the O a little taller than the H, about 1 to 3% or it looks small (frame cap height 340px, O height 354px, O over H +2% per side)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optical-sizing-overshoot-03",
+      "decision": "Katalog kurasi: icon-grid-square-circle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "icon-grid-square-circle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "icon grids do the same: in 24 pixels, a square fills 18 and a circle fills 20 (frame bad square 18 circle 18)",
+        "katalogSource": "Facebook (136).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola optical sizing/overshoot belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns; web Icon Design Rules sepakat arah tapi angka beda: circular/organic 5-8% larger than squar"
+      },
+      "severity": "warn",
+      "message": "icon grids do the same: in 24 pixels, a square fills 18 and a circle fills 20 (frame bad square 18 circle 18)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optical-sizing-overshoot-04",
+      "decision": "Katalog kurasi: triangles-need-more",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "triangles-need-more",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "triangles lose the most area of all, so a play icon is drawn bigger than the stop square right beside it (frame bad play 100 stop 100 same box)",
+        "katalogSource": "Facebook (136).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola optical sizing/overshoot belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns; web Icon Design Rules sepakat arah tapi angka beda: circular/organic 5-8% larger than squar"
+      },
+      "severity": "warn",
+      "message": "triangles lose the most area of all, so a play icon is drawn bigger than the stop square right beside it (frame bad play 100 stop 100 same box)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optical-sizing-overshoot-05",
+      "decision": "Katalog kurasi: logos-balance-by-area",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "logos-balance-by-area",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "balance a row of partner logos by visual area, never by equal height or equal width (frame bad equal height, 5 partners)",
+        "katalogSource": "Facebook (136).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola optical sizing/overshoot belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns; web Icon Design Rules sepakat arah tapi angka beda: circular/organic 5-8% larger than squar"
+      },
+      "severity": "warn",
+      "message": "balance a row of partner logos by visual area, never by equal height or equal width (frame bad equal height, 5 partners)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "optical-sizing-overshoot-06",
+      "decision": "Katalog kurasi: round-avatar-10-more",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "round-avatar-10-more",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "next to square app icons, round avatars need about 10% more size (frame icon 48 avatar 53)",
+        "katalogSource": "Facebook (136).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola optical sizing/overshoot belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns; web Icon Design Rules sepakat arah tapi angka beda: circular/organic 5-8% larger than squar"
+      },
+      "severity": "warn",
+      "message": "next to square app icons, round avatars need about 10% more size (frame icon 48 avatar 53)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

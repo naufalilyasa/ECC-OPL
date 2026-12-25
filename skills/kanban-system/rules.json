@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "kanban-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "kanban-system",
+    "selectors": [
+      "[data-kanban]",
+      ".kanban",
+      "[role=\"list\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "kanban-system-01",
+      "decision": "Katalog kurasi: drag-preview-lifts",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "drag-preview-lifts",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drag preview lifts: scale 1.03, +8px shadow, 3 degree tilt (Trello tilts same way); tilt says card is in your hand, flat drag reads not grabbed",
+        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1."
+      },
+      "severity": "warn",
+      "message": "drag preview lifts: scale 1.03, +8px shadow, 3 degree tilt (Trello tilts same way); tilt says card is in your hand, flat drag reads not grabbed",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "kanban-system-02",
+      "decision": "Katalog kurasi: placeholder-exact-card-height",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "placeholder-exact-card-height",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drop placeholder is exact size/height of card (frame 96px = 96px, 0 layout shift); column opens once then nothing else moves; thin line makes every card below jump when it lands",
+        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1."
+      },
+      "severity": "warn",
+      "message": "drop placeholder is exact size/height of card (frame 96px = 96px, 0 layout shift); column opens once then nothing else moves; thin line makes every card below jump when it lands",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "kanban-system-03",
+      "decision": "Katalog kurasi: wip-limit-on-header",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "wip-limit-on-header",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "WIP limits live on column header (In progress 4/4); hit limit and header turns amber; board says stop before manager does",
+        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1."
+      },
+      "severity": "warn",
+      "message": "WIP limits live on column header (In progress 4/4); hit limit and header turns amber; board says stop before manager does",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "kanban-system-04",
+      "decision": "Katalog kurasi: collapse-dont-scroll",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "collapse-dont-scroll",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "columns collapse to vertical label with count (Done 42); horizontal scroll is failure mode, scrolling sideways loses board; collapse > scroll",
+        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1."
+      },
+      "severity": "warn",
+      "message": "columns collapse to vertical label with count (Done 42); horizontal scroll is failure mode, scrolling sideways loses board; collapse > scroll",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "kanban-system-05",
+      "decision": "Katalog kurasi: swimlanes-before-second-board",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "swimlanes-before-second-board",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "swimlanes before second board: split rows by team or priority, same columns same flow, 1 board N lanes; two boards means two truths",
+        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1."
+      },
+      "severity": "warn",
+      "message": "swimlanes before second board: split rows by team or priority, same columns same flow, 1 board N lanes; two boards means two truths",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

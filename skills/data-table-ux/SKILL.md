@@ -84,3 +84,23 @@ Also verify: empty state (no rows), loading state (skeleton rows at final densit
 ## Source
 
 Distilled on 2026-12-12 from the Design Motion reel "Data table is a system, here are 6 tips for better UX" (https://www.facebook.com/reel/1268917731967815/), cross-checked against the same video on Instagram and the creator's data-table pattern page (https://designmotionhq.com/patterns/data-table). Accessibility guardrails on hover-only actions were added from practitioner pushback in the reel's comments.
+
+## Gabungan kurasi katalog
+
+Owner menyetujui paket kurasi Lyra 2026-12-26: `data-table-system` merge ke `data-table-ux` (kanonis). Bila angka bertabrakan, aturan `data-table-ux` di atas yang menang; isi di bawah dipertahankan sebagai sub-bagian/provenance. Rule hasil merge diturunkan ke severity warn.
+
+### Data Table System
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (63).mp4`
+(76.6s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: designmotionhq.com/patterns/data-table agrees tabular right-align, sticky header + freeze first column, density as token; IG/FB official posts not indexed. CONFLICTS: web density example 36/48/60px vs video 40/48/56; web zebra stripes help at comfortable spacing vs video stripes only earn very wide rows; web adds tri-state sort (asc -> desc -> original), whole-row selection target, select-all indeterminate — video only sort arrow on active column, no selection rules; video empty-dash/truncate/hover-actions not on web page. OVERLAP: same six decisions as existing data_table_ux skill (distilled 2026-12-12, in repo design-gate) — merge vs keep separate is owner curation, do not silently pick.
+
+#### Rules
+
+1. **align-by-type.** numbers right with tabular figures, text left; centered amounts never line up and eye can't compare — a column of amounts reads like a receipt.
+2. **calm-rows.** no zebra by default (stripes fight content); one hairline between rows, hover lights the row you're on; stripes earn their place on very wide rows only (frame 12 columns wide).
+3. **density-presets.** row height is a decision not padding: compact 40 ops, default 48 everyday, comfortable 56 review; three modes, one toggle.
+4. **sticky-context.** pin identity/first column on horizontal scroll and pin header on vertical scroll (frame 12 columns, 6 on screen; position sticky left 0 top 0); context never leaves the screen.
+5. **empty-and-truncate.** empty cell is a question (missing, zero, or loading?) — missing gets a dash not a blank; truncate long text with tooltip on hover instead of wrapping/exploding the row; numbers never truncate.
+6. **quiet-actions.** action column on every row is noise (50 rows, 50 pencils); reveal on hover or focus, touch keeps a kebab; sort arrow only on the active column — one row, one set of actions.

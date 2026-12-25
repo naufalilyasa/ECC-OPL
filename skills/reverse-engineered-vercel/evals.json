@@ -1,0 +1,29 @@
+{
+  "skill_name": "reverse-engineered-vercel",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Status proyek dibuat card berwarna penuh?",
+      "expected_output": "Tidak: dot kecil + satu kata Ready/Building/Error, warna tak mengisi card.",
+      "assertions": [
+        "dot"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Card proyek isi chart views saja?",
+      "expected_output": "Tidak: commit message + branch + kapan, bukan vanity chart.",
+      "assertions": [
+        "commit"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Semua tombol solid + ikon aksi tiap card?",
+      "expected_output": "Tidak: satu solid Add New, sisanya ghost; Visit/Logs/Settings di satu menu; mono hanya string copy.",
+      "assertions": [
+        "ghost"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "permission-prompt-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Minta izin notifikasi pas first launch?",
+      "expected_output": "Tidak: minta sesudah aksi pertama yang butuh, mis. reminder pertama tersimpan.",
+      "assertions": [
+        "reminder"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Langsung system dialog iOS?",
+      "expected_output": "Tidak: card sendiri dulu, no di situ gratis; no di system dialog iOS tidak bisa minta lagi.",
+      "assertions": [
+        "iOS"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "User nolak, toggle dihilangkan?",
+      "expected_output": "Tidak: toggle tetap terlihat disabled + link Open Settings; satu request sekali waktu saat fitur dipakai.",
+      "assertions": [
+        "Settings"
+      ]
+    }
+  ]
+}

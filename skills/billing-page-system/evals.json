@@ -1,0 +1,29 @@
+{
+  "skill_name": "billing-page-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Billing mulai dari nama plan?",
+      "expected_output": "Tidak: next charge amount + date di paling atas, di atas nama plan.",
+      "assertions": [
+        "next charge"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Kartu mau kedaluwarsa, diam saja?",
+      "expected_output": "Tidak: warning di samping kartu + Update card sebelum charge gagal.",
+      "assertions": [
+        "Update card"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Cancel dibuat tombol merah besar / disembunyikan?",
+      "expected_output": "Tidak: plain text link di bawah, mudah ditemukan; invoice date-first ID di akhir, prorated di atas confirm.",
+      "assertions": [
+        "plain"
+      ]
+    }
+  ]
+}

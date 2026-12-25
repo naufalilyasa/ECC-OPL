@@ -1,0 +1,29 @@
+{
+  "skill_name": "selection-controls",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Setting langsung berlaku pakai apa, boleh ada tombol save?",
+      "expected_output": "Switch berlaku saat diflip, tanpa save; checkbox menunggu save.",
+      "assertions": [
+        "switch"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Radio ada 7 opsi gimana?",
+      "expected_output": "Jadi dropdown; radio sampai lima semua terlihat, segmented 2-4.",
+      "assertions": [
+        "dropdown"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Parent checkbox sebagian anak on tampil apa?",
+      "expected_output": "Dash (indeterminate), klik dash menyalakan semua anak; row target min 44px.",
+      "assertions": [
+        "dash"
+      ]
+    }
+  ]
+}

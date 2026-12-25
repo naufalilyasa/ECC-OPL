@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "css-has-selector",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "css-has-selector",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "css-has-selector-01",
+      "decision": "Katalog kurasi: parent-selector",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "parent-selector",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": ":has() is the parent selector: .plan:has(:checked) styles the whole card from its own radio/checkbox; for 20 years CSS only looked down and forward, now it looks up — every browser since 2023 (frame Chrome 105, Safari 15.4, Firefox 121, Edge 105)",
+        "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po"
+      },
+      "severity": "warn",
+      "message": ":has() is the parent selector: .plan:has(:checked) styles the whole card from its own radio/checkbox; for 20 years CSS only looked down and forward, now it looks up — every browser since 2023 (frame Chrome 105, Safari 15.4, Firefox 121, Edge 105)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "css-has-selector-02",
+      "decision": "Katalog kurasi: validation-without-handler",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "validation-without-handler",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": ".field:has(:user-invalid) { border-color: var(--error) } turns border, label and icon at once — no onChange, no error state in React, the browser already knows the email is wrong; escalate form:has(:user-invalid) and the pay button greys out with it (web: opacity .4)",
+        "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po"
+      },
+      "severity": "warn",
+      "message": ".field:has(:user-invalid) { border-color: var(--error) } turns border, label and icon at once — no onChange, no error state in React, the browser already knows the email is wrong; escalate form:has(:user-invalid) and the pay button greys out with it (web: opacity .4)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "css-has-selector-03",
+      "decision": "Katalog kurasi: layout-follows-dom",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "layout-follows-dom",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": ".app:has(aside) { grid-template-columns: 280px 1fr }: render a sidebar and the grid grows a column, remove it and the grid collapses — layout follows the DOM, not a boolean prop",
+        "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po"
+      },
+      "severity": "warn",
+      "message": ".app:has(aside) { grid-template-columns: 280px 1fr }: render a sidebar and the grid grows a column, remove it and the grid collapses — layout follows the DOM, not a boolean prop",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "css-has-selector-04",
+      "decision": "Katalog kurasi: quantity-query",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "quantity-query",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": ".plans:has(> :nth-child(n + 5)) { --density: compact }: four cards sit wide, a fifth arrives and all of them tighten — a quantity query in CSS, no counting in JavaScript (frame: children 4, --density wide)",
+        "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po"
+      },
+      "severity": "warn",
+      "message": ".plans:has(> :nth-child(n + 5)) { --density: compact }: four cards sit wide, a fifth arrives and all of them tighten — a quantity query in CSS, no counting in JavaScript (frame: children 4, --density wide)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "css-has-selector-05",
+      "decision": "Katalog kurasi: document-reacts-modal",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "document-reacts-modal",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "body:has(dialog[open]) { overflow: hidden } plus body:has(dialog[open]) .app { opacity: .4 }: scroll locks, page behind dims, the dialog itself does nothing; close it and everything comes back, no cleanup effect — 1 attribute, 2 rules",
+        "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po"
+      },
+      "severity": "warn",
+      "message": "body:has(dialog[open]) { overflow: hidden } plus body:has(dialog[open]) .app { opacity: .4 }: scroll locks, page behind dims, the dialog itself does nothing; close it and everything comes back, no cleanup effect — 1 attribute, 2 rules",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "reverse-engineered-stripe-checkout",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Checkout kartu gimana biar terasa aman?",
+      "expected_output": "Summary sticky, total tombol = total summary, brand digit pertama, error on blur, wallet di atas, satu kolom.",
+      "assertions": [
+        "sticky"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Validasi nomor kartu tiap ketikan langsung merah boleh?",
+      "expected_output": "Tidak, tunggu blur; brand dikenali digit 1 sebelum dihakimi.",
+      "assertions": [
+        "blur"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Apple Pay taruh di bawah form kartu aja?",
+      "expected_output": "Tidak, wallet di atas semua field kartu, 1 tap tanpa typing.",
+      "assertions": [
+        "wallet"
+      ]
+    }
+  ]
+}

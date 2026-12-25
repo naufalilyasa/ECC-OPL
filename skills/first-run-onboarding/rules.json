@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "first-run-onboarding",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "first-run-onboarding",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "first-run-onboarding-01",
+      "decision": "Katalog kurasi: one-question-before-value",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-question-before-value",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "ask one question on first run then open the app; every extra question (frame role question before a budget) costs activation, user quits before seeing value",
+        "katalogSource": "Facebook (92).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola onboarding belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: Pennywise first run, 5 p"
+      },
+      "severity": "warn",
+      "message": "ask one question on first run then open the app; every extra question (frame role question before a budget) costs activation, user quits before seeing value",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "first-run-onboarding-02",
+      "decision": "Katalog kurasi: checklist-one-already-done",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "checklist-one-already-done",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "home opens on a checklist of 3 tasks with 1 already ticked (frame 1/3, 3 steps about 2 min); already started, so user taps next task instead of closing",
+        "katalogSource": "Facebook (92).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola onboarding belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: Pennywise first run, 5 p"
+      },
+      "severity": "warn",
+      "message": "home opens on a checklist of 3 tasks with 1 already ticked (frame 1/3, 3 steps about 2 min); already started, so user taps next task instead of closing",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "first-run-onboarding-03",
+      "decision": "Katalog kurasi: empty-state-one-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty-state-one-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "empty home shows one button instead of a blank list (frame Create your first budget); tap it and the first item fills the space",
+        "katalogSource": "Facebook (92).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola onboarding belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: Pennywise first run, 5 p"
+      },
+      "severity": "warn",
+      "message": "empty home shows one button instead of a blank list (frame Create your first budget); tap it and the first item fills the space",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "first-run-onboarding-04",
+      "decision": "Katalog kurasi: one-coach-mark-near-thumb",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-coach-mark-near-thumb",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one coach mark near the thumb on the button needed next; past three tooltips people stop reading and tap through (frame 5 tips 0 read)",
+        "katalogSource": "Facebook (92).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola onboarding belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: Pennywise first run, 5 p"
+      },
+      "severity": "warn",
+      "message": "one coach mark near the thumb on the button needed next; past three tooltips people stop reading and tap through (frame 5 tips 0 read)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "first-run-onboarding-05",
+      "decision": "Katalog kurasi: skip-same-corner-resume",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "skip-same-corner-resume",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Skip stays in the same corner on every step so user can leave anytime; on return the checklist remembers where they stopped, progress kept",
+        "katalogSource": "Facebook (92).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola onboarding belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: Pennywise first run, 5 p"
+      },
+      "severity": "warn",
+      "message": "Skip stays in the same corner on every step so user can leave anytime; on return the checklist remembers where they stopped, progress kept",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

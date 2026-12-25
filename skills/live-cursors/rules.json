@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "live-cursors",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "live-cursors",
+    "selectors": [
+      "main",
+      ".chat",
+      "[role=\"log\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "live-01",
+      "decision": "Katalog kurasi: interpolation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "interpolation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "server ~10 positions/s, screen 60fps, interpolate gaps so cursors glide not teleport",
+        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p"
+      },
+      "severity": "warn",
+      "message": "Interpolasi 10/s ke 60fps, jangan teleport.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "live-02",
+      "decision": "Katalog kurasi: identity-color",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "identity-color",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "color hashed from user ID; same person same color every session",
+        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p"
+      },
+      "severity": "warn",
+      "message": "Warna dari hash ID, stabil antar sesi.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "live-03",
+      "decision": "Katalog kurasi: presence-stack",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "presence-stack",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "avatar stack 3 faces then +5 overflow counter before anyone speaks",
+        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p"
+      },
+      "severity": "warn",
+      "message": "Stack 3 wajah lalu counter +N.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "live-04",
+      "decision": "Katalog kurasi: selection-lock",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "selection-lock",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "selected element locked outlined in editor color; one shape one editor",
+        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p"
+      },
+      "severity": "warn",
+      "message": "Lock elemen terpilih warna editornya.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "live-05",
+      "decision": "Katalog kurasi: follow-mode",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "follow-mode",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "click avatar binds viewport to theirs: pans and zooms live",
+        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p"
+      },
+      "severity": "warn",
+      "message": "Klik avatar, viewport ikut mereka.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

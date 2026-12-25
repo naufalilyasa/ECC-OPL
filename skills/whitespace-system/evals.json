@@ -1,0 +1,29 @@
+{
+  "skill_name": "whitespace-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Berapa persen layar kosong?",
+      "expected_output": "30-50%.",
+      "assertions": [
+        "30-50"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Gap sekitar grup vs di dalam?",
+      "expected_output": "Sekitar minimal dua kali di dalam.",
+      "assertions": [
+        "twice"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Ruang habis, kecilkan gap?",
+      "expected_output": "Tidak: hapus satu elemen dulu.",
+      "assertions": [
+        "Remove"
+      ]
+    }
+  ]
+}

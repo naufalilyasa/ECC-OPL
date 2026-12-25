@@ -1,0 +1,32 @@
+{
+  "skill_name": "hover-trap",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aksi card cuma muncul hover, di HP hilang.",
+      "expected_output": "Hover hanya extras; aksi pindah ke card/swipe/bottom sheet, primary selalu terlihat.",
+      "assertions": [
+        "primary",
+        "bottom sheet"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tap pertama malah jadi hover nempel.",
+      "expected_output": "Gate @media (hover: hover), jangan sniff device.",
+      "assertions": [
+        "hover: hover",
+        "sniff"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Ikon 20px susah ditap.",
+      "expected_output": "Pad hit area 44px, ikon tetap 20px.",
+      "assertions": [
+        "44px",
+        "20px"
+      ]
+    }
+  ]
+}

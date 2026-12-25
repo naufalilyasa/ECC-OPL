@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "dropdown-design",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "dropdown-design",
+    "selectors": [
+      "[role=\"menu\"]",
+      "[role=\"listbox\"]",
+      "select",
+      ".dropdown"
+    ]
+  },
+  "rules": [
+    {
+      "id": "dd-01",
+      "decision": "Katalog kurasi: dropdown/select trigger",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dropdown/select trigger",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "trigger has a clear caret icon, a visible hover state, and a large click target (narration minimum 44px; frame/web after-state 48px — gate threshold pending owner curation)",
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+      },
+      "severity": "warn",
+      "message": "Trigger dropdown harus jelas bisa diklik: caret terlihat, ada hover state, target klik besar (narasi min 44px, frame/web 48px).",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "dd-02",
+      "decision": "Katalog kurasi: dropdown menu positioning",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dropdown menu positioning",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "menu flips to open upward when it would hit the viewport bottom; the last item is never clipped off-screen",
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+      },
+      "severity": "warn",
+      "message": "Dropdown di tepi bawah viewport membuka ke atas, item terakhir tidak boleh terpotong.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "dd-03",
+      "decision": "Katalog kurasi: dropdown keyboard interaction",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dropdown keyboard interaction",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "arrow keys move the highlight, Enter selects, Esc closes; keyboard navigation is always implemented",
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+      },
+      "severity": "warn",
+      "message": "Navigasi keyboard dropdown wajib: panah untuk bergerak, Enter memilih, Esc menutup.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "dd-04",
+      "decision": "Katalog kurasi: dropdown option lists",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dropdown option lists",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "lists past 10 items provide search/filter; lists above 100 items are virtualized",
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+      },
+      "severity": "warn",
+      "message": "Di atas 10 item tambahkan pencarian; di atas 100 item virtualisasi daftarnya.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "dd-05",
+      "decision": "Katalog kurasi: dropdown open animation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dropdown open animation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "open animation targets around 150ms (50ms too fast, 500ms too slow per frame; narration says under 150ms, web says around/not slower than ~150ms)",
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+      },
+      "severity": "warn",
+      "message": "Animasi buka dropdown sekitar 150ms; 50ms terlalu cepat, 500ms terasa lambat.",
+      "skillRef": "SKILL.md"
+    }
+  ]
+}

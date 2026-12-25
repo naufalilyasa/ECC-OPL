@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "permission-prompt-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "permission-prompt-system",
+    "selectors": [
+      "dialog",
+      "[role=\"dialog\"]",
+      "[role=\"alertdialog\"]",
+      ".drawer",
+      ".sheet"
+    ]
+  },
+  "rules": [
+    {
+      "id": "permission-prompt-system-01",
+      "decision": "Katalog kurasi: ask-after-action-not-launch",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "ask-after-action-not-launch",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never ask on first launch (no reason to allow yet, frame denied forever); ask right after the action that needs it, e.g. first reminder set",
+        "katalogSource": "Facebook (90).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola permission belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: denied forever, ask here "
+      },
+      "severity": "warn",
+      "message": "never ask on first launch (no reason to allow yet, frame denied forever); ask right after the action that needs it, e.g. first reminder set",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "permission-prompt-system-02",
+      "decision": "Katalog kurasi: own-card-before-system-dialog",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "own-card-before-system-dialog",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "show your own card first because a no there costs nothing; on iOS a no on system dialog means app can never ask again, keep system prompt still available",
+        "katalogSource": "Facebook (90).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola permission belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: denied forever, ask here "
+      },
+      "severity": "warn",
+      "message": "show your own card first because a no there costs nothing; on iOS a no on system dialog means app can never ask again, keep system prompt still available",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "permission-prompt-system-03",
+      "decision": "Katalog kurasi: say-the-gain",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "say-the-gain",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "card states concrete gain (frame Get a reminder at 8 pm, drink water every evening); vague 'we would like to send notifications' gives no reason, gets dismissed",
+        "katalogSource": "Facebook (90).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola permission belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: denied forever, ask here "
+      },
+      "severity": "warn",
+      "message": "card states concrete gain (frame Get a reminder at 8 pm, drink water every evening); vague 'we would like to send notifications' gives no reason, gets dismissed",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "permission-prompt-system-04",
+      "decision": "Katalog kurasi: denied-way-back-settings",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "denied-way-back-settings",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "if refused, toggle stays visible but disabled with Open Settings link beside it (frame 1 tap to Settings); feature never a dead end",
+        "katalogSource": "Facebook (90).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola permission belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: denied forever, ask here "
+      },
+      "severity": "warn",
+      "message": "if refused, toggle stays visible but disabled with Open Settings link beside it (frame 1 tap to Settings); feature never a dead end",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "permission-prompt-system-05",
+      "decision": "Katalog kurasi: one-request-when-needed",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-request-when-needed",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "each request comes alone right when needed (camera waits until tap Scan); never all at once at launch (frame 3 asks, 0 context, 3 denied)",
+        "katalogSource": "Facebook (90).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola permission belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: denied forever, ask here "
+      },
+      "severity": "warn",
+      "message": "each request comes alone right when needed (camera waits until tap Scan); never all at once at launch (frame 3 asks, 0 context, 3 denied)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

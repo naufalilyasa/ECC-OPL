@@ -1,0 +1,29 @@
+{
+  "skill_name": "icon-set-selection",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Campur Lucide + Tabler satu produk?",
+      "expected_output": "Tidak: satu set per produk, satu stroke.",
+      "assertions": [
+        "one set"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Butuh ikon forklift langka?",
+      "expected_output": "Tabler, 5,000+ terlebar.",
+      "assertions": [
+        "Tabler"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Stroke ikon vs font?",
+      "expected_output": "Samakan: frame stroke 1.5 dengan font-weight 500.",
+      "assertions": [
+        "1.5"
+      ]
+    }
+  ]
+}

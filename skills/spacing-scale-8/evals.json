@@ -1,0 +1,29 @@
+{
+  "skill_name": "spacing-scale-8",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Gap 13px boleh?",
+      "expected_output": "Tidak: dari skala 4/8/16/24/32/48.",
+      "assertions": [
+        "16"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Berapa nilai spacing per layar?",
+      "expected_output": "Tiga: tight 8, default 16, section 32.",
+      "assertions": [
+        "32"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Divider buat misahin grup?",
+      "expected_output": "Tidak perlu: ruang dalam grup < antar grup.",
+      "assertions": [
+        "8px"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "file-upload-ux",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "file-upload-ux",
+    "selectors": [
+      "input[type=\"file\"]",
+      "[draggable=\"true\"]",
+      ".dropzone"
+    ]
+  },
+  "rules": [
+    {
+      "id": "file-01",
+      "decision": "Katalog kurasi: dropzone",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dropzone",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drag-over answers with border, glow, copy shift before drop",
+        "katalogSource": "Facebook (31).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/file-upload-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five signals. Frame-only: accepted types/size copy (PNG, JPG, PDF up to 50 MB), queue example 5 f"
+      },
+      "severity": "warn",
+      "message": "Border+glow+copy berubah sebelum drop.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-02",
+      "decision": "Katalog kurasi: progress",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "progress",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "show percent complete and time remaining, not bare spinner",
+        "katalogSource": "Facebook (31).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/file-upload-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five signals. Frame-only: accepted types/size copy (PNG, JPG, PDF up to 50 MB), queue example 5 f"
+      },
+      "severity": "warn",
+      "message": "Persen + sisa waktu, bukan spinner buta.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-03",
+      "decision": "Katalog kurasi: recovery",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "recovery",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "failed upload inline retry, file stays loaded, one tap resumes; never start over",
+        "katalogSource": "Facebook (31).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/file-upload-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five signals. Frame-only: accepted types/size copy (PNG, JPG, PDF up to 50 MB), queue example 5 f"
+      },
+      "severity": "warn",
+      "message": "Retry inline, file tetap loaded, jangan ulang dari awal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-04",
+      "decision": "Katalog kurasi: preview",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "preview",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "thumbnail, type, size as proof; filename alone is not feedback",
+        "katalogSource": "Facebook (31).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/file-upload-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five signals. Frame-only: accepted types/size copy (PNG, JPG, PDF up to 50 MB), queue example 5 f"
+      },
+      "severity": "warn",
+      "message": "Thumbnail+tipe+ukuran bukti file benar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "file-05",
+      "decision": "Katalog kurasi: queue",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "queue",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "each file own progress and own retry; one failure never blocks others",
+        "katalogSource": "Facebook (31).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/file-upload-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all five signals. Frame-only: accepted types/size copy (PNG, JPG, PDF up to 50 MB), queue example 5 f"
+      },
+      "severity": "warn",
+      "message": "Tiap file progress+retry sendiri.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

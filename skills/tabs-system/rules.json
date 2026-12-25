@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "tabs-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "tabs-system",
+    "selectors": [
+      "[role=\"tablist\"]",
+      "[role=\"tab\"]",
+      "[role=\"tabpanel\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "tab-01",
+      "decision": "Katalog kurasi: tab active indicator",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tab active indicator",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "underline slides never teleports, spring damping 22 stiffness 200 matched to 180ms content fade, slow in fast out",
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+      },
+      "severity": "warn",
+      "message": "Underline meluncur, jangan teleport — spring selaras fade konten.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tab-02",
+      "decision": "Katalog kurasi: tab overflow",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tab overflow",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never wrap to second line; horizontal scroll, edge fades, chevrons on desktop",
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+      },
+      "severity": "warn",
+      "message": "Overflow scroll horizontal + edge fade + chevron, jangan wrap dua baris.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tab-03",
+      "decision": "Katalog kurasi: tab keyboard/focus",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tab keyboard/focus",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrows between tabs, Home first, End last, Tab exits to next group; focus ring color != active color",
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+      },
+      "severity": "warn",
+      "message": "Arrows/Home/End/Tab lengkap; warna focus ring beda dari active.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tab-04",
+      "decision": "Katalog kurasi: mobile tabs",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mobile tabs",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "segmented control under 5 tabs, bottom sheet over 5, never scaled-down desktop, touch >=44px thumb zone first",
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+      },
+      "severity": "warn",
+      "message": "Mobile: segmented <5, bottom sheet >5, jangan kecilkan versi desktop.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tab-05",
+      "decision": "Katalog kurasi: tab content switch",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tab content switch",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fade out, pause 80ms, fade in; panel heights matched, no layout shift, no hard cut",
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+      },
+      "severity": "warn",
+      "message": "Konten fade-pause 80ms-fade, tinggi panel disamakan, jangan hard cut.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

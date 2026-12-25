@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "visual-weight-balance",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "visual-weight-balance",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "visual-weight-balance-01",
+      "decision": "Katalog kurasi: weight-factors",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "weight-factors",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "visual weight grows with size, darkness, saturation, and distance from the center (frame size/dark/saturation/distance, Arnheim 1954)",
+        "katalogSource": "Facebook (120).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola visual weight/balance belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat satu aksen untuk aksi terpenting dan primary kira-kira 2x body, tapi soal entry point hier"
+      },
+      "severity": "warn",
+      "message": "visual weight grows with size, darkness, saturation, and distance from the center (frame size/dark/saturation/distance, Arnheim 1954)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "visual-weight-balance-02",
+      "decision": "Katalog kurasi: balance-weights-not-count",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "balance-weights-not-count",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "balance the weights, not the number of elements (frame weight, not count)",
+        "katalogSource": "Facebook (120).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola visual weight/balance belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat satu aksen untuk aksi terpenting dan primary kira-kira 2x body, tapi soal entry point hier"
+      },
+      "severity": "warn",
+      "message": "balance the weights, not the number of elements (frame weight, not count)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "visual-weight-balance-03",
+      "decision": "Katalog kurasi: accent-counterweight",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "accent-counterweight",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a small bright shape balances a gray block three to four times its size (frame 1 accent = 3 to 4x gray): use your accent as the counterweight",
+        "katalogSource": "Facebook (120).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola visual weight/balance belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat satu aksen untuk aksi terpenting dan primary kira-kira 2x body, tapi soal entry point hier"
+      },
+      "severity": "warn",
+      "message": "a small bright shape balances a gray block three to four times its size (frame 1 accent = 3 to 4x gray): use your accent as the counterweight",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "visual-weight-balance-04",
+      "decision": "Katalog kurasi: lever-distance",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "lever-distance",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "it works like a lever: an element twice as far from the center needs half the weight to balance (frame weight x distance)",
+        "katalogSource": "Facebook (120).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola visual weight/balance belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat satu aksen untuk aksi terpenting dan primary kira-kira 2x body, tapi soal entry point hier"
+      },
+      "severity": "warn",
+      "message": "it works like a lever: an element twice as far from the center needs half the weight to balance (frame weight x distance)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "visual-weight-balance-05",
+      "decision": "Katalog kurasi: fold-in-two-60",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "fold-in-two-60",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fold the screen in two in your head: neither half should carry more than about 60% of the dark mass (frame 78%|22% bad)",
+        "katalogSource": "Facebook (120).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola visual weight/balance belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat satu aksen untuk aksi terpenting dan primary kira-kira 2x body, tapi soal entry point hier"
+      },
+      "severity": "warn",
+      "message": "fold the screen in two in your head: neither half should carry more than about 60% of the dark mass (frame 78%|22% bad)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "visual-weight-balance-06",
+      "decision": "Katalog kurasi: weight-goes-low",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "weight-goes-low",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "the eye expects weight at the bottom: put more mass in the lower half so layout looks grounded, not top heavy (frame 75% top|25% bottom bad)",
+        "katalogSource": "Facebook (120).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola visual weight/balance belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat satu aksen untuk aksi terpenting dan primary kira-kira 2x body, tapi soal entry point hier"
+      },
+      "severity": "warn",
+      "message": "the eye expects weight at the bottom: put more mass in the lower half so layout looks grounded, not top heavy (frame 75% top|25% bottom bad)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

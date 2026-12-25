@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "f-pattern-scanning",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "f-pattern-scanning",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "f-pattern-scanning-01",
+      "decision": "Katalog kurasi: scan-in-f",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scan-in-f",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "they scan in an F, two sweeps across the top then one down the left side (Jakob Nielsen tracked 232 users in 2006)",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | "
+      },
+      "severity": "warn",
+      "message": "they scan in an F, two sweeps across the top then one down the left side (Jakob Nielsen tracked 232 users in 2006)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "f-pattern-scanning-02",
+      "decision": "Katalog kurasi: key-first-two-lines",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "key-first-two-lines",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put the key message in the first two lines (frame answer: line 1): the second sweep is already shorter than the first",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | "
+      },
+      "severity": "warn",
+      "message": "put the key message in the first two lines (frame answer: line 1): the second sweep is already shorter than the first",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "f-pattern-scanning-03",
+      "decision": "Katalog kurasi: two-key-words-first",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-key-words-first",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "start every heading with its two most informative words (frame first 2 words: the key): lower down, the left edge is all that gets read",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | "
+      },
+      "severity": "warn",
+      "message": "start every heading with its two most informative words (frame first 2 words: the key): lower down, the left edge is all that gets read",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "f-pattern-scanning-04",
+      "decision": "Katalog kurasi: left-half-69",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "left-half-69",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in 2010 users spent 69% of their time on the left half of the page (frame left 69% | right 30%): keep secondary content on the right",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | "
+      },
+      "severity": "warn",
+      "message": "in 2010 users spent 69% of their time on the left half of the page (frame left 69% | right 30%): keep secondary content on the right",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "f-pattern-scanning-05",
+      "decision": "Katalog kurasi: break-every-3-to-4",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "break-every-3-to-4",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "break the F with a heading or a visual every three to four paragraphs (frame a break every 3): each break restarts a horizontal sweep",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | "
+      },
+      "severity": "warn",
+      "message": "break the F with a heading or a visual every three to four paragraphs (frame a break every 3): each break restarts a horizontal sweep",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

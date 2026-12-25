@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "card-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "card-system",
+    "selectors": [
+      "article",
+      ".card",
+      "[data-card]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "card-system-01",
+      "decision": "Katalog kurasi: one-card-one-entity",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-card-one-entity",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a card is one entity: one title, one subject, one place to go (frame 1 card = 1 thing, title/subject/destination); cards for everything is the AI-made tell — a form/settings section is not a card (frame 3 sections)",
+        "katalogSource": "Facebook (73).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Cards-are-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Adjacent web Perfect Card (padding 12->40px radius 24px, title 600 "
+      },
+      "severity": "warn",
+      "message": "a card is one entity: one title, one subject, one place to go (frame 1 card = 1 thing, title/subject/destination); cards for everything is the AI-made tell — a form/settings section is not a card (frame 3 sections)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "card-system-02",
+      "decision": "Katalog kurasi: background-picks-treatment",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "background-picks-treatment",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "background picks treatment (frame white -> border #FFFFFF, tinted -> shadow #F4F4F5, panel -> flat #FAFAFA; 3 backgrounds 3 treatments 1 component); on white shadow barely reads, on gray border is noise",
+        "katalogSource": "Facebook (73).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Cards-are-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Adjacent web Perfect Card (padding 12->40px radius 24px, title 600 "
+      },
+      "severity": "warn",
+      "message": "background picks treatment (frame white -> border #FFFFFF, tinted -> shadow #F4F4F5, panel -> flat #FAFAFA; 3 backgrounds 3 treatments 1 component); on white shadow barely reads, on gray border is noise",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "card-system-03",
+      "decision": "Katalog kurasi: one-surface-one-action",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-surface-one-action",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "clickable card is clickable everywhere: one action, whole surface (frame 1 surface 1 action); two buttons inside means it is not a card, it is a panel; hover lifts the whole thing",
+        "katalogSource": "Facebook (73).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Cards-are-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Adjacent web Perfect Card (padding 12->40px radius 24px, title 600 "
+      },
+      "severity": "warn",
+      "message": "clickable card is clickable everywhere: one action, whole surface (frame 1 surface 1 action); two buttons inside means it is not a card, it is a panel; hover lifts the whole thing",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "card-system-04",
+      "decision": "Katalog kurasi: never-nest",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "never-nest",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never nest cards: card inside card is box inside box (frame 0 nested dividers inside); flatten the inner one, dividers do the grouping",
+        "katalogSource": "Facebook (73).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Cards-are-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Adjacent web Perfect Card (padding 12->40px radius 24px, title 600 "
+      },
+      "severity": "warn",
+      "message": "never nest cards: card inside card is box inside box (frame 0 nested dividers inside); flatten the inner one, dividers do the grouping",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "card-system-05",
+      "decision": "Katalog kurasi: one-media-ratio",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-media-ratio",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "media inside cards keeps one aspect ratio across the grid: 16:9 on every card (frame 1 ratio 0 broken rows), cropped never stretched; one tall image breaks the row",
+        "katalogSource": "Facebook (73).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Cards-are-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Adjacent web Perfect Card (padding 12->40px radius 24px, title 600 "
+      },
+      "severity": "warn",
+      "message": "media inside cards keeps one aspect ratio across the grid: 16:9 on every card (frame 1 ratio 0 broken rows), cropped never stretched; one tall image breaks the row",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "card-system-06",
+      "decision": "Katalog kurasi: dark-mode-borders",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dark-mode-borders",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "dark mode kills shadows, borders come back: one step lighter than the surface, elevation becomes surface tint",
+        "katalogSource": "Facebook (73).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Cards-are-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Adjacent web Perfect Card (padding 12->40px radius 24px, title 600 "
+      },
+      "severity": "warn",
+      "message": "dark mode kills shadows, borders come back: one step lighter than the surface, elevation becomes surface tint",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

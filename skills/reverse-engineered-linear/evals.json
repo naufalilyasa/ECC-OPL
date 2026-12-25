@@ -1,0 +1,29 @@
+{
+  "skill_name": "reverse-engineered-linear",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "List issue terasa renggang dan murah, teks 14px row tinggi, cuma 8 yang muat.",
+      "expected_output": "13px teks, 32px rows, letter-spacing -0.01em; density reads as competence.",
+      "assertions": [
+        "32px"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Panel pakai drop shadow, status pill warna-warni tujuh warna.",
+      "expected_output": "box-shadow none, border 1px 8% putih, tiga nilai background; satu warna indigo di selected row + primary button, status ikon abu-abu.",
+      "assertions": [
+        "8%"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Transisi 300ms bouncy, shortcut tidak ditampilkan, angka rata tengah.",
+      "expected_output": "Hover 80ms, transisi di bawah 150ms tanpa overshoot; shortcut tampil di tiap aksi; grid 4px, ikon 16px, label kiri angka kanan.",
+      "assertions": [
+        "80ms"
+      ]
+    }
+  ]
+}

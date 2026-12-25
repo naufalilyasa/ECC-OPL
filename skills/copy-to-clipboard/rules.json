@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "copy-to-clipboard",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "copy-to-clipboard",
+    "selectors": [
+      "button",
+      "[role=\"button\"]",
+      "a.btn"
+    ]
+  },
+  "rules": [
+    {
+      "id": "copy-to-clipboard-01",
+      "decision": "Katalog kurasi: instant-flip",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "instant-flip",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "flip copy icon to check the instant copy fires, same frame 0ms; no spinner, no delay (frame spinner path waits 480ms)",
+        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite"
+      },
+      "severity": "warn",
+      "message": "flip copy icon to check the instant copy fires, same frame 0ms; no spinner, no delay (frame spinner path waits 480ms)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "copy-to-clipboard-02",
+      "decision": "Katalog kurasi: auto-reset-2s",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "auto-reset-2s",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "hold check about two seconds then fade back to copy icon; stuck forever means next copy gives no signal",
+        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite"
+      },
+      "severity": "warn",
+      "message": "hold check about two seconds then fade back to copy icon; stuck forever means next copy gives no signal",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "copy-to-clipboard-03",
+      "decision": "Katalog kurasi: raw-value",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "raw-value",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "copy raw value, not formatted span with line breaks and hidden zero-width characters; pasted into terminal it breaks (frame parse error: newline)",
+        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite"
+      },
+      "severity": "warn",
+      "message": "copy raw value, not formatted span with line breaks and hidden zero-width characters; pasted into terminal it breaks (frame parse error: newline)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "copy-to-clipboard-04",
+      "decision": "Katalog kurasi: live-region",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "live-region",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "announce 'copied' via live region (frame aria-live=\"polite\"); screen readers hear nothing when icon quietly changes, silent success is failure",
+        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite"
+      },
+      "severity": "warn",
+      "message": "announce 'copied' via live region (frame aria-live=\"polite\"); screen readers hear nothing when icon quietly changes, silent success is failure",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "copy-to-clipboard-05",
+      "decision": "Katalog kurasi: insecure-fallback",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "insecure-fallback",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on insecure origin clipboard call fails silently (frame NotAllowedError); fall back to execCommand('copy') — a silent button lies",
+        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite"
+      },
+      "severity": "warn",
+      "message": "on insecure origin clipboard call fails silently (frame NotAllowedError); fall back to execCommand('copy') — a silent button lies",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

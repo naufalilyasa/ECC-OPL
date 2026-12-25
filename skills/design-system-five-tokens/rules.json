@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "design-system-five-tokens",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "design-system-five-tokens",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "design-system-five-tokens-01",
+      "decision": "Katalog kurasi: every-value-a-token",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "every-value-a-token",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "start from a gray wireframe; every value on it comes from a token, never typed by hand — five tokens, one screen",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "start from a gray wireframe; every value on it comes from a token, never typed by hand — five tokens, one screen",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "design-system-five-tokens-02",
+      "decision": "Katalog kurasi: color-roles-by-job",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "color-roles-by-job",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "token one, color roles named by job not hue: background, surface, text, muted, primary",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "token one, color roles named by job not hue: background, surface, text, muted, primary",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "design-system-five-tokens-03",
+      "decision": "Katalog kurasi: spacing-multiple-of-four",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spacing-multiple-of-four",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "token two, spacing: every gap is a multiple of four — 4, 8, 16, 24 (frame fixes 11/25 to 8/24)",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "token two, spacing: every gap is a multiple of four — 4, 8, 16, 24 (frame fixes 11/25 to 8/24)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "design-system-five-tokens-04",
+      "decision": "Katalog kurasi: type-four-sizes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "type-four-sizes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "token three, type: pick four sizes and never use one in between",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "token three, type: pick four sizes and never use one in between",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "design-system-five-tokens-05",
+      "decision": "Katalog kurasi: radius-outer-inner-padding",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "radius-outer-inner-padding",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "token four, radius: nested corners follow one rule, outer equals inner plus padding (frame: Surface r 24)",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "token four, radius: nested corners follow one rule, outer equals inner plus padding (frame: Surface r 24)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "design-system-five-tokens-06",
+      "decision": "Katalog kurasi: shadows-two-levels",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "shadows-two-levels",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "token five, shadows: two levels, small for cards, large for anything that floats (frame: shadow-sm surface, shadow-lg toast)",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "token five, shadows: two levels, small for cards, large for anything that floats (frame: shadow-sm surface, shadow-lg toast)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "design-system-five-tokens-07",
+      "decision": "Katalog kurasi: swap-roles-light-mode",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "swap-roles-light-mode",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "pull the screen apart, every layer is just tokens; swap the color roles and you get light mode for free",
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+      },
+      "severity": "warn",
+      "message": "pull the screen apart, every layer is just tokens; swap the color roles and you get light mode for free",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

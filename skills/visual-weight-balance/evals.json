@@ -1,0 +1,29 @@
+{
+  "skill_name": "visual-weight-balance",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Semua elemen berat di kiri, tambah elemen kanan?",
+      "expected_output": "Seimbangkan bobot bukan jumlah: aksen kecil terang = 3-4x blok abu.",
+      "assertions": [
+        "3 to 4"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Satu paruh layar 78% massa gelap?",
+      "expected_output": "Terlalu berat: maks kira-kira 60% per paruh.",
+      "assertions": [
+        "60%"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Layout top heavy?",
+      "expected_output": "Pindah massa ke paruh bawah biar grounded.",
+      "assertions": [
+        "lower half"
+      ]
+    }
+  ]
+}

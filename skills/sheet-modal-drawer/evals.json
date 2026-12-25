@@ -1,0 +1,29 @@
+{
+  "skill_name": "sheet-modal-drawer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Edit alamat tapi order harus kelihatan, modal atau sheet?",
+      "expected_output": "Sheet, halaman tetap terlihat; modal scrim untuk full stop seperti hapus akun.",
+      "assertions": [
+        "sheet"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Sheet dilepas di antara snap point gimana?",
+      "expected_output": "Snap ke titik terdekat: peek/half/full.",
+      "assertions": [
+        "peek"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Drawer desktop lebarnya berapa?",
+      "expected_output": "Min 320px maks 40% layar, list tetap terbaca di samping.",
+      "assertions": [
+        "320"
+      ]
+    }
+  ]
+}

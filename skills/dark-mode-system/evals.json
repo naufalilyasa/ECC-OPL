@@ -1,0 +1,29 @@
+{
+  "skill_name": "dark-mode-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dark mode background hitam pekat, card nggak kelihatan melayang.",
+      "expected_output": "Near-black base, elevation pakai lightness bukan shadow.",
+      "assertions": [
+        "near-black"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Teks putih penuh silau, biru brand menyala di dark.",
+      "expected_output": "Teks 87/60/38; accent dilighten+desaturate hue sama.",
+      "assertions": [
+        "87%"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Border abu fixed nggak konsisten antar surface, foto terang banget.",
+      "expected_output": "Hairline 1px putih alpha 8%; foto brightness(.9), ilustrasi varian gelap.",
+      "assertions": [
+        "alpha 8%"
+      ]
+    }
+  ]
+}

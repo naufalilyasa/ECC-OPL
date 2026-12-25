@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "star-rating",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "star-rating",
+    "selectors": [
+      "input[type=\"checkbox\"]",
+      "input[type=\"radio\"]",
+      "[role=\"switch\"]",
+      "[role=\"radiogroup\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "star-01",
+      "decision": "Katalog kurasi: rating hover",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rating hover",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stars fill ahead of cursor on hover before click, showing value about to commit",
+        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break"
+      },
+      "severity": "warn",
+      "message": "Hover mem-preview bintang sebelum klik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "star-02",
+      "decision": "Katalog kurasi: preview vs committed state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "preview vs committed state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "preview layer separate from committed value; pointer leaves without click snaps back to committed; mixing causes flicker",
+        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break"
+      },
+      "severity": "warn",
+      "message": "Preview dan committed dua layer beda; kursor pergi snap back ke nilai tersimpan.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "star-03",
+      "decision": "Katalog kurasi: average rendering",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "average rendering",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fractional average rendered as clipped star (web: 4.4 = 4 full + fifth clipped 44%), never rounded up to full stars",
+        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break"
+      },
+      "severity": "warn",
+      "message": "Rata-rata 4.4 bukan lima bintang penuh; render fraksi aslinya, jangan round up.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "star-04",
+      "decision": "Katalog kurasi: star fill animation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "star fill animation",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fill left to right staggered ~30ms per star, never pop all at once",
+        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break"
+      },
+      "severity": "warn",
+      "message": "Fill kiri ke kanan stagger 30ms per bintang.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "star-05",
+      "decision": "Katalog kurasi: rating summary",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rating summary",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "discrete stars for input paired with continuous summary ring for aggregate",
+        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break"
+      },
+      "severity": "warn",
+      "message": "Bintang untuk menilai, ring kontinu untuk ringkasan.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

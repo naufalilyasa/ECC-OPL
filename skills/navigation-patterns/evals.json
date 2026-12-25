@@ -1,0 +1,32 @@
+{
+  "skill_name": "navigation-patterns",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplikasi mobile kami punya 4 destinasi utama, sekarang semua masuk hamburger. Perbaiki navigasinya.",
+      "expected_output": "Bottom tab bar 4 destinasi selalu terlihat; hamburger hanya sekunder.",
+      "assertions": [
+        "bottom tabs 3-5 destinasi, selalu terlihat",
+        "hamburger tidak memegang navigasi utama"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Dashboard desktop 8 section, sidebar kami collapsed by default biar lega. Oke?",
+      "expected_output": "Sidebar persisten terlihat; collapsed by default membunuh discoverability.",
+      "assertions": [
+        "sidebar persisten untuk 5+ section desktop",
+        "tidak collapsed by default / tersembunyi di balik klik"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Kami mau Cmd+K jadi satu-satunya navigasi, plus breadcrumb Home > Page di situs dua level. Nilai.",
+      "expected_output": "Cmd K hanya akselerator power user berpasangan nav terlihat; breadcrumb ditolak untuk struktur datar.",
+      "assertions": [
+        "command palette bukan nav utama user baru",
+        "breadcrumb hanya hierarki >2 level"
+      ]
+    }
+  ]
+}

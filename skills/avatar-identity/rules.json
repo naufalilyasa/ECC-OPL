@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "skill": "avatar-identity",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "avatar-identity",
+    "selectors": [
+      ".avatar",
+      "img[alt*=\"avatar\" i]",
+      "[data-avatar]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "av-01",
+      "decision": "Katalog kurasi: avatar fallback without photo",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "avatar fallback without photo",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "fallback shows initials text, not a silhouette/icon placeholder",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "Avatar tanpa foto harus inisial, bukan siluet abu.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "av-02",
+      "decision": "Katalog kurasi: avatar fallback color",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "avatar fallback color",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "background color derived deterministically from name/id hash into a fixed palette",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "Warna fallback harus stabil dari hash nama, bukan acak per render.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "av-03",
+      "decision": "Katalog kurasi: person vs team avatar shape",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "person vs team avatar shape",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "person border-radius 50%; team/workspace rounded square (radius < 50%, > 0)",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "Orang lingkaran, tim kotak membulat.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "av-04",
+      "decision": "Katalog kurasi: avatar stack",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "avatar stack",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "overlap about 30% of avatar width, 2px ring in surface color, overflow +N after 4 faces",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "Stack overlap ~30%, ring 2px warna permukaan, +N sesudah 4.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "av-05",
+      "decision": "Katalog kurasi: presence status dot",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "presence status dot",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "dot diameter about 25% of avatar width, positioned bottom-right, 2px ring",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "Dot status 25% lebar avatar, kanan bawah, ring 2px.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "av-06",
+      "decision": "Katalog kurasi: avatar sizes and initials",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "avatar sizes and initials",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "diameter in {24,32,40,64}px; initials font-size about 40% of diameter",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "Ukuran avatar dari skala tetap 24/32/40/64, inisial ~40% diameter.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "avatar-fallback-01",
+      "decision": "Katalog kurasi: fallback-chain",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "fallback-chain",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "image first, initials when it fails, generic icon last resort; never a broken square — degrade, don't break",
+        "mergedFrom": "avatar-fallback",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "image first, initials when it fails, generic icon last resort; never a broken square — degrade, don't break",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "avatar-fallback-02",
+      "decision": "Katalog kurasi: deterministic-color",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "deterministic-color",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "generate background color from name itself via hash (frame Sarah Chen 0x629b2403 %6=1 #0EA5E9); same person same color every screen forever, no random palette",
+        "mergedFrom": "avatar-fallback",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "generate background color from name itself via hash (frame Sarah Chen 0x629b2403 %6=1 #0EA5E9); same person same color every screen forever, no random palette",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "avatar-fallback-03",
+      "decision": "Katalog kurasi: two-initials",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-initials",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two initials by default first+last name, drop to single letter only at tiny sizes (frame 16px); JD reads as person, lone J reads as bug",
+        "mergedFrom": "avatar-fallback",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "two initials by default first+last name, drop to single letter only at tiny sizes (frame 16px); JD reads as person, lone J reads as bug",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "avatar-fallback-04",
+      "decision": "Katalog kurasi: overlap-cap",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "overlap-cap",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "overlap avatars to show group, cap the row and spill rest into +N (narration +3, frame summary +1 — cap count unspecified)",
+        "mergedFrom": "avatar-fallback",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "overlap avatars to show group, cap the row and spill rest into +N (narration +3, frame summary +1 — cap count unspecified)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "avatar-fallback-05",
+      "decision": "Katalog kurasi: status-on-ring",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "status-on-ring",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "ring around avatar shows who's online; status lives on the ring, never a second badge",
+        "mergedFrom": "avatar-fallback",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "ring around avatar shows who's online; status lives on the ring, never a second badge",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "avatar-fallback-06",
+      "decision": "Katalog kurasi: three-sizes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "three-sizes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pick three sizes and stop: 24 lists, 32 headers, 40 profiles; three tokens, nothing between",
+        "mergedFrom": "avatar-fallback",
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+      },
+      "severity": "warn",
+      "message": "pick three sizes and stop: 24 lists, 32 headers, 40 profiles; three tokens, nothing between",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "skill": "toast-seven-rules",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "toast-seven-rules",
+    "selectors": [
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      ".toast",
+      ".notification"
+    ]
+  },
+  "rules": [
+    {
+      "id": "toast-seven-rules-01",
+      "decision": "Katalog kurasi: 4s-plus-1s-per-10-words",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "4s-plus-1s-per-10-words",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep a toast at least 4 seconds plus 1 second for every 10 words (frame 4s + 1s / 10 words); pause the timer while the pointer hovers it",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "keep a toast at least 4 seconds plus 1 second for every 10 words (frame 4s + 1s / 10 words); pause the timer while the pointer hovers it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toast-seven-rules-02",
+      "decision": "Katalog kurasi: one-position",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-position",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pick one position for the whole app: bottom center on mobile, bottom right on desktop, never on top of the primary button",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "pick one position for the whole app: bottom center on mobile, bottom right on desktop, never on top of the primary button",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toast-seven-rules-03",
+      "decision": "Katalog kurasi: max-3-stack",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "max-3-stack",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stack three at most (frame max 3), newest on top older tucked behind: a column of ten toasts is a log, not feedback",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "stack three at most (frame max 3), newest on top older tucked behind: a column of ten toasts is a log, not feedback",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toast-seven-rules-04",
+      "decision": "Katalog kurasi: undo-5-to-8s",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "undo-5-to-8s",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a delete that can be undone gets an Undo button right inside the toast with 5-8 seconds to use it (frame no way back wrong)",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "a delete that can be undone gets an Undo button right inside the toast with 5-8 seconds to use it (frame no way back wrong)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toast-seven-rules-05",
+      "decision": "Katalog kurasi: blocking-errors-inline",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blocking-errors-inline",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "errors that block the user never go in a toast: they stay inline right next to the field that failed (frame inline, not toast)",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "errors that block the user never go in a toast: they stay inline right next to the field that failed (frame inline, not toast)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toast-seven-rules-06",
+      "decision": "Katalog kurasi: role-status-dedupe",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "role-status-dedupe",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give the toast container role=status so screen readers read without stealing focus; same message twice update the toast on screen and add a count (frame 1 toast + count) instead of stacking a copy",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "give the toast container role=status so screen readers read without stealing focus; same message twice update the toast on screen and add a count (frame 1 toast + count) instead of stacking a copy",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toast-seven-rules-07",
+      "decision": "Katalog kurasi: pause-while-hidden",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pause-while-hidden",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "edge case tab switch: pause the timer while the page is hidden (frame visibilityState: hidden -> pause) or the toast expires before anyone returns",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "edge case tab switch: pause the timer while the page is hidden (frame visibilityState: hidden -> pause) or the toast expires before anyone returns",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tn-01",
+      "decision": "Katalog kurasi: toast container position",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toast container position",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "desktop bottom-right, mobile top edge, never screen center",
+        "mergedFrom": "toast-notifications",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "Toast desktop kanan bawah, mobile atas, tidak pernah di tengah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tn-02",
+      "decision": "Katalog kurasi: toast auto-dismiss timing",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toast auto-dismiss timing",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "info about 4s, warning about 7s, error persists until user acknowledges; no single fixed timer for all types",
+        "mergedFrom": "toast-notifications",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "Timing toast ikut severity: info 4 dtk, warning 7 dtk, error sampai diakui user.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tn-03",
+      "decision": "Katalog kurasi: toast stacking",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toast stacking",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "max 3 visible, rest queued; new toast pushes older up with spring damping 20 stiffness 180",
+        "mergedFrom": "toast-notifications",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "Maksimal 3 toast terlihat, spring damping 20 stiffness 180, sisanya antre.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tn-04",
+      "decision": "Katalog kurasi: toast dismissal",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toast dismissal",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "close button present, swipe-to-dismiss on mobile, auto-dismiss timer pauses on hover",
+        "mergedFrom": "toast-notifications",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "Toast selalu bisa ditutup: tombol close, swipe di mobile, pause saat hover.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "tn-05",
+      "decision": "Katalog kurasi: toast type coding",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toast type coding",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "each type has icon plus left border/accent color; not background tint or color alone",
+        "mergedFrom": "toast-notifications",
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+      },
+      "severity": "warn",
+      "message": "Tipe toast ditandai ikon + border kiri berwarna, bukan warna latar saja.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "animation-timing",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "animation-timing",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "anim-01",
+      "decision": "Katalog kurasi: entrance animations (page transitions, modals, panels)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "entrance animations (page transitions, modals, panels)",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "entrance duration 200-300ms (250ms sweet spot); ~50ms feels broken, ~700ms feels heavy",
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Entrance 200-300ms; lebih cepat terasa rusak, lebih lambat terasa berat.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "anim-02",
+      "decision": "Katalog kurasi: exit animations",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "exit animations",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "exit duration 150-200ms and faster than its entrance (e.g. in 250 / out 150); symmetric in/out feels sluggish",
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Exit 150-200ms, selalu lebih cepat dari entrance; simetris terasa lamban.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "anim-03",
+      "decision": "Katalog kurasi: feedback animations (button press, hover, toggle)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "feedback animations (button press, hover, toggle)",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "feedback fires under 100ms (100ms ceiling, 50ms instant, 200ms laggy)",
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Feedback press/hover/toggle di bawah 100ms; lebih lambat terasa laggy.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "anim-04",
+      "decision": "Katalog kurasi: attention animations (errors, notifications, wiggle)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "attention animations (errors, notifications, wiggle)",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "attention motion 500-800ms with bounce/shake, not a smooth fade",
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Animasi attention 500-800ms dengan bounce/shake, bukan fade halus.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "anim-05",
+      "decision": "Katalog kurasi: staggered list entrances",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "staggered list entrances",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stagger 50ms per item, not 30ms (blurs) and not 100ms (crawls)",
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+      },
+      "severity": "warn",
+      "message": "Stagger list 50ms per item, bukan 30 atau 100.",
+      "skillRef": "SKILL.md"
+    }
+  ]
+}

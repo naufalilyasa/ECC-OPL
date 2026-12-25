@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "microcopy",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "microcopy",
+    "selectors": [
+      "body",
+      "main",
+      "h1",
+      "h2",
+      "p"
+    ]
+  },
+  "rules": [
+    {
+      "id": "micro-01",
+      "decision": "Katalog kurasi: button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "button label names payoff/promise not chore; Create my free account not Submit",
+        "katalogSource": "Facebook (35).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/microcopy; IG/FB posts of this version not indexed 2026-12-25. Web matches five moves plus copy-carries-weight summary. Frame-only examples: No messages yet + Compose, placeholder d"
+      },
+      "severity": "warn",
+      "message": "Label tombol janji/payoff, bukan Submit.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "micro-02",
+      "decision": "Katalog kurasi: error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "error hands fix/next move; detour sign not dead end, not Invalid input",
+        "katalogSource": "Facebook (35).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/microcopy; IG/FB posts of this version not indexed 2026-12-25. Web matches five moves plus copy-carries-weight summary. Frame-only examples: No messages yet + Compose, placeholder d"
+      },
+      "severity": "warn",
+      "message": "Error beri jalan keluar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "micro-03",
+      "decision": "Katalog kurasi: empty",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "empty state teaches first action; one button one next step",
+        "katalogSource": "Facebook (35).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/microcopy; IG/FB posts of this version not indexed 2026-12-25. Web matches five moves plus copy-carries-weight summary. Frame-only examples: No messages yet + Compose, placeholder d"
+      },
+      "severity": "warn",
+      "message": "Empty state ajarkan aksi pertama.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "micro-04",
+      "decision": "Katalog kurasi: placeholder",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "placeholder",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "placeholder is not label; keep persistent label pinned",
+        "katalogSource": "Facebook (35).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/microcopy; IG/FB posts of this version not indexed 2026-12-25. Web matches five moves plus copy-carries-weight summary. Frame-only examples: No messages yet + Compose, placeholder d"
+      },
+      "severity": "warn",
+      "message": "Placeholder bukan label, label tetap.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "micro-05",
+      "decision": "Katalog kurasi: tone",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tone",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "write like person not server; no operation failed invalid entry",
+        "katalogSource": "Facebook (35).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/microcopy; IG/FB posts of this version not indexed 2026-12-25. Web matches five moves plus copy-carries-weight summary. Frame-only examples: No messages yet + Compose, placeholder d"
+      },
+      "severity": "warn",
+      "message": "Tulis seperti manusia, bukan server.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

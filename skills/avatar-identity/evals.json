@@ -1,0 +1,67 @@
+{
+  "evals": [
+    {
+      "assertions": [
+        "fallback inisial, bukan siluet/ikon orang abu",
+        "warna fallback deterministik dari nama (hash), bukan acak",
+        "orang border-radius 50%, tim rounded square",
+        "dot status ~25% lebar avatar di kanan bawah dengan ring",
+        "diameter avatar dalam {24,32,40,64}px, inisial ~40% diameter"
+      ],
+      "expected_output": "Avatar inisial berwarna hash stabil, orang lingkaran, tim kotak membulat, dot status online, ukuran dari skala tetap.",
+      "id": 1,
+      "prompt": "Buatkan komponen HTML/CSS daftar anggota proyek: 6 orang tanpa foto profil dan 1 tim, tampilkan siapa saja yang terlibat. Sebagian online."
+    },
+    {
+      "assertions": [
+        "overlap antar avatar ~30% lebar avatar",
+        "ring 2px warna permukaan di tiap avatar stack",
+        "maksimal 4 wajah, sisanya chip +N seukuran avatar"
+      ],
+      "expected_output": "Avatar stack overlap ~30%, ring 2px warna permukaan, 4 wajah + chip +3.",
+      "id": 2,
+      "prompt": "Header kartu tugas: tampilkan tumpukan avatar 7 assignee yang mengerjakan tugas ini."
+    },
+    {
+      "assertions": [
+        "workspace rounded square, user lingkaran",
+        "user tanpa foto tampil inisial, bukan siluet",
+        "ukuran konsisten dari skala tetap"
+      ],
+      "expected_output": "Workspace kotak membulat inisial, user lingkaran inisial warna hash.",
+      "id": 3,
+      "prompt": "Sidebar workspace switcher: daftar 3 workspace tim dan profil user yang sedang login, user belum upload foto."
+    },
+    {
+      "id": 4,
+      "prompt": "Foto profil gagal load, muncul kotak gambar rusak.",
+      "expected_output": "Fallback chain image ke initials ke generic icon, jangan broken square.",
+      "assertions": [
+        "initials",
+        "generic icon"
+      ],
+      "mergedFrom": "avatar-fallback"
+    },
+    {
+      "id": 5,
+      "prompt": "Warna inisial orang yang sama beda-beda tiap layar.",
+      "expected_output": "Warna deterministik dari hash nama, satu nama satu warna.",
+      "assertions": [
+        "hash",
+        "satu warna"
+      ],
+      "mergedFrom": "avatar-fallback"
+    },
+    {
+      "id": 6,
+      "prompt": "Status online dobel: ring plus badge, ukuran avatar macam-macam.",
+      "expected_output": "Status di ring saja tanpa badge kedua; tiga ukuran 24/32/40.",
+      "assertions": [
+        "ring",
+        "24/32/40"
+      ],
+      "mergedFrom": "avatar-fallback"
+    }
+  ],
+  "skill_name": "avatar-identity"
+}

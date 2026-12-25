@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "settings-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "settings-system",
+    "selectors": [
+      "main",
+      "section",
+      "header"
+    ]
+  },
+  "rules": [
+    {
+      "id": "settings-system-01",
+      "decision": "Katalog kurasi: apply-model",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "apply-model",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "match blast radius: toggles instant, identity explicit save bar + cancel",
+        "katalogSource": "Facebook (46).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/settings-system 2026-12-25: all rules match; web adds advanced collapse explicitly (also narration), examples differ (web twenty rows/six nested menus vs video 40 settings/three lev"
+      },
+      "severity": "warn",
+      "message": "match blast radius: toggles instant, identity explicit save bar + cancel",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "settings-system-02",
+      "decision": "Katalog kurasi: group-task",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "group-task",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "group by task not table/org chart; hide advanced behind one click",
+        "katalogSource": "Facebook (46).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/settings-system 2026-12-25: all rules match; web adds advanced collapse explicitly (also narration), examples differ (web twenty rows/six nested menus vs video 40 settings/three lev"
+      },
+      "severity": "warn",
+      "message": "group by task not table/org chart; hide advanced behind one click",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "settings-system-03",
+      "decision": "Katalog kurasi: searchable",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "searchable",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one search finds setting three levels deep; highlight match show path, type filter enter jump",
+        "katalogSource": "Facebook (46).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/settings-system 2026-12-25: all rules match; web adds advanced collapse explicitly (also narration), examples differ (web twenty rows/six nested menus vs video 40 settings/three lev"
+      },
+      "severity": "warn",
+      "message": "one search finds setting three levels deep; highlight match show path, type filter enter jump",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "settings-system-04",
+      "decision": "Katalog kurasi: modified-reset",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "modified-reset",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "every changed setting dot/bar + per-setting reset; undo one click",
+        "katalogSource": "Facebook (46).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/settings-system 2026-12-25: all rules match; web adds advanced collapse explicitly (also narration), examples differ (web twenty rows/six nested menus vs video 40 settings/three lev"
+      },
+      "severity": "warn",
+      "message": "every changed setting dot/bar + per-setting reset; undo one click",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "settings-system-05",
+      "decision": "Katalog kurasi: danger-zone",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "danger-zone",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "destructive quarantine red border bottom; type exact name, button dead until matches",
+        "katalogSource": "Facebook (46).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/settings-system 2026-12-25: all rules match; web adds advanced collapse explicitly (also narration), examples differ (web twenty rows/six nested menus vs video 40 settings/three lev"
+      },
+      "severity": "warn",
+      "message": "destructive quarantine red border bottom; type exact name, button dead until matches",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

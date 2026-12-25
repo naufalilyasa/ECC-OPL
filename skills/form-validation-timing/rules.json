@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "skill": "form-validation-timing",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "form-validation-timing",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "valid-01",
+      "decision": "Katalog kurasi: submit",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "submit",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "not only on submit; ten fields blind then all red at once is too late",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Jangan hanya submit, semua merah sekaligus.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "valid-02",
+      "decision": "Katalog kurasi: keystroke",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keystroke",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "not every keystroke; punishes mid-word before finished",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Jangan tiap keystroke di tengah kata.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "valid-03",
+      "decision": "Katalog kurasi: blur",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blur",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validate on blur when user leaves field",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Validasi saat blur/keluar field.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "valid-04",
+      "decision": "Katalog kurasi: after-error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "after-error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "once field wrong switch that one to live; clear error instant fixed, no resubmit",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Sesudah error, live dan bersih seketika.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "valid-05",
+      "decision": "Katalog kurasi: success",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "success",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "green check confirms right, not only flag wrong",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Centang hijau konfirmasi benar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "form-mistakes-01",
+      "decision": "Katalog kurasi: placeholder-not-label",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "placeholder-not-label",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "placeholder vanishes moment you type, halfway nobody remembers what field asked; keep real label above field or float it up on focus — either way label never leaves (frame: label still there)",
+        "mergedFrom": "form-mistakes",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "placeholder vanishes moment you type, halfway nobody remembers what field asked; keep real label above field or float it up on focus — either way label never leaves (frame: label still there)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "form-mistakes-02",
+      "decision": "Katalog kurasi: scold-late-praise-early",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scold-late-praise-early",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validate on blur when user leaves field; red on first keystroke punishes someone still typing; after first error check every keystroke so error clears moment it is fixed (frame: blur->error, keystroke->clear)",
+        "mergedFrom": "form-mistakes",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "validate on blur when user leaves field; red on first keystroke punishes someone still typing; after first error check every keystroke so error clears moment it is fixed (frame: blur->error, keystroke->clear)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "form-mistakes-03",
+      "decision": "Katalog kurasi: submit-never-moves",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "submit-never-moves",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "submit button never moves; errors pushing it down make user chase it — reserve space under each field; on submit summary at top links to every broken field (frame: fixed button, error summary, space reserved)",
+        "mergedFrom": "form-mistakes",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "submit button never moves; errors pushing it down make user chase it — reserve space under each field; on submit summary at top links to every broken field (frame: fixed button, error summary, space reserved)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "form-mistakes-04",
+      "decision": "Katalog kurasi: autofill-is-a-state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "autofill-is-a-state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Chrome paints autofilled fields pale blue, on dark form a bright block mid-design; style :autofill on purpose, match your surface, keep text readable (frame: browser default bright block)",
+        "mergedFrom": "form-mistakes",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Chrome paints autofilled fields pale blue, on dark form a bright block mid-design; style :autofill on purpose, match your surface, keep text readable (frame: browser default bright block)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "form-mistakes-05",
+      "decision": "Katalog kurasi: code-not-number",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "code-not-number",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "codes and postal codes are not quantities: type=number adds spinners, accepts letter E, changes on scroll; use inputmode=numeric (frame pattern [0-9]*, autocomplete one-time-code) — keypad opens, value stays text, leading zero kept ('042107')",
+        "mergedFrom": "form-mistakes",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "codes and postal codes are not quantities: type=number adds spinners, accepts letter E, changes on scroll; use inputmode=numeric (frame pattern [0-9]*, autocomplete one-time-code) — keypad opens, value stays text, leading zero kept ('042107')",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "same-or-very-different",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "same-or-very-different",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "same-or-very-different-01",
+      "decision": "Katalog kurasi: under-10-is-error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "under-10-is-error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "if two things are not the same, make them very different (Robin Williams 1994): under about 10% a difference looks like an error (frame size gap +6% bad, +80% good)",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1"
+      },
+      "severity": "warn",
+      "message": "if two things are not the same, make them very different (Robin Williams 1994): under about 10% a difference looks like an error (frame size gap +6% bad, +80% good)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "same-or-very-different-02",
+      "decision": "Katalog kurasi: heading-1-5x-body",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "heading-1-5x-body",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "make a heading at least one and a half times its body text: 24 over 16 (frame 24/16=1.5x), never 18 over 16",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1"
+      },
+      "severity": "warn",
+      "message": "make a heading at least one and a half times its body text: 24 over 16 (frame 24/16=1.5x), never 18 over 16",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "same-or-very-different-03",
+      "decision": "Katalog kurasi: grays-15-apart",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "grays-15-apart",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two grays should be the same, or at least 15 points of lightness apart (frame L 14%/L 17% bad); near twins look like a printing fault",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1"
+      },
+      "severity": "warn",
+      "message": "two grays should be the same, or at least 15 points of lightness apart (frame L 14%/L 17% bad); near twins look like a printing fault",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "same-or-very-different-04",
+      "decision": "Katalog kurasi: gaps-equal-or-double",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "gaps-equal-or-double",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two gaps on one screen are equal, or one is twice the other; 12 next to 14 reads as sloppy",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1"
+      },
+      "severity": "warn",
+      "message": "two gaps on one screen are equal, or one is twice the other; 12 next to 14 reads as sloppy",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "same-or-very-different-05",
+      "decision": "Katalog kurasi: three-or-four-levels",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "three-or-four-levels",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give each property three or four clearly distinct levels, small medium large and nothing in between (frame sizes 13 14 15 16 17 18 20 bad)",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1"
+      },
+      "severity": "warn",
+      "message": "give each property three or four clearly distinct levels, small medium large and nothing in between (frame sizes 13 14 15 16 17 18 20 bad)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

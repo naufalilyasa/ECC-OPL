@@ -1,0 +1,32 @@
+{
+  "skill_name": "scroll-restoration",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tekan back di SPA balik ke atas, post yang dibaca hilang.",
+      "expected_output": "Simpan scrollY per history entry, restore posisi persis saat kembali.",
+      "assertions": [
+        "scrollY",
+        "restore"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Anchor heading ketutup sticky header.",
+      "expected_output": "scroll-margin-top sebesar header, offset restore setinggi header.",
+      "assertions": [
+        "scroll-margin-top",
+        "header"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Infinite scroll footer nggak pernah tercapai.",
+      "expected_output": "Footer terkubur; link/contact/terms harus tetap terjangkau.",
+      "assertions": [
+        "footer",
+        "terjangkau"
+      ]
+    }
+  ]
+}

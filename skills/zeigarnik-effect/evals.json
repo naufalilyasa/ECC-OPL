@@ -1,0 +1,34 @@
+{
+ "skill_name": "zeigarnik-effect",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "Checklist onboarding kami langsung 100% tercentang semua sesudah signup, user nggak pernah balik menyelesaikan setup. Apa yang salah?",
+   "expected_output": "Loop tertutup 100% dilupakan; sisakan 1 kotak belum tercentang / meter ~80% supaya mengganjal.",
+   "assertions": [
+    "100% disebut dilupakan/tidak ada alasan kembali",
+    "sisakan 1 kotak belum tercentang",
+    "meter sekitar 80%"
+   ]
+  },
+  {
+   "id": 2,
+   "prompt": "Kami mau pasang progress bar 30% di email marketing biar user penasaran menyelesaikan membaca. Bagus?",
+   "expected_output": "Tidak — itu chore, bukan outcome yang user inginkan; jadi friction/noise.",
+   "assertions": [
+    "ditolak sebagai chore/friction",
+    "aturan outcomes bukan chores disebut"
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "Profil user kami sepi, gimana bikin mereka balik melengkapi profil kayak LinkedIn?",
+   "expected_output": "Meter ~80% done dengan langkah konkret berikutnya (mis. tambah 3 skill), persentase sisa ditonjolkan.",
+   "assertions": [
+    "meter sekitar 80%",
+    "langkah berikutnya konkret",
+    "persentase sisa salient"
+   ]
+  }
+ ]
+}

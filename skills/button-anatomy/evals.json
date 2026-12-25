@@ -1,0 +1,29 @@
+{
+  "skill_name": "button-anatomy",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dua tombol primary Create workspace dan Cancel sama-sama filled?",
+      "expected_output": "Tidak: one primary per screen, Cancel goes ghost.",
+      "assertions": [
+        "ghost"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tombol loading label jadi spinner lebar menyusut?",
+      "expected_output": "Tidak: loading keeps its width, ignore second click.",
+      "assertions": [
+        "width"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "outline none biar bersih, disabled tanpa alasan?",
+      "expected_output": "Tidak: focus ring visible, disabled says why.",
+      "assertions": [
+        "why"
+      ]
+    }
+  ]
+}

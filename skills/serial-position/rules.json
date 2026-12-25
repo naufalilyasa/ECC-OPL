@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "serial-position",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "serial-position",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "serial-01",
+      "decision": "Katalog kurasi: any ordered sequence (nav, landing sections, onboarding, lists)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "any ordered sequence (nav, landing sections, onboarding, lists)",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "strongest item first (primacy) and strongest last (recency); weakest in the middle skipping zone",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri"
+      },
+      "severity": "warn",
+      "message": "Terkuat di awal dan akhir, terlemah di tengah — tengah itu zona dilupakan.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "serial-02",
+      "decision": "Katalog kurasi: navbars",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "navbars",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "logo first, primary/conversion CTA last, secondary links in the middle",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri"
+      },
+      "severity": "warn",
+      "message": "Navbar: logo pertama, CTA terakhir, link sekunder di tengah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "serial-03",
+      "decision": "Katalog kurasi: landing pages",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "landing pages",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "open with strongest USP, close with strongest proof (testimonial/logo wall/case study)",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri"
+      },
+      "severity": "warn",
+      "message": "Landing: USP terkuat membuka, bukti terkuat menutup.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "serial-04",
+      "decision": "Katalog kurasi: onboarding flows",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "onboarding flows",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "slide 1 hooks, slide N pays off, filler in middle slides",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri"
+      },
+      "severity": "warn",
+      "message": "Onboarding: slide 1 mengait, slide terakhir membayar, filler di tengah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "serial-05",
+      "decision": "Katalog kurasi: content ordering reviews",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "content ordering reviews",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "no critical CTA or key info buried in the middle of a list/sequence",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri"
+      },
+      "severity": "warn",
+      "message": "Jangan kubur CTA/info penting di tengah urutan.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

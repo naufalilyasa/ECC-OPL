@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "context-menu",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "context-menu",
+    "selectors": [
+      "[role=\"menu\"]",
+      "[role=\"listbox\"]",
+      "select",
+      ".dropdown"
+    ]
+  },
+  "rules": [
+    {
+      "id": "context-01",
+      "decision": "Katalog kurasi: measure-flip",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "measure-flip",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "measure before open: no room below flips up, no room right mirrors left, anchored cursor inside viewport",
+        "katalogSource": "Facebook (40).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/context-menu; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: long press 500ms, example 3 groups by intent +1 destructive, safe triangle "
+      },
+      "severity": "warn",
+      "message": "Ukur dulu, flip agar tetap di viewport.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "context-02",
+      "decision": "Katalog kurasi: group-intent",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "group-intent",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "group by intent with dividers; delete alone at bottom in red",
+        "katalogSource": "Facebook (40).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/context-menu; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: long press 500ms, example 3 groups by intent +1 destructive, safe triangle "
+      },
+      "severity": "warn",
+      "message": "Kelompokkan per intent, delete terpisah di bawah merah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "context-03",
+      "decision": "Katalog kurasi: safe-triangle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "safe-triangle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "invisible safe triangle cursor tip to submenu edge; inside path menu holds (hover intent)",
+        "katalogSource": "Facebook (40).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/context-menu; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: long press 500ms, example 3 groups by intent +1 destructive, safe triangle "
+      },
+      "severity": "warn",
+      "message": "Safe triangle jaga submenu saat gerak diagonal.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "context-04",
+      "decision": "Katalog kurasi: keyboard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keyboard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrows walk list, letters type-ahead jump, Escape closes one level only",
+        "katalogSource": "Facebook (40).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/context-menu; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: long press 500ms, example 3 groups by intent +1 destructive, safe triangle "
+      },
+      "severity": "warn",
+      "message": "Panah jalan, huruf lompat, Esc tutup satu level.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "context-05",
+      "decision": "Katalog kurasi: mobile-trigger",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mobile-trigger",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "mobile long press 500ms opens same actions as bottom sheet; one system two triggers",
+        "katalogSource": "Facebook (40).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/context-menu; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: long press 500ms, example 3 groups by intent +1 destructive, safe triangle "
+      },
+      "severity": "warn",
+      "message": "Long press mobile, aksi sama bentuk bottom sheet.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

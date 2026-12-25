@@ -1,0 +1,29 @@
+{
+  "skill_name": "file-tree",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Indent file tree berapa, biar tau levelnya gimana?",
+      "expected_output": "16px per level + guideline dari tiap folder terbuka, ikuti garisnya.",
+      "assertions": [
+        "16px"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Chevron folder ganti ikon pas dibuka?",
+      "expected_output": "Tidak: ikon sama rotate 90deg, transisi 180ms.",
+      "assertions": [
+        "90"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Folder gede 1284 item dibuka, tree-nya nge-lock?",
+      "expected_output": "Tidak: lazy fetch saat dibuka, skeleton rows, sisa tree tetap usable; drag hover 600ms folder spring open.",
+      "assertions": [
+        "600"
+      ]
+    }
+  ]
+}

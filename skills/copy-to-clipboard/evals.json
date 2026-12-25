@@ -1,0 +1,32 @@
+{
+  "skill_name": "copy-to-clipboard",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tombol copy API key diklik, ikon nggak berubah, paste kosong.",
+      "expected_output": "Flip ikon ke check seketika 0ms tanpa spinner, reset setelah dua detik.",
+      "assertions": [
+        "check",
+        "dua detik"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Hasil copy ditempel ke terminal error newline.",
+      "expected_output": "Copy raw value tanpa line break dan zero-width character.",
+      "assertions": [
+        "raw value",
+        "zero-width"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Copy di http lokal diam saja, screen reader nggak dengar apa-apa.",
+      "expected_output": "Fallback execCommand('copy') dan announce copied via aria-live polite.",
+      "assertions": [
+        "execCommand",
+        "aria-live"
+      ]
+    }
+  ]
+}

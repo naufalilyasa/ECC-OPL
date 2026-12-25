@@ -1,0 +1,29 @@
+{
+  "skill_name": "optical-sizing-overshoot",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Ikon lingkaran dan kotak sama-sama 18px di grid 24px?",
+      "expected_output": "Tidak: square 18, circle 20.",
+      "assertions": [
+        "20"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Logo partner disamakan tingginya semua?",
+      "expected_output": "Tidak: balance by visual area, bukan equal height/width.",
+      "assertions": [
+        "area"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Avatar bulat di samping ikon app kotak ukurannya sama?",
+      "expected_output": "Tidak: round perlu sekitar 10% lebih besar, icon 48 avatar 53.",
+      "assertions": [
+        "10%"
+      ]
+    }
+  ]
+}

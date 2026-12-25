@@ -1,0 +1,32 @@
+{
+  "skill_name": "data-table-ux",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Kolom nominal center, digit nggak sejajar susah dibandingkan.",
+      "expected_output": "Angka kanan tabular figures, teks kiri, kayak struk.",
+      "assertions": [
+        "tabular"
+      ],
+      "mergedFrom": "data-table-system"
+    },
+    {
+      "id": 2,
+      "prompt": "Zebra stripe di semua baris, tinggi baris asal padding.",
+      "expected_output": "Hairline + hover, stripe hanya row sangat lebar; density 40/48/56 satu toggle.",
+      "assertions": [
+        "40/48/56"
+      ],
+      "mergedFrom": "data-table-system"
+    },
+    {
+      "id": 3,
+      "prompt": "Scroll kanan nama row hilang, sel kosong blank, ikon pensil di 50 baris.",
+      "expected_output": "Pin kolom identitas + header; kosong pakai dash, truncate+tooltip; aksi reveal hover/focus, touch kebab.",
+      "assertions": [
+        "dash"
+      ],
+      "mergedFrom": "data-table-system"
+    }
+  ]
+}

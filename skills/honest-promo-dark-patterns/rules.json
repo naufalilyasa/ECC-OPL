@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "honest-promo-dark-patterns",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "honest-promo-dark-patterns",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "honest-promo-dark-patterns-01",
+      "decision": "Katalog kurasi: real-old-price",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-old-price",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "old crossed-out price must be real: in the EU the old price must be the lowest one from the last 30 days; never raise price a week before sale so crossed-out number was never real",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $"
+      },
+      "severity": "warn",
+      "message": "old crossed-out price must be real: in the EU the old price must be the lowest one from the last 30 days; never raise price a week before sale so crossed-out number was never real",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "honest-promo-dark-patterns-02",
+      "decision": "Katalog kurasi: timer-reaches-zero",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "timer-reaches-zero",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "countdown must reach zero: never reset to 10 minutes on reload; timer that never gets to zero only pressures buying before comparing, EU law bans that per creator",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $"
+      },
+      "severity": "warn",
+      "message": "countdown must reach zero: never reset to 10 minutes on reload; timer that never gets to zero only pressures buying before comparing, EU law bans that per creator",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "honest-promo-dark-patterns-03",
+      "decision": "Katalog kurasi: promo-code-really-expires",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "promo-code-really-expires",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "promo code expiring tonight must really expire: same code must not come back tomorrow morning with same banner",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $"
+      },
+      "severity": "warn",
+      "message": "promo code expiring tonight must really expire: same code must not come back tomorrow morning with same banner",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "honest-promo-dark-patterns-04",
+      "decision": "Katalog kurasi: real-stock-count",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-stock-count",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "only-3-left badge only when real: real stock count drops when people buy, show it only when it does; never same 3 for every visitor all week",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $"
+      },
+      "severity": "warn",
+      "message": "only-3-left badge only when real: real stock count drops when people buy, show it only when it does; never same 3 for every visitor all week",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "honest-promo-dark-patterns-05",
+      "decision": "Katalog kurasi: real-promo-example",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-promo-example",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "make real promos: state lowest price of last 30 days and real window (frame $79 lowest -> $59, Friday to Monday)",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $"
+      },
+      "severity": "warn",
+      "message": "make real promos: state lowest price of last 30 days and real window (frame $79 lowest -> $59, Friday to Monday)",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

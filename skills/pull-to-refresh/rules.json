@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "pull-to-refresh",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "pull-to-refresh",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "pull-to-refresh-01",
+      "decision": "Katalog kurasi: threshold",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "threshold",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "refresh fires only past the threshold line, never before; release below it snaps back, no reload",
+        "katalogSource": "Facebook (53).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame-only numbers: finger 216 moved ~105 elastic vs 216 1:1 (illust"
+      },
+      "severity": "warn",
+      "message": "refresh fires only past the threshold line, never before; release below it snaps back, no reload",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pull-to-refresh-02",
+      "decision": "Katalog kurasi: resistance",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "resistance",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pull resists elastically like content carries weight; 1:1 drag feels cheap (frame: finger 216, content moved ~105)",
+        "katalogSource": "Facebook (53).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame-only numbers: finger 216 moved ~105 elastic vs 216 1:1 (illust"
+      },
+      "severity": "warn",
+      "message": "pull resists elastically like content carries weight; 1:1 drag feels cheap (frame: finger 216, content moved ~105)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pull-to-refresh-03",
+      "decision": "Katalog kurasi: handoff",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "handoff",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "at threshold the stretch indicator hands off to a spinner; the gesture becomes the loader",
+        "katalogSource": "Facebook (53).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame-only numbers: finger 216 moved ~105 elastic vs 216 1:1 (illust"
+      },
+      "severity": "warn",
+      "message": "at threshold the stretch indicator hands off to a spinner; the gesture becomes the loader",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pull-to-refresh-04",
+      "decision": "Katalog kurasi: haptic-tick",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "haptic-tick",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one short haptic tick at the threshold, before release; hand knows it armed",
+        "katalogSource": "Facebook (53).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame-only numbers: finger 216 moved ~105 elastic vs 216 1:1 (illust"
+      },
+      "severity": "warn",
+      "message": "one short haptic tick at the threshold, before release; hand knows it armed",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pull-to-refresh-05",
+      "decision": "Katalog kurasi: overshoot-settle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "overshoot-settle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "past threshold rubber-band overshoots then settles; hard stop feels broken",
+        "katalogSource": "Facebook (53).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame-only numbers: finger 216 moved ~105 elastic vs 216 1:1 (illust"
+      },
+      "severity": "warn",
+      "message": "past threshold rubber-band overshoots then settles; hard stop feels broken",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pull-to-refresh-06",
+      "decision": "Katalog kurasi: scroll-alive",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scroll-alive",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never freeze/lock the list while reload runs; keep it alive, updates in place",
+        "katalogSource": "Facebook (53).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame-only numbers: finger 216 moved ~105 elastic vs 216 1:1 (illust"
+      },
+      "severity": "warn",
+      "message": "never freeze/lock the list while reload runs; keep it alive, updates in place",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "undo-ux",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "undo-ux",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "undo-01",
+      "decision": "Katalog kurasi: undo-beats-confirm",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "undo-beats-confirm",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "reversible action executes instantly + undo window, no are-you-sure",
+        "katalogSource": "Facebook (38).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/undo-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 cli"
+      },
+      "severity": "warn",
+      "message": "Aksi reversibel langsung + undo, tanpa konfirmasi.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "undo-02",
+      "decision": "Katalog kurasi: soft-delete",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "soft-delete",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "soft delete deleted flag, 30 days trash then purge; deletion state not event",
+        "katalogSource": "Facebook (38).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/undo-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 cli"
+      },
+      "severity": "warn",
+      "message": "Soft delete, 30 hari trash baru purge.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "undo-03",
+      "decision": "Katalog kurasi: friction",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "friction",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "friction only irreversible: type-to-confirm name, match friction to cost",
+        "katalogSource": "Facebook (38).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/undo-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 cli"
+      },
+      "severity": "warn",
+      "message": "Friction hanya irreversible, type-to-confirm.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "undo-04",
+      "decision": "Katalog kurasi: stack",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "stack",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "undo stack Cmd+Z walks back every step in order",
+        "katalogSource": "Facebook (38).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/undo-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 cli"
+      },
+      "severity": "warn",
+      "message": "Stack undo Cmd+Z semua langkah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "undo-05",
+      "decision": "Katalog kurasi: delayed-send",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "delayed-send",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "delayed send hold 10 seconds catch typo wrong recipient",
+        "katalogSource": "Facebook (38).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/undo-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 cli"
+      },
+      "severity": "warn",
+      "message": "Tahan kirim 10 detik, delay adalah fitur.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

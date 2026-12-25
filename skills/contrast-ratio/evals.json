@@ -1,0 +1,29 @@
+{
+  "skill_name": "contrast-ratio",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Teks body abu muda 2:1 kelihatan di monitor, aman?",
+      "expected_output": "Tidak: body text 4.5:1, darken until checker passes.",
+      "assertions": [
+        "4.5"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Placeholder boleh lebih pudar dari teks?",
+      "expected_output": "Tidak: placeholder is still text 4.5:1; icons/borders 3:1.",
+      "assertions": [
+        "placeholder"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Pakai black 50% buat teks sekunder?",
+      "expected_output": "Tidak: solid grays, transparency changes with background.",
+      "assertions": [
+        "solid"
+      ]
+    }
+  ]
+}

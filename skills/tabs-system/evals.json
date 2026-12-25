@@ -1,0 +1,8 @@
+{
+ "skill_name": "tabs-system",
+ "evals": [
+  {"id":1,"prompt":"Tab dashboard kami underline-nya loncat teleport tiap ganti tab. Perbaiki gimana?","expected_output":"Underline slide pakai spring damping 22 stiffness 200 selaras content fade 180ms, slow in fast out; konten fade out pause 80ms fade in tinggi disamakan.","assertions":["underline slides spring 22/200","fade 180ms + pause 80ms","tinggi panel matched"]},
+  {"id":2,"prompt":"Kami punya 8 tab, di layar sempit jadi dua baris. Bagus?","expected_output":"Tidak wrap: scroll horizontal, edge fades, chevron desktop; keyboard arrows/Home/End/Tab, focus ring beda warna dari active.","assertions":["jangan wrap dua baris","scroll+edge fade+chevron","focus != active color"]},
+  {"id":3,"prompt":"Di mobile tab bar desktop kami kecilkan saja biar muat 7 tab.","expected_output":"Jangan scale down: segmented control under 5, bottom sheet over 5, touch >=44px thumb zone first; tepat 5 belum dispesifikasi sumber.","assertions":["segmented <5 bottom sheet >5","bukan scaled-down desktop","touch >=44px"]}
+ ]
+}

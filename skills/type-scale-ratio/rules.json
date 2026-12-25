@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "type-scale-ratio",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "type-scale-ratio",
+    "selectors": [
+      "body",
+      "main",
+      "h1",
+      "h2",
+      "p"
+    ]
+  },
+  "rules": [
+    {
+      "id": "type-scale-ratio-01",
+      "decision": "Katalog kurasi: one-ratio-multiply",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-ratio-multiply",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pick one ratio and multiply: 16px body x1.25 = 20, 25, 31, 39; stop picking font sizes by eye",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s"
+      },
+      "severity": "warn",
+      "message": "pick one ratio and multiply: 16px body x1.25 = 20, 25, 31, 39; stop picking font sizes by eye",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "type-scale-ratio-02",
+      "decision": "Katalog kurasi: five-sizes-max",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "five-sizes-max",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "four or five sizes per screen are enough (frame Five sizes max, 7 sizes bad); two sizes 1px apart do not read as hierarchy, they read as a mistake",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s"
+      },
+      "severity": "warn",
+      "message": "four or five sizes per screen are enough (frame Five sizes max, 7 sizes bad); two sizes 1px apart do not read as hierarchy, they read as a mistake",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "type-scale-ratio-03",
+      "decision": "Katalog kurasi: body-starts-16",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "body-starts-16",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s"
+      },
+      "severity": "warn",
+      "message": "body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "type-scale-ratio-04",
+      "decision": "Katalog kurasi: line-height-shrinks",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "line-height-shrinks",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "line height shrinks as size grows: about 1.5 for body text, about 1.2 for headings or big titles fall apart",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s"
+      },
+      "severity": "warn",
+      "message": "line height shrinks as size grows: about 1.5 for body text, about 1.2 for headings or big titles fall apart",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "type-scale-ratio-05",
+      "decision": "Katalog kurasi: two-weights",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-weights",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two weights are enough: 400 Regular for text, 600 Semibold for what leads; size and weight together already carry the hierarchy",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s"
+      },
+      "severity": "warn",
+      "message": "two weights are enough: 400 Regular for text, 600 Semibold for what leads; size and weight together already carry the hierarchy",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

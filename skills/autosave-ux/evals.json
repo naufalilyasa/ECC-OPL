@@ -1,0 +1,32 @@
+{
+  "skill_name": "autosave-ux",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Autosave nulis tiap keystroke.",
+      "expected_output": "Debounce 800ms silence satu write bersih.",
+      "assertions": [
+        "800ms",
+        "debounce"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Pill Saved padahal wifi mati.",
+      "expected_output": "State machine jujur offline/error, queue badge.",
+      "assertions": [
+        "offline",
+        "queue"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Dua tab saling timpa diam-diam.",
+      "expected_output": "Merge atau warn, jangan overwrite silence.",
+      "assertions": [
+        "merge",
+        "warn"
+      ]
+    }
+  ]
+}

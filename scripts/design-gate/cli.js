@@ -94,7 +94,12 @@ async function main() {
     if (flags.project && (!rulesPath || !designPath)) {
       const state = loadBuildState(flags.project);
       if (!rulesPath && state.patternMapping?.selectedRuleSets?.length) {
-        rulesPath = state.patternMapping.selectedRuleSets[0].rulesPath;
+        const selected = state.patternMapping.selectedRuleSets;
+        const secSkills = flags['section-id'] ? (state.sections?.[flags['section-id']]?.patternSkills || []) : [];
+        const picked = (secSkills.length && selected.find(r => secSkills.includes(r.skill)))
+          || selected.find(r => r.skill === 'data-table-ux')
+          || selected[0];
+        rulesPath = picked.rulesPath;
       }
       if (!designPath && state.contract?.path) {
         designPath = path.resolve(flags.project, state.contract.path);

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "button-anatomy",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "button-anatomy",
+    "selectors": [
+      "button",
+      "[role=\"button\"]",
+      "a.btn"
+    ]
+  },
+  "rules": [
+    {
+      "id": "button-anatomy-01",
+      "decision": "Katalog kurasi: parts-five-layers",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "parts-five-layers",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a button has five parts: shadow (depth), fill (the color), border (the edge), label (the action), and focus ring (keyboard)",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "a button has five parts: shadow (depth), fill (the color), border (the edge), label (the action), and focus ring (keyboard)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "button-anatomy-02",
+      "decision": "Katalog kurasi: tap-target-44",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tap-target-44",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "the tap target is at least 44px tall, even if the button looks smaller",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "the tap target is at least 44px tall, even if the button looks smaller",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "button-anatomy-03",
+      "decision": "Katalog kurasi: label-says-action",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-says-action",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "the label says the action: Create workspace, not Submit",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "the label says the action: Create workspace, not Submit",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "button-anatomy-04",
+      "decision": "Katalog kurasi: one-primary-per-screen",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-primary-per-screen",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one primary button per screen; Cancel goes ghost so the eye knows where to land",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "one primary button per screen; Cancel goes ghost so the eye knows where to land",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "button-anatomy-05",
+      "decision": "Katalog kurasi: loading-keeps-width",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "loading-keeps-width",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "while it loads keep the width, swap the label for a spinner, and ignore the second click (frame: same width, Requests sent: 1)",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "while it loads keep the width, swap the label for a spinner, and ignore the second click (frame: same width, Requests sent: 1)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "button-anatomy-06",
+      "decision": "Katalog kurasi: focus-ring-visible",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "focus-ring-visible",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "the focus ring stays visible for keyboard users; never ship outline: none (frame: Focus always visible)",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "the focus ring stays visible for keyboard users; never ship outline: none (frame: Focus always visible)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "button-anatomy-07",
+      "decision": "Katalog kurasi: disabled-says-why",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "disabled-says-why",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "a disabled button says why, e.g. Name your workspace first",
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+      },
+      "severity": "warn",
+      "message": "a disabled button says why, e.g. Name your workspace first",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

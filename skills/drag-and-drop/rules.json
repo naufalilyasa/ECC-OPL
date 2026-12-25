@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "drag-and-drop",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "drag-and-drop",
+    "selectors": [
+      "input[type=\"file\"]",
+      "[draggable=\"true\"]",
+      ".dropzone"
+    ]
+  },
+  "rules": [
+    {
+      "id": "drag-01",
+      "decision": "Katalog kurasi: drag pickup",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "drag pickup",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "three signals at once on grab: cursor changes, card lifts, background fades (web instead: scale-up + deeper shadow + small tilt, curation pending)",
+        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out"
+      },
+      "severity": "warn",
+      "message": "Tiga sinyal pickup bersamaan: kursor berubah, kartu terangkat, background memudar.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "drag-02",
+      "decision": "Katalog kurasi: drop zone preview",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "drop zone preview",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drop target revealed before release, never after; no preview = blind drop",
+        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out"
+      },
+      "severity": "warn",
+      "message": "Drop zone bicara duluan sebelum dilepas, bukan sesudah.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "drag-03",
+      "decision": "Katalog kurasi: drop zone cue scope",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "drop zone cue scope",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "between items = insertion line; whole column = filled highlight",
+        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out"
+      },
+      "severity": "warn",
+      "message": "Di antara item pakai insertion line, satu kolom pakai fill highlight.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "drag-04",
+      "decision": "Katalog kurasi: snap vs free positioning",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "snap vs free positioning",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "structured surfaces (kanban/lists) snap to valid slots/columns; free positioning only for canvas",
+        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out"
+      },
+      "severity": "warn",
+      "message": "Snap untuk struktur, free untuk canvas — salah pilih user melawan UI.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "drag-05",
+      "decision": "Katalog kurasi: bad drop recovery",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "bad drop recovery",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "toast on drop with 5 second undo window",
+        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out"
+      },
+      "severity": "warn",
+      "message": "Toast sesudah drop dengan undo 5 detik.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

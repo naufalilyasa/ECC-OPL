@@ -1,0 +1,52 @@
+{
+  "skill_name": "toast-seven-rules",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Toast 20 kata berapa lama?",
+      "expected_output": "Minimal 4s + 1s per 10 kata = 6s, pause saat hover/hidden.",
+      "assertions": [
+        "4"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Maksimal stack toast?",
+      "expected_output": "Tiga, terbaru di atas.",
+      "assertions": [
+        "three"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Error blocking masuk toast?",
+      "expected_output": "Tidak: inline di samping field.",
+      "assertions": [
+        "inline"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Tambahkan notifikasi toast untuk aksi simpan, peringatan kuota, dan pembayaran gagal di dashboard desktop dan mobile.",
+      "expected_output": "Posisi kanan bawah desktop/atas mobile, timing 4s/7s/persist, ikon+border kiri, tombol close.",
+      "assertions": [
+        "desktop bottom-right, mobile top, tidak di tengah",
+        "info ~4s, warning ~7s, error tidak auto-dismiss",
+        "tiap tipe ikon + border kiri, bukan tint saja",
+        "ada tombol close dan pause on hover"
+      ],
+      "mergedFrom": "toast-notifications"
+    },
+    {
+      "id": 5,
+      "prompt": "User bisa memicu banyak toast sekaligus dari upload massal. Atur perilakunya.",
+      "expected_output": "Maks 3 terlihat, sisanya antre, animasi spring damping 20 stiffness 180.",
+      "assertions": [
+        "maksimal 3 toast terlihat",
+        "toast berikutnya antre, bukan menumpuk",
+        "spring damping 20 stiffness 180"
+      ],
+      "mergedFrom": "toast-notifications"
+    }
+  ]
+}

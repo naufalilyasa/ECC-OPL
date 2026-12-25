@@ -1,0 +1,61 @@
+{
+  "skill_name": "charts-that-lie",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Bar chart approval kami 47 vs 48 terlihat beda jauh banget. Kenapa?",
+      "expected_output": "Baseline terpotong; bar wajib mulai nol tanpa pengecualian.",
+      "assertions": [
+        "mulai nol",
+        "baseline"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Kami pakai pie 8 slice dan legend terpisah untuk tren bulanan. Oke?",
+      "expected_output": "Pie rusak lewat 5 slice, tren pakai line, label langsung buang legend.",
+      "assertions": [
+        "pie 5 slice",
+        "line",
+        "label langsung"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Chart kami warna-warni semua seri, grid tebal, ada shadow. Rapikan gimana?",
+      "expected_output": "Satu aksen sisanya abu, bunuh chartjunk/data-ink, warna encoding sesuai tipe data.",
+      "assertions": [
+        "satu aksen",
+        "chartjunk",
+        "encoding"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Bar chart signup mulai 90 biar gain kelihatan gede?",
+      "expected_output": "Tidak: bar axis ke zero, line boleh skip zero asal dilabeli.",
+      "assertions": [
+        "zero"
+      ],
+      "mergedFrom": "chart-five-fixes"
+    },
+    {
+      "id": 5,
+      "prompt": "Lima plan lima warna cerah, legend di bawah?",
+      "expected_output": "Tidak: satu accent sisanya gray, direct label di ujung line.",
+      "assertions": [
+        "accent"
+      ],
+      "mergedFrom": "chart-five-fixes"
+    },
+    {
+      "id": 6,
+      "prompt": "12 customer line chart, spike Selasa tanpa catatan?",
+      "expected_output": "Past 5 series ganti sortable table/small multiples, annotate peak-nya.",
+      "assertions": [
+        "5"
+      ],
+      "mergedFrom": "chart-five-fixes"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "skill_name": "empty-states",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Buatkan halaman daftar proyek untuk user baru yang belum punya proyek sama sekali.",
+      "expected_output": "Ilustrasi kecil, copy manusiawi, satu CTA utama buat proyek, ghost preview contoh proyek.",
+      "assertions": [
+        "ada ilustrasi/ikon, bukan layar kosong polos",
+        "copy manusiawi, bukan 'no data'/'error' korporat",
+        "satu CTA utama membuat proyek pertama",
+        "ada preview/contoh yang mengajarkan fitur"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Hasil pencarian dan filter di dashboard ini sering kosong. Desain tampilannya.",
+      "expected_output": "No-results dan filtered-out dibedakan: clear search vs reset filters, copy masing-masing.",
+      "assertions": [
+        "no results dan filtered-out adalah state berbeda",
+        "CTA no-results membersihkan pencarian",
+        "CTA filtered mereset filter",
+        "tidak ada CTA refresh sebagai satu-satunya aksi"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Kalau API gagal memuat daftar invoice, tampilkan apa?",
+      "expected_output": "State error tersendiri, copy manusiawi, CTA retry.",
+      "assertions": [
+        "error dibedakan dari kosong biasa",
+        "CTA utama retry",
+        "copy tidak memakai kode error/log file mentah"
+      ]
+    }
+  ]
+}

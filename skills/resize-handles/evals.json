@@ -1,0 +1,32 @@
+{
+  "skill_name": "resize-handles",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Divider sidebar 1px susah ditangkap mouse.",
+      "expected_output": "Garis 1px, grab target 12px.",
+      "assertions": [
+        "12px",
+        "grab"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Panel bisa didrag sampai hilang nggak bisa dibuka lagi.",
+      "expected_output": "Clamp min/max, dekat tepi snap closed penuh bukan sliver.",
+      "assertions": [
+        "clamp",
+        "snap"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Drag resize freeze kena iframe, kursor flicker.",
+      "expected_output": "Overlay invisible seluruh page saat drag, cursor col-resize di body.",
+      "assertions": [
+        "overlay",
+        "body"
+      ]
+    }
+  ]
+}

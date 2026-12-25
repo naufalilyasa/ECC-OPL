@@ -1,0 +1,56 @@
+{
+  "skill_name": "concentric-corners",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Card 24 padding 8, button radius?",
+      "expected_output": "16: inner = outer - padding.",
+      "assertions": [
+        "16"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Card dibuat pill?",
+      "expected_output": "Tidak: pill untuk button/tag/toggle.",
+      "assertions": [
+        "pill"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Sheet full-width radius bawah?",
+      "expected_output": "Nol di sisi yang menyentuh edge, hanya atas membulat.",
+      "assertions": [
+        "zero"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Card radius 12 padding 8, elemen dalamnya radius 12 juga kelihatan menonjol.",
+      "expected_output": "Inner = outer - padding = 4, concentric satu center.",
+      "assertions": [
+        "12 - 8 = 4"
+      ],
+      "mergedFrom": "border-radius-system"
+    },
+    {
+      "id": 5,
+      "prompt": "Semua elemen border-radius 8px, card multiline pakai pill 9999.",
+      "expected_output": "Satu skala ikut ukuran; pill hanya satu baris, multiline angka nyata.",
+      "assertions": [
+        "satu skala"
+      ],
+      "mergedFrom": "border-radius-system"
+    },
+    {
+      "id": 6,
+      "prompt": "Sheet nempel bawah sudut bawah tetap rounded, ring seleksi 2px di luar radius sama.",
+      "expected_output": "Nempel edge sudut 0; ring outer = inner + gap, 8 jadi 10.",
+      "assertions": [
+        "outer = inner + gap"
+      ],
+      "mergedFrom": "border-radius-system"
+    }
+  ]
+}

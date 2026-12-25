@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "skill": "badge-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "badge-system",
+    "selectors": [
+      ".badge",
+      "[data-badge]",
+      "[role=\"status\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "badge-system-01",
+      "decision": "Katalog kurasi: cap-count",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cap-count",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "cap the count at 99+: 1 unread shows 1, 200 shows 99+; bounded width keeps the shape/layout stable, uncapped pill grows without limit and reflows",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "cap the count at 99+: 1 unread shows 1, 200 shows 99+; bounded width keeps the shape/layout stable, uncapped pill grows without limit and reflows",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "badge-system-02",
+      "decision": "Katalog kurasi: pin-corner",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pin-corner",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pin badge to the top corner anchored; icon never moves under it (frame: icon fixed, badge grows left; bad version icon slid 0px/reflowing), one digit or three",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "pin badge to the top corner anchored; icon never moves under it (frame: icon fixed, badge grows left; bad version icon slid 0px/reflowing), one digit or three",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "badge-system-03",
+      "decision": "Katalog kurasi: count-vs-status",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "count-vs-status",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "count badge (red, act now, a number you clear, answers how many) and status dot (green online, a condition, no number, answers which state) are two signals, not one object",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "count badge (red, act now, a number you clear, answers how many) and status dot (green online, a condition, no number, answers which state) are two signals, not one object",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "badge-system-04",
+      "decision": "Katalog kurasi: dot-or-number",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dot-or-number",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "dot says something changed, number says how much; showing both on the same row is noise — one signal per row",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "dot says something changed, number says how much; showing both on the same row is noise — one signal per row",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "badge-system-05",
+      "decision": "Katalog kurasi: clear-on-open",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "clear-on-open",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "clear the badge the second the view opens; a badge that lingers after you looked trains people to ignore every badge",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "clear the badge the second the view opens; a badge that lingers after you looked trains people to ignore every badge",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "badge-system-06",
+      "decision": "Katalog kurasi: count-up-never-blink",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "count-up-never-blink",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "when the count climbs it ticks/rolls up (frame clean 3-4-5-6); never resets/blinks to 0 on screen (buggy 5-0-6-0-7) — that flash reads as a bug",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "when the count climbs it ticks/rolls up (frame clean 3-4-5-6); never resets/blinks to 0 on screen (buggy 5-0-6-0-7) — that flash reads as a bug",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "badge-system-07",
+      "decision": "Katalog kurasi: badge-the-decision",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "badge-the-decision",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "badge only what needs a decision (frame: 5 badges everywhere vs only Mentions 3); badge everything and the color stops meaning anything — signal needs silence",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "badge only what needs a decision (frame: 5 badges everywhere vs only Mentions 3); badge everything and the color stops meaning anything — signal needs silence",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "status-badge-system-01",
+      "decision": "Katalog kurasi: four-meanings",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "four-meanings",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "four meanings, four colors: green success, amber warning, red danger, gray neutral; no fifth, nobody remembers the code",
+        "mergedFrom": "status-badge-system",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "four meanings, four colors: green success, amber warning, red danger, gray neutral; no fifth, nobody remembers the code",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "status-badge-system-02",
+      "decision": "Katalog kurasi: tint-12-not-solid",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tint-12-not-solid",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "drop solid fill: 12% of hue behind (frame bg teal/12%), lighter shade on text (frame color teal-300), full table stays calm",
+        "mergedFrom": "status-badge-system",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "drop solid fill: 12% of hue behind (frame bg teal/12%), lighter shade on text (frame color teal-300), full table stays calm",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "status-badge-system-03",
+      "decision": "Katalog kurasi: one-icon-per-status",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-icon-per-status",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give each status its own icon check/clock/cross (frame lucide Check Clock X); one man in 12 cannot tell red from green, shape carries meaning",
+        "mergedFrom": "status-badge-system",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "give each status its own icon check/clock/cross (frame lucide Check Clock X); one man in 12 cannot tell red from green, shape carries meaning",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "status-badge-system-04",
+      "decision": "Katalog kurasi: label-state-not-action",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-state-not-action",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "label the state not the action: Paid, Failed, Active, never Pay or Retry; verb on a pill looks like button and people click it",
+        "mergedFrom": "status-badge-system",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "label the state not the action: Paid, Failed, Active, never Pay or Retry; verb on a pill looks like button and people click it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "status-badge-system-05",
+      "decision": "Katalog kurasi: keep-small",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keep-small",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep it small 20-22px tall, 12px text (frame badge 22px text 12px, name 14px always louder); badge supports row, never shouts louder than name",
+        "mergedFrom": "status-badge-system",
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+      },
+      "severity": "warn",
+      "message": "keep it small 20-22px tall, 12px text (frame badge 22px text 12px, name 14px always louder); badge supports row, never shouts louder than name",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

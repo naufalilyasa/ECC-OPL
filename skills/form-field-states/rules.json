@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "skill": "form-field-states",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "form-field-states",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "ffs-01",
+      "decision": "Katalog kurasi: field default state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "field default state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "label sits outside/above the field with helper text below; placeholder is never the label",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "Label di luar field, helper di bawah; placeholder bukan label karena hilang saat mengetik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ffs-02",
+      "decision": "Katalog kurasi: field focus state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "field focus state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "focus ring contrast is at least 3:1 against the background, not a soft glow",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "Ring fokus minimal kontras 3:1, bukan glow biru lembut yang gagal aksesibilitas.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ffs-03",
+      "decision": "Katalog kurasi: field error state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "field error state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "error combines color shift + icon + message below naming what is wrong and how to fix it; never border-only red",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "Error = warna + ikon + pesan; border merah saja tak terlihat ~12% pengguna defisiensi warna.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ffs-04",
+      "decision": "Katalog kurasi: field success state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "field success state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "success is confirmed inside the field (e.g. green check), not via toast",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "Sukses dikonfirmasi di dalam field, bukan toast yang mencuri fokus dan cepat hilang.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ffs-05",
+      "decision": "Katalog kurasi: field disabled state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "field disabled state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "disabled uses grayscale background + cursor not-allowed, never opacity 0.5 (reads as loading)",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "Disabled pakai latar grayscale + cursor not-allowed, jangan opacity 0.5.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "ffs-06",
+      "decision": "Katalog kurasi: field loading state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "field loading state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "async loading shows a spinner inside the field and disables the input to prevent double submit",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "Loading async: spinner di dalam field + input dinonaktifkan cegah double submit.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "text-input-anatomy-01",
+      "decision": "Katalog kurasi: label-outside",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-outside",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
+        "mergedFrom": "text-input-anatomy",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "text-input-anatomy-02",
+      "decision": "Katalog kurasi: 44px-16px",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "44px-16px",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "44px tall, 16px text; below 16 Safari on iPhone zooms the whole page on focus",
+        "mergedFrom": "text-input-anatomy",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "44px tall, 16px text; below 16 Safari on iPhone zooms the whole page on focus",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "text-input-anatomy-03",
+      "decision": "Katalog kurasi: real-focus-ring",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-focus-ring",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on focus draw a 2px ring in accent color with 2px offset (frame outline: 2px solid teal; outline-offset: 2px); a border that only changes shade is easy to miss",
+        "mergedFrom": "text-input-anatomy",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "on focus draw a 2px ring in accent color with 2px offset (frame outline: 2px solid teal; outline-offset: 2px); a border that only changes shade is easy to miss",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "text-input-anatomy-04",
+      "decision": "Katalog kurasi: border-3-to-1",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "border-3-to-1",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "at rest the border needs 3:1 against the background; a field you cannot see will not get clicked",
+        "mergedFrom": "text-input-anatomy",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "at rest the border needs 3:1 against the background; a field you cannot see will not get clicked",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "text-input-anatomy-05",
+      "decision": "Katalog kurasi: errors-after-blur",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "errors-after-blur",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put errors under the field with an icon; border turns red only after user leaves the field, never while typing (frame onBlur={validate} aria-describedby=\"email-error\")",
+        "mergedFrom": "text-input-anatomy",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "put errors under the field with an icon; border turns red only after user leaves the field, never while typing (frame onBlur={validate} aria-describedby=\"email-error\")",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "text-input-anatomy-06",
+      "decision": "Katalog kurasi: right-type-autocomplete",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "right-type-autocomplete",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "set right type and autocomplete like email or one-time-code (frame type=\"email\" autocomplete=\"email\"); keyboard and autofill do half the work",
+        "mergedFrom": "text-input-anatomy",
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+      },
+      "severity": "warn",
+      "message": "set right type and autocomplete like email or one-time-code (frame type=\"email\" autocomplete=\"email\"); keyboard and autofill do half the work",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

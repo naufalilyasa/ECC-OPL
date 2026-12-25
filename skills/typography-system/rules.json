@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "skill": "typography-system",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "typography-system",
+    "selectors": [
+      "body",
+      "main",
+      "h1",
+      "h2",
+      "p"
+    ]
+  },
+  "rules": [
+    {
+      "id": "typography-system-01",
+      "decision": "Katalog kurasi: five-sizes-one-ratio",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "five-sizes-one-ratio",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "five sizes max from one ratio, 1.25, never handpicked pixels — eleven sizes collapse to five",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "five sizes max from one ratio, 1.25, never handpicked pixels — eleven sizes collapse to five",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "typography-system-02",
+      "decision": "Katalog kurasi: three-inks",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "three-inks",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "three text colors do more than ten sizes: primary, secondary, muted; color ranks inside a line, size ranks between blocks",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "three text colors do more than ten sizes: primary, secondary, muted; color ranks inside a line, size ranks between blocks",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "typography-system-03",
+      "decision": "Katalog kurasi: two-weights",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-weights",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two weights do all the work, 400 and 600: regular for reading, semibold for scanning — when everything is bold, nothing is",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "two weights do all the work, 400 and 600: regular for reading, semibold for scanning — when everything is bold, nothing is",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "typography-system-04",
+      "decision": "Katalog kurasi: leading-against-size",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "leading-against-size",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "line height moves opposite to size: 1.1 on headings, 1.5 on body; the same value everywhere is the AI-made tell (frame size up, leading down)",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "line height moves opposite to size: 1.1 on headings, 1.5 on body; the same value everywhere is the AI-made tell (frame size up, leading down)",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "typography-system-05",
+      "decision": "Katalog kurasi: tracking-extremes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tracking-extremes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "letter-spacing tightens above 24px by -2% (-0.02em), small uppercase labels open up +5% (+0.05em, frame label 13px below 16px); body text stays at 0 — tracking is for the extremes, not reading sizes",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "letter-spacing tightens above 24px by -2% (-0.02em), small uppercase labels open up +5% (+0.05em, frame label 13px below 16px); body text stays at 0 — tracking is for the extremes, not reading sizes",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "typography-system-06",
+      "decision": "Katalog kurasi: cap-the-measure",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cap-the-measure",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "typography-system-07",
+      "decision": "Katalog kurasi: tabular-figures",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tabular-figures",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update",
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+      },
+      "severity": "warn",
+      "message": "numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update",
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "same-or-very-different",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Heading 18 body 16 cukup beda?",
+      "expected_output": "Tidak: heading minimal 1.5x body, 24/16.",
+      "assertions": [
+        "1.5"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Dua abu L14 dan L17?",
+      "expected_output": "Terlalu dekat: sama persis atau minimal 15 poin lightness.",
+      "assertions": [
+        "15"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Gap 12 di samping 14?",
+      "expected_output": "Sloppy: gap sama atau satu dua kali yang lain.",
+      "assertions": [
+        "twice"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "kanban-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Board kanban drag kartunya gimana biar terasa dipegang?",
+      "expected_output": "Preview lift scale 1.03 +8px shadow tilt 3 derajat.",
+      "assertions": [
+        "3"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Placeholder drop kanban pakai garis tipis boleh?",
+      "expected_output": "Tidak, placeholder setinggi kartu persis, 0 layout shift.",
+      "assertions": [
+        "placeholder"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Kolom kebanyakan sampai scroll horizontal, solusinya?",
+      "expected_output": "Collapse kolom jadi label vertikal + count; swimlane sebelum board kedua.",
+      "assertions": [
+        "collapse"
+      ]
+    }
+  ]
+}

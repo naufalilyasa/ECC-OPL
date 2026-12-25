@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "input-masking",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "input-masking",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "mask-01",
+      "decision": "Katalog kurasi: grouping",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "grouping",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "group digits 4-4-4-4 as typed",
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+      },
+      "severity": "warn",
+      "message": "Kelompokkan digit empat-empat saat mengetik.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "mask-02",
+      "decision": "Katalog kurasi: brand detect",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "brand detect",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "first digit names brand 4 Visa 5 Mastercard 3 Amex (frame), show mark instantly",
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+      },
+      "severity": "warn",
+      "message": "Digit pertama = brand, tampilkan logo seketika.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "mask-03",
+      "decision": "Katalog kurasi: caret",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "caret",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep caret after typed char when separator auto-inserts, never jump",
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+      },
+      "severity": "warn",
+      "message": "Caret tetap di tempat saat separator disisipkan.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "mask-04",
+      "decision": "Katalog kurasi: validation timing",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "validation timing",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validate on blur, forgive while typing; red = done and wrong",
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+      },
+      "severity": "warn",
+      "message": "Validasi saat blur, bukan keystroke pertama.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "mask-05",
+      "decision": "Katalog kurasi: paste",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "paste",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "strip dashes/spaces on paste and reformat, never reject cleanable value",
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+      },
+      "severity": "warn",
+      "message": "Paste dibersihkan dan diformat ulang, jangan ditolak.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "mask-06",
+      "decision": "Katalog kurasi: storage",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "storage",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "show formatted, store raw digits only",
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+      },
+      "severity": "warn",
+      "message": "Tampil terformat, simpan digit mentah.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

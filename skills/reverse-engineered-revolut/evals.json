@@ -1,0 +1,29 @@
+{
+  "skill_name": "reverse-engineered-revolut",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Saldo ukuran sama dengan daftar transaksi?",
+      "expected_output": "Tidak: balance is the largest text on screen.",
+      "assertions": [
+        "largest"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Refund tampil sama seperti pembayaran keluar?",
+      "expected_output": "Tidak: minus untuk keluar, plus untuk masuk.",
+      "assertions": [
+        "plus"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Freeze kartu di dalam Settings saja?",
+      "expected_output": "Tidak: freeze button right on the card screen, one press.",
+      "assertions": [
+        "card screen"
+      ]
+    }
+  ]
+}

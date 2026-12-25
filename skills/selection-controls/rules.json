@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "skill": "selection-controls",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "selection-controls",
+    "selectors": [
+      "input[type=\"checkbox\"]",
+      "input[type=\"radio\"]",
+      "[role=\"switch\"]",
+      "[role=\"radiogroup\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "selection-controls-01",
+      "decision": "Katalog kurasi: switch-instant-no-save",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "switch-instant-no-save",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "switch acts moment you flip it; never a save button behind it",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "switch acts moment you flip it; never a save button behind it",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "selection-controls-02",
+      "decision": "Katalog kurasi: checkbox-waits-for-save",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "checkbox-waits-for-save",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "checkbox waits, means nothing until user presses save; mixing switch+checkbox in one form nobody knows which settings are live",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "checkbox waits, means nothing until user presses save; mixing switch+checkbox in one form nobody knows which settings are live",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "selection-controls-03",
+      "decision": "Katalog kurasi: radio-up-to-five-visible",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "radio-up-to-five-visible",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "radio chooses one from few: up to five, all visible, no click to reveal; from five list pushes rest of settings off screen, then dropdown (exactly five ambiguous in source)",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "radio chooses one from few: up to five, all visible, no click to reveal; from five list pushes rest of settings off screen, then dropdown (exactly five ambiguous in source)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "selection-controls-04",
+      "decision": "Katalog kurasi: segmented-two-to-four",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "segmented-two-to-four",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "2-4 exclusive options that must stay in view = segmented control (daily/weekly/monthly side by side); one tap switches view, every option one finger tap away",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "2-4 exclusive options that must stay in view = segmented control (daily/weekly/monthly side by side); one tap switches view, every option one finger tap away",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "selection-controls-05",
+      "decision": "Katalog kurasi: parent-checkbox-three-states",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "parent-checkbox-three-states",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "parent checkbox has three states not two: all children on = checked, none = empty, mix = dash; click dash turns every child on; most apps skip dash and show parent empty (wrong)",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "parent checkbox has three states not two: all children on = checked, none = empty, mix = dash; click dash turns every child on; most apps skip dash and show parent empty (wrong)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "selection-controls-06",
+      "decision": "Katalog kurasi: label-row-target-44",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-row-target-44",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "label is part of control: tap text toggles box, whole row is target at least 44px high; 16px box alone missed by every thumb",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "label is part of control: tap text toggles box, whole row is target at least 44px high; 16px box alone missed by every thumb",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "selection-controls-07",
+      "decision": "Katalog kurasi: act-now-or-on-save",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "act-now-or-on-save",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "five controls, one question: does it act immediately or only on save",
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+      },
+      "severity": "warn",
+      "message": "five controls, one question: does it act immediately or only on save",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

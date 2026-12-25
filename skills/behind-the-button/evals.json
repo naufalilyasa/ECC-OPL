@@ -1,0 +1,32 @@
+{
+  "skill_name": "behind-the-button",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Harga dari client dipercaya server.",
+      "expected_output": "Recompute total katalog, never trust client.",
+      "assertions": [
+        "recompute",
+        "never trust"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Order masuk stok nggak berkurang.",
+      "expected_output": "Satu transaksi all commit or none.",
+      "assertions": [
+        "transaksi",
+        "none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Payment dibuat optimistic biar cepat.",
+      "expected_output": "Money waits spinner, optimistic hanya aksi murah.",
+      "assertions": [
+        "money",
+        "spinner"
+      ]
+    }
+  ]
+}

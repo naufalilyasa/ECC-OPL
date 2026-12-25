@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "icon-set-selection",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "icon-set-selection",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "icon-set-selection-01",
+      "decision": "Katalog kurasi: lucide-default-tell",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "lucide-default-tell",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Lucide is the shadcn default with a 2px stroke and 1,500+ icons (frame ISC); that is why your app looks like every other one (frame 3 apps, same 5 icons)",
+        "katalogSource": "Facebook (119).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola icon set selection belum ada di indeks web 76 pattern; web Icon Design Rules sepakat satu stroke konsisten (web: 2px, grid 24px, optical 5-8%) tapi soal menggambar ikon, bukan memilih library; p"
+      },
+      "severity": "warn",
+      "message": "Lucide is the shadcn default with a 2px stroke and 1,500+ icons (frame ISC); that is why your app looks like every other one (frame 3 apps, same 5 icons)",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "icon-set-selection-02",
+      "decision": "Katalog kurasi: phosphor-six-weights",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "phosphor-six-weights",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Phosphor comes in six weights from thin to duotone (frame MIT): use regular in the app and duotone on the landing page from one single set",
+        "katalogSource": "Facebook (119).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola icon set selection belum ada di indeks web 76 pattern; web Icon Design Rules sepakat satu stroke konsisten (web: 2px, grid 24px, optical 5-8%) tapi soal menggambar ikon, bukan memilih library; p"
+      },
+      "severity": "warn",
+      "message": "Phosphor comes in six weights from thin to duotone (frame MIT): use regular in the app and duotone on the landing page from one single set",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "icon-set-selection-03",
+      "decision": "Katalog kurasi: heroicons-clean-300",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "heroicons-clean-300",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Heroicons from the Tailwind team gives outline, solid, and mini (frame outline 24/solid 24/mini 20, MIT); around 300 icons, all very clean",
+        "katalogSource": "Facebook (119).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola icon set selection belum ada di indeks web 76 pattern; web Icon Design Rules sepakat satu stroke konsisten (web: 2px, grid 24px, optical 5-8%) tapi soal menggambar ikon, bukan memilih library; p"
+      },
+      "severity": "warn",
+      "message": "Heroicons from the Tailwind team gives outline, solid, and mini (frame outline 24/solid 24/mini 20, MIT); around 300 icons, all very clean",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "icon-set-selection-04",
+      "decision": "Katalog kurasi: tabler-widest",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tabler-widest",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Tabler has over 5,000 icons (frame MIT), the widest of the five; pick it when you need an obscure one, like a forklift",
+        "katalogSource": "Facebook (119).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola icon set selection belum ada di indeks web 76 pattern; web Icon Design Rules sepakat satu stroke konsisten (web: 2px, grid 24px, optical 5-8%) tapi soal menggambar ikon, bukan memilih library; p"
+      },
+      "severity": "warn",
+      "message": "Tabler has over 5,000 icons (frame MIT), the widest of the five; pick it when you need an obscure one, like a forklift",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "icon-set-selection-05",
+      "decision": "Katalog kurasi: iconoir-editorial",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "iconoir-editorial",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Iconoir draws a lighter, more editorial line (frame stroke 1.5, MIT); suits calm interfaces like a notes app or a reading tool",
+        "katalogSource": "Facebook (119).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola icon set selection belum ada di indeks web 76 pattern; web Icon Design Rules sepakat satu stroke konsisten (web: 2px, grid 24px, optical 5-8%) tapi soal menggambar ikon, bukan memilih library; p"
+      },
+      "severity": "warn",
+      "message": "Iconoir draws a lighter, more editorial line (frame stroke 1.5, MIT); suits calm interfaces like a notes app or a reading tool",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "icon-set-selection-06",
+      "decision": "Katalog kurasi: one-set-one-stroke",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-set-one-stroke",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "whichever you pick, use one set per product; match its stroke to your font weight (frame stroke 1.5 font-weight 500) so icons and labels look drawn by the same hand: one set, one stroke",
+        "katalogSource": "Facebook (119).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola icon set selection belum ada di indeks web 76 pattern; web Icon Design Rules sepakat satu stroke konsisten (web: 2px, grid 24px, optical 5-8%) tapi soal menggambar ikon, bukan memilih library; p"
+      },
+      "severity": "warn",
+      "message": "whichever you pick, use one set per product; match its stroke to your font weight (frame stroke 1.5 font-weight 500) so icons and labels look drawn by the same hand: one set, one stroke",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

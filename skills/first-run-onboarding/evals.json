@@ -1,0 +1,29 @@
+{
+  "skill_name": "first-run-onboarding",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Bikin tour 5 layar buat user baru?",
+      "expected_output": "Tidak: satu pertanyaan lalu buka app, checklist 3 tugas 1 sudah tercentang.",
+      "assertions": [
+        "checklist"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tooltip onboarding berapa banyak?",
+      "expected_output": "Satu coach mark dekat jempol di tombol berikutnya; lewat tiga orang berhenti membaca.",
+      "assertions": [
+        "coach mark"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Skip onboarding, progress hilang?",
+      "expected_output": "Tidak: Skip di pojok yang sama tiap langkah, checklist mengingat posisi saat kembali.",
+      "assertions": [
+        "Skip"
+      ]
+    }
+  ]
+}

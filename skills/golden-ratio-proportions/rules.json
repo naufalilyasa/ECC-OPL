@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "golden-ratio-proportions",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "golden-ratio-proportions",
+    "selectors": [
+      "body",
+      "main"
+    ]
+  },
+  "rules": [
+    {
+      "id": "gr-01",
+      "decision": "Katalog kurasi: spacing values when golden system chosen in contract",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spacing values when golden system chosen in contract",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "gap/padding/margin values in {8,13,21,34,55}px scale (tolerance rounding)",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio"
+      },
+      "severity": "warn",
+      "message": "Spacing dari skala golden 8/13/21/34/55, bukan angka acak.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "gr-02",
+      "decision": "Katalog kurasi: two-panel layout split",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-panel layout split",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "content panel about 61.8% and actions panel about 38.2% of width",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio"
+      },
+      "severity": "warn",
+      "message": "Split layout 61.8/38.2, konten di sisi besar.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "gr-03",
+      "decision": "Katalog kurasi: type scale",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "type scale",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "font sizes follow 16/26/42/68 steps (ratio about 1.618 between levels)",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio"
+      },
+      "severity": "warn",
+      "message": "Skala tipe 16/26/42/68, tiap tingkat kali 1.618.",
+      "skillRef": "SKILL.md"
+    },
+    {
+      "id": "gr-04",
+      "decision": "Katalog kurasi: proportion system choice",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "proportion system choice",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "one proportion system per project; golden spacing not mixed into a frozen 4px grid contract",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio"
+      },
+      "severity": "warn",
+      "message": "Satu sistem proporsi per proyek, dipilih saat freeze contract.",
+      "skillRef": "SKILL.md"
+    }
+  ]
+}

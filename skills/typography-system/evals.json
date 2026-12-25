@@ -1,0 +1,29 @@
+{
+  "skill_name": "typography-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "UI punya 11 ukuran font handpicked, semua bold 700.",
+      "expected_output": "Maks lima ukuran rasio 1.25; dua weight 400 baca/600 scan.",
+      "assertions": [
+        "1.25"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Line-height 1.4 di semua teks, heading 32px tracking 0, label uppercase rapat.",
+      "expected_output": "Leading 1.1 heading/1.5 body; di atas 24px tracking -2%, label uppercase kecil +5%, body 0.",
+      "assertions": [
+        "-2%"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Paragraf melebar 1400px, kolom angka goyang tiap update.",
+      "expected_output": "Measure 45-75 karakter per baris, cap measure bukan container; tabular-nums untuk angka.",
+      "assertions": [
+        "45"
+      ]
+    }
+  ]
+}

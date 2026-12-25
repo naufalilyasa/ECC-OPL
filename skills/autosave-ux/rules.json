@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "autosave-ux",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "autosave-ux",
+    "selectors": [
+      "form",
+      "input",
+      "textarea",
+      "select"
+    ]
+  },
+  "rules": [
+    {
+      "id": "autosave-ux-01",
+      "decision": "Katalog kurasi: debounce",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "debounce",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "never every keystroke; timer resets typing, 800ms silence then one clean write",
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
+      },
+      "severity": "warn",
+      "message": "never every keystroke; timer resets typing, 800ms silence then one clean write",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "autosave-ux-02",
+      "decision": "Katalog kurasi: status-pill",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "status-pill",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pill state machine typing saving saved offline error; never let it lie",
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
+      },
+      "severity": "warn",
+      "message": "pill state machine typing saving saved offline error; never let it lie",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "autosave-ux-03",
+      "decision": "Katalog kurasi: offline-queue",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "offline-queue",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "offline edits local queue badge counts waiting; reconnect drain oldest first",
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
+      },
+      "severity": "warn",
+      "message": "offline edits local queue badge counts waiting; reconnect drain oldest first",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "autosave-ux-04",
+      "decision": "Katalog kurasi: conflict",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "conflict",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two tabs merge or warn; never last-write-wins overwrite in silence",
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
+      },
+      "severity": "warn",
+      "message": "two tabs merge or warn; never last-write-wins overwrite in silence",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "autosave-ux-05",
+      "decision": "Katalog kurasi: exit-guard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "exit-guard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "closing unsaved: beforeunload browser asks first",
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
+      },
+      "severity": "warn",
+      "message": "closing unsaved: beforeunload browser asks first",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

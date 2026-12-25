@@ -50,3 +50,24 @@ When a visual test fails, change the smallest relevant decision and retest the a
 ## Deliver
 
 Complete the requested implementation when files or tools are available. Report the selected families and their roles, why they fit this content, what changed, and what was actually verified. Include reusable tokens and the loading strategy when relevant. For a recommendations-only request, provide a concise implementable specification. Mention material limitations, not an exhaustive process log.
+
+## Gabungan kurasi katalog
+
+Curated pattern distillation merged alongside existing `typography-system` guidance (existing typography workflow & references remain authoritative).
+
+### Typography System
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (71).mp4`
+(84.5s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters per line 166 -> 66, comfort band 45-75; tracking body 16px stays 0, label 13px uppercase below 16px +0.05em, title 32px above 24px -0.02em. CONFLICTS: two weights 400/600 vs web Visual Hierarchy 800/400/300; heading tracking -2% above 24px vs reverse-engineered-linear 13px text -0.01em; tabular figures overlaps number-formatting/data-table-system — owner curation, do not silently pick.
+
+#### Rules
+
+1. **five-sizes-one-ratio.** five sizes max from one ratio, 1.25, never handpicked pixels — eleven sizes collapse to five.
+2. **three-inks.** three text colors do more than ten sizes: primary, secondary, muted; color ranks inside a line, size ranks between blocks.
+3. **two-weights.** two weights do all the work, 400 and 600: regular for reading, semibold for scanning — when everything is bold, nothing is.
+4. **leading-against-size.** line height moves opposite to size: 1.1 on headings, 1.5 on body; the same value everywhere is the AI-made tell (frame size up, leading down).
+5. **tracking-extremes.** letter-spacing tightens above 24px by -2% (-0.02em), small uppercase labels open up +5% (+0.05em, frame label 13px below 16px); body text stays at 0 — tracking is for the extremes, not reading sizes.
+6. **cap-the-measure.** body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container.
+7. **tabular-figures.** numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update.

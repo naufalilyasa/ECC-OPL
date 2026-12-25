@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "pagination",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "pagination",
+    "selectors": [
+      "nav",
+      "[role=\"navigation\"]",
+      "[role=\"tree\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "pagination-01",
+      "decision": "Katalog kurasi: offset risk",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "offset risk",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "offset shifts when rows inserted/deleted: duplicates and skips",
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+      },
+      "severity": "warn",
+      "message": "Offset geser saat data berubah: dobel/ke-skip.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pagination-02",
+      "decision": "Katalog kurasi: cursor",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cursor",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "cursor anchors to row ID (after last ID), stable under inserts/deletes",
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+      },
+      "severity": "warn",
+      "message": "Cursor jangkar ID baris, stabil.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pagination-03",
+      "decision": "Katalog kurasi: pattern choice",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pattern choice",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "numbered for jumping, load-more for control, infinite scroll for feeds",
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+      },
+      "severity": "warn",
+      "message": "Numbered lompat, load-more kontrol, infinite feed.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pagination-04",
+      "decision": "Katalog kurasi: page links",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "page links",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "truncate to first, gap, current neighbors, gap, last; never hundreds of links",
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+      },
+      "severity": "warn",
+      "message": "Truncate first/gap/current/gap/last.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pagination-05",
+      "decision": "Katalog kurasi: return",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "return",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "back from detail restores scroll to row left, not top",
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+      },
+      "severity": "warn",
+      "message": "Balik dari detail restore scroll.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "pagination-06",
+      "decision": "Katalog kurasi: url",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "url",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "page state in URL (?page=500), shareable and refresh-safe",
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+      },
+      "severity": "warn",
+      "message": "State page di URL, bisa dishare/refresh.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

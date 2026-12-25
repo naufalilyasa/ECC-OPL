@@ -1,0 +1,29 @@
+{
+  "skill_name": "density-presets",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Density cuma kecilkan font?",
+      "expected_output": "Tidak: row height, padding, font bersama.",
+      "assertions": [
+        "padding"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Slider density bebas?",
+      "expected_output": "Tidak: tiga preset comfortable/compact/dense.",
+      "assertions": [
+        "three presets"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Form ikut density dense?",
+      "expected_output": "Tidak: density hanya tabel dan list.",
+      "assertions": [
+        "forms never"
+      ]
+    }
+  ]
+}

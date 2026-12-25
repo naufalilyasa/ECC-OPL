@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "range-sliders",
+  "version": "1.0.0",
+  "sourceSkill": "SKILL.md",
+  "appliesTo": {
+    "component": "range-sliders",
+    "selectors": [
+      "input[type=\"range\"]",
+      "[role=\"slider\"]"
+    ]
+  },
+  "rules": [
+    {
+      "id": "slider-01",
+      "decision": "Katalog kurasi: hit area",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hit area",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "whole row draggable, hit area far beyond 4px track line",
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+      },
+      "severity": "warn",
+      "message": "Seluruh baris bisa didrag, bukan cuma garis 4px.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "slider-02",
+      "decision": "Katalog kurasi: filled track",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "filled track",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fill track left of thumb; filled length is the value",
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+      },
+      "severity": "warn",
+      "message": "Track terisi di kiri thumb = nilai terbaca sekilas.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "slider-03",
+      "decision": "Katalog kurasi: steps",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "steps",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "snap to defined steps for discrete values (volume/rating/price), visible ticks per web",
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+      },
+      "severity": "warn",
+      "message": "Snap ke step, nilai diskret jangan continuous bebas.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "slider-04",
+      "decision": "Katalog kurasi: value readout",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "value readout",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "float exact value above thumb while dragging, fade after",
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+      },
+      "severity": "warn",
+      "message": "Nilai persis melayang di atas thumb saat drag.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "slider-05",
+      "decision": "Katalog kurasi: two-thumb range",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-thumb range",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two thumbs = min-max range in one control, filled band between (web)",
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+      },
+      "severity": "warn",
+      "message": "Dua thumb untuk range min-max satu kontrol.",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "slider-06",
+      "decision": "Katalog kurasi: keyboard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keyboard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrows step by step, Home/End jump to extremes",
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+      },
+      "severity": "warn",
+      "message": "Arrow keys per step, Home/End ke ujung.",
+      "skillRef": "SKILL.md#rules"
+    }
+  ]
+}

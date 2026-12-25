@@ -1,0 +1,29 @@
+{
+  "skill_name": "line-length-readability",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Paragraf 128 karakter per baris?",
+      "expected_output": "Tidak: 45-75, sweet spot 65.",
+      "assertions": [
+        "65"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "max-width di wrapper halaman?",
+      "expected_output": "Tidak: 65ch di teksnya, bukan halaman.",
+      "assertions": [
+        "65ch"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Body text justified?",
+      "expected_output": "Tidak: align left, justified bikin rivers.",
+      "assertions": [
+        "left"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "design-system-five-tokens",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Token warna namanya blue-500 dipakai langsung?",
+      "expected_output": "Tidak: color roles named by job, background/surface/text/muted/primary.",
+      "assertions": [
+        "job"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Gap 11px dan 25px biar pas?",
+      "expected_output": "Tidak: spacing multiple of four, 4/8/16/24.",
+      "assertions": [
+        "four"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Shadow banyak level bebas, radius nested asal?",
+      "expected_output": "Tidak: two shadow levels, outer equals inner plus padding.",
+      "assertions": [
+        "inner plus padding"
+      ]
+    }
+  ]
+}

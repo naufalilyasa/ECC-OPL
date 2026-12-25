@@ -76,16 +76,25 @@ test('Tahap 2 E2E: /design-contract init+freeze, pattern mapping, /ui-ux-gate se
   assert.equal(frozen.ok, true);
   assert.equal(frozen.status, 'FROZEN');
 
-  // 3. Pattern mapping: selects data-table-ux for table/InvoiceTable, reports KpiSummaryCard as unmatched
+  // 3. Pattern mapping: selects data-table-ux for table/InvoiceTable, card-system for KpiSummaryCard, and reports an uncataloged component as unmatched
+  fs.writeFileSync(
+    path.join(projDir, 'src/pages/InvoicesPage.jsx'),
+    fs.readFileSync(path.join(projDir, 'src/pages/InvoicesPage.jsx'), 'utf8')
+      .replace('<main className="invoices-page">', '<main className="invoices-page">\n      <CustomFiscalBanner />'),
+    'utf8'
+  );
   const mapping = mapComponentsToPatterns({ projectRoot: projDir });
   assert.ok(mapping.selectedRuleSets.some(r => r.skill === 'data-table-ux'));
+  assert.ok(mapping.selectedRuleSets.some(r => r.skill === 'card-system'));
   assert.match(mapping.ruleSetHash, /^[0-9a-f]{64}$/);
   assert.ok(mapping.matched.some(m => m.component === 'invoiceTable' && m.skill === 'data-table-ux'));
   assert.ok(mapping.matched.some(m => m.component === 'InvoiceTable' && m.skill === 'data-table-ux'));
-  assert.ok(mapping.unmatched.some(u => u.component === 'KpiSummaryCard'));
+  assert.ok(mapping.matched.some(m => m.component === 'KpiSummaryCard' && m.skill === 'card-system'));
+  assert.ok(mapping.unmatched.some(u => u.component === 'CustomFiscalBanner'));
   const mapReport = formatMappingReport(mapping);
   assert.match(mapReport, /data-table-ux/);
-  assert.match(mapReport, /KpiSummaryCard/);
+  assert.match(mapReport, /card-system/);
+  assert.match(mapReport, /CustomFiscalBanner/);
   assert.match(mapReport, /RuleSet Hash:/);
 
   // 4. /plan-canvas bridge: detects token edit -> requiresAmend: true; local copy tweak -> false; records digest-bound approval

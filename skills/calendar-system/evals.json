@@ -1,0 +1,29 @@
+{
+  "skill_name": "calendar-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Kalender minggu event full-fill warna-warni, judul tak terbaca.",
+      "expected_output": "Stripe kiri 3px + fill 10% per kalender; judul terbaca di semua warna.",
+      "assertions": [
+        "3px"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Event tumpang tindih ditumpuk dan disembunyikan +3, tinggi semua sama.",
+      "expected_output": "Side by side setengah/sepertiga lebar, tak pernah stack/+1; tinggi = durasi 60px per jam.",
+      "assertions": [
+        "60px"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Drag event bebas tanpa snap, resize dari atas, all-day makan pagi, buka di tengah malam.",
+      "expected_output": "Snap 15 menit, resize tepi bawah saja, label update saat drag; all-day pinned di atas grid; buka scroll ke garis now.",
+      "assertions": [
+        "15 menit"
+      ]
+    }
+  ]
+}

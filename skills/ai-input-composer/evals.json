@@ -1,0 +1,29 @@
+{
+  "skill_name": "ai-input-composer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Composer AI fokusnya gimana?",
+      "expected_output": "Focus ring lembut, border tidak lompat.",
+      "assertions": [
+        "ring"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tombol kirim aktif kapan, pas generate jadi apa?",
+      "expected_output": "Aktif sejak satu huruf; saat generate berubah jadi stop.",
+      "assertions": [
+        "stop"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Upload file di composer lewat modal?",
+      "expected_output": "Tidak: drag file masuk langsung upload di composer, tanpa modal; field tumbuh ke atas toolbar tetap.",
+      "assertions": [
+        "modal"
+      ]
+    }
+  ]
+}

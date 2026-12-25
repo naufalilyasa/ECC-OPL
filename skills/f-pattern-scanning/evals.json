@@ -1,0 +1,29 @@
+{
+  "skill_name": "f-pattern-scanning",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Pesan kunci ditaruh di mana?",
+      "expected_output": "Dua baris pertama.",
+      "assertions": [
+        "first two lines"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Heading dimulai dengan apa?",
+      "expected_output": "Dua kata paling informatif.",
+      "assertions": [
+        "two"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Break F tiap berapa paragraf?",
+      "expected_output": "Tiap tiga sampai empat paragraf.",
+      "assertions": [
+        "three"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "skill_name": "share-dialog-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Anyone with link dicampur daftar orang?",
+      "expected_output": "Tidak: dua section, invited di atas link di bawah.",
+      "assertions": [
+        "two"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Tombol utama dialog share?",
+      "expected_output": "Copy link, bukan Send.",
+      "assertions": [
+        "Copy link"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Link jadi publik tampil biasa?",
+      "expected_output": "Tidak: baris amber dan bilang siapa bisa membuka.",
+      "assertions": [
+        "amber"
+      ]
+    }
+  ]
+}
