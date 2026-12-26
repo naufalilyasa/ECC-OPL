@@ -1,1 +1,59 @@
-{"evals":[{"assertions":["entrance 200-300ms","exit 150-200ms dan lebih cepat dari entrance, tidak simetris"],"expected_output":"Entrance 200-300ms, exit 150-200ms lebih cepat dari entrance (mis. in 250/out 150).","id":1,"prompt":"Modal kami masuk 700ms dan keluar 700ms, terasa berat. Berapa yang benar?"},{"assertions":["feedback press/hover/toggle di bawah 100ms","200ms disebut laggy, bukan responsif"],"expected_output":"Feedback harus di bawah 100ms; 200ms terbaca laggy.","id":2,"prompt":"Animasi tekan tombol kami 200ms, user bilang laggy padahal aksinya instan. Kenapa dan berapa seharusnya?"},{"assertions":["stagger 50ms per item, bukan 30/100","attention 500-800ms dengan bounce, bukan fade halus"],"expected_output":"Stagger 50ms per item; attention 500-800ms dengan bounce/shake.","id":3,"prompt":"List kami stagger 100ms per item dan notifikasi error cuma fade 250ms, sering kelewat. Perbaiki angkanya."}],"skill_name":"animation-timing"}
+{
+  "evals": [
+    {
+      "assertions": [
+        "entrance 200-300ms",
+        "exit 150-200ms dan lebih cepat dari entrance, tidak simetris"
+      ],
+      "expected_output": "Entrance 200-300ms, exit 150-200ms lebih cepat dari entrance (mis. in 250/out 150).",
+      "id": 1,
+      "prompt": "Modal kami masuk 700ms dan keluar 700ms, terasa berat. Berapa yang benar?"
+    },
+    {
+      "assertions": [
+        "feedback press/hover/toggle di bawah 100ms",
+        "200ms disebut laggy, bukan responsif"
+      ],
+      "expected_output": "Feedback harus di bawah 100ms; 200ms terbaca laggy.",
+      "id": 2,
+      "prompt": "Animasi tekan tombol kami 200ms, user bilang laggy padahal aksinya instan. Kenapa dan berapa seharusnya?"
+    },
+    {
+      "assertions": [
+        "stagger 50ms per item, bukan 30/100",
+        "attention 500-800ms dengan bounce, bukan fade halus"
+      ],
+      "expected_output": "Stagger 50ms per item; attention 500-800ms dengan bounce/shake.",
+      "id": 3,
+      "prompt": "List kami stagger 100ms per item dan notifikasi error cuma fade 250ms, sering kelewat. Perbaiki angkanya."
+    },
+    {
+      "id": "view-transitions-1",
+      "prompt": "Card jadi halaman detail morph-nya gimana?",
+      "expected_output": "Nama view-transition-name sama di card image dan page header, browser snapshot morph.",
+      "assertions": [
+        "view-transition-name"
+      ],
+      "sourcePattern": "view-transitions"
+    },
+    {
+      "id": "view-transitions-2",
+      "prompt": "Dua item list namanya sama apa akibatnya?",
+      "expected_output": "Seluruh transisi dilewati; tiap item nama unik.",
+      "assertions": [
+        "dilewati"
+      ],
+      "sourcePattern": "view-transitions"
+    },
+    {
+      "id": "view-transitions-3",
+      "prompt": "Browser tak support view transition gimana?",
+      "expected_output": "Instant swap, nothing breaks; cross-page @view-transition navigation auto kedua halaman.",
+      "assertions": [
+        "instant swap"
+      ],
+      "sourcePattern": "view-transitions"
+    }
+  ],
+  "skill_name": "animation-timing"
+}

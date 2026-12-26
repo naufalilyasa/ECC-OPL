@@ -6,11 +6,27 @@
   "appliesTo": {
     "component": "error-states",
     "selectors": [
-      "main",
-      "[role=\"status\"]",
       "[role=\"alert\"]",
-      ".skeleton"
-    ]
+      "[data-error-state]",
+      "[data-error-banner]"
+    ],
+    "keywords": [
+      "errorstate",
+      "errorbanner",
+      "errorboundary",
+      "alert",
+      "alertdescription",
+      "failurestate",
+      "retrybanner"
+    ],
+    "excludePatterns": [
+      "AlertDialog*",
+      "AlertCircleIcon",
+      "AlertTriangleIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "zero-data empty states or destructive confirmation dialogs"
   },
   "rules": [
     {
@@ -58,7 +74,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "severity drives surface: inline recoverable, toast transient, modal only for true blockers when nothing else works",
-        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Severity menentukan surface: inline recoverable, toast transient, modal hanya blocker sejati.",
@@ -98,5 +126,6 @@
       "message": "Cegah dengan live validation: progres kriteria terlihat, submit nonaktif sampai valid.",
       "skillRef": "SKILL.md"
     }
-  ]
+  ],
+  "scope": "component"
 }

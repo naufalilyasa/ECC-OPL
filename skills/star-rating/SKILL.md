@@ -1,6 +1,7 @@
 ---
 name: star-rating
-description: "Star rating anatomy — your star rating is lying to your users; hover fills the stars before the click so users see where they're about to land (most widgets only react after the click), preview and selection are two different layers (cursor leaves, it snaps back to the committed value; mix them and the value flickers on every hover), a 4.4 average is not five full stars (render the real fraction with a clipped star, never round up), fill left to right 30ms apart (pop all at once and it feels dead), pair discrete stars to rate with one continuous ring to summarize (the arc reads faster than any number). Make sure to use this skill whenever building or reviewing star ratings, review scores, rating input or rating summaries — even if the user only says \"rating bintang kami terasa mati\" or \"rata-rata 4.4 ditampilkan 5 bintang\"."
+description: "Star ratings & review scores: hover preview fill, half-star display vs whole-star input, numeric average + review count, full keyboard/ARIA radio semantics. Not for: favorite bookmarks."
+scope: component
 ---
 
 # Star Rating
@@ -42,3 +43,9 @@ cards. Overlaps animation-timing (30ms stagger far below entrance
 5. **Stars to rate, ring to summarize.** Pair the discrete star input
    with one continuous summary ring (frame: 4.5/5); the arc reads
    faster than any number.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Star ratings & review scores: hover preview fill, half-star display vs whole-star input, numeric average + review count, full keyboard/ARIA radio semantics. Not for: favorite bookmarks.
+- **Not for:** single-toggle favorite/bookmark stars or KPI cards

@@ -6,12 +6,25 @@
   "appliesTo": {
     "component": "permission-prompt-system",
     "selectors": [
-      "dialog",
-      "[role=\"dialog\"]",
-      "[role=\"alertdialog\"]",
-      ".drawer",
-      ".sheet"
-    ]
+      "[data-permission-prompt]"
+    ],
+    "keywords": [
+      "permissionprompt",
+      "permissiondialog",
+      "permissionbanner",
+      "notificationpermission",
+      "camerapermission"
+    ],
+    "excludePatterns": [
+      "*Delete*",
+      "*Confirm*",
+      "*Share*",
+      "Dialog",
+      "Dialog*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "RBAC team role settings or destructive confirmation dialogs"
   },
   "rules": [
     {
@@ -99,5 +112,6 @@
       "message": "each request comes alone right when needed (camera waits until tap Scan); never all at once at launch (frame 3 asks, 0 context, 3 denied)",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -1,1 +1,32 @@
-{"skill_name": "password-field-ux", "evals": [{"id": 1, "prompt": "Password kami wajib kapital+simbol tapi user tetap pakai yang lemah. Kenapa?", "expected_output": "Entropy bukan checkbox; panjang mengalahkan simbol.", "assertions": ["entropy", "panjang"]}, {"id": 2, "prompt": "Aturan password baru muncul sesudah submit gagal, paste juga diblokir.", "expected_output": "Checklist live sebelum submit; jangan blokir paste.", "assertions": ["checklist", "paste"]}, {"id": 3, "prompt": "Cara terkuat biar user nggak pakai password lemah berulang?", "expected_output": "Offer generated unik tersimpan satu tap.", "assertions": ["generated", "unik"]}]}
+{
+  "skill_name": "password-field-ux",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Password kami wajib kapital+simbol tapi user tetap pakai yang lemah. Kenapa?",
+      "expected_output": "Entropy bukan checkbox; panjang mengalahkan simbol.",
+      "assertions": [
+        "entropy",
+        "panjang"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aturan password baru muncul sesudah submit gagal, paste juga diblokir.",
+      "expected_output": "Checklist live sebelum submit; jangan blokir paste.",
+      "assertions": [
+        "checklist",
+        "paste"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Cara terkuat biar user nggak pakai password lemah berulang?",
+      "expected_output": "Offer generated unik tersimpan satu tap.",
+      "assertions": [
+        "generated",
+        "unik"
+      ]
+    }
+  ]
+}

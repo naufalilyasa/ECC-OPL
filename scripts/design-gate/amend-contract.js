@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { validateDesignContract } = require('./validate-design-contract');
 const { loadBuildState, saveBuildState, sha256File } = require('./build-state');
+const { aggregateGateReports } = require('./gate-engine');
 
 function flattenTokens(obj, prefix = '', out = {}) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
@@ -430,19 +431,33 @@ async function regateStale(options) {
       : selectedRuleSets;
 
     if (secRuleSets.length === 0) {
+      const emptyCoverage = {
+        deterministicTotal: 0,
+        deterministicExecuted: 0,
+        deterministicPassed: 0,
+        skipped: 0,
+        judgmentDeferred: 0,
+        totalRules: 0,
+        enforcedPct: 0,
+        enforcedRatio: '0/0 (0%)',
+      };
       nextSections[sec.id] = {
         ...sec,
         status: 'FRESH',
         staleReason: null,
         lastGateContractSha256: state.contract?.sha256 || null,
         lastGateAt: new Date().toISOString(),
-        lastGateVerdict: 'PASS_NO_PATTERN_RULES',
+        lastGateVerdict: 'UNENFORCED',
       };
-      results.push({ sectionId: sec.id, verdict: 'PASS_NO_PATTERN_RULES', target: sec.target });
+      results.push({
+        sectionId: sec.id,
+        verdict: 'UNENFORCED',
+        coverage: emptyCoverage,
+        target: sec.target,
+      });
       continue;
     }
 
-    let worstVerdict = 'PASS';
     const reports = [];
     for (const rs of secRuleSets) {
       const rep = await evaluateGateFn({
@@ -455,10 +470,10 @@ async function regateStale(options) {
         waitAfterLoadMs: 60,
       });
       reports.push(rep);
-      if (rep.verdict === 'BLOCK') worstVerdict = 'BLOCK';
-      else if (rep.verdict === 'WARN' && worstVerdict === 'PASS') worstVerdict = 'WARN';
     }
 
+    const aggregated = aggregateGateReports(reports);
+    const worstVerdict = aggregated.verdict;
     const updatedStatus = worstVerdict === 'BLOCK' ? 'STALE' : 'FRESH';
     nextSections[sec.id] = {
       ...sec,
@@ -472,6 +487,7 @@ async function regateStale(options) {
       sectionId: sec.id,
       target: sec.target,
       verdict: worstVerdict,
+      coverage: aggregated.coverage,
       newStatus: updatedStatus,
       reports,
     });

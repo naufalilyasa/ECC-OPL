@@ -8,9 +8,22 @@
     "selectors": [
       "input[type=\"checkbox\"]",
       "input[type=\"radio\"]",
-      "[role=\"switch\"]",
-      "[role=\"radiogroup\"]"
-    ]
+      "[role=\"switch\"]"
+    ],
+    "keywords": [
+      "checkbox",
+      "radio",
+      "radiogroup",
+      "toggle",
+      "switch",
+      "toggleswitch"
+    ],
+    "excludePatterns": [
+      "*ThemeToggle*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "dropdown selects, filter chips, or tabs"
   },
   "rules": [
     {
@@ -24,7 +37,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "switch acts moment you flip it; never a save button behind it",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "switch acts moment you flip it; never a save button behind it",
@@ -41,7 +55,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "checkbox waits, means nothing until user presses save; mixing switch+checkbox in one form nobody knows which settings are live",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "checkbox waits, means nothing until user presses save; mixing switch+checkbox in one form nobody knows which settings are live",
@@ -58,7 +73,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "radio chooses one from few: up to five, all visible, no click to reveal; from five list pushes rest of settings off screen, then dropdown (exactly five ambiguous in source)",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "radio chooses one from few: up to five, all visible, no click to reveal; from five list pushes rest of settings off screen, then dropdown (exactly five ambiguous in source)",
@@ -75,7 +91,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "2-4 exclusive options that must stay in view = segmented control (daily/weekly/monthly side by side); one tap switches view, every option one finger tap away",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "2-4 exclusive options that must stay in view = segmented control (daily/weekly/monthly side by side); one tap switches view, every option one finger tap away",
@@ -92,7 +109,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "parent checkbox has three states not two: all children on = checked, none = empty, mix = dash; click dash turns every child on; most apps skip dash and show parent empty (wrong)",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "parent checkbox has three states not two: all children on = checked, none = empty, mix = dash; click dash turns every child on; most apps skip dash and show parent empty (wrong)",
@@ -109,7 +127,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "label is part of control: tap text toggles box, whole row is target at least 44px high; 16px box alone missed by every thumb",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "label is part of control: tap text toggles box, whole row is target at least 44px high; 16px box alone missed by every thumb",
@@ -126,11 +145,141 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "five controls, one question: does it act immediately or only on save",
-        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a"
+        "katalogSource": "Facebook (79).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola selection controls belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; video/a",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "five controls, one question: does it act immediately or only on save",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "toggle-01",
+      "decision": "Katalog kurasi: toggle proportions",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle proportions",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "rail width = 2x knob diameter; padding = knob radius; knob anchored/centered both states (frame 600/260/20px contradicts ratios, curation pending)",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ],
+        "mergedFrom": "toggle-anatomy"
+      },
+      "severity": "warn",
+      "message": "Rail 2x diameter knob, padding sebesar radius knob.",
+      "skillRef": "SKILL.md#merged-pattern-toggle-anatomy"
+    },
+    {
+      "id": "toggle-02",
+      "decision": "Katalog kurasi: toggle transition",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle transition",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "morph over 250ms ease-out, never snap instantly between states",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
+        "mergedFrom": "toggle-anatomy"
+      },
+      "severity": "warn",
+      "message": "Morph 250ms ease-out, jangan snap.",
+      "skillRef": "SKILL.md#merged-pattern-toggle-anatomy"
+    },
+    {
+      "id": "toggle-03",
+      "decision": "Katalog kurasi: toggle transition properties",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle transition properties",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "four properties change at once: rail color, knob translateX, knob shadow, label crossfade OFF/ON",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
+        "mergedFrom": "toggle-anatomy"
+      },
+      "severity": "warn",
+      "message": "Empat properti berubah bersamaan: warna rail, slide knob, shadow, label.",
+      "skillRef": "SKILL.md#merged-pattern-toggle-anatomy"
+    },
+    {
+      "id": "toggle-04",
+      "decision": "Katalog kurasi: toggle accessibility",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "toggle accessibility",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Space toggles when focused, visible focus ring, aria-checked announces state; mouse-only = fake button",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        },
+        "mergedFrom": "toggle-anatomy"
+      },
+      "severity": "warn",
+      "message": "Space, focus ring terlihat, aria-checked — tanpa itu tombol palsu.",
+      "skillRef": "SKILL.md#merged-pattern-toggle-anatomy"
+    },
+    {
+      "id": "toggle-05",
+      "decision": "Katalog kurasi: async toggle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "async toggle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "optimistic flip first, spinner in knob while pending, roll back with error feedback if server fails; user never waits for network",
+        "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        },
+        "mergedFrom": "toggle-anatomy"
+      },
+      "severity": "warn",
+      "message": "Flip dulu, spinner di knob, rollback kalau server menolak.",
+      "skillRef": "SKILL.md#merged-pattern-toggle-anatomy"
     }
-  ]
+  ],
+  "scope": "component",
+  "mergedFrom": [
+    "toggle-anatomy"
+  ],
+  "audioOnlyProvenance": true
 }

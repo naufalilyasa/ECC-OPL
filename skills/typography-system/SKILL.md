@@ -1,6 +1,7 @@
 ---
 name: typography-system
-description: Design and repair website and application typography using Google Fonts, context-specific font selection, curated pairings, responsive role-based type systems, and browser verification. Use for typography audits, font pairing, type hierarchy, or improving generic AI-generated interfaces while preserving the product and brand.
+description: "Typography system: 1.25 scale, 2-3 weights (400/600 core), heading/body leading & tracking, 45-75ch measure, font pairing, tabular numerals. Not for: table layout or icon sizing."
+scope: global-foundation
 ---
 
 # Typography system
@@ -71,3 +72,81 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern not
 5. **tracking-extremes.** letter-spacing tightens above 24px by -2% (-0.02em), small uppercase labels open up +5% (+0.05em, frame label 13px below 16px); body text stays at 0 — tracking is for the extremes, not reading sizes.
 6. **cap-the-measure.** body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container.
 7. **tabular-figures.** numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Typography system: 1.25 scale, 2-3 weights (400/600 core), heading/body leading & tracking, 45-75ch measure, font pairing, tabular numerals. Not for: table layout or icon sizing.
+- **Not for:** table-specific layout, icon sizing, or color contrast
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 13A (Owner-approved 2026-12-26):** Default UI apps use `2–3` weights (`400`/`600` core, optional `700` display/marketing). Tracking: `0` on body, `-0.02em` on headings `>24px`, `+0.05em` on uppercase labels `<16px`. Tight `-0.01em` tracking on `13px` text applies ONLY when `reverse-engineered-linear` preset is active in `DESIGN.md`.
+
+## Merged Pattern: line-length-readability
+
+### Line Length Readability Rules
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (114).mp4`
+(58.6s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh buruk 128 chars, baik 65 chars skala 45-75, p{max-width:65ch}, line-height 1.4 buruk 75 chars/line, text-align justify buruk vs left, WCAG 1.4.8 not justified, mobile padding 0 = 43 chars buruk, UX Engine /ux-audit $79->$59 until Monday 30/11 23:59 Paris. Tumpang tindih typography-system + type-scale-ratio line-height — keputusan kurasi owner.
+
+### Rules
+
+1. **45-to-75-chars.** keep body lines between 45 and 75 characters, about 65 is the sweet spot; eye jumps back to next line without getting lost (frame bad 128 chars)
+2. **limit-text-not-page.** set max-width:65ch on the text, not the whole page; layout stays wide, paragraph stays readable
+3. **long-lines-more-air.** longer lines need more line height: at 75 characters go from 1.4 to 1.6 so eye finds next line again
+4. **align-left.** align body text left; justified text on web stretches spaces and opens rivers of white (frame WCAG 1.4.8: not justified)
+5. **mobile-16px-sides.** on mobile screen does the work: keep 16px padding on each side so lines never touch the edge (frame padding:0 bad)
+
+## Merged Pattern: type-scale-ratio
+
+### Type Scale Ratio Rules
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (112).mp4`
+(58.1s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: skala 16/20/25/31/39, contoh buruk 7 sizes dan 16/17/20/22/23px, 400 Regular 600 Semibold, UX Engine /restyle $79. Konflik: frame label h1{line-height:1.5} p{line-height:1.5} vs narasi heading ~1.2 body ~1.5; dua weight 400/600 cocok typography-system (71) vs font-from-product-world (98) 400/700 vs Visual Hierarchy web 800/400/300 — keputusan kurasi owner.
+
+### Rules
+
+1. **one-ratio-multiply.** pick one ratio and multiply: 16px body x1.25 = 20, 25, 31, 39; stop picking font sizes by eye
+2. **five-sizes-max.** four or five sizes per screen are enough (frame Five sizes max, 7 sizes bad); two sizes 1px apart do not read as hierarchy, they read as a mistake
+3. **body-starts-16.** body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs
+4. **line-height-shrinks.** line height shrinks as size grows: about 1.5 for body text, about 1.2 for headings or big titles fall apart
+5. **two-weights.** two weights are enough: 400 Regular for text, 600 Semibold for what leads; size and weight together already carry the hierarchy
+
+## Merged Pattern: ui-font-selection
+
+### UI Font Selection
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (96).mp4`
+(58.5s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame lisensi: Geist/IBM Plex Sans/Manrope SIL OFL, Satoshi Fontshare free license no redistribution (fonts/ 4 files shared ditolak). Contoh frame Tallyroom $48,210/1,284/3.6%, Manrope border-radius 16px (8-16) hanya frame. Tumpang tindih typography-system + number-formatting + font-from-product-world (98) soal Inter/default generik — keputusan kurasi owner.
+
+### Rules
+
+1. **inter-safe-but-generic.** Inter is the safe default with every weight and tabular figures, but so many products ship it that the dashboard reads as generic / seen it before.
+2. **geist-technical-mono-pair.** Geist (Vercel, SIL OFL) is tighter and more technical; pair Geist for UI text with Geist Mono for IDs/code so they match the screen (frame acc_7f3k2).
+3. **plex-dense-enterprise.** IBM Plex Sans (SIL OFL) has more character and holds up in dense enterprise tables because each letter stays distinct at small sizes.
+4. **manrope-consumer-friendlier.** Manrope (SIL OFL) is rounder and friendlier for consumer products; the same numbers feel softer, fitting budgeting or fitness apps.
+5. **satoshi-premium-no-redistribution.** Satoshi is geometric with a premium landing-page feel, free for commercial use on Fontshare, but the font files cannot be shared/redistributed.
+6. **tabular-or-it-wobbles.** before picking, check the numbers in your table: if digits are not tabular the columns wobble when a value changes; set font-variant-numeric: tabular-nums so the edge stays put.
+
+## Merged Pattern: font-from-product-world
+
+### Font From Product World
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (98).mp4`
+(53.6s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web De-AI Landing Hero sibling), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh frame Northside Cycles: bank Lora wrong world, fintech Montserrat, workshop Bricolage sturdy warm; skala 40/700, 24/700, 18/400, 14/400; link bricolage-grotesque woff2 display=swap. Konflik/tumpang tindih: dua weight 400/700 di sini vs typography-system (71) 400/600; default system-ui di sini vs Inter generik ui-font-selection (96); sibling de-ai-dashboard/landing/pricing — keputusan kurasi owner.
+
+### Rules
+
+1. **default-stack-same-template.** most generated apps ship the same default font stack (frame system-ui, sans-serif x3), so the screen looks like a starter template people recognize before reading a single booking.
+2. **font-from-product-world.** pick a font from the product's world: a repair shop should not sound like a bank; for bike repair bookings use a sturdy, warm face like a workshop sign (frame Bricolage Grotesque, not bank Lora / fintech Montserrat).
+3. **load-it-for-real.** load the font for real (frame woff2 link, display=swap) so every visitor's browser downloads the same font; skip it and the fallback ships while your own machine hides it because the font is installed locally.
+4. **one-family-two-weights.** keep one family with two weights (frame 400/700) and build hierarchy from size and weight: shop name 40/700, next repair 24/700, name 18/400, time 14/400; never three fonts on one screen.

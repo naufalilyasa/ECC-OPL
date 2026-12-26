@@ -1,1 +1,34 @@
-{"evals":[{"assertions":["tiga sinyal bersamaan","kursor berubah kartu terangkat background memudar"],"expected_output":"Pickup butuh tiga sinyal bersamaan: kursor berubah, kartu terangkat, background memudar; tanpa sinyal terasa stuck.","id":1,"prompt":"Drag kartu di board kami tidak ada feedback sama sekali sampai dilepas, terasa stuck. Perbaiki gimana?"},{"assertions":["preview sebelum release","insertion line antar item","fill highlight satu kolom"],"expected_output":"Drop zone harus bicara duluan: insertion line di antara item, fill highlight untuk satu kolom, sebelum user melepas; tanpa preview itu blind drop.","id":2,"prompt":"User kami sering salah drop kartu karena tidak tahu akan mendarat di mana. Solusinya?"},{"assertions":["snap struktur","free canvas","undo 5 detik"],"expected_output":"Kanban terstruktur harus snap ke kolom/slot valid, free hanya untuk canvas; sesudah drop beri toast undo 5 detik untuk bad drop.","id":3,"prompt":"Board kanban kami membiarkan kartu ditaruh di koordinat bebas mana saja dan salah drop tidak bisa dibatalkan. Bagus?"}],"skill_name":"drag-and-drop"}
+{
+  "evals": [
+    {
+      "assertions": [
+        "tiga sinyal bersamaan",
+        "kursor berubah kartu terangkat background memudar"
+      ],
+      "expected_output": "Pickup butuh tiga sinyal bersamaan: kursor berubah, kartu terangkat, background memudar; tanpa sinyal terasa stuck.",
+      "id": 1,
+      "prompt": "Drag kartu di board kami tidak ada feedback sama sekali sampai dilepas, terasa stuck. Perbaiki gimana?"
+    },
+    {
+      "assertions": [
+        "preview sebelum release",
+        "insertion line antar item",
+        "fill highlight satu kolom"
+      ],
+      "expected_output": "Drop zone harus bicara duluan: insertion line di antara item, fill highlight untuk satu kolom, sebelum user melepas; tanpa preview itu blind drop.",
+      "id": 2,
+      "prompt": "User kami sering salah drop kartu karena tidak tahu akan mendarat di mana. Solusinya?"
+    },
+    {
+      "assertions": [
+        "snap struktur",
+        "free canvas",
+        "undo 5 detik"
+      ],
+      "expected_output": "Kanban terstruktur harus snap ke kolom/slot valid, free hanya untuk canvas; sesudah drop beri toast undo 5 detik untuk bad drop.",
+      "id": 3,
+      "prompt": "Board kanban kami membiarkan kartu ditaruh di koordinat bebas mana saja dan salah drop tidak bisa dibatalkan. Bagus?"
+    }
+  ],
+  "skill_name": "drag-and-drop"
+}

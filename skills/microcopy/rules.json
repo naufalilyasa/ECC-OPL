@@ -6,12 +6,16 @@
   "appliesTo": {
     "component": "microcopy",
     "selectors": [
-      "body",
-      "main",
-      "h1",
-      "h2",
-      "p"
-    ]
+      "[data-microcopy]"
+    ],
+    "keywords": [
+      "microcopy",
+      "uxcopy"
+    ],
+    "excludePatterns": [
+      "*"
+    ],
+    "notFor": "automated DOM layout/token checks"
   },
   "rules": [
     {
@@ -99,5 +103,6 @@
       "message": "Tulis seperti manusia, bukan server.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "style-preset"
 }

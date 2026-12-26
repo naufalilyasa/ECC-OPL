@@ -53,6 +53,96 @@
         "blur"
       ],
       "mergedFrom": "text-input-anatomy"
+    },
+    {
+      "id": "form-validation-timing-1",
+      "prompt": "Form kami semua field merah sesudah submit, user scroll cari salahnya.",
+      "expected_output": "Validasi on blur per field, bukan hanya submit.",
+      "assertions": [
+        "blur",
+        "submit"
+      ],
+      "sourcePattern": "form-validation-timing"
+    },
+    {
+      "id": "form-validation-timing-2",
+      "prompt": "Baru ketik 'a' sudah dibilang invalid email.",
+      "expected_output": "Jangan validasi tiap keystroke di tengah kata.",
+      "assertions": [
+        "keystroke",
+        "blur"
+      ],
+      "sourcePattern": "form-validation-timing"
+    },
+    {
+      "id": "form-validation-timing-3",
+      "prompt": "Sudah diperbaiki tapi error baru hilang sesudah submit ulang.",
+      "expected_output": "Field yang error switch live, bersih seketika.",
+      "assertions": [
+        "live",
+        "seketika"
+      ],
+      "sourcePattern": "form-validation-timing"
+    },
+    {
+      "id": "form-validation-timing-4",
+      "prompt": "Form signup labelnya pakai placeholder aja boleh?",
+      "expected_output": "Tidak: label asli di atas field atau floating, tidak pernah hilang.",
+      "assertions": [
+        "label"
+      ],
+      "mergedFrom": "form-mistakes",
+      "sourcePattern": "form-validation-timing"
+    },
+    {
+      "id": "form-validation-timing-5",
+      "prompt": "Error form muncul kapan, tombol submit geser terus?",
+      "expected_output": "Validasi on blur, sesudah error pertama live per keystroke; reserve space, submit tidak bergerak, summary di atas link ke field rusak.",
+      "assertions": [
+        "blur"
+      ],
+      "mergedFrom": "form-mistakes",
+      "sourcePattern": "form-validation-timing"
+    },
+    {
+      "id": "form-validation-timing-6",
+      "prompt": "Kode verifikasi pakai type number?",
+      "expected_output": "Tidak: inputmode numeric, value tetap text, leading zero aman.",
+      "assertions": [
+        "inputmode"
+      ],
+      "mergedFrom": "form-mistakes",
+      "sourcePattern": "form-validation-timing"
+    },
+    {
+      "id": "submit-idempotency-1",
+      "prompt": "Jaringan lambat, user tap Bayar tiga kali, ketagih tiga kali.",
+      "expected_output": "Disable tap pertama, guard inFlight, Idempotency-Key ke server: satu intent satu request.",
+      "assertions": [
+        "inFlight",
+        "Idempotency-Key"
+      ],
+      "sourcePattern": "submit-idempotency"
+    },
+    {
+      "id": "submit-idempotency-2",
+      "prompt": "Spinner submit bikin tombol menyusut, layout lompat.",
+      "expected_output": "Spinner di dalam tombol yang sama, width locked, 0px shift.",
+      "assertions": [
+        "width locked",
+        "0px"
+      ],
+      "sourcePattern": "submit-idempotency"
+    },
+    {
+      "id": "submit-idempotency-3",
+      "prompt": "Tombol aktif lagi pakai timer 2 detik padahal request belum selesai.",
+      "expected_output": "Re-enable hanya saat request resolve onSettled, bukan timer.",
+      "assertions": [
+        "onSettled",
+        "timer"
+      ],
+      "sourcePattern": "submit-idempotency"
     }
   ]
 }

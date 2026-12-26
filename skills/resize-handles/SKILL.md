@@ -1,6 +1,7 @@
 ---
 name: resize-handles
-description: "Resize handles are UI six rules for one drag — visible divider one pixel grab target twelve 1px line 12px grab miss it resize feels stuck, clamp every drag between min and max width panel never collapse into something cannot reopen limits are the feature, near edge snap fully closed never sliver halfway reads like bug commit open or shut, while dragging invisible overlay whole page otherwise iframe or text selection eats mouse panel freezes mid-drag, resize cursor col-resize whole body not handle alone arrow flicker drift a pixel off keep locked, remember width across reloads exact layout user set by hand. Make sure to use this skill whenever resizable sidebar split pane divider drag panel width — even if user only says 'sidebar bisa digeser lebarnya'."
+description: "Resizable panes & column handles: generous invisible hit area (>=8px), hover/drag highlight line, double-click reset, min/max bounds, keyboard arrow resize. Not for: drag-and-drop cards."
+scope: component
 ---
 
 # Resize Handles
@@ -18,3 +19,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern NOT
 4. **drag-overlay.** while dragging, invisible overlay over whole page; otherwise iframe/text selection eats mouse and panel freezes mid-drag.
 5. **body-cursor.** set resize cursor (col-resize) on whole body, not handle alone; no flicker when pointer drifts off.
 6. **persist-width.** remember width across reloads; don't throw away layout user set by hand.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Resizable panes & column handles: generous invisible hit area (>=8px), hover/drag highlight line, double-click reset, min/max bounds, keyboard arrow resize. Not for: drag-and-drop cards.
+- **Not for:** card drag-and-drop reordering or scrollbars

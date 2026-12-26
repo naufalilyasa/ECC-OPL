@@ -1,6 +1,7 @@
 ---
 name: permission-prompt-system
-description: "Permission prompt mistakes allow notifications on first launch no reason yet denied forever, ask right after action first reminder set when feature needs it, show own card before system dialog no there costs nothing iOS no on system dialog app can never ask again, say what they get reminder at 8 every evening vague notifications line gives no reason dismiss, refused toggle stays visible disabled link Open Settings feature never dead end, camera prompt waits tap scan each request alone one at a time right after ask for feature 3 asks 0 context. Make sure to use this skill whenever adding notification/camera/location permission asks — even if user only says 'minta izin notifikasi kapan'."
+description: "Browser/OS permission prompts (notifications, camera, location): prime in-context after user intent (never cold load), explain benefit, handle denied state. Not for: delete modals."
+scope: component
 ---
 
 # Permission Prompt System
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola permis
 3. **say-the-gain.** card states concrete gain (frame Get a reminder at 8 pm, drink water every evening); vague 'we would like to send notifications' gives no reason, gets dismissed.
 4. **denied-way-back-settings.** if refused, toggle stays visible but disabled with Open Settings link beside it (frame 1 tap to Settings); feature never a dead end.
 5. **one-request-when-needed.** each request comes alone right when needed (camera waits until tap Scan); never all at once at launch (frame 3 asks, 0 context, 3 denied).
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Browser/OS permission prompts (notifications, camera, location): prime in-context after user intent (never cold load), explain benefit, handle denied state. Not for: delete modals.
+- **Not for:** RBAC team role settings or destructive confirmation dialogs

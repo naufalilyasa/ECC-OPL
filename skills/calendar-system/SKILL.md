@@ -1,6 +1,7 @@
 ---
 name: calendar-system
-description: "Calendar week view is a system 40 events zero overlap six layout rules, seven columns 24 rows one hour each hour labels on line not cell red now line opens scrolled to now not midnight, color per calendar 3px stripe left fill 10 percent title readable every color full fills rainbow, overlapping events side by side half width each three a third never stacked never hidden plus one, height is duration 60px an hour 15 minutes title single line clipped under that bar hover, drag empty space event draws snap 15 minutes move by body resize bottom edge only time label updates while drag, all-day events pinned row above grid never eat morning scroll hours row stays. Make sure to use this skill whenever bikin atau audit calendar week schedule grid — even if user only says 'kalender mingguan-ku berantakan'."
+description: "Full calendar & schedule grids: clear today marker, event density overflow (+N), time-grid alignment, drag/resize slots, timezone clarity. Not for: compact form date pickers."
+scope: component
 ---
 
 # Calendar System
@@ -18,3 +19,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern not
 4. **height-is-duration.** height is duration at 60px an hour (2h = 120px, 1h = 60px); 15 minutes still gets a title on a single clipped line (frame min 30px), under that a bar you hover for the title (frame 5 min = 6px).
 5. **drag-snap-resize.** drag on empty space and the event draws, snapping to 15 minutes; move by the body, resize by the bottom edge only (frame resize-top-edge crossed out); the time label updates while you drag, not after.
 6. **pinned-all-day.** all-day events live in a pinned row above the grid and never eat the morning; scroll the hours and the row stays.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Full calendar & schedule grids: clear today marker, event density overflow (+N), time-grid alignment, drag/resize slots, timezone clarity. Not for: compact form date pickers.
+- **Not for:** compact date-of-birth inputs or date-range pickers in forms

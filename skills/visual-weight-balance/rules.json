@@ -6,9 +6,16 @@
   "appliesTo": {
     "component": "visual-weight-balance",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-composition]"
+    ],
+    "keywords": [
+      "composition",
+      "visualbalance"
+    ],
+    "excludePatterns": [
+      "*"
+    ],
+    "notFor": "automated DOM/CSS gate checks"
   },
   "rules": [
     {
@@ -112,6 +119,284 @@
       "severity": "warn",
       "message": "the eye expects weight at the bottom: put more mass in the lower half so layout looks grounded, not top heavy (frame 75% top|25% bottom bad)",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gr-01",
+      "decision": "Katalog kurasi: spacing values when golden system chosen in contract",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spacing values when golden system chosen in contract",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "gap/padding/margin values in {8,13,21,34,55}px scale (tolerance rounding)",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio",
+        "mergedFrom": "golden-ratio-proportions"
+      },
+      "severity": "warn",
+      "message": "Spacing dari skala golden 8/13/21/34/55, bukan angka acak.",
+      "skillRef": "SKILL.md#merged-pattern-golden-ratio-proportions"
+    },
+    {
+      "id": "gr-02",
+      "decision": "Katalog kurasi: two-panel layout split",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-panel layout split",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "content panel about 61.8% and actions panel about 38.2% of width",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio",
+        "mergedFrom": "golden-ratio-proportions"
+      },
+      "severity": "warn",
+      "message": "Split layout 61.8/38.2, konten di sisi besar.",
+      "skillRef": "SKILL.md#merged-pattern-golden-ratio-proportions"
+    },
+    {
+      "id": "gr-03",
+      "decision": "Katalog kurasi: type scale",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "type scale",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "font sizes follow 16/26/42/68 steps (ratio about 1.618 between levels)",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio",
+        "mergedFrom": "golden-ratio-proportions"
+      },
+      "severity": "warn",
+      "message": "Skala tipe 16/26/42/68, tiap tingkat kali 1.618.",
+      "skillRef": "SKILL.md#merged-pattern-golden-ratio-proportions"
+    },
+    {
+      "id": "gr-04",
+      "decision": "Katalog kurasi: proportion system choice",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "proportion system choice",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "one proportion system per project; golden spacing not mixed into a frozen 4px grid contract",
+        "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ],
+        "mergedFrom": "golden-ratio-proportions"
+      },
+      "severity": "warn",
+      "message": "Satu sistem proporsi per proyek, dipilih saat freeze contract.",
+      "skillRef": "SKILL.md#merged-pattern-golden-ratio-proportions"
+    },
+    {
+      "id": "rule-of-thirds-01",
+      "decision": "Katalog kurasi: four-intersections",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "four-intersections",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "split the frame three by three and put the subject on one of the four intersections, not in the middle (John Thomas Smith named it in 1797; frame x 50% y 50% center wrong)",
+        "katalogSource": "Facebook (128).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola rule of thirds belum ada di indeks web 76 pattern (Golden Ratio berdekatan, focal ~38% vs thirds 33%); posting IG/FB resmi tidak terindeks saat cek. Frame: horizon 50% salah, x50% y50% center sa",
+        "mergedFrom": "rule-of-thirds"
+      },
+      "severity": "warn",
+      "message": "split the frame three by three and put the subject on one of the four intersections, not in the middle (John Thomas Smith named it in 1797; frame x 50% y 50% center wrong)",
+      "skillRef": "SKILL.md#merged-pattern-rule-of-thirds"
+    },
+    {
+      "id": "rule-of-thirds-02",
+      "decision": "Katalog kurasi: one-third-two-thirds",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-third-two-thirds",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "split a layout one third, two thirds (frame 33 | 67) rather than half and half: the unequal split tells the eye which side matters",
+        "katalogSource": "Facebook (128).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola rule of thirds belum ada di indeks web 76 pattern (Golden Ratio berdekatan, focal ~38% vs thirds 33%); posting IG/FB resmi tidak terindeks saat cek. Frame: horizon 50% salah, x50% y50% center sa",
+        "mergedFrom": "rule-of-thirds"
+      },
+      "severity": "warn",
+      "message": "split a layout one third, two thirds (frame 33 | 67) rather than half and half: the unequal split tells the eye which side matters",
+      "skillRef": "SKILL.md#merged-pattern-rule-of-thirds"
+    },
+    {
+      "id": "rule-of-thirds-03",
+      "decision": "Katalog kurasi: lines-on-a-third",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "lines-on-a-third",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put a horizon, an image edge, or a dividing line at a third of the height, never at one half (frame edge at 50% wrong, horizon dead center cut in half)",
+        "katalogSource": "Facebook (128).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola rule of thirds belum ada di indeks web 76 pattern (Golden Ratio berdekatan, focal ~38% vs thirds 33%); posting IG/FB resmi tidak terindeks saat cek. Frame: horizon 50% salah, x50% y50% center sa",
+        "mergedFrom": "rule-of-thirds"
+      },
+      "severity": "warn",
+      "message": "put a horizon, an image edge, or a dividing line at a third of the height, never at one half (frame edge at 50% wrong, horizon dead center cut in half)",
+      "skillRef": "SKILL.md#merged-pattern-rule-of-thirds"
+    },
+    {
+      "id": "rule-of-thirds-04",
+      "decision": "Katalog kurasi: leave-room-to-look",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "leave-room-to-look",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a face or a product sits on a vertical third with the open two thirds in the direction it faces (frame subject x 87% no room wrong)",
+        "katalogSource": "Facebook (128).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola rule of thirds belum ada di indeks web 76 pattern (Golden Ratio berdekatan, focal ~38% vs thirds 33%); posting IG/FB resmi tidak terindeks saat cek. Frame: horizon 50% salah, x50% y50% center sa",
+        "mergedFrom": "rule-of-thirds"
+      },
+      "severity": "warn",
+      "message": "a face or a product sits on a vertical third with the open two thirds in the direction it faces (frame subject x 87% no room wrong)",
+      "skillRef": "SKILL.md#merged-pattern-rule-of-thirds"
+    },
+    {
+      "id": "rule-of-thirds-05",
+      "decision": "Katalog kurasi: convention-not-law",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "convention-not-law",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one single symmetric object, center it (frame 1 object: center): thirds are a convention, not a law, they help when two or more elements share the frame",
+        "katalogSource": "Facebook (128).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola rule of thirds belum ada di indeks web 76 pattern (Golden Ratio berdekatan, focal ~38% vs thirds 33%); posting IG/FB resmi tidak terindeks saat cek. Frame: horizon 50% salah, x50% y50% center sa",
+        "mergedFrom": "rule-of-thirds"
+      },
+      "severity": "warn",
+      "message": "one single symmetric object, center it (frame 1 object: center): thirds are a convention, not a law, they help when two or more elements share the frame",
+      "skillRef": "SKILL.md#merged-pattern-rule-of-thirds"
+    },
+    {
+      "id": "same-or-very-different-01",
+      "decision": "Katalog kurasi: under-10-is-error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "under-10-is-error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "if two things are not the same, make them very different (Robin Williams 1994): under about 10% a difference looks like an error (frame size gap +6% bad, +80% good)",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1",
+        "mergedFrom": "same-or-very-different"
+      },
+      "severity": "warn",
+      "message": "if two things are not the same, make them very different (Robin Williams 1994): under about 10% a difference looks like an error (frame size gap +6% bad, +80% good)",
+      "skillRef": "SKILL.md#merged-pattern-same-or-very-different"
+    },
+    {
+      "id": "same-or-very-different-02",
+      "decision": "Katalog kurasi: heading-1-5x-body",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "heading-1-5x-body",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "make a heading at least one and a half times its body text: 24 over 16 (frame 24/16=1.5x), never 18 over 16",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1",
+        "mergedFrom": "same-or-very-different"
+      },
+      "severity": "warn",
+      "message": "make a heading at least one and a half times its body text: 24 over 16 (frame 24/16=1.5x), never 18 over 16",
+      "skillRef": "SKILL.md#merged-pattern-same-or-very-different"
+    },
+    {
+      "id": "same-or-very-different-03",
+      "decision": "Katalog kurasi: grays-15-apart",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "grays-15-apart",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two grays should be the same, or at least 15 points of lightness apart (frame L 14%/L 17% bad); near twins look like a printing fault",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1",
+        "mergedFrom": "same-or-very-different"
+      },
+      "severity": "warn",
+      "message": "two grays should be the same, or at least 15 points of lightness apart (frame L 14%/L 17% bad); near twins look like a printing fault",
+      "skillRef": "SKILL.md#merged-pattern-same-or-very-different"
+    },
+    {
+      "id": "same-or-very-different-04",
+      "decision": "Katalog kurasi: gaps-equal-or-double",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "gaps-equal-or-double",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two gaps on one screen are equal, or one is twice the other; 12 next to 14 reads as sloppy",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1",
+        "mergedFrom": "same-or-very-different"
+      },
+      "severity": "warn",
+      "message": "two gaps on one screen are equal, or one is twice the other; 12 next to 14 reads as sloppy",
+      "skillRef": "SKILL.md#merged-pattern-same-or-very-different"
+    },
+    {
+      "id": "same-or-very-different-05",
+      "decision": "Katalog kurasi: three-or-four-levels",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "three-or-four-levels",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give each property three or four clearly distinct levels, small medium large and nothing in between (frame sizes 13 14 15 16 17 18 20 bad)",
+        "katalogSource": "Facebook (122).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola same-or-very-different belum ada di indeks web designmotionhq.com/patterns; web Visual Hierarchy sepakat beda tegas tapi primary kira-kira 2x body + weight 800/400/300 vs video heading minimal 1",
+        "mergedFrom": "same-or-very-different"
+      },
+      "severity": "warn",
+      "message": "give each property three or four clearly distinct levels, small medium large and nothing in between (frame sizes 13 14 15 16 17 18 20 bad)",
+      "skillRef": "SKILL.md#merged-pattern-same-or-very-different"
     }
+  ],
+  "scope": "style-preset",
+  "mergedFrom": [
+    "golden-ratio-proportions",
+    "rule-of-thirds",
+    "same-or-very-different"
   ]
 }

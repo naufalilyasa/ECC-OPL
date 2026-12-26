@@ -24,6 +24,114 @@
       "assertions": [
         "8px"
       ]
+    },
+    {
+      "id": "whitespace-system-1",
+      "prompt": "Berapa persen layar kosong?",
+      "expected_output": "30-50%.",
+      "assertions": [
+        "30-50"
+      ],
+      "sourcePattern": "whitespace-system"
+    },
+    {
+      "id": "whitespace-system-2",
+      "prompt": "Gap sekitar grup vs di dalam?",
+      "expected_output": "Sekitar minimal dua kali di dalam.",
+      "assertions": [
+        "twice"
+      ],
+      "sourcePattern": "whitespace-system"
+    },
+    {
+      "id": "whitespace-system-3",
+      "prompt": "Ruang habis, kecilkan gap?",
+      "expected_output": "Tidak: hapus satu elemen dulu.",
+      "assertions": [
+        "Remove"
+      ],
+      "sourcePattern": "whitespace-system"
+    },
+    {
+      "id": "proximity-grouping-1",
+      "prompt": "Jarak label ke field dan ke atasnya?",
+      "expected_output": "8px ke field, 24px dari yang di atas.",
+      "assertions": [
+        "8"
+      ],
+      "sourcePattern": "proximity-grouping"
+    },
+    {
+      "id": "proximity-grouping-2",
+      "prompt": "Heading section spacing?",
+      "expected_output": "Di atas minimal dua kali di bawah, contoh 32/12.",
+      "assertions": [
+        "32"
+      ],
+      "sourcePattern": "proximity-grouping"
+    },
+    {
+      "id": "proximity-grouping-3",
+      "prompt": "Pasangan label-value baris lebar maks?",
+      "expected_output": "Sekitar 600px.",
+      "assertions": [
+        "600"
+      ],
+      "sourcePattern": "proximity-grouping"
+    },
+    {
+      "id": "alignment-edges-1",
+      "prompt": "Berapa edge kiri satu layar?",
+      "expected_output": "Satu utama, total dua-tiga maksimal.",
+      "assertions": [
+        "two or three"
+      ],
+      "sourcePattern": "alignment-edges"
+    },
+    {
+      "id": "alignment-edges-2",
+      "prompt": "Selisih edge 3px boleh?",
+      "expected_output": "Tidak: tepat sejajar atau offset 16+.",
+      "assertions": [
+        "16"
+      ],
+      "sourcePattern": "alignment-edges"
+    },
+    {
+      "id": "alignment-edges-3",
+      "prompt": "Angka di tabel align apa?",
+      "expected_output": "Kanan; teks kiri, jangan center.",
+      "assertions": [
+        "right"
+      ],
+      "sourcePattern": "alignment-edges"
+    },
+    {
+      "id": "borders-vs-space-1",
+      "prompt": "Divider antar grup diganti apa?",
+      "expected_output": "Gap 24px, bukan garis 1px.",
+      "assertions": [
+        "24"
+      ],
+      "sourcePattern": "borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-2",
+      "prompt": "Opacity garis yang terpaksa tinggal?",
+      "expected_output": "6-8%, inset mulai di teks.",
+      "assertions": [
+        "6-8"
+      ],
+      "sourcePattern": "borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-3",
+      "prompt": "Border input boleh 8%?",
+      "expected_output": "Tidak: input pertahankan border kontras 3:1.",
+      "assertions": [
+        "3:1"
+      ],
+      "sourcePattern": "borders-vs-space"
     }
   ]
 }

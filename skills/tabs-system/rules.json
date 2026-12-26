@@ -7,9 +7,22 @@
     "component": "tabs-system",
     "selectors": [
       "[role=\"tablist\"]",
-      "[role=\"tab\"]",
-      "[role=\"tabpanel\"]"
-    ]
+      "[data-tabs]"
+    ],
+    "keywords": [
+      "tabs",
+      "tablist",
+      "tabbar",
+      "segmentedcontrol"
+    ],
+    "excludePatterns": [
+      "TabsContent",
+      "TabsPrimitive",
+      "*Table*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "primary app sidebar navigation, accordions, or steppers"
   },
   "rules": [
     {
@@ -57,7 +70,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "arrows between tabs, Home first, End last, Tab exits to next group; focus ring color != active color",
-        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Arrows/Home/End/Tab lengkap; warna focus ring beda dari active.",
@@ -74,7 +94,27 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "segmented control under 5 tabs, bottom sheet over 5, never scaled-down desktop, touch >=44px thumb zone first",
-        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "Mobile: segmented <5, bottom sheet >5, jangan kecilkan versi desktop.",
@@ -91,11 +131,18 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "fade out, pause 80ms, fade in; panel heights matched, no layout shift, no hard cut",
-        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in"
+        "katalogSource": "Facebook (17).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/tabs-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; spring damping22/stiffness200, fade 180ms, touch >=44px frame-only; exactly-5-tabs gap and slow-in",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "Konten fade-pause 80ms-fade, tinggi panel disamakan, jangan hard cut.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

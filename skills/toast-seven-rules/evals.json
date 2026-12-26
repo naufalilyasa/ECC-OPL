@@ -47,6 +47,65 @@
         "spring damping 20 stiffness 180"
       ],
       "mergedFrom": "toast-notifications"
+    },
+    {
+      "assertions": [
+        "empat permukaan empat volume",
+        "severity bukan habit",
+        "over-escalation ditolak"
+      ],
+      "expected_output": "Severity memilih permukaan: pesan baru=toast, komentar belum dibaca=badge, server degraded=banner, card declined=modal. Over-escalation = zero attention.",
+      "id": "notification-system-1",
+      "prompt": "Di dashboard kami semua alert jadi modal, termasuk pesan baru dan 3 komentar belum dibaca. Pengguna mulai mengabaikan semuanya. Salahnya di mana?",
+      "sourcePattern": "notification-system"
+    },
+    {
+      "assertions": [
+        "toast 4s + undo destruktif",
+        "banner manual X",
+        "persistensi kontrak"
+      ],
+      "expected_output": "Tidak: toast auto-dismiss 4s + undo untuk destruktif; banner bertahan sampai user klik X; modal memblokir sampai pilihan; badge diam sampai dibersihkan.",
+      "id": "notification-system-2",
+      "prompt": "Banner server degraded kami hilang sendiri setelah 4 detik, toast hapus item tidak ada undo. Bagus?",
+      "sourcePattern": "notification-system"
+    },
+    {
+      "assertions": [
+        "modal stack ditolak",
+        "toast stack boleh"
+      ],
+      "expected_output": "Modal bertumpuk = trainwreck, jangan antrekan dialog blocking; tiga toast menumpuk boleh, mereka bernapas dalam stack.",
+      "id": "notification-system-3",
+      "prompt": "Tiga modal update kami antre bertumpuk di layar. Tiga toast juga menumpuk. Mana yang masalah?",
+      "sourcePattern": "notification-system"
+    },
+    {
+      "id": "success-system-1",
+      "prompt": "Layar selesai cuma 'Success!' dan tombol OK.",
+      "expected_output": "Sebut spesifik what/who/when; tawarkan next action, satu primary satu jalan balik.",
+      "assertions": [
+        "what/who/when"
+      ],
+      "sourcePattern": "success-system"
+    },
+    {
+      "id": "success-system-2",
+      "prompt": "Save setting dan pembayaran sama-sama toast 4 detik.",
+      "expected_output": "Dismissal ikut stakes: reversible toast 4s, uang halaman receipt+email menetap.",
+      "assertions": [
+        "money = page"
+      ],
+      "sourcePattern": "success-system"
+    },
+    {
+      "id": "success-system-3",
+      "prompt": "Confetti tiap save, sesudah selesai tidak ada lanjutan.",
+      "expected_output": "Confetti hanya milestone langka; tinggalkan satu open loop.",
+      "assertions": [
+        "open loop"
+      ],
+      "sourcePattern": "success-system"
     }
   ]
 }

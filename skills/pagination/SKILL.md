@@ -1,6 +1,7 @@
 ---
 name: pagination
-description: "Pagination — add one row and it breaks: offset pagination drifts (insert at top shifts every page, same item twice or skipped), cursor pagination anchors to a row ID (paginate by after-this-ID, not skip 500, list stable as data changes), three patterns three jobs (numbered for jumping, load-more for control, infinite scroll for feeds), never render 500 page links (truncate first, gap, current neighbors, gap, last — first and last always reachable), back from detail restores scroll to the row you left not top, page state lives in URL (?page=500 shareable and refresh-safe). Make sure to use this skill whenever building or reviewing pagination, data table paging, infinite scroll — even if user only says 'item yang sama muncul dua kali di page sebelah' or 'refresh balik ke page 1'."
+description: "Pagination, load-more & infinite scroll: choose model by intent, show item range & total count, disable boundary arrows, preserve URL state. Not for: stepper wizards."
+scope: component
 ---
 
 # Pagination
@@ -22,3 +23,9 @@ Notes / conflicts (owner curation decision): Web matches all six rules. Internal
 4. **page links.** truncate to first, gap, current neighbors, gap, last; never hundreds of links.
 5. **return.** back from detail restores scroll to row left, not top.
 6. **url.** page state in URL (?page=500), shareable and refresh-safe.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Pagination, load-more & infinite scroll: choose model by intent, show item range & total count, disable boundary arrows, preserve URL state. Not for: stepper wizards.
+- **Not for:** multi-step wizards, tabs, or carousels

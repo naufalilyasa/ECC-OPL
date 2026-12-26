@@ -27,6 +27,60 @@
         "dash"
       ],
       "mergedFrom": "data-table-system"
+    },
+    {
+      "id": "responsive-table-1",
+      "prompt": "Tabel invoice 6 kolom di HP, kolom ID paling kiri, scroll horizontal setengah row hilang.",
+      "expected_output": "Restructure bukan shrink: rank identity/value/state, ID keluar dulu, stack dua baris name kiri amount kanan status+due di bawah.",
+      "assertions": [
+        "identity"
+      ],
+      "sourcePattern": "responsive-table"
+    },
+    {
+      "id": "responsive-table-2",
+      "prompt": "Card list nominalnya melayang di bawah nama, tanggal Mar 04 tanpa label.",
+      "expected_output": "Satu slot amount kanan atas tabular figures; label yang ambigu 'Due Mar 04', dolar tanpa label.",
+      "assertions": [
+        "tabular"
+      ],
+      "sourcePattern": "responsive-table"
+    },
+    {
+      "id": "responsive-table-3",
+      "prompt": "Breakpoint tabel ikut lebar layar, di side panel desktop tabelnya rusak; detail harus pindah halaman.",
+      "expected_output": "Breakpoint milik tabel: @container (max-width: 700px) untuk 6 kolom; expand in place, full record bottom sheet.",
+      "assertions": [
+        "700px"
+      ],
+      "sourcePattern": "responsive-table"
+    },
+    {
+      "id": "density-presets-1",
+      "prompt": "Density cuma kecilkan font?",
+      "expected_output": "Tidak: row height, padding, font bersama.",
+      "assertions": [
+        "padding"
+      ],
+      "sourcePattern": "density-presets"
+    },
+    {
+      "id": "density-presets-2",
+      "prompt": "Slider density bebas?",
+      "expected_output": "Tidak: tiga preset comfortable/compact/dense.",
+      "assertions": [
+        "three presets"
+      ],
+      "sourcePattern": "density-presets"
+    },
+    {
+      "id": "density-presets-3",
+      "prompt": "Form ikut density dense?",
+      "expected_output": "Tidak: density hanya tabel dan list.",
+      "assertions": [
+        "forms never"
+      ],
+      "sourcePattern": "density-presets"
     }
   ]
 }

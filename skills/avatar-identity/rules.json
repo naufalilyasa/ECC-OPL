@@ -6,10 +6,21 @@
   "appliesTo": {
     "component": "avatar-identity",
     "selectors": [
+      "[data-avatar]",
       ".avatar",
-      "img[alt*=\"avatar\" i]",
-      "[data-avatar]"
-    ]
+      "[data-avatar-group]"
+    ],
+    "keywords": [
+      "avatar",
+      "avatargroup",
+      "avatarstack",
+      "userphoto"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "product icons, logos, or image galleries"
   },
   "rules": [
     {
@@ -23,7 +34,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "block",
         "checkSpec": "fallback shows initials text, not a silhouette/icon placeholder",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "Avatar tanpa foto harus inisial, bukan siluet abu.",
@@ -74,7 +91,26 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "overlap about 30% of avatar width, 2px ring in surface color, overflow +N after 4 faces",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ]
       },
       "severity": "warn",
       "message": "Stack overlap ~30%, ring 2px warna permukaan, +N sesudah 4.",
@@ -108,7 +144,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "diameter in {24,32,40,64}px; initials font-size about 40% of diameter",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "Ukuran avatar dari skala tetap 24/32/40/64, inisial ~40% diameter.",
@@ -126,7 +168,13 @@
         "originalSeverity": "warn",
         "checkSpec": "image first, initials when it fails, generic icon last resort; never a broken square — degrade, don't break",
         "mergedFrom": "avatar-fallback",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "image first, initials when it fails, generic icon last resort; never a broken square — degrade, don't break",
@@ -162,7 +210,16 @@
         "originalSeverity": "warn",
         "checkSpec": "two initials by default first+last name, drop to single letter only at tiny sizes (frame 16px); JD reads as person, lone J reads as bug",
         "mergedFrom": "avatar-fallback",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "two initials by default first+last name, drop to single letter only at tiny sizes (frame 16px); JD reads as person, lone J reads as bug",
@@ -222,5 +279,6 @@
       "message": "pick three sizes and stop: 24 lists, 32 headers, 40 profiles; three tokens, nothing between",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

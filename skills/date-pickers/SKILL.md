@@ -1,6 +1,7 @@
 ---
 name: date-pickers
-description: "Date picker / date range picker system — presets first (Today, Yesterday, Last 7 days, Last 30 days, Last quarter cover ~90%, custom range for the rest), hover paints range preview then click-click locks start/end and drag edges to refine, two months side by side (three on widescreen) so ranges cross months, full keyboard (arrows, type the date, Enter validates, Escape closes, PageUp month, Shift+PageUp year), mobile is a full-screen sheet not a popover (vertical scroll, today anchored top, big confirm bottom, touch target ≥44px). Make sure to use this skill whenever building or reviewing a date picker, date range filter, calendar popover, or booking date selector — even if the user only says \"pilih tanggalnya ribet\" or \"filter periode\"."
+description: "Form date & date-range pickers: allow direct typed entry alongside calendar popover, smart presets (Last 7/30 days), range highlight, >=44px mobile targets. Not for: full event calendars."
+scope: component
 ---
 
 # Date Pickers
@@ -38,3 +39,9 @@ precedence is an owner curation decision.
 5. **Mobile is a sheet.** Not a tiny popover: full-screen sheet,
    calendar scrolls vertically, today stays at the top, big confirm
    button at the bottom (frame: touch target ≥44px, confirm visible).
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Form date & date-range pickers: allow direct typed entry alongside calendar popover, smart presets (Last 7/30 days), range highlight, >=44px mobile targets. Not for: full event calendars.
+- **Not for:** full-page scheduling calendars or timestamps

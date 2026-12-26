@@ -6,9 +6,22 @@
   "appliesTo": {
     "component": "animation-timing",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-animate]",
+      "[data-transition]",
+      "[role=\"dialog\"]"
+    ],
+    "keywords": [
+      "animation",
+      "transition",
+      "motion",
+      "viewtransition"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "tooltip hover delays, toast auto-dismiss timers, or loading spinners"
   },
   "rules": [
     {
@@ -22,7 +35,28 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "entrance duration 200-300ms (250ms sweet spot); ~50ms feels broken, ~700ms feels heavy",
-        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25",
+        "targetChecker": "dom-motion-css",
+        "automationCategory": "A",
+        "thresholds": {
+          "entranceMs": [
+            200,
+            300
+          ],
+          "exitMs": [
+            150,
+            200
+          ],
+          "compositeOnlyProps": [
+            "transform",
+            "opacity"
+          ],
+          "requireReducedMotion": true
+        },
+        "exemptSelectors": [
+          "[data-spinner]",
+          ".animate-spin"
+        ]
       },
       "severity": "warn",
       "message": "Entrance 200-300ms; lebih cepat terasa rusak, lebih lambat terasa berat.",
@@ -39,7 +73,28 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "exit duration 150-200ms and faster than its entrance (e.g. in 250 / out 150); symmetric in/out feels sluggish",
-        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25",
+        "targetChecker": "dom-motion-css",
+        "automationCategory": "A",
+        "thresholds": {
+          "entranceMs": [
+            200,
+            300
+          ],
+          "exitMs": [
+            150,
+            200
+          ],
+          "compositeOnlyProps": [
+            "transform",
+            "opacity"
+          ],
+          "requireReducedMotion": true
+        },
+        "exemptSelectors": [
+          "[data-spinner]",
+          ".animate-spin"
+        ]
       },
       "severity": "warn",
       "message": "Exit 150-200ms, selalu lebih cepat dari entrance; simetris terasa lamban.",
@@ -56,7 +111,28 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "feedback fires under 100ms (100ms ceiling, 50ms instant, 200ms laggy)",
-        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25",
+        "targetChecker": "dom-motion-css",
+        "automationCategory": "A",
+        "thresholds": {
+          "entranceMs": [
+            200,
+            300
+          ],
+          "exitMs": [
+            150,
+            200
+          ],
+          "compositeOnlyProps": [
+            "transform",
+            "opacity"
+          ],
+          "requireReducedMotion": true
+        },
+        "exemptSelectors": [
+          "[data-spinner]",
+          ".animate-spin"
+        ]
       },
       "severity": "warn",
       "message": "Feedback press/hover/toggle di bawah 100ms; lebih lambat terasa laggy.",
@@ -73,7 +149,28 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "attention motion 500-800ms with bounce/shake, not a smooth fade",
-        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25",
+        "targetChecker": "dom-motion-css",
+        "automationCategory": "A",
+        "thresholds": {
+          "entranceMs": [
+            200,
+            300
+          ],
+          "exitMs": [
+            150,
+            200
+          ],
+          "compositeOnlyProps": [
+            "transform",
+            "opacity"
+          ],
+          "requireReducedMotion": true
+        },
+        "exemptSelectors": [
+          "[data-spinner]",
+          ".animate-spin"
+        ]
       },
       "severity": "warn",
       "message": "Animasi attention 500-800ms dengan bounce/shake, bukan fade halus.",
@@ -90,11 +187,186 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "stagger 50ms per item, not 30ms (blurs) and not 100ms (crawls)",
-        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25"
+        "katalogSource": "Facebook (11).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/animation-timing (all five numbers match; web adds cubic ease-out + exits ~40% faster); IG/FB posts of this version not indexed 2026-12-25",
+        "targetChecker": "dom-motion-css",
+        "automationCategory": "A",
+        "thresholds": {
+          "entranceMs": [
+            200,
+            300
+          ],
+          "exitMs": [
+            150,
+            200
+          ],
+          "compositeOnlyProps": [
+            "transform",
+            "opacity"
+          ],
+          "requireReducedMotion": true
+        },
+        "exemptSelectors": [
+          "[data-spinner]",
+          ".animate-spin"
+        ]
       },
       "severity": "warn",
       "message": "Stagger list 50ms per item, bukan 30 atau 100.",
       "skillRef": "SKILL.md"
+    },
+    {
+      "id": "view-transitions-01",
+      "decision": "Katalog kurasi: same-name-morph",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "same-name-morph",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "card becomes page: card image and page header same view-transition-name (frame hero); browser snapshots both states and morphs size, position, corners interpolated; one line CSS no animation library",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "view-transitions"
+      },
+      "severity": "warn",
+      "message": "card becomes page: card image and page header same view-transition-name (frame hero); browser snapshots both states and morphs size, position, corners interpolated; one line CSS no animation library",
+      "skillRef": "SKILL.md#merged-pattern-view-transitions"
+    },
+    {
+      "id": "view-transitions-02",
+      "decision": "Katalog kurasi: spa-start-view-transition",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spa-start-view-transition",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in SPA one document.startViewTransition call wraps DOM update",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "view-transitions"
+      },
+      "severity": "warn",
+      "message": "in SPA one document.startViewTransition call wraps DOM update",
+      "skillRef": "SKILL.md#merged-pattern-view-transitions"
+    },
+    {
+      "id": "view-transitions-03",
+      "decision": "Katalog kurasi: unique-name-per-item",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "unique-name-per-item",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "reorder list: every item own unique view-transition-name (frame var(--trip), trip-1..5); sort/filter/delete each row slides to new spot; two items same name and whole transition is skipped",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "view-transitions"
+      },
+      "severity": "warn",
+      "message": "reorder list: every item own unique view-transition-name (frame var(--trip), trip-1..5); sort/filter/delete each row slides to new spot; two items same name and whole transition is skipped",
+      "skillRef": "SKILL.md#merged-pattern-view-transitions"
+    },
+    {
+      "id": "view-transitions-04",
+      "decision": "Katalog kurasi: theme-root-circular-wipe",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "theme-root-circular-wipe",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "theme toggle: whole page one snapshot root; animate clip-path circle on ::view-transition-new(root) (frame reveal 600ms circle(0 at var(--x) var(--y))); dark mode spreads from clicked button",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "view-transitions"
+      },
+      "severity": "warn",
+      "message": "theme toggle: whole page one snapshot root; animate clip-path circle on ::view-transition-new(root) (frame reveal 600ms circle(0 at var(--x) var(--y))); dark mode spreads from clicked button",
+      "skillRef": "SKILL.md#merged-pattern-view-transitions"
+    },
+    {
+      "id": "view-transitions-05",
+      "decision": "Katalog kurasi: modal-born-from-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "modal-born-from-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "modal grows from its button: button holds name (share), on open name moves to dialog (button none, dialog share, showModal); expands from tapped place instead of fading from nowhere",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "view-transitions"
+      },
+      "severity": "warn",
+      "message": "modal grows from its button: button holds name (share), on open name moves to dialog (button none, dialog share, showModal); expands from tapped place instead of fading from nowhere",
+      "skillRef": "SKILL.md#merged-pattern-view-transitions"
+    },
+    {
+      "id": "view-transitions-06",
+      "decision": "Katalog kurasi: cross-page-navigation-auto",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cross-page-navigation-auto",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "works across real page loads: @view-transition { navigation: auto } on both pages, multi-page no framework same morph; frame Chrome 126+ Safari 18.2+; without support instant swap, nothing breaks",
+        "katalogSource": "Facebook (77).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 10",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "view-transitions"
+      },
+      "severity": "warn",
+      "message": "works across real page loads: @view-transition { navigation: auto } on both pages, multi-page no framework same morph; frame Chrome 126+ Safari 18.2+; without support instant swap, nothing breaks",
+      "skillRef": "SKILL.md#merged-pattern-view-transitions"
     }
+  ],
+  "scope": "global-foundation",
+  "mergedFrom": [
+    "view-transitions"
   ]
 }

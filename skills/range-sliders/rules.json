@@ -8,7 +8,18 @@
     "selectors": [
       "input[type=\"range\"]",
       "[role=\"slider\"]"
-    ]
+    ],
+    "keywords": [
+      "slider",
+      "rangeslider",
+      "scrubber"
+    ],
+    "excludePatterns": [
+      "*Progress*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "read-only progress bars or pagination controls"
   },
   "rules": [
     {
@@ -22,7 +33,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "whole row draggable, hit area far beyond 4px track line",
-        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "Seluruh baris bisa didrag, bukan cuma garis 4px.",
@@ -39,7 +51,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "fill track left of thumb; filled length is the value",
-        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "Track terisi di kiri thumb = nilai terbaca sekilas.",
@@ -56,7 +69,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "snap to defined steps for discrete values (volume/rating/price), visible ticks per web",
-        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "Snap ke step, nilai diskret jangan continuous bebas.",
@@ -73,7 +87,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "float exact value above thumb while dragging, fade after",
-        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "Nilai persis melayang di atas thumb saat drag.",
@@ -90,7 +105,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "two thumbs = min-max range in one control, filled band between (web)",
-        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "Dua thumb untuk range min-max satu kontrol.",
@@ -107,11 +123,21 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "arrows step by step, Home/End jump to extremes",
-        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche"
+        "katalogSource": "Facebook (25).m4a designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/range-sliders; IG/FB posts of this version not indexed 2026-12-25. AUDIO-ONLY anomaly: no frames, Spanish narration (transcript translated); visual-only rules unverified. Web matche",
+        "unverifiedVisual": true,
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Arrow keys per step, Home/End ke ujung.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component",
+  "audioOnlyProvenance": true
 }

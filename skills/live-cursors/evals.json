@@ -1,1 +1,32 @@
-{"skill_name": "live-cursors", "evals": [{"id": 1, "prompt": "Kursor teman lompat-lompat tiap update server.", "expected_output": "Interpolasi antara tick 10/s render 60fps.", "assertions": ["interpolasi", "60"]}, {"id": 2, "prompt": "Warna user berubah tiap login ulang.", "expected_output": "Hash dari ID, sama tiap sesi.", "assertions": ["hash", "sesi"]}, {"id": 3, "prompt": "Dua orang edit shape yang sama barengan.", "expected_output": "Selection lock warna editor, satu shape satu editor.", "assertions": ["lock", "satu editor"]}]}
+{
+  "skill_name": "live-cursors",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Kursor teman lompat-lompat tiap update server.",
+      "expected_output": "Interpolasi antara tick 10/s render 60fps.",
+      "assertions": [
+        "interpolasi",
+        "60"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Warna user berubah tiap login ulang.",
+      "expected_output": "Hash dari ID, sama tiap sesi.",
+      "assertions": [
+        "hash",
+        "sesi"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Dua orang edit shape yang sama barengan.",
+      "expected_output": "Selection lock warna editor, satu shape satu editor.",
+      "assertions": [
+        "lock",
+        "satu editor"
+      ]
+    }
+  ]
+}

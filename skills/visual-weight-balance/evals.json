@@ -24,6 +24,81 @@
       "assertions": [
         "lower half"
       ]
+    },
+    {
+      "assertions": [
+        "kolom konten ~61.8% dan aksi ~38.2%",
+        "spacing utama dari skala golden",
+        "ukuran font mengikuti langkah 16/26/42/68"
+      ],
+      "expected_output": "Split sekitar 62/38, spacing dari skala 8/13/21/34/55, tipe 16/26/42/68.",
+      "id": "golden-ratio-proportions-1",
+      "prompt": "Buatkan hero landing page dua kolom: teks promosi di kiri, panel aksi/form di kanan, dengan hierarki judul yang tegas.",
+      "sourcePattern": "golden-ratio-proportions"
+    },
+    {
+      "assertions": [
+        "tidak ada padding acak di luar skala",
+        "rasio antar tingkat font sekitar 1.618"
+      ],
+      "expected_output": "Spacing disnap ke skala golden, hierarki tipe berasio 1.618.",
+      "id": "golden-ratio-proportions-2",
+      "prompt": "Dashboard ini padding-nya acak dan hierarki teksnya datar. Rapikan proporsinya.",
+      "sourcePattern": "golden-ratio-proportions"
+    },
+    {
+      "id": "rule-of-thirds-1",
+      "prompt": "Subjek hero ditaruh di mana?",
+      "expected_output": "Di salah satu empat intersection grid 3x3, bukan tengah.",
+      "assertions": [
+        "four intersections"
+      ],
+      "sourcePattern": "rule-of-thirds"
+    },
+    {
+      "id": "rule-of-thirds-2",
+      "prompt": "Split layout sidebar vs konten?",
+      "expected_output": "Satu pertiga dua pertiga 33/67, bukan half and half.",
+      "assertions": [
+        "33"
+      ],
+      "sourcePattern": "rule-of-thirds"
+    },
+    {
+      "id": "rule-of-thirds-3",
+      "prompt": "Satu objek simetris tunggal?",
+      "expected_output": "Center it; thirds konvensi bukan hukum.",
+      "assertions": [
+        "center"
+      ],
+      "sourcePattern": "rule-of-thirds"
+    },
+    {
+      "id": "same-or-very-different-1",
+      "prompt": "Heading 18 body 16 cukup beda?",
+      "expected_output": "Tidak: heading minimal 1.5x body, 24/16.",
+      "assertions": [
+        "1.5"
+      ],
+      "sourcePattern": "same-or-very-different"
+    },
+    {
+      "id": "same-or-very-different-2",
+      "prompt": "Dua abu L14 dan L17?",
+      "expected_output": "Terlalu dekat: sama persis atau minimal 15 poin lightness.",
+      "assertions": [
+        "15"
+      ],
+      "sourcePattern": "same-or-very-different"
+    },
+    {
+      "id": "same-or-very-different-3",
+      "prompt": "Gap 12 di samping 14?",
+      "expected_output": "Sloppy: gap sama atau satu dua kali yang lain.",
+      "assertions": [
+        "twice"
+      ],
+      "sourcePattern": "same-or-very-different"
     }
   ]
 }

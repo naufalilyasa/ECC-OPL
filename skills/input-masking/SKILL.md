@@ -1,6 +1,7 @@
 ---
 name: input-masking
-description: "Input masking — type 16 digits, watch them become a card: group four-by-four as they type (raw digits are a blur), first digit names the brand (4 Visa, 5 Mastercard, 3 Amex in frame) show logo the instant it's known, keep caret where finger left it when separator inserts (caret jumping back forces retyping), validate on blur not first keystroke (red means done-and-wrong, not unfinished), strip pasted dashes/junk and reformat (never reject a value you could clean), format what they see store raw digits underneath (mask for humans, value for code). Make sure to use this skill whenever building or reviewing card/phone/masked inputs, checkout forms — even if user only says 'input kartu kami kursornya lompat' or 'paste nomor kartu ditolak'."
+description: "Formatted input masking for cards, phones, dates & IBAN: auto-group visually while keeping raw value clean, preserve cursor position, support paste & card brand detection. Not for: plain text inputs."
+scope: component
 ---
 
 # Input Masking
@@ -22,3 +23,9 @@ Notes / conflicts (owner curation decision): Web matches all six rules exactly. 
 4. **validation timing.** validate on blur, forgive while typing; red = done and wrong.
 5. **paste.** strip dashes/spaces on paste and reformat, never reject cleanable value.
 6. **storage.** show formatted, store raw digits only.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Formatted input masking for cards, phones, dates & IBAN: auto-group visually while keeping raw value clean, preserve cursor position, support paste & card brand detection. Not for: plain text inputs.
+- **Not for:** generic text inputs, search bars, or OTP inputs

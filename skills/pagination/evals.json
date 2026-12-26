@@ -1,1 +1,32 @@
-{"skill_name": "pagination", "evals": [{"id": 1, "prompt": "Item yang sama muncul di page 2 dan 3 tabel kami yang datanya sering nambah. Kenapa?", "expected_output": "Offset drift; pakai cursor jangkar ID.", "assertions": ["offset drift", "cursor ID"]}, {"id": 2, "prompt": "Pagination kami render 500 link nomor halaman. Perbaiki?", "expected_output": "Truncate first, gap, current neighbors, gap, last.", "assertions": ["truncate", "first last"]}, {"id": 3, "prompt": "Refresh halaman tabel kami balik ke page 1, back dari detail balik ke atas.", "expected_output": "Page di URL + restore scroll.", "assertions": ["URL", "restore scroll"]}]}
+{
+  "skill_name": "pagination",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Item yang sama muncul di page 2 dan 3 tabel kami yang datanya sering nambah. Kenapa?",
+      "expected_output": "Offset drift; pakai cursor jangkar ID.",
+      "assertions": [
+        "offset drift",
+        "cursor ID"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Pagination kami render 500 link nomor halaman. Perbaiki?",
+      "expected_output": "Truncate first, gap, current neighbors, gap, last.",
+      "assertions": [
+        "truncate",
+        "first last"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Refresh halaman tabel kami balik ke page 1, back dari detail balik ke atas.",
+      "expected_output": "Page di URL + restore scroll.",
+      "assertions": [
+        "URL",
+        "restore scroll"
+      ]
+    }
+  ]
+}

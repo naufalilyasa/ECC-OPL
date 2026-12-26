@@ -8,10 +8,34 @@
     "selectors": [
       "dialog",
       "[role=\"dialog\"]",
-      "[role=\"alertdialog\"]",
-      ".drawer",
-      ".sheet"
-    ]
+      "[data-drawer]",
+      "[data-sheet]"
+    ],
+    "keywords": [
+      "modal",
+      "dialog",
+      "drawer",
+      "sheet",
+      "bottomsheet",
+      "sidedrawer"
+    ],
+    "excludePatterns": [
+      "DialogContent",
+      "DialogOverlay",
+      "DialogPortal",
+      "DialogPrimitive",
+      "DialogTrigger",
+      "DialogHeader",
+      "DialogFooter",
+      "DialogTitle",
+      "DialogDescription",
+      "DialogClose",
+      "AlertDialog*",
+      "*ShareDialog*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "Radix Dialog* sub-parts, destructive AlertDialogs, or tooltips"
   },
   "rules": [
     {
@@ -25,7 +49,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "sheet keeps page visible, modal hides page behind scrim; need order while editing address = sheet, need full stop like delete account = modal; that is whole decision",
-        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s"
+        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "sheet keeps page visible, modal hides page behind scrim; need order while editing address = sheet, need full stop like delete account = modal; that is whole decision",
@@ -42,7 +67,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "sheet never sits at random height: three snap points peek/half/full; peek shows summary, half gives form, full takes over for long content; release between two points snaps to nearest",
-        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s"
+        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "sheet never sits at random height: three snap points peek/half/full; peek shows summary, half gives form, full takes over for long content; release between two points snaps to nearest",
@@ -59,7 +85,17 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "swipe to close reads velocity not distance: short flick closes from anywhere, slow drag must cross midline; distance alone leaves sheet stuck",
-        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s"
+        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s",
+        "unverifiedVisual": true,
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "swipe to close reads velocity not distance: short flick closes from anywhere, slow drag must cross midline; distance alone leaves sheet stuck",
@@ -76,7 +112,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "on desktop sheet becomes side drawer: min 320px else form breaks, max 40% of screen else it becomes a page; list stays readable beside it",
-        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s"
+        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "on desktop sheet becomes side drawer: min 320px else form breaks, max 40% of screen else it becomes a page; list stays readable beside it",
@@ -93,11 +130,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "never stack two sheets: tap saved address in sheet, replace content and add back arrow; one sheet, one swipe to leave",
-        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s"
+        "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "never stack two sheets: tap saved address in sheet, replace content and add back arrow; one sheet, one swipe to leave",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component",
+  "audioOnlyProvenance": true
 }

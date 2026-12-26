@@ -7,10 +7,24 @@
     "component": "toast-seven-rules",
     "selectors": [
       "[role=\"status\"]",
-      "[role=\"alert\"]",
-      ".toast",
-      ".notification"
-    ]
+      "[data-toast]",
+      "[data-sonner-toaster]",
+      "[data-notification]"
+    ],
+    "keywords": [
+      "toast",
+      "toaster",
+      "snackbar",
+      "notification",
+      "sonner",
+      "alertbanner",
+      "notificationcenter"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "inline form field validation errors or destructive confirmation modals"
   },
   "rules": [
     {
@@ -24,7 +38,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "keep a toast at least 4 seconds plus 1 second for every 10 words (frame 4s + 1s / 10 words); pause the timer while the pointer hovers it",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "keep a toast at least 4 seconds plus 1 second for every 10 words (frame 4s + 1s / 10 words); pause the timer while the pointer hovers it",
@@ -58,7 +84,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "stack three at most (frame max 3), newest on top older tucked behind: a column of ten toasts is a log, not feedback",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "stack three at most (frame max 3), newest on top older tucked behind: a column of ten toasts is a log, not feedback",
@@ -75,7 +113,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "a delete that can be undone gets an Undo button right inside the toast with 5-8 seconds to use it (frame no way back wrong)",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "a delete that can be undone gets an Undo button right inside the toast with 5-8 seconds to use it (frame no way back wrong)",
@@ -92,7 +142,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "errors that block the user never go in a toast: they stay inline right next to the field that failed (frame inline, not toast)",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "errors that block the user never go in a toast: they stay inline right next to the field that failed (frame inline, not toast)",
@@ -109,7 +171,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "give the toast container role=status so screen readers read without stealing focus; same message twice update the toast on screen and add a count (frame 1 toast + count) instead of stacking a copy",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "give the toast container role=status so screen readers read without stealing focus; same message twice update the toast on screen and add a count (frame 1 toast + count) instead of stacking a copy",
@@ -126,7 +200,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "edge case tab switch: pause the timer while the page is hidden (frame visibilityState: hidden -> pause) or the toast expires before anyone returns",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "edge case tab switch: pause the timer while the page is hidden (frame visibilityState: hidden -> pause) or the toast expires before anyone returns",
@@ -144,7 +230,19 @@
         "originalSeverity": "warn",
         "checkSpec": "desktop bottom-right, mobile top edge, never screen center",
         "mergedFrom": "toast-notifications",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Toast desktop kanan bawah, mobile atas, tidak pernah di tengah.",
@@ -162,7 +260,19 @@
         "originalSeverity": "warn",
         "checkSpec": "info about 4s, warning about 7s, error persists until user acknowledges; no single fixed timer for all types",
         "mergedFrom": "toast-notifications",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Timing toast ikut severity: info 4 dtk, warning 7 dtk, error sampai diakui user.",
@@ -180,7 +290,19 @@
         "originalSeverity": "warn",
         "checkSpec": "max 3 visible, rest queued; new toast pushes older up with spring damping 20 stiffness 180",
         "mergedFrom": "toast-notifications",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Maksimal 3 toast terlihat, spring damping 20 stiffness 180, sisanya antre.",
@@ -198,7 +320,14 @@
         "originalSeverity": "warn",
         "checkSpec": "close button present, swipe-to-dismiss on mobile, auto-dismiss timer pauses on hover",
         "mergedFrom": "toast-notifications",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Toast selalu bisa ditutup: tombol close, swipe di mobile, pause saat hover.",
@@ -216,11 +345,268 @@
         "originalSeverity": "warn",
         "checkSpec": "each type has icon plus left border/accent color; not background tint or color alone",
         "mergedFrom": "toast-notifications",
-        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking "
+        "katalogSource": "Facebook (126).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Toast Notifications masih lima aturan (timer 4s/7s) vs video tujuh aturan ini; cocok dengan versi IG 2026-12-13 yang dicatat di toast-notifications (3) — timer 4s+1s/10 kata, undo 5-8s, blocking ",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Tipe toast ditandai ikon + border kiri berwarna, bukan warna latar saja.",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "notif-01",
+      "decision": "Katalog kurasi: notification surface choice",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "notification surface choice",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "choose among four surfaces by volume: toast corner, banner full top, modal blocking, badge passive",
+        "katalogSource": "Facebook (20).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/notification-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; video toast 4s + undo-for-destructive vs web few-seconds + undo generally",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        },
+        "mergedFrom": "notification-system"
+      },
+      "severity": "warn",
+      "message": "Notifikasi itu sistem empat permukaan: toast, banner, modal, badge — pilih volumenya sengaja.",
+      "skillRef": "SKILL.md#merged-pattern-notification-system"
+    },
+    {
+      "id": "notif-02",
+      "decision": "Katalog kurasi: severity routing",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "severity routing",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "severity/trigger picks surface, never habit: new message=toast, server degraded=banner, card declined=modal, unread count=badge",
+        "katalogSource": "Facebook (20).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/notification-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; video toast 4s + undo-for-destructive vs web few-seconds + undo generally",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        },
+        "mergedFrom": "notification-system"
+      },
+      "severity": "warn",
+      "message": "Severity yang memilih permukaan, bukan kebiasaan.",
+      "skillRef": "SKILL.md#merged-pattern-notification-system"
+    },
+    {
+      "id": "notif-03",
+      "decision": "Katalog kurasi: notification lifecycle",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "notification lifecycle",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "toast auto-dismiss 4s with undo for destructive actions; banner stays until X; modal blocks until choice; badge quiet until cleared",
+        "katalogSource": "Facebook (20).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/notification-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; video toast 4s + undo-for-destructive vs web few-seconds + undo generally",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        },
+        "mergedFrom": "notification-system"
+      },
+      "severity": "warn",
+      "message": "Persistensi bagian kontrak: toast 4 detik, banner sampai X, modal memblokir, badge diam sampai dibersihkan.",
+      "skillRef": "SKILL.md#merged-pattern-notification-system"
+    },
+    {
+      "id": "notif-04",
+      "decision": "Katalog kurasi: stacking",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "stacking",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "toasts may stack (three breathe); never queue multiple modals on top of each other",
+        "katalogSource": "Facebook (20).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/notification-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; video toast 4s + undo-for-destructive vs web few-seconds + undo generally",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        },
+        "mergedFrom": "notification-system"
+      },
+      "severity": "warn",
+      "message": "Toast boleh menumpuk, modal jangan pernah antre bertumpuk.",
+      "skillRef": "SKILL.md#merged-pattern-notification-system"
+    },
+    {
+      "id": "notif-05",
+      "decision": "Katalog kurasi: escalation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "escalation",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "do not over-escalate to loudest surface; wrong surface = zero attention, users tune out",
+        "katalogSource": "Facebook (20).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/notification-system (all rules match); IG/FB posts of this version not indexed 2026-12-25; video toast 4s + undo-for-destructive vs web few-seconds + undo generally",
+        "mergedFrom": "notification-system"
+      },
+      "severity": "warn",
+      "message": "Semua dieskalasi ke permukaan paling keras = nol perhatian.",
+      "skillRef": "SKILL.md#merged-pattern-notification-system"
+    },
+    {
+      "id": "success-system-01",
+      "decision": "Katalog kurasi: say-what-happened",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "say-what-happened",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "say what happened with specifics what/who/when (frame Invoice sent to Northwind Labs, INV-2051, amount 2,400.00, recipient, due Oct 12 2026); 'Success! Your action was completed' tells nothing, vague success feels like a maybe",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e",
+        "mergedFrom": "success-system"
+      },
+      "severity": "warn",
+      "message": "say what happened with specifics what/who/when (frame Invoice sent to Northwind Labs, INV-2051, amount 2,400.00, recipient, due Oct 12 2026); 'Success! Your action was completed' tells nothing, vague success feels like a maybe",
+      "skillRef": "SKILL.md#merged-pattern-success-system"
+    },
+    {
+      "id": "success-system-02",
+      "decision": "Katalog kurasi: offer-next-action",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "offer-next-action",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "every success screen offers the next action (frame 1 primary next 1 way back: View invoice, Send another, Back to invoices); checkmark with no button is a dead end, user closes the tab right there",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e",
+        "mergedFrom": "success-system"
+      },
+      "severity": "warn",
+      "message": "every success screen offers the next action (frame 1 primary next 1 way back: View invoice, Send another, Back to invoices); checkmark with no button is a dead end, user closes the tab right there",
+      "skillRef": "SKILL.md#merged-pattern-success-system"
+    },
+    {
+      "id": "success-system-03",
+      "decision": "Katalog kurasi: dismissal-follows-stakes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dismissal-follows-stakes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "dismissal follows stakes (frame reversible = toast, money = page): saved setting gets a toast that leaves in four seconds, payment gets a page that stays with receipt and email — nobody screenshots a toast",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        },
+        "mergedFrom": "success-system"
+      },
+      "severity": "warn",
+      "message": "dismissal follows stakes (frame reversible = toast, money = page): saved setting gets a toast that leaves in four seconds, payment gets a page that stays with receipt and email — nobody screenshots a toast",
+      "skillRef": "SKILL.md#merged-pattern-success-system"
+    },
+    {
+      "id": "success-system-04",
+      "decision": "Katalog kurasi: one-open-loop",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-open-loop",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "success is not the end: leave one open loop / one thread to pull (track the payment, share the report, invite the team; frame Sent -> Opened -> Paid, Notify me when paid); finished task with a thread brings people back",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e",
+        "mergedFrom": "success-system"
+      },
+      "severity": "warn",
+      "message": "success is not the end: leave one open loop / one thread to pull (track the payment, share the report, invite the team; frame Sent -> Opened -> Paid, Notify me when paid); finished task with a thread brings people back",
+      "skillRef": "SKILL.md#merged-pattern-success-system"
+    },
+    {
+      "id": "success-system-05",
+      "decision": "Katalog kurasi: celebrate-rare-win",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "celebrate-rare-win",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "celebration scales with rarity (frame confetti = milestones only, celebration saved for the first paid invoice); confetti on every save trains people to ignore it — rare joy lands, constant joy is noise",
+        "katalogSource": "Facebook (74).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.e",
+        "mergedFrom": "success-system"
+      },
+      "severity": "warn",
+      "message": "celebration scales with rarity (frame confetti = milestones only, celebration saved for the first paid invoice); confetti on every save trains people to ignore it — rare joy lands, constant joy is noise",
+      "skillRef": "SKILL.md#merged-pattern-success-system"
     }
+  ],
+  "scope": "component",
+  "mergedFrom": [
+    "notification-system",
+    "success-system"
   ]
 }

@@ -6,6 +6,7 @@ const path = require('node:path');
 const VALID_EVALUATIONS = new Set(['deterministic', 'judgment']);
 const VALID_SEVERITIES = new Set(['block', 'warn', 'info']);
 const VALID_REVIEW_SURFACES = new Set(['canvas', 'human-review', 'e2e-interaction']);
+const VALID_SCOPES = new Set(['global-foundation', 'component', 'flow-template', 'style-preset']);
 const RULE_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 
@@ -54,6 +55,16 @@ function validateRulesObject(data, options = {}) {
   }
   if (!data.appliesTo || typeof data.appliesTo.component !== 'string' || !Array.isArray(data.appliesTo.selectors) || data.appliesTo.selectors.length === 0) {
     errors.push({ code: 'INVALID_APPLIES_TO', path: 'appliesTo', message: 'appliesTo must declare component string and non-empty selectors array' });
+  } else {
+    if (data.appliesTo.keywords !== undefined && (!Array.isArray(data.appliesTo.keywords) || !data.appliesTo.keywords.every(k => typeof k === 'string'))) {
+      errors.push({ code: 'INVALID_KEYWORDS', path: 'appliesTo.keywords', message: 'appliesTo.keywords must be an array of strings when present' });
+    }
+    if (data.appliesTo.excludePatterns !== undefined && (!Array.isArray(data.appliesTo.excludePatterns) || !data.appliesTo.excludePatterns.every(k => typeof k === 'string'))) {
+      errors.push({ code: 'INVALID_EXCLUDE_PATTERNS', path: 'appliesTo.excludePatterns', message: 'appliesTo.excludePatterns must be an array of strings when present' });
+    }
+  }
+  if (data.scope !== undefined && !VALID_SCOPES.has(data.scope)) {
+    errors.push({ code: 'INVALID_SCOPE', path: 'scope', message: `scope must be one of ${[...VALID_SCOPES].join('|')} (got "${data.scope}")` });
   }
 
   let skillSlugs = null;

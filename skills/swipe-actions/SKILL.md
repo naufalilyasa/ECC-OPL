@@ -1,6 +1,7 @@
 ---
 name: swipe-actions
-description: "Swipe Actions — swipe right archived swipe left gone: two thresholds short pull reveals buttons pause choice pull further cross commit line action fires on release, row rubber-band resists icon pops resistance dies haptic beat at commit, direction language right safe archive mark-read left destructive delete unsubscribe never swap sides, gestures invisible peek first row first launch buttons half revealed settle back teach once, full swipe deletes no dialog only with toast undo five seconds grace. Make sure to use this skill whenever designing swipe list rows mobile gestures archive delete — even if user only says 'list kami mau swipe to delete'."
+description: "Touch swipe-to-reveal & full-swipe actions: clear threshold + haptic/color detent, full-swipe delete requires 5-8s undo toast, always expose visible non-swipe desktop fallback. Not for: drag-and-drop."
+scope: component
 ---
 
 # Swipe Actions
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web partially matches: adds color-c
 3. **direction.** right safe archive/mark-read, left destructive delete/unsubscribe, never swap.
 4. **discoverability.** peek first row first launch half-revealed then settle, teach once.
 5. **safety-net.** full swipe no dialog only with toast undo 5 seconds grace.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Touch swipe-to-reveal & full-swipe actions: clear threshold + haptic/color detent, full-swipe delete requires 5-8s undo toast, always expose visible non-swipe desktop fallback. Not for: drag-and-drop.
+- **Not for:** desktop hover actions or kanban drag-and-drop

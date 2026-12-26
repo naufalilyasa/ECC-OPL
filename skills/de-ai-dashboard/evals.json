@@ -24,6 +24,60 @@
       "assertions": [
         "hairline"
       ]
+    },
+    {
+      "id": "de-ai-landing-hero-1",
+      "prompt": "Hero gradient 'Supercharge your workflow', blob ungu, dua tombol sama besar.",
+      "expected_output": "Headline plain outcome+for whom; background netral 1 accent 0 blob; satu primary, kedua text link panah 90/10.",
+      "assertions": [
+        "90/10"
+      ],
+      "sourcePattern": "de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-landing-hero-2",
+      "prompt": "Trusted by 10,000+ users, lima logo abu-abu, tiga kartu Fast Secure Easy.",
+      "expected_output": "Satu quote nama+role+hasil berunit; ganti kartu dengan satu screenshot produk + tiga anotasi UI asli.",
+      "assertions": [
+        "tiga anotasi"
+      ],
+      "sourcePattern": "de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-landing-hero-3",
+      "prompt": "Landing terasa template AI tapi copy-nya sudah spesifik produk.",
+      "expected_output": "Cek lima tells: headline, blob, dua tombol, proof palsu, feature cards; dekorasi diganti produk itu sendiri.",
+      "assertions": [
+        "lima tells"
+      ],
+      "sourcePattern": "de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-pricing-1",
+      "prompt": "Tiga tier pricing identik, semua ada badge Popular.",
+      "expected_output": "Satu tier highlight/badge, dua lain quiet tanpa badge runner-up.",
+      "assertions": [
+        "1 badge"
+      ],
+      "sourcePattern": "de-ai-pricing"
+    },
+    {
+      "id": "de-ai-pricing-2",
+      "prompt": "Tiap tier 12 checkmark fitur yang sama berulang.",
+      "expected_output": "List diff saja: Everything in Starter plus tiga baris perubahan.",
+      "assertions": [
+        "Everything in Starter"
+      ],
+      "sourcePattern": "de-ai-pricing"
+    },
+    {
+      "id": "de-ai-pricing-3",
+      "prompt": "Tiga tombol gradient, toggle annual tulis -17%.",
+      "expected_output": "Satu primary filled dua outlined; saving ditulis uang $98 bukan persen.",
+      "assertions": [
+        "$98"
+      ],
+      "sourcePattern": "de-ai-pricing"
     }
   ]
 }

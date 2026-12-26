@@ -1,6 +1,7 @@
 ---
 name: chat-ui-system
-description: "Chat UI is a system six decisions same thread half noise, grouping same sender under two minutes one group one avatar 4px gap inside 16px between groups scan people not lines 13 avatars to 6, timestamps no time every bubble date divider on change exact time hover precision on demand, optimistic send bubble lands first sent state fades after failed red retry inline on message never spinner zero spinners, scroll anchoring new message pill counts tap slide bottom list does not jump anchor only already there, typing indicator lives in flow where next message lands three dots avatar attached leaves without moving anything not bar above composer, composer grows five lines then scrolls enter sends shift enter breaks attachments preview above text never inside. Make sure to use this skill whenever bikin atau audit chat messaging thread UI — even if user only says 'chat-nya berisik / loncat-loncat'."
+description: "Conversational & AI chat timelines: distinct sender alignment, grouped messages with quiet timestamps, sticky scroll-to-bottom pill, readable max-width. Not for: comment forms."
+scope: flow-template
 ---
 
 # Chat UI System
@@ -18,3 +19,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern not
 4. **scroll-anchoring.** new messages while reading do not make the list jump; a pill counts them, tap it to slide to the bottom; auto-anchor only when already at the bottom.
 5. **typing-in-flow.** typing indicator lives in the flow where the next message lands, three dots with avatar attached, and leaves without moving anything else — not a bar above the composer.
 6. **composer.** composer grows to five lines then scrolls (max 5 lines); Enter sends, Shift+Enter breaks the line; attachment previews sit above the text, never inside it.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `flow-template`
+- **Use for:** Conversational & AI chat timelines: distinct sender alignment, grouped messages with quiet timestamps, sticky scroll-to-bottom pill, readable max-width. Not for: comment forms.
+- **Not for:** AI input composer internals or toast stacks

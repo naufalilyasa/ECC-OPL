@@ -6,9 +6,22 @@
   "appliesTo": {
     "component": "concentric-corners",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-surface]",
+      "[data-card]",
+      "[role=\"dialog\"]"
+    ],
+    "keywords": [
+      "radius",
+      "corner",
+      "rounded",
+      "surface"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "box shadows, z-index layering, or spacing grid"
   },
   "rules": [
     {
@@ -126,7 +139,20 @@
         "originalSeverity": "warn",
         "checkSpec": "radius follows size, one scale every element on it (frame sm 4px chip/badge, md 8px button/input, lg 12px card, xl 16px modal/sheet, full 9999 avatar/toggle); 8px on everything wrong — a chip and a modal don't share a corner",
         "mergedFrom": "border-radius-system",
-        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor"
+        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "maxDistinctSizes": 5,
+          "targetRatio": 1.25
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "radius follows size, one scale every element on it (frame sm 4px chip/badge, md 8px button/input, lg 12px card, xl 16px modal/sheet, full 9999 avatar/toggle); 8px on everything wrong — a chip and a modal don't share a corner",
@@ -162,7 +188,26 @@
         "originalSeverity": "warn",
         "checkSpec": "a corner means space beyond it; touching an edge, no corner: bottom-docked sheet top corners round bottom 0, frame sidebar left edge 0, toast bottom edge 0",
         "mergedFrom": "border-radius-system",
-        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor"
+        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ]
       },
       "severity": "warn",
       "message": "a corner means space beyond it; touching an edge, no corner: bottom-docked sheet top corners round bottom 0, frame sidebar left edge 0, toast bottom edge 0",
@@ -180,7 +225,27 @@
         "originalSeverity": "warn",
         "checkSpec": "selection ring drawn as its own box 2px out flips the formula: outer = inner + gap (8 in, 10 out); inheriting the radius pinches the corner",
         "mergedFrom": "border-radius-system",
-        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor"
+        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "selection ring drawn as its own box 2px out flips the formula: outer = inner + gap (8 in, 10 out); inheriting the radius pinches the corner",
@@ -204,5 +269,6 @@
       "message": "edge-to-edge image in rounded card: square corners poke through, let the card clip it (overflow hidden, image-radius 0); inset image subtract the padding, same rule (inset 8, radius 12 - 8 = 4)",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "global-foundation"
 }

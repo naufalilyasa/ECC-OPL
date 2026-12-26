@@ -6,10 +6,20 @@
   "appliesTo": {
     "component": "live-cursors",
     "selectors": [
-      "main",
-      ".chat",
-      "[role=\"log\"]"
-    ]
+      "[data-live-cursors]",
+      "[data-presence-bar]"
+    ],
+    "keywords": [
+      "livecursor",
+      "presencebar",
+      "collaboratorcursor",
+      "multiplayerpresence"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "static user avatar lists or chat typing indicators"
   },
   "rules": [
     {
@@ -57,7 +67,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "avatar stack 3 faces then +5 overflow counter before anyone speaks",
-        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p"
+        "katalogSource": "Facebook (42).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/live-cursors; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: hash(user_id)->hue example #14B8A6, deterministic no server coordination, p",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Stack 3 wajah lalu counter +N.",
@@ -97,5 +119,6 @@
       "message": "Klik avatar, viewport ikut mereka.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

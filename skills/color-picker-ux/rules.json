@@ -6,9 +6,19 @@
   "appliesTo": {
     "component": "color-picker-ux",
     "selectors": [
-      "input[type=\"color\"]",
-      ".color-picker"
-    ]
+      "[data-color-picker]",
+      "input[type=\"color\"]"
+    ],
+    "keywords": [
+      "colorpicker",
+      "swatchpicker",
+      "huepicker"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "static color palette tokens or dark mode theming"
   },
   "rules": [
     {
@@ -96,5 +106,6 @@
       "message": "Satu hue jadi 10 token.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

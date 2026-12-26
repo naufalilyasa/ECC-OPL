@@ -1,6 +1,7 @@
 ---
 name: voice-note-recorder
-description: "Hold to record slide to cancel voice note, feedback before first word timer starts same frame and button swells past the thumb so she knows it hears her, slide left past a fixed line hint becomes trash can letting go deletes instead of sending, slide up to lock for long message thumb free stop button replaces gesture nothing ends by accident, waveform moves with voice flat line means muted mic warn after no sound 2 seconds with unmute, playback bubble shows length and waveform drag to seek bars fill speed 1.5x. Make sure to use this skill whenever designing or reviewing voice note, hold to record, audio message, mic gesture — even if user only says 'voice note-nya gimana'."
+description: "Voice note recording controls: press-and-hold or tap-lock mode, live waveform + elapsed timer, slide-to-cancel gesture, preview playback before send. Not for: text chat composers."
+scope: component
 ---
 
 # Voice Note Recorder
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola voice 
 3. **slide-up-to-lock.** long message slide up to lock, thumb free while recording continues; stop button replaces gesture so nothing ends by accident; short = hold, long = locked.
 4. **flat-waveform-muted-warning.** waveform moves with voice; flat line means muted mic — warn no sound for 2 seconds, your mic looks muted, with Unmute action, before she waits a minute.
 5. **playback-seek-speed.** receiver bubble shows length + waveform, drag to the part needed, bars fill as voice moves; speed control (frame 1.5x, position 1:00, time left 0:15).
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Voice note recording controls: press-and-hold or tap-lock mode, live waveform + elapsed timer, slide-to-cancel gesture, preview playback before send. Not for: text chat composers.
+- **Not for:** text input composers or media players

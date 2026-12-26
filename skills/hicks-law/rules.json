@@ -6,9 +6,16 @@
   "appliesTo": {
     "component": "hicks-law",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-ux-psychology]"
+    ],
+    "keywords": [
+      "uxpsychology",
+      "hickslaw"
+    ],
+    "excludePatterns": [
+      "*"
+    ],
+    "notFor": "automated DOM/CSS gate checks or component pattern-mapping"
   },
   "rules": [
     {
@@ -129,6 +136,428 @@
       "severity": "warn",
       "message": "one exception, experts: give them shortcuts so they skip the menu entirely (frame Cmd+R)",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "f-pattern-scanning-01",
+      "decision": "Katalog kurasi: scan-in-f",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scan-in-f",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "they scan in an F, two sweeps across the top then one down the left side (Jakob Nielsen tracked 232 users in 2006)",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | ",
+        "mergedFrom": "f-pattern-scanning"
+      },
+      "severity": "warn",
+      "message": "they scan in an F, two sweeps across the top then one down the left side (Jakob Nielsen tracked 232 users in 2006)",
+      "skillRef": "SKILL.md#merged-pattern-f-pattern-scanning"
+    },
+    {
+      "id": "f-pattern-scanning-02",
+      "decision": "Katalog kurasi: key-first-two-lines",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "key-first-two-lines",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put the key message in the first two lines (frame answer: line 1): the second sweep is already shorter than the first",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | ",
+        "mergedFrom": "f-pattern-scanning"
+      },
+      "severity": "warn",
+      "message": "put the key message in the first two lines (frame answer: line 1): the second sweep is already shorter than the first",
+      "skillRef": "SKILL.md#merged-pattern-f-pattern-scanning"
+    },
+    {
+      "id": "f-pattern-scanning-03",
+      "decision": "Katalog kurasi: two-key-words-first",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-key-words-first",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "start every heading with its two most informative words (frame first 2 words: the key): lower down, the left edge is all that gets read",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | ",
+        "mergedFrom": "f-pattern-scanning"
+      },
+      "severity": "warn",
+      "message": "start every heading with its two most informative words (frame first 2 words: the key): lower down, the left edge is all that gets read",
+      "skillRef": "SKILL.md#merged-pattern-f-pattern-scanning"
+    },
+    {
+      "id": "f-pattern-scanning-04",
+      "decision": "Katalog kurasi: left-half-69",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "left-half-69",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in 2010 users spent 69% of their time on the left half of the page (frame left 69% | right 30%): keep secondary content on the right",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | ",
+        "mergedFrom": "f-pattern-scanning"
+      },
+      "severity": "warn",
+      "message": "in 2010 users spent 69% of their time on the left half of the page (frame left 69% | right 30%): keep secondary content on the right",
+      "skillRef": "SKILL.md#merged-pattern-f-pattern-scanning"
+    },
+    {
+      "id": "f-pattern-scanning-05",
+      "decision": "Katalog kurasi: break-every-3-to-4",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "break-every-3-to-4",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "break the F with a heading or a visual every three to four paragraphs (frame a break every 3): each break restarts a horizontal sweep",
+        "katalogSource": "Facebook (131).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola F-pattern belum ada di indeks web 76 pattern (Visual Hierarchy berdekatan); posting IG/FB resmi tidak terindeks saat cek. Frame: 232 users 2006, answer line 1, first 2 words the key, left 69% | ",
+        "mergedFrom": "f-pattern-scanning"
+      },
+      "severity": "warn",
+      "message": "break the F with a heading or a visual every three to four paragraphs (frame a break every 3): each break restarts a horizontal sweep",
+      "skillRef": "SKILL.md#merged-pattern-f-pattern-scanning"
+    },
+    {
+      "id": "serial-01",
+      "decision": "Katalog kurasi: any ordered sequence (nav, landing sections, onboarding, lists)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "any ordered sequence (nav, landing sections, onboarding, lists)",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "strongest item first (primacy) and strongest last (recency); weakest in the middle skipping zone",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri",
+        "mergedFrom": "serial-position"
+      },
+      "severity": "warn",
+      "message": "Terkuat di awal dan akhir, terlemah di tengah — tengah itu zona dilupakan.",
+      "skillRef": "SKILL.md#merged-pattern-serial-position"
+    },
+    {
+      "id": "serial-02",
+      "decision": "Katalog kurasi: navbars",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "navbars",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "logo first, primary/conversion CTA last, secondary links in the middle",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri",
+        "mergedFrom": "serial-position"
+      },
+      "severity": "warn",
+      "message": "Navbar: logo pertama, CTA terakhir, link sekunder di tengah.",
+      "skillRef": "SKILL.md#merged-pattern-serial-position"
+    },
+    {
+      "id": "serial-03",
+      "decision": "Katalog kurasi: landing pages",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "landing pages",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "open with strongest USP, close with strongest proof (testimonial/logo wall/case study)",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri",
+        "mergedFrom": "serial-position"
+      },
+      "severity": "warn",
+      "message": "Landing: USP terkuat membuka, bukti terkuat menutup.",
+      "skillRef": "SKILL.md#merged-pattern-serial-position"
+    },
+    {
+      "id": "serial-04",
+      "decision": "Katalog kurasi: onboarding flows",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "onboarding flows",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "slide 1 hooks, slide N pays off, filler in middle slides",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri",
+        "mergedFrom": "serial-position"
+      },
+      "severity": "warn",
+      "message": "Onboarding: slide 1 mengait, slide terakhir membayar, filler di tengah.",
+      "skillRef": "SKILL.md#merged-pattern-serial-position"
+    },
+    {
+      "id": "serial-05",
+      "decision": "Katalog kurasi: content ordering reviews",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "content ordering reviews",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "no critical CTA or key info buried in the middle of a list/sequence",
+        "katalogSource": "Facebook (12).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/serial-position (all three applications match); IG/FB posts of this version not indexed 2026-12-25; frame recall figures 88/78% and navbar 89/12/76% are creator-illustrative, unveri",
+        "mergedFrom": "serial-position"
+      },
+      "severity": "warn",
+      "message": "Jangan kubur CTA/info penting di tengah urutan.",
+      "skillRef": "SKILL.md#merged-pattern-serial-position"
+    },
+    {
+      "id": "peak-01",
+      "decision": "Katalog kurasi: multi-step flows (checkout, onboarding)",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "multi-step flows (checkout, onboarding)",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "at least one intentional peak (aha moment, surprise upgrade, free perk); one delight beats five neutrals, one is enough",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified",
+        "mergedFrom": "peak-end-rule"
+      },
+      "severity": "warn",
+      "message": "Tanam satu peak sengaja — satu delight mengalahkan lima interaksi netral.",
+      "skillRef": "SKILL.md#merged-pattern-peak-end-rule"
+    },
+    {
+      "id": "peak-02",
+      "decision": "Katalog kurasi: final screen of any flow",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "final screen of any flow",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "ending celebrates success (confetti/You're all set) instead of cold flat confirmation that just stops",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified",
+        "mergedFrom": "peak-end-rule"
+      },
+      "severity": "warn",
+      "message": "Poles akhir flow — ending joyful diingat ~40% lebih tinggi dari cold ending.",
+      "skillRef": "SKILL.md#merged-pattern-peak-end-rule"
+    },
+    {
+      "id": "peak-03",
+      "decision": "Katalog kurasi: final step error/friction states",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "final step error/friction states",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "flow never ends on payment error/friction/dead-end without recovery; bad ending erases the 99% that worked",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified",
+        "mergedFrom": "peak-end-rule"
+      },
+      "severity": "warn",
+      "message": "Ending buruk membunuh flow — user hanya ingat error terakhir.",
+      "skillRef": "SKILL.md#merged-pattern-peak-end-rule"
+    },
+    {
+      "id": "peak-04",
+      "decision": "Katalog kurasi: design effort allocation",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "design effort allocation",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "effort concentrated on peak and end, not spread evenly across every step",
+        "katalogSource": "Facebook (14).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/peak-end-rule (all core rules match); IG/FB posts of this version not indexed 2026-12-25; +40% recall, memory 94 vs 58, 22/100 are creator frame figures, unverified",
+        "mergedFrom": "peak-end-rule"
+      },
+      "severity": "warn",
+      "message": "Lupakan rata-rata — konsentrasikan effort di peak dan end.",
+      "skillRef": "SKILL.md#merged-pattern-peak-end-rule"
+    },
+    {
+      "id": "zeig-01",
+      "decision": "Katalog kurasi: onboarding/setup checklists",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "onboarding/setup checklists",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "leave 1 box visibly unchecked (narration variant 1-2); do not present setup as 100% closed",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim",
+        "mergedFrom": "zeigarnik-effect"
+      },
+      "severity": "warn",
+      "message": "Sisakan 1 kotak belum tercentang — loop terbuka menarik user kembali.",
+      "skillRef": "SKILL.md#merged-pattern-zeigarnik-effect"
+    },
+    {
+      "id": "zeig-02",
+      "decision": "Katalog kurasi: profile/setup progress meters",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "profile/setup progress meters",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "meter around 80% with concrete next step (e.g. add 3 more skills), remaining percentage salient",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim",
+        "mergedFrom": "zeigarnik-effect"
+      },
+      "severity": "warn",
+      "message": "Meter ~80% + langkah berikutnya konkret; 100% dilupakan, 80% mengganjal.",
+      "skillRef": "SKILL.md#merged-pattern-zeigarnik-effect"
+    },
+    {
+      "id": "zeig-03",
+      "decision": "Katalog kurasi: any progress/open-loop mechanic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "any progress/open-loop mechanic",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "tied to an outcome the user wants to finish, never manufactured progress on chores (e.g. 30% reading bar on marketing email)",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim",
+        "mergedFrom": "zeigarnik-effect"
+      },
+      "severity": "warn",
+      "message": "Outcomes, bukan chores — progress palsu di chore cuma jadi friction.",
+      "skillRef": "SKILL.md#merged-pattern-zeigarnik-effect"
+    },
+    {
+      "id": "zeig-04",
+      "decision": "Katalog kurasi: re-engagement design",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "re-engagement design",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "open loop -> pull -> return; remaining gap visible wherever user re-enters",
+        "katalogSource": "Facebook (13).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/zeigarnik-effect (80% meter, 1 unchecked box, outcomes-not-chores match); IG/FB posts of this version not indexed 2026-12-25; narration 1-2 unchecked vs frame/web 1; 2x memory claim",
+        "mergedFrom": "zeigarnik-effect"
+      },
+      "severity": "warn",
+      "message": "Buka loop, biarkan menarik, bawa user kembali; gap harus terlihat.",
+      "skillRef": "SKILL.md#merged-pattern-zeigarnik-effect"
+    },
+    {
+      "id": "honest-promo-dark-patterns-01",
+      "decision": "Katalog kurasi: real-old-price",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-old-price",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "old crossed-out price must be real: in the EU the old price must be the lowest one from the last 30 days; never raise price a week before sale so crossed-out number was never real",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $",
+        "mergedFrom": "honest-promo-dark-patterns"
+      },
+      "severity": "warn",
+      "message": "old crossed-out price must be real: in the EU the old price must be the lowest one from the last 30 days; never raise price a week before sale so crossed-out number was never real",
+      "skillRef": "SKILL.md#merged-pattern-honest-promo-dark-patterns"
+    },
+    {
+      "id": "honest-promo-dark-patterns-02",
+      "decision": "Katalog kurasi: timer-reaches-zero",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "timer-reaches-zero",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "countdown must reach zero: never reset to 10 minutes on reload; timer that never gets to zero only pressures buying before comparing, EU law bans that per creator",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $",
+        "mergedFrom": "honest-promo-dark-patterns"
+      },
+      "severity": "warn",
+      "message": "countdown must reach zero: never reset to 10 minutes on reload; timer that never gets to zero only pressures buying before comparing, EU law bans that per creator",
+      "skillRef": "SKILL.md#merged-pattern-honest-promo-dark-patterns"
+    },
+    {
+      "id": "honest-promo-dark-patterns-03",
+      "decision": "Katalog kurasi: promo-code-really-expires",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "promo-code-really-expires",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "promo code expiring tonight must really expire: same code must not come back tomorrow morning with same banner",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $",
+        "mergedFrom": "honest-promo-dark-patterns"
+      },
+      "severity": "warn",
+      "message": "promo code expiring tonight must really expire: same code must not come back tomorrow morning with same banner",
+      "skillRef": "SKILL.md#merged-pattern-honest-promo-dark-patterns"
+    },
+    {
+      "id": "honest-promo-dark-patterns-04",
+      "decision": "Katalog kurasi: real-stock-count",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-stock-count",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "only-3-left badge only when real: real stock count drops when people buy, show it only when it does; never same 3 for every visitor all week",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $",
+        "mergedFrom": "honest-promo-dark-patterns"
+      },
+      "severity": "warn",
+      "message": "only-3-left badge only when real: real stock count drops when people buy, show it only when it does; never same 3 for every visitor all week",
+      "skillRef": "SKILL.md#merged-pattern-honest-promo-dark-patterns"
+    },
+    {
+      "id": "honest-promo-dark-patterns-05",
+      "decision": "Katalog kurasi: real-promo-example",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-promo-example",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "make real promos: state lowest price of last 30 days and real window (frame $79 lowest -> $59, Friday to Monday)",
+        "katalogSource": "Facebook (113).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks; web resmi UX Engine $79 cocok frame promo $79 lowest price of last 30 days -> $59. Frame: $",
+        "mergedFrom": "honest-promo-dark-patterns"
+      },
+      "severity": "warn",
+      "message": "make real promos: state lowest price of last 30 days and real window (frame $79 lowest -> $59, Friday to Monday)",
+      "skillRef": "SKILL.md#merged-pattern-honest-promo-dark-patterns"
     }
+  ],
+  "scope": "style-preset",
+  "mergedFrom": [
+    "f-pattern-scanning",
+    "serial-position",
+    "peak-end-rule",
+    "zeigarnik-effect",
+    "honest-promo-dark-patterns"
   ]
 }

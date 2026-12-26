@@ -1,6 +1,7 @@
 ---
 name: dark-mode-system
-description: "Dark mode black background white text terminal not dark mode, near black base page layers room depth pure black kills depth OLED, elevation lightness higher surface lighter shadows die black on black card floats nowhere raise lightness not shadow, pure white text vibrates burns drop 87 percent secondary 60 disabled 38 three tiers one variable opacity hierarchy, brand accent saturated bleeds glows past edges outshines content lighten desaturate same hue less weight, hairline edge one pixel white 8 percent alpha adapts surface lightens not fixed gray hex, photos glare dim 90 percent brightness illustrations dark variant redrawn not filter. Make sure to use this skill whenever dark mode dark theme night theme OLED surface elevation — even if user only says 'mode gelapnya kayak terminal, teksnya silau'."
+description: "Dark mode surfaces & tokens: avoid pure #000 (L>=4%), raise lightness +3-5% per elevation, desaturate accents 15-40% with WCAG AA, DESIGN.md hex override. Not for: light-only themes."
+scope: global-foundation
 ---
 
 # Dark Mode System
@@ -19,3 +20,13 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: designmotio
 5. **alpha-hairline.** edges need a hairline: 1px white at 8% alpha rgb(255 255 255 / .08) reads on any surface and adapts as surface lightens; use alpha, not fixed gray (frame fixed #2A2A2A drifts, alpha 8% constant).
 6. **dim-photos.** photos glare on dark and pull every eye; dim to 90% brightness filter: brightness(.9).
 7. **illustration-variant.** illustrations get a redrawn dark variant, not a filter (frame light variant brightness(.9) still glares).
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Dark mode surfaces & tokens: avoid pure #000 (L>=4%), raise lightness +3-5% per elevation, desaturate accents 15-40% with WCAG AA, DESIGN.md hex override. Not for: light-only themes.
+- **Not for:** light-mode color palettes or standalone color pickers
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 3A (Owner-approved 2026-12-26):** Enforce measurable principles rather than hardcoded hexes: avoid pure `#000000` (`L >= 4%`, e.g., `#0B0D10`–`#121212`), raise surface lightness by `+3–5%` per elevation tier, and desaturate accents `15–40%` while maintaining WCAG AA contrast. Exact hex tokens come from `DESIGN.md`.

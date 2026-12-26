@@ -6,9 +6,21 @@
   "appliesTo": {
     "component": "bulk-actions",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-bulk-bar]",
+      "[data-selection-bar]"
+    ],
+    "keywords": [
+      "bulkaction",
+      "bulkbar",
+      "multiselect",
+      "selectionbar",
+      "bulkdelete"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "single-item row actions or filter bars"
   },
   "rules": [
     {
@@ -22,7 +34,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "header checkbox three states empty/partial/checked; indeterminate dash not optional; clicking partial selects everything, never clears",
-        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "header checkbox three states empty/partial/checked; indeterminate dash not optional; clicking partial selects everything, never clears",
@@ -39,7 +60,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "select-all grabs visible rows only (6 on screen, 247 in table): label 'Select all 247 matching', never bare 'all'; count re-reads live as filter changes",
-        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c"
+        "katalogSource": "Facebook (52).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/bulk-actions 2026-12-25: all rules match web exactly (three states partial->select-all, Select all 247 matching, live count 247->96 on filter, shift range + ids survive paging, no c",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "select-all grabs visible rows only (6 on screen, 247 in table): label 'Select all 247 matching', never bare 'all'; count re-reads live as filter changes",
@@ -96,5 +126,6 @@
       "message": "destructive bulk: no confirm modal; echo count in button (Delete 247), run immediately, undo 10 seconds with countdown; reversible beats careful",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

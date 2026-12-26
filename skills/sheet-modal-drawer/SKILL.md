@@ -1,6 +1,7 @@
 ---
 name: sheet-modal-drawer
-description: "One action modal bottom sheet side drawer only one fits, sheet keeps page visible modal hides behind scrim, need order while editing address sheet, need full stop like delete account modal that is whole decision, sheet never random height three snap points peek half full peek summary half form full long content release between points snaps nearest, swipe to close reads velocity not distance short flick closes from anywhere slow drag must cross midline distance alone leaves sheet stuck, desktop sheet becomes side drawer min 320px else form breaks max 40 percent screen else becomes page list stays readable beside, never stack two sheets tap saved address replace content add back arrow one sheet one swipe to leave five rules one container keeps page in view. Make sure to use this skill whenever choosing modal vs bottom sheet vs drawer, snap points, swipe dismiss — even if user only says 'ini modal atau sheet'."
+description: "Modals, sheets & drawers (audio-only provenance): match surface to task, never stack two sheets (replace + back arrow), Escape/backdrop dismiss, focus trap. Not for: share/delete dialogs."
+scope: component
 ---
 
 # Sheet Modal Drawer
@@ -17,3 +18,13 @@ Notes / conflicts (owner curation decision): Audio saja TANPA frame: aturan visu
 3. **velocity-not-distance.** swipe to close reads velocity not distance: short flick closes from anywhere, slow drag must cross midline; distance alone leaves sheet stuck.
 4. **desktop-side-drawer-bounds.** on desktop sheet becomes side drawer: min 320px else form breaks, max 40% of screen else it becomes a page; list stays readable beside it.
 5. **never-stack-sheets.** never stack two sheets: tap saved address in sheet, replace content and add back arrow; one sheet, one swipe to leave.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Modals, sheets & drawers (audio-only provenance): match surface to task, never stack two sheets (replace + back arrow), Escape/backdrop dismiss, focus trap. Not for: share/delete dialogs.
+- **Not for:** Radix Dialog* sub-parts, destructive AlertDialogs, or tooltips
+
+## Provenance Notice (Audio-Only)
+
+> Primary source is audio-only without frame verification. Visual-only rules are tagged `unverifiedVisual: true` and must not be promoted to hard `block` gates without frame/fixture verification.

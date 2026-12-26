@@ -6,10 +6,23 @@
   "appliesTo": {
     "component": "pagination",
     "selectors": [
-      "nav",
-      "[role=\"navigation\"]",
-      "[role=\"tree\"]"
-    ]
+      "nav[aria-label*=\"pagination\" i]",
+      "[data-pagination]"
+    ],
+    "keywords": [
+      "pagination",
+      "pager",
+      "loadmore",
+      "infinitescroll",
+      "pagesize"
+    ],
+    "excludePatterns": [
+      "*Stepper*",
+      "*Wizard*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "multi-step wizards, tabs, or carousels"
   },
   "rules": [
     {
@@ -57,7 +70,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "numbered for jumping, load-more for control, infinite scroll for feeds",
-        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho"
+        "katalogSource": "Facebook (30).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/pagination; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules. Internal tension: cursor stability vs numbered jump-to-page-500 + ?page=500 URL (frame sho",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "Numbered lompat, load-more kontrol, infinite feed.",
@@ -114,5 +136,6 @@
       "message": "State page di URL, bisa dishare/refresh.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

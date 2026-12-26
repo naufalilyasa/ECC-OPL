@@ -6,10 +6,20 @@
   "appliesTo": {
     "component": "voice-note-recorder",
     "selectors": [
-      "main",
-      ".chat",
-      "[role=\"log\"]"
-    ]
+      "[data-voice-recorder]",
+      "[data-audio-recorder]"
+    ],
+    "keywords": [
+      "voicerecorder",
+      "voicenote",
+      "audiorecorder",
+      "micrecorder"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "text input composers or media players"
   },
   "rules": [
     {
@@ -97,5 +107,6 @@
       "message": "receiver bubble shows length + waveform, drag to the part needed, bars fill as voice moves; speed control (frame 1.5x, position 1:00, time left 0:15)",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -1,6 +1,7 @@
 ---
 name: tooltip-timing
-description: "Tooltip timing five rules: stop opening instantly wait 400ms open after 400 to 600ms close 100ms after pointer leaves moving to next icon skip delay, touch has no hover never hide essential info button must make sense without it, tooltip holds label and shortcut Duplicate Command-D full sentence is popover, place 6 to 8px from button small arrow flip never covers trigger, cap width around 240px 13px text strong contrast label not card. Make sure to use this skill whenever building tooltip, icon button label, hover hint — even if user only says 'tooltip-nya ganggu'."
+description: "Tooltips & shortcuts: 300-500ms open (400ms default, skip adjacent), 100ms close, max 240-300px, dismiss leave/Escape/blur/tap, no touch-only critical info. Not for: popovers."
+scope: component
 ---
 
 # Tooltip Timing Rules
@@ -54,3 +55,13 @@ This candidate follows the April 2026 version above.
    outside all close it. A sticky tooltip traps the user.
 5. **Keep it tight: max 300px, one sentence.** A tooltip is a hint, not
    documentation.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Tooltips & shortcuts: 300-500ms open (400ms default, skip adjacent), 100ms close, max 240-300px, dismiss leave/Escape/blur/tap, no touch-only critical info. Not for: popovers.
+- **Not for:** interactive popovers with buttons/forms or toast notifications
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 12A (Owner-approved 2026-12-26):** Open delay `300–500ms` (default `400ms`, skip delay when gliding between adjacent triggers, close `100ms`). Max width `240–300px` (one short sentence or label+shortcut). Must dismiss via mouse leave, `Escape`, `blur`, and tap outside.

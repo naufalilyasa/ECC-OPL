@@ -1,6 +1,7 @@
 ---
 name: drag-and-drop
-description: "Drag and drop board interaction — the board does the thinking, moving a card is moving state; pickup needs three signals at once (video: cursor changes, card lifts, background fades) so the grab reads instantly, drop zones speak first before release (insertion line between items, filled highlight for a whole column — no preview equals blind drop), snap matches structure and free matches canvas (Kanban snaps to columns, Figma drops anywhere; pick wrong and users fight your UI), bad drop gets a toast with five seconds to undo. Make sure to use this skill whenever building or reviewing drag-and-drop, kanban/board card moving, reorder lists, or canvas dragging — even if the user only says \"drag-nya terasa stuck\" or \"kartu board susah dipindah\"."
+description: "Drag-and-drop reordering & snapping: >=2-3 pickup cues (lift/shadow/scale/cursor/fade), dashed drop-slot, keyboard reorder fallback, 5-8s undo toast. Not for: file uploads."
+scope: component
 ---
 
 # Drag and Drop
@@ -40,3 +41,13 @@ curation decision.
 5. **Five seconds to undo a bad drop.** Toast on drop ("Moved to Done
    — Tap Undo to send it back", frame) with a 5-second undo window;
    a wrong move costs one click, not a redo.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Drag-and-drop reordering & snapping: >=2-3 pickup cues (lift/shadow/scale/cursor/fade), dashed drop-slot, keyboard reorder fallback, 5-8s undo toast. Not for: file uploads.
+- **Not for:** React DndContext providers, file upload dropzones, or pane resize handles
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 6A (Owner-approved 2026-12-26):** Require `>=2–3` simultaneous pickup cues (any coherent combination of lift, shadow, slight scale, cursor change, or background fade) plus dashed drop-slot indicators. Post-drop undo toast window is `5–8s` (aligned with `toast-seven-rules`).

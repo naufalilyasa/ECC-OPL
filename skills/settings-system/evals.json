@@ -27,6 +27,33 @@
         "danger zone",
         "ketik nama"
       ]
+    },
+    {
+      "id": "team-members-settings-1",
+      "prompt": "Pending invite dicampur tabel member?",
+      "expected_output": "Tidak: section sendiri + umur + rescind.",
+      "assertions": [
+        "pending"
+      ],
+      "sourcePattern": "team-members-settings"
+    },
+    {
+      "id": "team-members-settings-2",
+      "prompt": "Seat count tampil sesudah kena limit?",
+      "expected_output": "Tidak: di samping tombol Invite, 8 of 10.",
+      "assertions": [
+        "8 of 10"
+      ],
+      "sourcePattern": "team-members-settings"
+    },
+    {
+      "id": "team-members-settings-3",
+      "prompt": "Owner terakhir bisa di-demote?",
+      "expected_output": "Tidak: disable + tooltip transfer ownership first.",
+      "assertions": [
+        "transfer ownership"
+      ],
+      "sourcePattern": "team-members-settings"
     }
   ]
 }

@@ -7,9 +7,21 @@
     "component": "file-upload-ux",
     "selectors": [
       "input[type=\"file\"]",
-      "[draggable=\"true\"]",
-      ".dropzone"
-    ]
+      "[data-dropzone]",
+      "[data-file-upload]"
+    ],
+    "keywords": [
+      "fileupload",
+      "dropzone",
+      "uploader",
+      "attachmentupload"
+    ],
+    "excludePatterns": [
+      "UploadIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "kanban drag-and-drop or file-tree browsers"
   },
   "rules": [
     {
@@ -97,5 +109,6 @@
       "message": "Tiap file progress+retry sendiri.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

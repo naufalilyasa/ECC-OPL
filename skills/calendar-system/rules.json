@@ -6,11 +6,23 @@
   "appliesTo": {
     "component": "calendar-system",
     "selectors": [
-      "input[type=\"date\"]",
-      "[role=\"grid\"]",
-      ".calendar",
-      ".datepicker"
-    ]
+      "[data-calendar]",
+      "[role=\"grid\"][aria-label*=\"calendar\" i]"
+    ],
+    "keywords": [
+      "calendar",
+      "schedulegrid",
+      "eventcalendar",
+      "weekview",
+      "monthview"
+    ],
+    "excludePatterns": [
+      "DatePicker*",
+      "CalendarIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "compact date-of-birth inputs or date-range pickers in forms"
   },
   "rules": [
     {
@@ -115,5 +127,6 @@
       "message": "all-day events live in a pinned row above the grid and never eat the morning; scroll the hours and the row stays",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

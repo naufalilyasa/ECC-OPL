@@ -1,6 +1,7 @@
 ---
 name: context-menu
-description: "Context Menu — right-click is a system: menu measures before it opens flips up mirrors left anchored to cursor always inside viewport, group actions by intent dividers rename with duplicate share with copy link delete alone bottom in red, submenu safe triangle vertex cursor tip base submenu edge hover intent holds diagonal, arrows walk letters jump type-ahead Escape closes one level, mobile long press 500ms same actions bottom sheet two triggers. Make sure to use this skill whenever designing right-click menus context actions submenu hover — even if user only says 'klik kanan di list kami mau menu aksi'."
+description: "Right-click & overflow context menus: grouped actions, destructive last with divider, right-aligned shortcuts, viewport flip. Not for: React Context providers or selects."
+scope: component
 ---
 
 # Context Menu
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches all five rules. Frame-o
 3. **safe-triangle.** invisible safe triangle cursor tip to submenu edge; inside path menu holds (hover intent).
 4. **keyboard.** arrows walk list, letters type-ahead jump, Escape closes one level only.
 5. **mobile-trigger.** mobile long press 500ms opens same actions as bottom sheet; one system two triggers.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Right-click & overflow context menus: grouped actions, destructive last with divider, right-aligned shortcuts, viewport flip. Not for: React Context providers or selects.
+- **Not for:** React *Context providers, form select inputs, or primary navigation

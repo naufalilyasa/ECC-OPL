@@ -1,6 +1,7 @@
 ---
 name: charts-that-lie
-description: "Charts that lie — same data, opposite stories: bar charts start at zero, no exceptions (truncate the baseline and a 2% gap / 47% vs 48% looks like a cliff, +4% screams +400%), match form to question (bars compare values, lines show change over time, pie breaks past five slices — eyes can't rank angles), color is encoding not decoration (categorical for groups, sequential for scale, diverging for above/below; one accent for the point, rest gray), kill chartjunk (heavy gridlines, 3D, drop shadows; Tufte data-ink ratio, label the line directly, drop the legend), aspect ratio rewrites trend (aim average slopes near 45 degrees). Make sure to use this skill whenever building or reviewing charts, dashboards, data visualization — even if user only says 'grafik kami terasa melebih-lebihkan' or 'dashboard chart-nya berisik'."
+description: "Honest data visualization & charts: zero-baseline bars, clear axis units, direct labels, no 3D/dual-axis distortion, accessible legends & tooltips. Not for: data tables or progress bars."
+scope: component
 ---
 
 # Charts That Lie
@@ -42,3 +43,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: web designm
 3. **direct-labels-no-legend-trip.** legend box makes every line cost a trip down and back (frame trips: 5); move each name to end of its line.
 4. **table-past-five-series.** twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change).
 5. **annotate-the-peak.** spike gets short note on the peak itself (frame Launch day, Product Hunt) so team stops guessing why.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Honest data visualization & charts: zero-baseline bars, clear axis units, direct labels, no 3D/dual-axis distortion, accessible legends & tooltips. Not for: data tables or progress bars.
+- **Not for:** tabular data tables, React ChartContext providers, or loading skeletons

@@ -6,10 +6,21 @@
   "appliesTo": {
     "component": "stepper-wizard",
     "selectors": [
-      "nav",
-      "[role=\"navigation\"]",
-      "[role=\"tree\"]"
-    ]
+      "[data-stepper]",
+      "[data-wizard]"
+    ],
+    "keywords": [
+      "stepper",
+      "wizard",
+      "multistepform",
+      "onboardingwizard",
+      "checkoutsteps"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "list pagination or sibling view tabs"
   },
   "rules": [
     {
@@ -97,5 +108,6 @@
       "message": "Simpan state tiap ganti step; Back dan Refresh jangan menghapus data.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "flow-template"
 }

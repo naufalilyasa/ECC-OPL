@@ -6,11 +6,24 @@
   "appliesTo": {
     "component": "password-field-ux",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "input[type=\"password\"]",
+      "[data-password-field]"
+    ],
+    "keywords": [
+      "passwordinput",
+      "passwordfield",
+      "passwordstrength",
+      "confirmpassword"
+    ],
+    "excludePatterns": [
+      "Input",
+      "CommandInput",
+      "ComboboxInput",
+      "ChangePasswordDialog",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "generic text inputs, OTP codes, or login layout"
   },
   "rules": [
     {
@@ -92,7 +105,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "never block paste; password managers fill stronger passwords",
-        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky "
+        "katalogSource": "Facebook (32).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/password-field-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all six insights. Frame-only examples: P@ssw0rd! 28 bits/crack 2 hours vs wrong-mango-battery-sky ",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "Jangan blokir paste/password manager.",
@@ -115,5 +135,6 @@
       "message": "Tawarkan password generated unik tersimpan.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

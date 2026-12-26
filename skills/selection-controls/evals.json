@@ -24,6 +24,39 @@
       "assertions": [
         "dash"
       ]
+    },
+    {
+      "assertions": [
+        "rail 2x knob pad radius",
+        "250ms ease-out",
+        "4 properti bersamaan"
+      ],
+      "expected_output": "Proporsi rail 2x diameter knob + padding radius knob; morph 250ms ease-out dengan 4 properti bersamaan (warna rail, slide knob, shadow, label), jangan snap.",
+      "id": "toggle-anatomy-1",
+      "prompt": "Toggle kami knob-nya loncat instan tanpa animasi, rail sempit. Bikin terasa premium gimana?",
+      "sourcePattern": "toggle-anatomy"
+    },
+    {
+      "assertions": [
+        "Space toggle",
+        "focus ring",
+        "aria-checked"
+      ],
+      "expected_output": "Itu fake button: Space harus toggle, focus ring terlihat, aria-checked mengumumkan state.",
+      "id": "toggle-anatomy-2",
+      "prompt": "Switch setting kami cuma bisa diklik mouse, tidak ada focus ring dan screen reader tidak mengumumkan perubahan. Masalah?",
+      "sourcePattern": "toggle-anatomy"
+    },
+    {
+      "assertions": [
+        "optimistic flip",
+        "spinner di knob",
+        "rollback saat gagal"
+      ],
+      "expected_output": "Tidak: flip optimistis dulu, spinner di knob saat pending, rollback + feedback error kalau server menolak; user tidak menunggu network.",
+      "id": "toggle-anatomy-3",
+      "prompt": "Toggle notifikasi kami menunggu respons server dulu baru bergerak, dan kalau gagal diam saja. Bagus?",
+      "sourcePattern": "toggle-anatomy"
     }
   ]
 }

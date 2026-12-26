@@ -6,11 +6,21 @@
   "appliesTo": {
     "component": "inline-editing",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "[data-inline-edit]",
+      "[contenteditable=\"true\"]"
+    ],
+    "keywords": [
+      "inlineedit",
+      "editabletext",
+      "editablecell",
+      "clicktoedit"
+    ],
+    "excludePatterns": [
+      "EditIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "standard multi-field forms or modal editors"
   },
   "rules": [
     {
@@ -24,7 +34,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "editable whispers: pencil on hover + soft background tint; no signal = support tickets",
-        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->"
+        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Sinyal pencil hover + tint lembut.",
@@ -58,7 +75,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "Enter commits, Escape cancels; blur save-or-discard pick one rule never break",
-        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->"
+        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Enter commit, Esc cancel, aturan blur satu.",
@@ -75,7 +99,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "update screen while request flying; failure roll back keep draft say why",
-        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->"
+        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "Optimistic, gagal rollback draft tetap.",
@@ -98,5 +129,6 @@
       "message": "Mode edit sesuai biaya typo.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -1,6 +1,7 @@
 ---
 name: destructive-actions
-description: "Destructive Actions — danger is a design language: hold-to-confirm ring fills 300ms commitment replaces dialog release early nothing fires, name the action Delete project Keep project verb is warning never generic Are you sure Yes No, destructive never where confirm lives muscle memory clicks primary blind move delete off happy path, red is a budget spend on destruction only red logout cries wolf, danger zone bordered labeled last position geography is friction, cooldown deletion scheduled 14 days to cancel time last defense. Make sure to use this skill whenever designing delete remove irreversible confirm dialogs danger zone — even if user only says 'tombol hapus kami mau konfirmasi'."
+description: "Destructive actions & undo: soft-delete -> optimistic + 5-8s Undo; hard-delete -> confirm dialog, verb-labeled danger CTA (\"Delete project\"), safe focus. Not for: share dialogs."
+scope: component
 ---
 
 # Destructive Actions
@@ -22,3 +23,34 @@ Notes / conflicts (owner curation decision): Web matches all six rules (300ms, v
 4. **red-budget.** red spent on destruction only; red logout/badges make delete look routine.
 5. **danger-zone.** deletion buried bordered labeled danger zone, last position on page.
 6. **cooldown.** irreversible deletion scheduled with cooldown e.g. 14 days to cancel.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Destructive actions & undo: soft-delete -> optimistic + 5-8s Undo; hard-delete -> confirm dialog, verb-labeled danger CTA ("Delete project"), safe focus. Not for: share dialogs.
+- **Not for:** share/invite dialogs, non-destructive edit modals, or general buttons
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 9A (Owner-approved 2026-12-26, destructive vs undo):** Soft-delete / reversible actions use immediate execution + `5–8s` Undo toast (`undo-ux` merged here). Hard-delete / financial / irreversible actions require explicit confirmation modal and server truth before removing.
+
+## Merged Pattern: undo-ux
+
+### Undo Ux
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (38).mp4`
+(50.9s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet. Cross-verified same day against
+designmotionhq.com/patterns/undo-ux (see notes). The official
+Instagram/Facebook posts of this version were not found indexed via
+browser search on 2026-12-25; the owner's Facebook download is the
+primary source.
+
+Notes / conflicts (owner curation decision): Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 click regret optional, punish/protect 1%, friction scale undo<confirm<type-to-confirm, delayed-send frame shows 8s remaining of 10s. Overlaps toast-notifications (undo 5-8s) + drag-and-drop + swipe-actions — owner curation.
+
+### Rules
+
+1. **undo-beats-confirm.** reversible action executes instantly + undo window, no are-you-sure.
+2. **soft-delete.** soft delete deleted flag, 30 days trash then purge; deletion state not event.
+3. **friction.** friction only irreversible: type-to-confirm name, match friction to cost.
+4. **stack.** undo stack Cmd+Z walks back every step in order.
+5. **delayed-send.** delayed send hold 10 seconds catch typo wrong recipient.

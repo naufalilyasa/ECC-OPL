@@ -6,12 +6,38 @@
   "appliesTo": {
     "component": "share-dialog-system",
     "selectors": [
-      "dialog",
-      "[role=\"dialog\"]",
-      "[role=\"alertdialog\"]",
-      ".drawer",
-      ".sheet"
-    ]
+      "[data-share-dialog]",
+      "[role=\"dialog\"][aria-label*=\"share\" i]"
+    ],
+    "keywords": [
+      "sharedialog",
+      "sharemodal",
+      "invitedialog",
+      "invitemodal",
+      "collaboratordialog",
+      "sharepopover"
+    ],
+    "excludePatterns": [
+      "AlertDialog*",
+      "*Delete*",
+      "*Confirm*",
+      "*Password*",
+      "*Search*",
+      "*Command*",
+      "*Settings*",
+      "*Create*",
+      "*Edit*",
+      "*Archive*",
+      "*Retest*",
+      "*Traffic*",
+      "*Picker*",
+      "*Scope*",
+      "Dialog",
+      "Dialog*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "generic dialogs, delete confirmations, auth/password modals, or command palettes"
   },
   "rules": [
     {
@@ -99,5 +125,6 @@
       "message": "when link access flips to anyone with the link, the row turns amber and says who can open it; that toggle is a security decision",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

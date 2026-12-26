@@ -1,10 +1,11 @@
 ---
 name: data-table-ux
-description: "Design, build, review, or fix data tables, grids, invoice lists, dashboard tables, and dense tabular UIs using six decisions — alignment with tabular figures, calm hairline rows, token-driven density presets, sticky header and identity columns, empty-cell and truncation discipline, and low-noise row actions with accessible tri-state sorting."
+description: "Data tables & grids: right-aligned tabular numbers, hairline rows, 40/48/56px density tokens, tri-state sort, select-all indeterminate, container-responsive stack. Not for: chart grids or card grids."
 metadata:
   origin: ECC-OPL
   category: pattern
   rules: rules.json
+scope: component
 ---
 
 # Data Table UX
@@ -104,3 +105,49 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: designmotio
 4. **sticky-context.** pin identity/first column on horizontal scroll and pin header on vertical scroll (frame 12 columns, 6 on screen; position sticky left 0 top 0); context never leaves the screen.
 5. **empty-and-truncate.** empty cell is a question (missing, zero, or loading?) — missing gets a dash not a blank; truncate long text with tooltip on hover instead of wrapping/exploding the row; numbers never truncate.
 6. **quiet-actions.** action column on every row is noise (50 rows, 50 pencils); reveal on hover or focus, touch keeps a kebab; sort arrow only on the active column — one row, one set of actions.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Data tables & grids: right-aligned tabular numbers, hairline rows, 40/48/56px density tokens, tri-state sort, select-all indeterminate, container-responsive stack. Not for: chart grids or card grids.
+- **Not for:** Recharts CartesianGrid, bento/card layout grids, or kanban boards
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 4A (Owner-approved 2026-12-26):** Default row density tokens are `40 / 48 / 56px` (overridable via `DESIGN.md` `$spacing.density`). Zebra stripes remain **off by default** (opt-in via `DESIGN.md`). Web upgrades adopted: tri-state sort (`asc -> desc -> original`) and indeterminate select-all / whole-row selection.
+- **Decision 10A (Owner-approved 2026-12-26, responsive-table):** Use CSS container queries (`@container`) scaled by column density: default `<640px` for `<=4` columns, `<700px` for `>=6` columns (overridable via `DESIGN.md`).
+
+## Merged Pattern: responsive-table
+
+### Responsive Table
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (64).mp4`
+(83.9s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Responsive skill as what tables become under 640px vs video container breakpoint 700px for six columns — owner curation. OVERLAP: data-table-system/data_table_ux (tabular right-align), bottom-sheet reveal; merge vs separate is owner curation, do not silently pick.
+
+### Rules
+
+1. **rank-by-use.** don't shrink the table, restructure it: of six columns three fit one line — pick not the leftmost but ranked by use, identity / value / state; the ID leaves first, nobody reads it on a phone.
+2. **stack-two-lines.** horizontal scroll hides half the row, stack instead: two lines per row, name left, amount right, status and due date underneath; the row reads as one thumb-sized unit.
+3. **amount-slot.** cards kill comparison when amounts drift under names: one slot for the amount, top right on every card, tabular figures — a list of cards is still a column of numbers.
+4. **label-ambiguous.** no header row on a card, so label the ambiguous: 'Due Mar 04' means something, 'Mar 04' alone doesn't, a dollar amount needs no label; sorting moves to a control (frame: Sort - Due date).
+5. **hidden-not-deleted.** hidden isn't deleted: tap the row and invoice ID, notes and actions expand in place; a full record opens as a bottom sheet, never a new page for a glance.
+6. **table-owns-breakpoint.** the breakpoint belongs to the table, not the screen: six columns needs 700px, below that cards via one container query @container (max-width: 700px) — same table in a desktop side panel becomes cards too (frame example 592px container).
+
+## Merged Pattern: density-presets
+
+### Density Presets Rules
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (121).mp4`
+(63.3s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi tidak terindeks saat cek. Frame: slider 38px buruk, Comfortable/Compact/Dense, form input 28px buruk rows 5 list row 32px, density global buruk, dense 32px vs 40px, UX Engine /ux-design $79. Konflik nilai density vs data-table-system (63) 40/48/56 + web 36/48/60; klaim Gmail tepat tiga dari kreator — keputusan kurasi owner.
+
+### Rules
+
+1. **three-tokens-together.** density changes three things at once: row height, padding, and font size (frame comfortable height 52px padding 16px font 15px; dense 32px/8px/13px); shrink only the font and rows stay tall with empty air around tiny text
+2. **three-presets-no-slider.** offer three presets, comfortable, compact, and dense, no slider (frame slider 38px bad); Gmail ships exactly three because nobody wants to drag a slider to find a readable table
+3. **tables-yes-forms-no.** density belongs to tables and lists; forms never get it because a cramped input is harder to tap and harder to read (frame input 28px bad)
+4. **per-user-per-view.** save the choice per user and per view (frame density: global bad): same person wants a dense invoice table and a comfortable inbox inside one app
+5. **default-from-pointer.** pick the default from the pointer: touchscreen starts comfortable and mouse starts compact since a finger needs a taller row (frame dense 32px vs 40px)

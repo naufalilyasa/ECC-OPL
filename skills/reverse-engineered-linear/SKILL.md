@@ -1,6 +1,7 @@
 ---
 name: reverse-engineered-linear
-description: "Why Linear feels expensive five decisions none need designer, density 13px text 32px rows letter spacing pulled in 1% -0.01em twice issues one screen no scroll density reads competence, no shadows 1px border 8% white depth three background values not blur hover surface value not elevation flat engineered shadows decorated, one color indigo selected row primary button nowhere else status icon not colored pill everything else grey seven colors collapse one, every action shows shortcut C creates Cmd K searches hover feedback 80ms transitions under 150 no bounce overshoot UI answers before finish gesture, 4px grid 16px icons centered text labels left numbers right nothing centered alignment invisible right loud wrong. Make sure to use this skill whenever UI mau terasa premium mahal kayak Linear dense professional tool — even if user only says 'kenapa UI-ku kelihatan murah'."
+description: "Opt-in ultra-dense Linear-style preset: 32px rows, 13px text (-0.01em), <150ms crisp transitions, status icons without pills, 4px grid. Only overrides general defaults when activated in DESIGN.md."
+scope: style-preset
 ---
 
 # Reverse-Engineered Linear
@@ -17,3 +18,13 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: designmotio
 3. **one-color.** one color: indigo on the selected row and the primary button, nowhere else; status is an icon, not a colored pill, everything else sits in grey (frame seven colors collapse to one brand color).
 4. **keyboard-speed.** every action shows its shortcut (C creates, Cmd K searches); hover feedback in 80ms, transitions under 150ms, no bounce, no overshoot — the UI answers before you finish the gesture.
 5. **alignment-grid.** a 4px grid, 16px icons centered on the text line, labels left, numbers right, nothing centered — alignment is invisible when right and loud when wrong.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `style-preset`
+- **Use for:** Opt-in ultra-dense Linear-style preset: 32px rows, 13px text (-0.01em), <150ms crisp transitions, status icons without pills, 4px grid. Only overrides general defaults when activated in DESIGN.md.
+- **Not for:** general SaaS defaults unless DESIGN.md explicitly opts into Linear preset
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 11A (Owner-approved 2026-12-26):** Tagged `scope: "style-preset"` (opt-in only). Ultra-dense rules (`32px` rows, `13px` text `-0.01em`, `<150ms` transitions, status icons without pills) override `data-table-ux`, `animation-timing`, `badge-system`, and `typography-system` ONLY when `DESIGN.md` explicitly activates this preset.

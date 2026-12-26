@@ -6,9 +6,20 @@
   "appliesTo": {
     "component": "scroll-restoration",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-scroll-container]",
+      "[data-scroll-restoration]"
+    ],
+    "keywords": [
+      "scrollrestoration",
+      "scrollcontainer",
+      "scrollarea"
+    ],
+    "excludePatterns": [
+      "*Button",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "pagination or pull-to-refresh"
   },
   "rules": [
     {
@@ -90,11 +101,21 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "infinite scroll buries footer forever (links/contact/terms unreachable); mind the infinite feed",
-        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll"
+        "katalogSource": "Facebook (55).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: history.scrollRestoration='manual', save(key, scroll",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "infinite scroll buries footer forever (links/contact/terms unreachable); mind the infinite feed",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -6,11 +6,21 @@
   "appliesTo": {
     "component": "autosave-ux",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "[data-autosave]",
+      "[data-save-status]"
+    ],
+    "keywords": [
+      "autosave",
+      "draftstatus",
+      "savestatus",
+      "autosaveindicator"
+    ],
+    "excludePatterns": [
+      "SaveIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "explicit checkout/payment submit forms or toast systems"
   },
   "rules": [
     {
@@ -24,7 +34,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "never every keystroke; timer resets typing, 800ms silence then one clean write",
-        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "never every keystroke; timer resets typing, 800ms silence then one clean write",
@@ -98,5 +115,6 @@
       "message": "closing unsaved: beforeunload browser asks first",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -6,10 +6,19 @@
   "appliesTo": {
     "component": "responsive-dashboard-mobile",
     "selectors": [
-      "main",
-      "section",
-      "header"
-    ]
+      "[data-dashboard]"
+    ],
+    "keywords": [
+      "dashboard",
+      "dashboardlayout",
+      "overviewpage",
+      "analyticsdashboard"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "marketing landing pages or standalone data tables"
   },
   "rules": [
     {
@@ -23,7 +32,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "under 640px each table row becomes a card (frame 375px); never keep every column so status/deadline hide behind a swipe",
-        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "under 640px each table row becomes a card (frame 375px); never keep every column so status/deadline hide behind a swipe",
@@ -40,7 +58,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "keep amounts on one line: white-space nowrap + tabular-nums, shrink big figures on phones (frame 48px wraps, plus sign alone, to 30px max)",
-        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "fontVariantNumeric": "tabular-nums",
+          "acceptMonospace": true
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "keep amounts on one line: white-space nowrap + tabular-nums, shrink big figures on phones (frame 48px wraps, plus sign alone, to 30px max)",
@@ -57,7 +88,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "input text under 16px makes iOS Safari zoom on tap; use 16px on phones with right keyboard per field (frame inputmode=numeric, autocomplete=cc-number, enterkeyhint=next)",
-        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "input text under 16px makes iOS Safari zoom on tap; use 16px on phones with right keyboard per field (frame inputmode=numeric, autocomplete=cc-number, enterkeyhint=next)",
@@ -74,7 +112,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "thumbs miss 28px buttons: @media (pointer: coarse) min-height 44px; mouse (pointer: fine) keeps dense layout, rule only applies to touch",
-        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "thumbs miss 28px buttons: @media (pointer: coarse) min-height 44px; mouse (pointer: fine) keeps dense layout, rule only applies to touch",
@@ -97,5 +142,6 @@
       "message": "fixed bottom bar pad with safe-area inset and leave room under content so it never covers last row / slides under home indicator",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "flow-template"
 }

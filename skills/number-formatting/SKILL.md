@@ -1,6 +1,7 @@
 ---
 name: number-formatting
-description: "Numbers formatted like a system number formatting — pro numbers line up amateur numbers dance default proportional digits own width one thin zero wide columns wobble edge, tabular figures font-variant-numeric tabular-nums lock every digit same width decimals snap straight column, right-align numbers left-align text eye compares magnitude last digit not first, thousand 1K million 1M billion 1B compact default full precision exact hover, 1432 means nothing two hours ago everything relative recent under a day 24h absolute old, keep currency symbol pinned out number column align decimals not dollar signs. Make sure to use this skill whenever dashboard KPI table price metric count timestamp formatting — even if user only says 'angka di tabelku goyang nggak lurus'."
+description: "UI number, currency & KPI formatting: tabular-nums alignment, locale-aware currency/decimals, compact K/M/B with exact tooltip, explicit units & signs. Not for: text inputs or masking."
+scope: component
 ---
 
 # Number Formatting
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern NOT
 3. **abbreviate-big.** abbreviate big values compact by default (1K thousand, 1M million, frame 1B billion), full precision exact value on hover.
 4. **relative-recent.** relative time for recent, absolute for old (frame relative under a day, 24h boundary: 2h ago beats 14:32, older shows Mar 3).
 5. **pin-currency.** pin currency symbol out of number column, align decimals not dollar signs (frame $ pinned left, decimals aligned).
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** UI number, currency & KPI formatting: tabular-nums alignment, locale-aware currency/decimals, compact K/M/B with exact tooltip, explicit units & signs. Not for: text inputs or masking.
+- **Not for:** credit-card/phone input masking or form validation

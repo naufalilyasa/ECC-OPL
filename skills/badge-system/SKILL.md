@@ -1,6 +1,7 @@
 ---
 name: badge-system
-description: "Red dot badge unread count cap 99 plus bounded width stable shape layout never grows without limit, pin badge top corner icon never moves anchored grows left one digit or three, count badge red act now versus status dot green online two signals not one dot says changed number says how much never both same row, clear badge second view opens lingering badge trains ignore, count climbs ticks rolls up never resets blinks zero on screen flash reads bug, badge only what needs decision badge everything color stops meaning anything signal needs silence. Make sure to use this skill whenever notification badge unread dot count pill bell inbox tab — even if user only says 'titik merah notifikasi nggak hilang-hilang'."
+description: "Status pills, tags & count badges: semantic soft-tint fill + high-contrast ink, dot+label redundancy, numeric cap (99+), restrained count per row. Not for: filter chips or buttons."
+scope: component
 ---
 
 # Badge System
@@ -39,3 +40,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola ini be
 3. **one-icon-per-status.** give each status its own icon check/clock/cross (frame lucide Check Clock X); one man in 12 cannot tell red from green, shape carries meaning.
 4. **label-state-not-action.** label the state not the action: Paid, Failed, Active, never Pay or Retry; verb on a pill looks like button and people click it.
 5. **keep-small.** keep it small 20-22px tall, 12px text (frame badge 22px text 12px, name 14px always louder); badge supports row, never shouts louder than name.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Status pills, tags & count badges: semantic soft-tint fill + high-contrast ink, dot+label redundancy, numeric cap (99+), restrained count per row. Not for: filter chips or buttons.
+- **Not for:** interactive filter chips, primary buttons, or alerts

@@ -6,11 +6,27 @@
   "appliesTo": {
     "component": "charts-that-lie",
     "selectors": [
-      "svg",
-      "canvas",
-      "[role=\"img\"]",
-      ".chart"
-    ]
+      "[data-chart]",
+      ".recharts-wrapper",
+      "svg[role=\"img\"]"
+    ],
+    "keywords": [
+      "chart",
+      "charts",
+      "sparkline",
+      "graph",
+      "histogram",
+      "recharts",
+      "timeseries",
+      "plot"
+    ],
+    "excludePatterns": [
+      "ChartContext",
+      "*Context",
+      "*Provider",
+      "*Icon"
+    ],
+    "notFor": "tabular data tables, React ChartContext providers, or loading skeletons"
   },
   "rules": [
     {
@@ -181,7 +197,16 @@
         "originalSeverity": "warn",
         "checkSpec": "twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change)",
         "mergedFrom": "chart-five-fixes",
-        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change)",
@@ -205,5 +230,6 @@
       "message": "spike gets short note on the peak itself (frame Launch day, Product Hunt) so team stops guessing why",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

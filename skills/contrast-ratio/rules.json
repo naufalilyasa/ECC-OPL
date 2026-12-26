@@ -7,8 +7,23 @@
     "component": "contrast-ratio",
     "selectors": [
       "body",
-      "main"
-    ]
+      "main",
+      "[data-theme]"
+    ],
+    "keywords": [
+      "contrast",
+      "color",
+      "palette",
+      "gradient",
+      "theme",
+      "grayscale"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "dark-mode surface elevation rules or color picker widgets"
   },
   "rules": [
     {
@@ -22,7 +37,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "contrast is a ratio, text brightness against its background, 1:1 up to 21:1; light gray on white sits near 2:1, fine on monitor gone on phone in sun — checker, not eye test",
-        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co"
+        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "contrast is a ratio, text brightness against its background, 1:1 up to 21:1; light gray on white sits near 2:1, fine on monitor gone on phone in sun — checker, not eye test",
@@ -39,7 +67,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "body text needs 4.5:1; darken the gray until the checker passes, not until it looks fine",
-        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co"
+        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "body text needs 4.5:1; darken the gray until the checker passes, not until it looks fine",
@@ -56,7 +97,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "large text, 24px or 19px bold, can drop to 3:1",
-        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co"
+        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "large text, 24px or 19px bold, can drop to 3:1",
@@ -73,7 +127,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "icons and input borders need 3:1 too, or the search field disappears",
-        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co"
+        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "icons and input borders need 3:1 too, or the search field disappears",
@@ -90,7 +157,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "placeholder text is still text: 4.5:1 (frame 1.7:1 fails)",
-        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co"
+        "katalogSource": "Facebook (106).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/color-accessibility (crawled 2026-12-25) cocok inti: contrast ratio, WCAG 4.5:1 body + 3:1 large, muted gray 1.5-2:1 gagal. Web menambah jangan encode meaning co",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "placeholder text is still text: 4.5:1 (frame 1.7:1 fails)",
@@ -146,6 +226,497 @@
       "severity": "warn",
       "message": "one exception: disabled buttons and logos are exempt",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "gray-scale-system-01",
+      "decision": "Katalog kurasi: one-scale-no-one-offs",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-scale-no-one-offs",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "9 to 11 steps is enough, from 50 to 900; every gray in your code comes from that scale, never a one-off hex value (fourteen grays, now nine)",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "9 to 11 steps is enough, from 50 to 900; every gray in your code comes from that scale, never a one-off hex value (fourteen grays, now nine)",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-02",
+      "decision": "Katalog kurasi: space-by-lightness",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "space-by-lightness",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "space the steps by perceived lightness, not equal jumps in hex; mid-scale keeps 6 to 10 points of OKLCH lightness between neighbors",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "space the steps by perceived lightness, not equal jumps in hex; mid-scale keeps 6 to 10 points of OKLCH lightness between neighbors",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-03",
+      "decision": "Katalog kurasi: too-close-merge",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "too-close-merge",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "found a gray less than 3 points away from a step, merge it (frame gray-100 L 96.7, were 1.8 and 2.4 away); nobody sees the difference, it just looks like a mistake",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "found a gray less than 3 points away from a step, merge it (frame gray-100 L 96.7, were 1.8 and 2.4 away); nobody sees the difference, it just looks like a mistake",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-04",
+      "decision": "Katalog kurasi: tint-brand-hue",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tint-brand-hue",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tint the grays with 2 to 4 percent of your brand hue; pure gray next to a teal accent looks dead",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "tint the grays with 2 to 4 percent of your brand hue; pure gray next to a teal accent looks dead",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-05",
+      "decision": "Katalog kurasi: one-job-per-step",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-job-per-step",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give each step a job: 50 and 100 for surfaces, 200 and 300 for borders, 500 for secondary text, 800 and 900 for primary text",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "give each step a job: 50 and 100 for surfaces, 200 and 300 for borders, 500 for secondary text, 800 and 900 for primary text",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-06",
+      "decision": "Katalog kurasi: secondary-45-to-1",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "secondary-45-to-1",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "check secondary text still passes 4.5 to 1 (frame gray-500 on gray-50, 4.5:1); if 500 fails there, use 600",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ],
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "check secondary text still passes 4.5 to 1 (frame gray-500 on gray-50, 4.5:1); if 500 fails there, use 600",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-07",
+      "decision": "Katalog kurasi: dark-dont-flip",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "dark-dont-flip",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in dark mode do not just flip the scale: page on 900, cards on 800, text on 100, not pure white; lighter surface = higher (frame bad page 800 card 900 text #fff)",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ],
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "in dark mode do not just flip the scale: page on 900, cards on 800, text on 100, not pure white; lighter surface = higher (frame bad page 800 card 900 text #fff)",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-08",
+      "decision": "Katalog kurasi: borders-on-color-alpha",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "borders-on-color-alpha",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "border on top of a photo or colored banner: use transparent black or white instead of a solid gray (frame border gray-200 solid bad) so it blends with the background",
+        "katalogSource": "Facebook (135).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: pola skala abu belum ada entri sendiri di indeks web 76 pattern designmotionhq.com/patterns (Design Tokens + Dark Mode berdekatan), posting IG/FB resmi tidak terindeks saat cek. Frame: 9 to 11 steps ",
+        "mergedFrom": "gray-scale-system"
+      },
+      "severity": "warn",
+      "message": "border on top of a photo or colored banner: use transparent black or white instead of a solid gray (frame border gray-200 solid bad) so it blends with the background",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
+    },
+    {
+      "id": "color-split-60-30-10-01",
+      "decision": "Katalog kurasi: sixty-thirty-ten",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "sixty-thirty-ten",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "60% neutral for background, 30% secondary for cards and sidebar, 10% accent; that 10 is for the one action on the screen",
+        "katalogSource": "Facebook (109).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh salah 40/30/30, contoh aksen 7 elemen, tint #16201F 4% teal. Tumpang tindih d",
+        "mergedFrom": "color-split-60-30-10"
+      },
+      "severity": "warn",
+      "message": "60% neutral for background, 30% secondary for cards and sidebar, 10% accent; that 10 is for the one action on the screen",
+      "skillRef": "SKILL.md#merged-pattern-color-split-60-30-10"
+    },
+    {
+      "id": "color-split-60-30-10-02",
+      "decision": "Katalog kurasi: shrink-third",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "shrink-third",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two colors that match turn cheap when a third gets same weight (frame 40/30/30); shrink third to 10% or drop it",
+        "katalogSource": "Facebook (109).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh salah 40/30/30, contoh aksen 7 elemen, tint #16201F 4% teal. Tumpang tindih d",
+        "mergedFrom": "color-split-60-30-10"
+      },
+      "severity": "warn",
+      "message": "two colors that match turn cheap when a third gets same weight (frame 40/30/30); shrink third to 10% or drop it",
+      "skillRef": "SKILL.md#merged-pattern-color-split-60-30-10"
+    },
+    {
+      "id": "color-split-60-30-10-03",
+      "decision": "Katalog kurasi: accent-three-max",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "accent-three-max",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "count your accent: primary color on more than three elements per screen, nothing stands out (frame 7 accent elements)",
+        "katalogSource": "Facebook (109).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh salah 40/30/30, contoh aksen 7 elemen, tint #16201F 4% teal. Tumpang tindih d",
+        "mergedFrom": "color-split-60-30-10"
+      },
+      "severity": "warn",
+      "message": "count your accent: primary color on more than three elements per screen, nothing stands out (frame 7 accent elements)",
+      "skillRef": "SKILL.md#merged-pattern-color-split-60-30-10"
+    },
+    {
+      "id": "color-split-60-30-10-04",
+      "decision": "Katalog kurasi: tint-grays",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tint-grays",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tint your grays: mix about 4% of accent hue into neutral (frame #16201F 4% teal) so screen feels warm or cool on purpose",
+        "katalogSource": "Facebook (109).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh salah 40/30/30, contoh aksen 7 elemen, tint #16201F 4% teal. Tumpang tindih d",
+        "mergedFrom": "color-split-60-30-10"
+      },
+      "severity": "warn",
+      "message": "tint your grays: mix about 4% of accent hue into neutral (frame #16201F 4% teal) so screen feels warm or cool on purpose",
+      "skillRef": "SKILL.md#merged-pattern-color-split-60-30-10"
+    },
+    {
+      "id": "color-split-60-30-10-05",
+      "decision": "Katalog kurasi: blur-test",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blur-test",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "blur test: blur the screen and you should see three flat zones 60/30/10, not confetti",
+        "katalogSource": "Facebook (109).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh salah 40/30/30, contoh aksen 7 elemen, tint #16201F 4% teal. Tumpang tindih d",
+        "mergedFrom": "color-split-60-30-10"
+      },
+      "severity": "warn",
+      "message": "blur test: blur the screen and you should see three flat zones 60/30/10, not confetti",
+      "skillRef": "SKILL.md#merged-pattern-color-split-60-30-10"
+    },
+    {
+      "id": "gradient-oklch-01",
+      "decision": "Katalog kurasi: interpolate-in-oklch",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "interpolate-in-oklch",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "browser mixes in RGB by default so blue-to-yellow middle drops to muddy gray; interpolate in oklch, one clause linear-gradient(in oklch 98deg, #3b5bdb, #f5d98a), same two colors middle stays bright (frame gray #989a72 vs vivid #00c3ad)",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "gradient-oklch"
+      },
+      "severity": "warn",
+      "message": "browser mixes in RGB by default so blue-to-yellow middle drops to muddy gray; interpolate in oklch, one clause linear-gradient(in oklch 98deg, #3b5bdb, #f5d98a), same two colors middle stays bright (frame gray #989a72 vs vivid #00c3ad)",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-02",
+      "decision": "Katalog kurasi: add-middle-stop",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "add-middle-stop",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "add a middle stop: you pick the color in between instead of letting the math pick it",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "gradient-oklch"
+      },
+      "severity": "warn",
+      "message": "add a middle stop: you pick the color in between instead of letting the math pick it",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-03",
+      "decision": "Katalog kurasi: route-far-hues",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "route-far-hues",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "far apart needs a route: opposite hues (frame 168 degrees far apart) go gray on a straight path, use oklch and a middle stop to route it; neighbors blend fine",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "gradient-oklch"
+      },
+      "severity": "warn",
+      "message": "far apart needs a route: opposite hues (frame 168 degrees far apart) go gray on a straight path, use oklch and a middle stop to route it; neighbors blend fine",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-04",
+      "decision": "Katalog kurasi: add-grain",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "add-grain",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "add grain: on big dark gradients a faint noise layer hides the banding (frame + grain, no bands)",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "gradient-oklch"
+      },
+      "severity": "warn",
+      "message": "add grain: on big dark gradients a faint noise layer hides the banding (frame + grain, no bands)",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-05",
+      "decision": "Katalog kurasi: calm-behind-text",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "calm-behind-text",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "behind text keep the stops close in lightness so every word stays readable (frame white text 8.2:1)",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "gradient-oklch"
+      },
+      "severity": "warn",
+      "message": "behind text keep the stops close in lightness so every word stays readable (frame white text 8.2:1)",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-mixing-01",
+      "decision": "Katalog kurasi: rgb-line-through-gray",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "rgb-line-through-gray",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "browser mixes hex colors in RGB: every color is a point in the cube, gradient is a straight line between two points; blue to yellow that line runs through the gray center",
+        "mergedFrom": "gradient-oklch",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        }
+      },
+      "severity": "warn",
+      "message": "browser mixes hex colors in RGB: every color is a point in the cube, gradient is a straight line between two points; blue to yellow that line runs through the gray center",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-mixing-02",
+      "decision": "Katalog kurasi: halfway-loses-color",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "halfway-loses-color",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "halfway there it keeps less than a fifth of its color (frame 18%) — muddy midpoint is interpolation, not the endpoints",
+        "mergedFrom": "gradient-oklch",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        }
+      },
+      "severity": "warn",
+      "message": "halfway there it keeps less than a fifth of its color (frame 18%) — muddy midpoint is interpolation, not the endpoints",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-mixing-03",
+      "decision": "Katalog kurasi: mix-in-oklch",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mix-in-oklch",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "mix in OKLCH instead: path keeps its color and curves around the gray through teal",
+        "mergedFrom": "gradient-oklch",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        }
+      },
+      "severity": "warn",
+      "message": "mix in OKLCH instead: path keeps its color and curves around the gray through teal",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-mixing-04",
+      "decision": "Katalog kurasi: in-oklch-syntax",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "in-oklch-syntax",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "add in oklch to your linear gradient: background: linear-gradient(in oklch, #2563EB, #FACC15); Chrome, Safari, and Firefox all support it",
+        "mergedFrom": "gradient-oklch",
+        "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        }
+      },
+      "severity": "warn",
+      "message": "add in oklch to your linear gradient: background: linear-gradient(in oklch, #2563EB, #FACC15); Chrome, Safari, and Firefox all support it",
+      "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
     }
+  ],
+  "scope": "global-foundation",
+  "mergedFrom": [
+    "gray-scale-system",
+    "color-split-60-30-10",
+    "gradient-oklch"
   ]
 }

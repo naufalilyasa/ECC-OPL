@@ -6,10 +6,21 @@
   "appliesTo": {
     "component": "chat-ui-system",
     "selectors": [
-      "main",
-      ".chat",
-      "[role=\"log\"]"
-    ]
+      "[data-chat-thread]",
+      "[data-message-list]"
+    ],
+    "keywords": [
+      "chatthread",
+      "chatview",
+      "messagelist",
+      "chatpanel",
+      "conversationview"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "AI input composer internals or toast stacks"
   },
   "rules": [
     {
@@ -23,7 +34,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "same sender under two minutes = one group, one avatar; 4px gap inside the group, 16px between groups (frame 13 avatars -> 6, 39% shorter) — the reader scans people, not lines",
-        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter ",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "same sender under two minutes = one group, one avatar; 4px gap inside the group, 16px between groups (frame 13 avatars -> 6, 39% shorter) — the reader scans people, not lines",
@@ -40,7 +60,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "no time on every bubble; a date divider when the date changes, the exact time only on hover — precision on demand, never in the way",
-        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter ",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "no time on every bubble; a date divider when the date changes, the exact time only on hover — precision on demand, never in the way",
@@ -57,7 +84,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "hit Enter and the bubble is already there (frame bubble in list at 0f, Sent at +12f); sent state fades in after, failed shows a red inline retry on the message — never a spinner between you and your own words, 0 spinners",
-        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter ",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "hit Enter and the bubble is already there (frame bubble in list at 0f, Sent at +12f); sent state fades in after, failed shows a red inline retry on the message — never a spinner between you and your own words, 0 spinners",
@@ -114,5 +148,6 @@
       "message": "composer grows to five lines then scrolls (max 5 lines); Enter sends, Shift+Enter breaks the line; attachment previews sit above the text, never inside it",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "flow-template"
 }

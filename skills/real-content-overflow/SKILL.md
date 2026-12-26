@@ -1,6 +1,7 @@
 ---
 name: real-content-overflow
-description: "Real content breaks layouts four fixes — flex child refuses shrink below text ellipsis never fires min-width 0 on child that should shrink overflow hidden text-overflow ellipsis, cutting end throws away answer filename is extension email is domain truncate middle both ends survive, live numbers twitch proportional digits different widths tabular-nums lock one width digits never move, one long URL no spaces blow out card overflow-wrap anywhere permission break inside word. Make sure to use this skill whenever layout card table list nama panjang file email URL angka live overflow — even if user only says 'layout jebol gara-gara nama panjang'."
+description: "Stress-testing real content overflow: long names/URLs/German strings, line-clamp with full-text reveal, flex min-w-0, never silently truncate critical numbers or IDs. Not for: Radix *Content wrappers."
+scope: component
 ---
 
 # Real Content Overflow
@@ -16,3 +17,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: designmotio
 2. **truncate-middle.** truncate middle not end for filenames emails paths; extension/domain is the answer, both ends survive.
 3. **tabular-nums.** live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches.
 4. **overflow-wrap.** overflow-wrap anywhere for long URL/hash one word no break; not word-break break-all.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Stress-testing real content overflow: long names/URLs/German strings, line-clamp with full-text reveal, flex min-w-0, never silently truncate critical numbers or IDs. Not for: Radix *Content wrappers.
+- **Not for:** Radix/shadcn *Content primitives or intentional horizontal scroll areas

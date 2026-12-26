@@ -6,10 +6,28 @@
   "appliesTo": {
     "component": "card-system",
     "selectors": [
-      "article",
-      ".card",
-      "[data-card]"
-    ]
+      "[data-card]",
+      "article.card",
+      ".card"
+    ],
+    "keywords": [
+      "card",
+      "kpicard",
+      "statcard",
+      "summarycard",
+      "tile"
+    ],
+    "excludePatterns": [
+      "CardContent",
+      "CardHeader",
+      "CardFooter",
+      "CardTitle",
+      "CardDescription",
+      "*CreditCard*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "empty states, credit-card input forms, or modal dialogs"
   },
   "rules": [
     {
@@ -114,5 +132,6 @@
       "message": "dark mode kills shadows, borders come back: one step lighter than the surface, elevation becomes surface tint",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

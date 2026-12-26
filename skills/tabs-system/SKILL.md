@@ -1,6 +1,7 @@
 ---
 name: tabs-system
-description: "Tabs system, stop letting tabs jump — underline indicator slides never teleports (spring damping 22 stiffness 200 matched to 180ms content fade, slow in fast out), overflow never wraps to a second line (horizontal scroll, edge fades, chevrons on desktop; 8 tabs 1 screen), keyboard arrows/Home/End and Tab exits to next group, focus ring and active state never share a color, mobile segmented control under 5 tabs and bottom sheet over 5 (never scaled-down desktop, touch ≥44px thumb zone first), content fade out pause 80ms fade in with matched panel heights. Make sure to use this skill whenever building or reviewing tabs, tab bar, segmented control, or dashboard section switching — even if the user only says \"tab-nya loncat-loncat\" or \"tab kebanyakan\"."
+description: "Tabs & segmented views: 2-6 concise sibling labels, clear active indicator, roving tabindex + arrow keys, preserve scroll/state when switching. Not for: primary app navigation or accordions."
+scope: component
 ---
 
 # Tabs System
@@ -42,3 +43,9 @@ curation decision.
 5. **Content needs to breathe.** Never hard-cut: fade out, pause 80ms,
    fade in; match panel heights to avoid layout shift — brain reads it
    as one motion.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Tabs & segmented views: 2-6 concise sibling labels, clear active indicator, roving tabindex + arrow keys, preserve scroll/state when switching. Not for: primary app navigation or accordions.
+- **Not for:** primary app sidebar navigation, accordions, or steppers

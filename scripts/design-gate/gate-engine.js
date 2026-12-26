@@ -63,6 +63,115 @@ function resolveTargetUrl(target) {
   return pathToFileURL(abs).href;
 }
 
+function computeVerdictAndCoverage(counts, { requireCoverage = false } = {}) {
+  const {
+    blockFailed = 0,
+    warnFailed = 0,
+    passed = 0,
+    skipped = 0,
+    judgmentDeferred = 0,
+    deterministicTotal = 0,
+    totalRules = 0,
+  } = counts;
+  const deterministicExecuted = passed + blockFailed + warnFailed;
+  const enforcedPct = totalRules > 0
+    ? Number(((deterministicExecuted / totalRules) * 100).toFixed(1))
+    : 0;
+
+  let verdict;
+  let exitCode;
+  if (blockFailed > 0) {
+    verdict = 'BLOCK';
+    exitCode = 1;
+  } else if (warnFailed > 0) {
+    verdict = 'WARN';
+    exitCode = 3;
+  } else if (deterministicExecuted === 0 && (judgmentDeferred > 0 || totalRules === 0)) {
+    verdict = 'UNENFORCED';
+    exitCode = requireCoverage ? 3 : 0;
+  } else if (deterministicExecuted === 0 && skipped > 0) {
+    verdict = 'SKIPPED';
+    exitCode = 0;
+  } else if (passed > 0 && judgmentDeferred > 0) {
+    verdict = 'PASS_PARTIAL';
+    exitCode = 0;
+  } else {
+    verdict = 'PASS';
+    exitCode = 0;
+  }
+
+  return {
+    verdict,
+    exitCode,
+    coverage: {
+      deterministicTotal,
+      deterministicExecuted,
+      deterministicPassed: passed,
+      skipped,
+      judgmentDeferred,
+      totalRules,
+      enforcedPct,
+      enforcedRatio: `${deterministicExecuted}/${totalRules} (${enforcedPct}%)`,
+    },
+  };
+}
+
+function aggregateGateReports(reports = [], options = {}) {
+  const totals = {
+    blockFailed: 0,
+    warnFailed: 0,
+    passed: 0,
+    skipped: 0,
+    judgmentDeferred: 0,
+    deterministicTotal: 0,
+    totalRules: 0,
+  };
+  for (const r of reports) {
+    const c = r.counts || {};
+    const cov = r.coverage || {};
+    totals.blockFailed += c.blockFailed || 0;
+    totals.warnFailed += c.warnFailed || 0;
+    totals.passed += c.passed || 0;
+    totals.skipped += c.skipped || 0;
+    totals.judgmentDeferred += c.judgmentDeferred || 0;
+    totals.deterministicTotal += cov.deterministicTotal ?? ((c.passed || 0) + (c.blockFailed || 0) + (c.warnFailed || 0) + (c.skipped || 0));
+    totals.totalRules += c.totalRules || 0;
+  }
+  const { verdict, exitCode, coverage } = computeVerdictAndCoverage(totals, options);
+  return {
+    multiSkill: reports.length > 1,
+    skillsEvaluated: reports.map(r => r.skill),
+    verdict,
+    exitCode,
+    coverage,
+    counts: {
+      blockFailed: totals.blockFailed,
+      warnFailed: totals.warnFailed,
+      passed: totals.passed,
+      skipped: totals.skipped,
+      judgmentDeferred: totals.judgmentDeferred,
+      totalRules: totals.totalRules,
+    },
+    reports,
+  };
+}
+
+function formatMultiReportText(agg) {
+  const lines = [];
+  lines.push(`DESIGN GATE MULTI-SKILL REPORT — ${agg.skillsEvaluated.length} skill(s): ${agg.skillsEvaluated.join(', ') || 'none'}`);
+  lines.push(`Verdict:  ${agg.verdict} (exit=${agg.exitCode}, block=${agg.counts.blockFailed}, warn=${agg.counts.warnFailed}, pass=${agg.counts.passed}, skip=${agg.counts.skipped}, judgment=${agg.counts.judgmentDeferred})`);
+  lines.push(`Coverage: ${agg.coverage.enforcedRatio} deterministic executed; ${agg.coverage.judgmentDeferred} deferred to canvas/human judgment`);
+  if (agg.verdict === 'UNENFORCED') {
+    lines.push('WARNING:  0 deterministic checks executed across mapped skills — NOT a verified PASS; canvas/human review required.');
+  }
+  lines.push('');
+  for (const r of agg.reports) {
+    lines.push(formatReportText(r));
+    lines.push('---');
+  }
+  return lines.join('\n');
+}
+
 async function evaluateGate(options) {
   const {
     target,
@@ -75,6 +184,7 @@ async function evaluateGate(options) {
     viewport = { width: 1280, height: 800 },
     waitAfterLoadMs = 300,
     browser: externalBrowser = null,
+    requireCoverage = false,
   } = options;
 
   const rulesValidation = validateRulesFile(rulesPath, { knownChecks: KNOWN_CHECKS });
@@ -201,9 +311,19 @@ async function evaluateGate(options) {
   const passed = ruleResults.filter(r => r.status === 'PASS').length;
   const skipped = ruleResults.filter(r => r.status === 'SKIP').length;
   const judgmentDeferred = ruleResults.filter(r => r.status === 'JUDGMENT').length;
-
-  const verdict = blockFailed > 0 ? 'BLOCK' : (warnFailed > 0 ? 'WARN' : 'PASS');
-  const exitCode = verdict === 'BLOCK' ? 1 : (verdict === 'WARN' ? 3 : 0);
+  const deterministicTotal = ruleResults.filter(r => r.evaluation === 'deterministic').length;
+  const { verdict, exitCode, coverage } = computeVerdictAndCoverage(
+    {
+      blockFailed,
+      warnFailed,
+      passed,
+      skipped,
+      judgmentDeferred,
+      deterministicTotal,
+      totalRules: ruleResults.length,
+    },
+    { requireCoverage }
+  );
 
   const report = {
     mode,
@@ -222,6 +342,7 @@ async function evaluateGate(options) {
     tablesFound: tables.length,
     verdict,
     exitCode,
+    coverage,
     counts: {
       blockFailed,
       warnFailed,
@@ -275,7 +396,13 @@ function formatReportText(report) {
   lines.push(`Target:  ${report.target}${report.pageTitle ? ` ("${report.pageTitle}")` : ''}`);
   if (report.designContract) lines.push(`Design:  ${report.designContract}`);
   lines.push(`Tables:  ${report.tablesFound}`);
-  lines.push(`Verdict: ${report.verdict} (exit=${report.exitCode ?? (report.verdict === 'BLOCK' ? 1 : 0)}, block=${report.counts.blockFailed}, warn=${report.counts.warnFailed}, pass=${report.counts.passed}, skip=${report.counts.skipped}, judgment=${report.counts.judgmentDeferred})`);
+  lines.push(`Verdict:  ${report.verdict} (exit=${report.exitCode ?? (report.verdict === 'BLOCK' ? 1 : 0)}, block=${report.counts.blockFailed}, warn=${report.counts.warnFailed}, pass=${report.counts.passed}, skip=${report.counts.skipped}, judgment=${report.counts.judgmentDeferred})`);
+  if (report.coverage) {
+    lines.push(`Coverage: ${report.coverage.enforcedRatio} deterministic executed; ${report.coverage.judgmentDeferred} deferred to canvas/human judgment`);
+  }
+  if (report.verdict === 'UNENFORCED') {
+    lines.push('WARNING:  0 deterministic checks executed for this skill — NOT a verified PASS; canvas/human review required.');
+  }
   lines.push('');
 
   const failures = report.rules.filter(r => r.status === 'FAIL');
@@ -316,5 +443,8 @@ function formatReportText(report) {
 module.exports = {
   launchBrowser,
   evaluateGate,
+  computeVerdictAndCoverage,
+  aggregateGateReports,
   formatReportText,
+  formatMultiReportText,
 };

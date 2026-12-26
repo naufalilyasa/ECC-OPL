@@ -1,1 +1,34 @@
-{"evals":[{"assertions":["hover preview sebelum klik","snap back saat pergi","preview beda layer dari committed"],"expected_output":"Hover harus mem-preview nilai sebelum klik; preview dan committed layer terpisah, kursor pergi tanpa klik snap back ke nilai tersimpan.","id":1,"prompt":"Widget rating kami baru bereaksi sesudah diklik dan nilai hover kadang nyangkut. Masalahnya apa?"},{"assertions":["4.4 bukan 5 penuh","clipped fractional star","jangan round up"],"expected_output":"Itu bohong: 4.4 dirender empat penuh + bintang kelima ter-clip sesuai fraksi (web 44%), jangan dibulatkan ke lima penuh.","id":2,"prompt":"Rata-rata rating produk kami 4.4 kami tampilkan sebagai lima bintang penuh biar terlihat bagus. Oke?"},{"assertions":["stagger 30ms kiri ke kanan","ring ringkasan"],"expected_output":"Fill stagger 30ms per bintang kiri ke kanan, jangan pop bersamaan; ringkasan agregat pakai ring kontinu, bintang diskret untuk input.","id":3,"prompt":"Bintang kami menyala semua sekaligus terasa mati, dan ringkasan skor cuma angka. Bikin hidup gimana?"}],"skill_name":"star-rating"}
+{
+  "evals": [
+    {
+      "assertions": [
+        "hover preview sebelum klik",
+        "snap back saat pergi",
+        "preview beda layer dari committed"
+      ],
+      "expected_output": "Hover harus mem-preview nilai sebelum klik; preview dan committed layer terpisah, kursor pergi tanpa klik snap back ke nilai tersimpan.",
+      "id": 1,
+      "prompt": "Widget rating kami baru bereaksi sesudah diklik dan nilai hover kadang nyangkut. Masalahnya apa?"
+    },
+    {
+      "assertions": [
+        "4.4 bukan 5 penuh",
+        "clipped fractional star",
+        "jangan round up"
+      ],
+      "expected_output": "Itu bohong: 4.4 dirender empat penuh + bintang kelima ter-clip sesuai fraksi (web 44%), jangan dibulatkan ke lima penuh.",
+      "id": 2,
+      "prompt": "Rata-rata rating produk kami 4.4 kami tampilkan sebagai lima bintang penuh biar terlihat bagus. Oke?"
+    },
+    {
+      "assertions": [
+        "stagger 30ms kiri ke kanan",
+        "ring ringkasan"
+      ],
+      "expected_output": "Fill stagger 30ms per bintang kiri ke kanan, jangan pop bersamaan; ringkasan agregat pakai ring kontinu, bintang diskret untuk input.",
+      "id": 3,
+      "prompt": "Bintang kami menyala semua sekaligus terasa mati, dan ringkasan skor cuma angka. Bikin hidup gimana?"
+    }
+  ],
+  "skill_name": "star-rating"
+}

@@ -1,1 +1,32 @@
-{"evals":[{"assertions":["validation error inline+specific, bukan modal","live validation dengan progres kriteria, submit nonaktif sampai valid"],"expected_output":"Validasi inline spesifik di bawah field email; modal 500 untuk typo dilarang.","id":1,"prompt":"Form signup kami: email salah format memunculkan modal 'Error 500'. Perbaiki."},{"assertions":["copy menyebut apa yang rusak dan langkah berikutnya, bukan kode mentah","ada retry/refresh/kontak, bukan OK saja"],"expected_output":"Copy manusia spesifik plus jalan keluar retry/refresh; dead-end OK ditolak.","id":2,"prompt":"Saat koneksi putus aplikasi menampilkan dialog 'An error occurred' dengan tombol OK saja. Nilai dan perbaiki."},{"assertions":["inline untuk recoverable, toast untuk transient","modal hanya bila tidak ada cara lain / blocker sejati"],"expected_output":"Severity menentukan surface: inline recoverable, toast transient, modal hanya blocker sejati.","id":3,"prompt":"Semua error kami pakai modal, termasuk notifikasi transient dan field kosong. Oke?"}],"skill_name":"error-states"}
+{
+  "evals": [
+    {
+      "assertions": [
+        "validation error inline+specific, bukan modal",
+        "live validation dengan progres kriteria, submit nonaktif sampai valid"
+      ],
+      "expected_output": "Validasi inline spesifik di bawah field email; modal 500 untuk typo dilarang.",
+      "id": 1,
+      "prompt": "Form signup kami: email salah format memunculkan modal 'Error 500'. Perbaiki."
+    },
+    {
+      "assertions": [
+        "copy menyebut apa yang rusak dan langkah berikutnya, bukan kode mentah",
+        "ada retry/refresh/kontak, bukan OK saja"
+      ],
+      "expected_output": "Copy manusia spesifik plus jalan keluar retry/refresh; dead-end OK ditolak.",
+      "id": 2,
+      "prompt": "Saat koneksi putus aplikasi menampilkan dialog 'An error occurred' dengan tombol OK saja. Nilai dan perbaiki."
+    },
+    {
+      "assertions": [
+        "inline untuk recoverable, toast untuk transient",
+        "modal hanya bila tidak ada cara lain / blocker sejati"
+      ],
+      "expected_output": "Severity menentukan surface: inline recoverable, toast transient, modal hanya blocker sejati.",
+      "id": 3,
+      "prompt": "Semua error kami pakai modal, termasuk notifikasi transient dan field kosong. Oke?"
+    }
+  ],
+  "skill_name": "error-states"
+}

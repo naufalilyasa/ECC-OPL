@@ -6,12 +6,26 @@
   "appliesTo": {
     "component": "typography-system",
     "selectors": [
-      "body",
-      "main",
       "h1",
       "h2",
-      "p"
-    ]
+      "h3",
+      "h4",
+      "p",
+      "[data-typography]"
+    ],
+    "keywords": [
+      "typography",
+      "heading",
+      "prose",
+      "text",
+      "font"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "table-specific layout, icon sizing, or color contrast"
   },
   "rules": [
     {
@@ -59,7 +73,24 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "two weights do all the work, 400 and 600: regular for reading, semibold for scanning — when everything is bold, nothing is",
-        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "allowedWeights": [
+            400,
+            600,
+            700
+          ],
+          "maxDistinctWeights": 3
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "two weights do all the work, 400 and 600: regular for reading, semibold for scanning — when everything is bold, nothing is",
@@ -93,7 +124,22 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "letter-spacing tightens above 24px by -2% (-0.02em), small uppercase labels open up +5% (+0.05em, frame label 13px below 16px); body text stays at 0 — tracking is for the extremes, not reading sizes",
-        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "headingAbovePx": 24,
+          "headingEm": -0.02,
+          "uppercaseBelowPx": 16,
+          "uppercaseEm": 0.05
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "letter-spacing tightens above 24px by -2% (-0.02em), small uppercase labels open up +5% (+0.05em, frame label 13px below 16px); body text stays at 0 — tracking is for the extremes, not reading sizes",
@@ -110,7 +156,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container",
-        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "minCh": 45,
+          "maxCh": 75
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container",
@@ -127,11 +186,446 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update",
-        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "fontVariantNumeric": "tabular-nums",
+          "acceptMonospace": true
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update",
       "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+    },
+    {
+      "id": "line-length-readability-01",
+      "decision": "Katalog kurasi: 45-to-75-chars",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "45-to-75-chars",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep body lines between 45 and 75 characters, about 65 is the sweet spot; eye jumps back to next line without getting lost (frame bad 128 chars)",
+        "katalogSource": "Facebook (114).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh buruk 128 chars, baik 65 chars skala 45-75, p{max-width:65ch}, line-height 1.",
+        "mergedFrom": "line-length-readability"
+      },
+      "severity": "warn",
+      "message": "keep body lines between 45 and 75 characters, about 65 is the sweet spot; eye jumps back to next line without getting lost (frame bad 128 chars)",
+      "skillRef": "SKILL.md#merged-pattern-line-length-readability"
+    },
+    {
+      "id": "line-length-readability-02",
+      "decision": "Katalog kurasi: limit-text-not-page",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "limit-text-not-page",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "set max-width:65ch on the text, not the whole page; layout stays wide, paragraph stays readable",
+        "katalogSource": "Facebook (114).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh buruk 128 chars, baik 65 chars skala 45-75, p{max-width:65ch}, line-height 1.",
+        "mergedFrom": "line-length-readability"
+      },
+      "severity": "warn",
+      "message": "set max-width:65ch on the text, not the whole page; layout stays wide, paragraph stays readable",
+      "skillRef": "SKILL.md#merged-pattern-line-length-readability"
+    },
+    {
+      "id": "line-length-readability-03",
+      "decision": "Katalog kurasi: long-lines-more-air",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "long-lines-more-air",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "longer lines need more line height: at 75 characters go from 1.4 to 1.6 so eye finds next line again",
+        "katalogSource": "Facebook (114).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh buruk 128 chars, baik 65 chars skala 45-75, p{max-width:65ch}, line-height 1.",
+        "mergedFrom": "line-length-readability"
+      },
+      "severity": "warn",
+      "message": "longer lines need more line height: at 75 characters go from 1.4 to 1.6 so eye finds next line again",
+      "skillRef": "SKILL.md#merged-pattern-line-length-readability"
+    },
+    {
+      "id": "line-length-readability-04",
+      "decision": "Katalog kurasi: align-left",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "align-left",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "align body text left; justified text on web stretches spaces and opens rivers of white (frame WCAG 1.4.8: not justified)",
+        "katalogSource": "Facebook (114).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh buruk 128 chars, baik 65 chars skala 45-75, p{max-width:65ch}, line-height 1.",
+        "mergedFrom": "line-length-readability"
+      },
+      "severity": "warn",
+      "message": "align body text left; justified text on web stretches spaces and opens rivers of white (frame WCAG 1.4.8: not justified)",
+      "skillRef": "SKILL.md#merged-pattern-line-length-readability"
+    },
+    {
+      "id": "line-length-readability-05",
+      "decision": "Katalog kurasi: mobile-16px-sides",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "mobile-16px-sides",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on mobile screen does the work: keep 16px padding on each side so lines never touch the edge (frame padding:0 bad)",
+        "katalogSource": "Facebook (114).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi tidak terindeks. Frame: contoh buruk 128 chars, baik 65 chars skala 45-75, p{max-width:65ch}, line-height 1.",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "minCh": 45,
+          "maxCh": 75
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ],
+        "mergedFrom": "line-length-readability"
+      },
+      "severity": "warn",
+      "message": "on mobile screen does the work: keep 16px padding on each side so lines never touch the edge (frame padding:0 bad)",
+      "skillRef": "SKILL.md#merged-pattern-line-length-readability"
+    },
+    {
+      "id": "type-scale-ratio-01",
+      "decision": "Katalog kurasi: one-ratio-multiply",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-ratio-multiply",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pick one ratio and multiply: 16px body x1.25 = 20, 25, 31, 39; stop picking font sizes by eye",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "maxDistinctSizes": 5,
+          "targetRatio": 1.25
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ],
+        "mergedFrom": "type-scale-ratio"
+      },
+      "severity": "warn",
+      "message": "pick one ratio and multiply: 16px body x1.25 = 20, 25, 31, 39; stop picking font sizes by eye",
+      "skillRef": "SKILL.md#merged-pattern-type-scale-ratio"
+    },
+    {
+      "id": "type-scale-ratio-02",
+      "decision": "Katalog kurasi: five-sizes-max",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "five-sizes-max",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "four or five sizes per screen are enough (frame Five sizes max, 7 sizes bad); two sizes 1px apart do not read as hierarchy, they read as a mistake",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s",
+        "mergedFrom": "type-scale-ratio"
+      },
+      "severity": "warn",
+      "message": "four or five sizes per screen are enough (frame Five sizes max, 7 sizes bad); two sizes 1px apart do not read as hierarchy, they read as a mistake",
+      "skillRef": "SKILL.md#merged-pattern-type-scale-ratio"
+    },
+    {
+      "id": "type-scale-ratio-03",
+      "decision": "Katalog kurasi: body-starts-16",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "body-starts-16",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ],
+        "mergedFrom": "type-scale-ratio"
+      },
+      "severity": "warn",
+      "message": "body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs",
+      "skillRef": "SKILL.md#merged-pattern-type-scale-ratio"
+    },
+    {
+      "id": "type-scale-ratio-04",
+      "decision": "Katalog kurasi: line-height-shrinks",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "line-height-shrinks",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "line height shrinks as size grows: about 1.5 for body text, about 1.2 for headings or big titles fall apart",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s",
+        "mergedFrom": "type-scale-ratio"
+      },
+      "severity": "warn",
+      "message": "line height shrinks as size grows: about 1.5 for body text, about 1.2 for headings or big titles fall apart",
+      "skillRef": "SKILL.md#merged-pattern-type-scale-ratio"
+    },
+    {
+      "id": "type-scale-ratio-05",
+      "decision": "Katalog kurasi: two-weights",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "two-weights",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two weights are enough: 400 Regular for text, 600 Semibold for what leads; size and weight together already carry the hierarchy",
+        "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s",
+        "mergedFrom": "type-scale-ratio"
+      },
+      "severity": "warn",
+      "message": "two weights are enough: 400 Regular for text, 600 Semibold for what leads; size and weight together already carry the hierarchy",
+      "skillRef": "SKILL.md#merged-pattern-type-scale-ratio"
+    },
+    {
+      "id": "ui-font-selection-01",
+      "decision": "Katalog kurasi: inter-safe-but-generic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "inter-safe-but-generic",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Inter is the safe default with every weight and tabular figures, but so many products ship it that the dashboard reads as generic / seen it before",
+        "katalogSource": "Facebook (96).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "ui-font-selection"
+      },
+      "severity": "warn",
+      "message": "Inter is the safe default with every weight and tabular figures, but so many products ship it that the dashboard reads as generic / seen it before",
+      "skillRef": "SKILL.md#merged-pattern-ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-02",
+      "decision": "Katalog kurasi: geist-technical-mono-pair",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "geist-technical-mono-pair",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Geist (Vercel, SIL OFL) is tighter and more technical; pair Geist for UI text with Geist Mono for IDs/code so they match the screen (frame acc_7f3k2)",
+        "katalogSource": "Facebook (96).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "ui-font-selection"
+      },
+      "severity": "warn",
+      "message": "Geist (Vercel, SIL OFL) is tighter and more technical; pair Geist for UI text with Geist Mono for IDs/code so they match the screen (frame acc_7f3k2)",
+      "skillRef": "SKILL.md#merged-pattern-ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-03",
+      "decision": "Katalog kurasi: plex-dense-enterprise",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "plex-dense-enterprise",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "IBM Plex Sans (SIL OFL) has more character and holds up in dense enterprise tables because each letter stays distinct at small sizes",
+        "katalogSource": "Facebook (96).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "ui-font-selection"
+      },
+      "severity": "warn",
+      "message": "IBM Plex Sans (SIL OFL) has more character and holds up in dense enterprise tables because each letter stays distinct at small sizes",
+      "skillRef": "SKILL.md#merged-pattern-ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-04",
+      "decision": "Katalog kurasi: manrope-consumer-friendlier",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "manrope-consumer-friendlier",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Manrope (SIL OFL) is rounder and friendlier for consumer products; the same numbers feel softer, fitting budgeting or fitness apps",
+        "katalogSource": "Facebook (96).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "ui-font-selection"
+      },
+      "severity": "warn",
+      "message": "Manrope (SIL OFL) is rounder and friendlier for consumer products; the same numbers feel softer, fitting budgeting or fitness apps",
+      "skillRef": "SKILL.md#merged-pattern-ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-05",
+      "decision": "Katalog kurasi: satoshi-premium-no-redistribution",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "satoshi-premium-no-redistribution",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Satoshi is geometric with a premium landing-page feel, free for commercial use on Fontshare, but the font files cannot be shared/redistributed",
+        "katalogSource": "Facebook (96).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "ui-font-selection"
+      },
+      "severity": "warn",
+      "message": "Satoshi is geometric with a premium landing-page feel, free for commercial use on Fontshare, but the font files cannot be shared/redistributed",
+      "skillRef": "SKILL.md#merged-pattern-ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-06",
+      "decision": "Katalog kurasi: tabular-or-it-wobbles",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tabular-or-it-wobbles",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "before picking, check the numbers in your table: if digits are not tabular the columns wobble when a value changes; set font-variant-numeric: tabular-nums so the edge stays put",
+        "katalogSource": "Facebook (96).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola font selection belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Data Table sepakat tabular figures), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "fontVariantNumeric": "tabular-nums",
+          "acceptMonospace": true
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ],
+        "mergedFrom": "ui-font-selection"
+      },
+      "severity": "warn",
+      "message": "before picking, check the numbers in your table: if digits are not tabular the columns wobble when a value changes; set font-variant-numeric: tabular-nums so the edge stays put",
+      "skillRef": "SKILL.md#merged-pattern-ui-font-selection"
+    },
+    {
+      "id": "font-from-product-world-01",
+      "decision": "Katalog kurasi: default-stack-same-template",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "default-stack-same-template",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "most generated apps ship the same default font stack (frame system-ui, sans-serif x3), so the screen looks like a starter template people recognize before reading a single booking",
+        "katalogSource": "Facebook (98).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web De-AI Landing Hero sibling), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh",
+        "mergedFrom": "font-from-product-world"
+      },
+      "severity": "warn",
+      "message": "most generated apps ship the same default font stack (frame system-ui, sans-serif x3), so the screen looks like a starter template people recognize before reading a single booking",
+      "skillRef": "SKILL.md#merged-pattern-font-from-product-world"
+    },
+    {
+      "id": "font-from-product-world-02",
+      "decision": "Katalog kurasi: font-from-product-world",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "font-from-product-world",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pick a font from the product's world: a repair shop should not sound like a bank; for bike repair bookings use a sturdy, warm face like a workshop sign (frame Bricolage Grotesque, not bank Lora / fintech Montserrat)",
+        "katalogSource": "Facebook (98).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web De-AI Landing Hero sibling), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh",
+        "mergedFrom": "font-from-product-world"
+      },
+      "severity": "warn",
+      "message": "pick a font from the product's world: a repair shop should not sound like a bank; for bike repair bookings use a sturdy, warm face like a workshop sign (frame Bricolage Grotesque, not bank Lora / fintech Montserrat)",
+      "skillRef": "SKILL.md#merged-pattern-font-from-product-world"
+    },
+    {
+      "id": "font-from-product-world-03",
+      "decision": "Katalog kurasi: load-it-for-real",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "load-it-for-real",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "load the font for real (frame woff2 link, display=swap) so every visitor's browser downloads the same font; skip it and the fallback ships while your own machine hides it because the font is installed locally",
+        "katalogSource": "Facebook (98).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web De-AI Landing Hero sibling), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh",
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$tokens",
+        "thresholds": {
+          "requireUserInvalidForCssHas": true,
+          "requireReducedMotionMediaQuery": true
+        },
+        "mergedFrom": "font-from-product-world"
+      },
+      "severity": "warn",
+      "message": "load the font for real (frame woff2 link, display=swap) so every visitor's browser downloads the same font; skip it and the fallback ships while your own machine hides it because the font is installed locally",
+      "skillRef": "SKILL.md#merged-pattern-font-from-product-world"
+    },
+    {
+      "id": "font-from-product-world-04",
+      "decision": "Katalog kurasi: one-family-two-weights",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-family-two-weights",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep one family with two weights (frame 400/700) and build hierarchy from size and weight: shop name 40/700, next repair 24/700, name 18/400, time 14/400; never three fonts on one screen",
+        "katalogSource": "Facebook (98).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola ini belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web De-AI Landing Hero sibling), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Contoh",
+        "mergedFrom": "font-from-product-world"
+      },
+      "severity": "warn",
+      "message": "keep one family with two weights (frame 400/700) and build hierarchy from size and weight: shop name 40/700, next repair 24/700, name 18/400, time 14/400; never three fonts on one screen",
+      "skillRef": "SKILL.md#merged-pattern-font-from-product-world"
     }
+  ],
+  "scope": "global-foundation",
+  "mergedFrom": [
+    "line-length-readability",
+    "type-scale-ratio",
+    "ui-font-selection",
+    "font-from-product-world"
   ]
 }

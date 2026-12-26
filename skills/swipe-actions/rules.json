@@ -6,9 +6,20 @@
   "appliesTo": {
     "component": "swipe-actions",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-swipe-row]",
+      "[data-swipe-action]"
+    ],
+    "keywords": [
+      "swiperow",
+      "swipeaction",
+      "swipeable",
+      "swipecard"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "desktop hover actions or kanban drag-and-drop"
   },
   "rules": [
     {
@@ -90,11 +101,24 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "full swipe no dialog only with toast undo 5 seconds grace",
-        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback"
+        "katalogSource": "Facebook (39).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/swipe-actions; IG/FB posts of this version not indexed 2026-12-25. Web partially matches: adds color-code by consequence consistent app-wide, never swipe-only path (visible fallback",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Full swipe wajib toast undo 5 detik.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -6,11 +6,25 @@
   "appliesTo": {
     "component": "otp-input",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "input[autocomplete=\"one-time-code\"]",
+      "[data-otp-input]"
+    ],
+    "keywords": [
+      "otpinput",
+      "otp",
+      "pininput",
+      "passcode",
+      "verificationcode",
+      "twofactorinput"
+    ],
+    "excludePatterns": [
+      "Input",
+      "CommandInput",
+      "ComboboxInput",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "generic text inputs, passwords, or credit card numbers"
   },
   "rules": [
     {
@@ -24,7 +38,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "strip non-digits from pasted code, distribute one digit per box across all six",
-        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump ",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "Paste sekali, enam kotak terisi; strip non-digit.",
@@ -75,7 +96,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "inputmode=numeric + autocomplete=one-time-code for SMS autofill",
-        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump "
+        "katalogSource": "Facebook (28).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/otp-input; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; web specifies backspace-on-empty also clears previous digit (narration/frame only say jump ",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "Number pad + autofill SMS, user tap nol kali.",
@@ -115,5 +142,6 @@
       "message": "Salah shake+clear+refocus, benar kunci hijau; jangan silent fail.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

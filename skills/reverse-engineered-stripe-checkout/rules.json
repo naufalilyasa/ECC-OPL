@@ -6,10 +6,20 @@
   "appliesTo": {
     "component": "reverse-engineered-stripe-checkout",
     "selectors": [
-      "main",
-      "section",
-      "header"
-    ]
+      "[data-preset=\"stripe-checkout\"]",
+      "[data-checkout]"
+    ],
+    "keywords": [
+      "checkout",
+      "stripecheckout",
+      "paymentform",
+      "checkoutpage"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "non-payment forms or general dashboards"
   },
   "rules": [
     {
@@ -57,7 +67,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "no red while typing: validate on blur when she leaves field, never on input/keystroke; only then flag missing digits (frame: event input, no error shown)",
-        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:"
+        "katalogSource": "Facebook (80).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Stripe Checkout belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame:",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "no red while typing: validate on blur when she leaves field, never on input/keystroke; only then flag missing digits (frame: event input, no error shown)",
@@ -97,5 +114,6 @@
       "message": "form runs in one column, every label above its field stays visible while typing; eyes go straight down, eye path 1 line vs 7 jumps zigzag",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "style-preset"
 }

@@ -24,6 +24,158 @@
       "assertions": [
         "one accent"
       ]
+    },
+    {
+      "id": "f-pattern-scanning-1",
+      "prompt": "Pesan kunci ditaruh di mana?",
+      "expected_output": "Dua baris pertama.",
+      "assertions": [
+        "first two lines"
+      ],
+      "sourcePattern": "f-pattern-scanning"
+    },
+    {
+      "id": "f-pattern-scanning-2",
+      "prompt": "Heading dimulai dengan apa?",
+      "expected_output": "Dua kata paling informatif.",
+      "assertions": [
+        "two"
+      ],
+      "sourcePattern": "f-pattern-scanning"
+    },
+    {
+      "id": "f-pattern-scanning-3",
+      "prompt": "Break F tiap berapa paragraf?",
+      "expected_output": "Tiap tiga sampai empat paragraf.",
+      "assertions": [
+        "three"
+      ],
+      "sourcePattern": "f-pattern-scanning"
+    },
+    {
+      "id": "serial-position-1",
+      "prompt": "Navbar kami: Features, Pricing, Templates, Resources, Blog, logo di tengah, tombol Start free di posisi 3. User nggak ingat CTA-nya. Urutkan ulang.",
+      "expected_output": "Logo pertama, CTA Start free terakhir, link sekunder di tengah dengan yang terlemah di posisi tengah.",
+      "assertions": [
+        "logo pertama (primacy)",
+        "CTA terakhir (recency)",
+        "link terlemah di tengah"
+      ],
+      "sourcePattern": "serial-position"
+    },
+    {
+      "id": "serial-position-2",
+      "prompt": "Landing page kami menaruh testimonial terkuat di section tengah dan USP utama di bawah. Kenapa konversi lemah dan urutan apa yang benar?",
+      "expected_output": "USP terkuat pertama, bukti terkuat (testimonial) terakhir; tengah adalah skipping zone.",
+      "assertions": [
+        "USP terkuat pertama",
+        "bukti terkuat terakhir",
+        "tengah disebut zona dilupakan/skipping"
+      ],
+      "sourcePattern": "serial-position"
+    },
+    {
+      "id": "serial-position-3",
+      "prompt": "Onboarding 9 slide kami: slide terbaik ada di slide 5, slide 1 dan 9 generik. Perbaiki urutannya.",
+      "expected_output": "Slide 1 hook, slide 9 payoff, filler/terlemah di tengah.",
+      "assertions": [
+        "slide 1 hook",
+        "slide terakhir payoff",
+        "filler dipindah ke tengah"
+      ],
+      "sourcePattern": "serial-position"
+    },
+    {
+      "id": "peak-end-rule-1",
+      "prompt": "Checkout kami 60 detik mulus tapi halaman suksesnya cuma teks 'Order placed.' kecil. User bilang pengalamannya biasa aja. Kenapa?",
+      "expected_output": "Cold ending; memory peak+end bukan rata-rata. Ending joyful/confetti diingat ~40% lebih tinggi (94 vs 58).",
+      "assertions": [
+        "peak+end bukan rata-rata",
+        "cold ending disebut masalah",
+        "ending dirayakan/confetti"
+      ],
+      "sourcePattern": "peak-end-rule"
+    },
+    {
+      "id": "peak-end-rule-2",
+      "prompt": "Onboarding kami sempurna tapi langkah terakhir sering payment error. Rating user jelek terus padahal 99% flow bagus.",
+      "expected_output": "Bad ending membunuh flow; user hanya ingat error, 99% yang bekerja hilang (memory 22/100).",
+      "assertions": [
+        "hanya error yang diingat",
+        "99% yang bekerja hilang",
+        "jangan akhiri flow dengan error/friction"
+      ],
+      "sourcePattern": "peak-end-rule"
+    },
+    {
+      "id": "peak-end-rule-3",
+      "prompt": "Budget desain terbatas, mending poles semua langkah checkout merata atau fokus di mana?",
+      "expected_output": "Konsentrasi di satu peak sengaja + ending; satu delight mengalahkan lima netral.",
+      "assertions": [
+        "satu peak sengaja",
+        "satu delight > lima netral",
+        "effort tidak disebar merata"
+      ],
+      "sourcePattern": "peak-end-rule"
+    },
+    {
+      "id": "zeigarnik-effect-1",
+      "prompt": "Checklist onboarding kami langsung 100% tercentang semua sesudah signup, user nggak pernah balik menyelesaikan setup. Apa yang salah?",
+      "expected_output": "Loop tertutup 100% dilupakan; sisakan 1 kotak belum tercentang / meter ~80% supaya mengganjal.",
+      "assertions": [
+        "100% disebut dilupakan/tidak ada alasan kembali",
+        "sisakan 1 kotak belum tercentang",
+        "meter sekitar 80%"
+      ],
+      "sourcePattern": "zeigarnik-effect"
+    },
+    {
+      "id": "zeigarnik-effect-2",
+      "prompt": "Kami mau pasang progress bar 30% di email marketing biar user penasaran menyelesaikan membaca. Bagus?",
+      "expected_output": "Tidak — itu chore, bukan outcome yang user inginkan; jadi friction/noise.",
+      "assertions": [
+        "ditolak sebagai chore/friction",
+        "aturan outcomes bukan chores disebut"
+      ],
+      "sourcePattern": "zeigarnik-effect"
+    },
+    {
+      "id": "zeigarnik-effect-3",
+      "prompt": "Profil user kami sepi, gimana bikin mereka balik melengkapi profil kayak LinkedIn?",
+      "expected_output": "Meter ~80% done dengan langkah konkret berikutnya (mis. tambah 3 skill), persentase sisa ditonjolkan.",
+      "assertions": [
+        "meter sekitar 80%",
+        "langkah berikutnya konkret",
+        "persentase sisa salient"
+      ],
+      "sourcePattern": "zeigarnik-effect"
+    },
+    {
+      "id": "honest-promo-dark-patterns-1",
+      "prompt": "Harga lama dinaikkan dulu biar -50%?",
+      "expected_output": "Tidak: harga lama = terendah 30 hari terakhir.",
+      "assertions": [
+        "30"
+      ],
+      "sourcePattern": "honest-promo-dark-patterns"
+    },
+    {
+      "id": "honest-promo-dark-patterns-2",
+      "prompt": "Timer reset saat reload?",
+      "expected_output": "Tidak: timer harus sampai nol.",
+      "assertions": [
+        "zero"
+      ],
+      "sourcePattern": "honest-promo-dark-patterns"
+    },
+    {
+      "id": "honest-promo-dark-patterns-3",
+      "prompt": "Badge only 3 left statis?",
+      "expected_output": "Tidak: hanya bila stok nyata turun.",
+      "assertions": [
+        "real"
+      ],
+      "sourcePattern": "honest-promo-dark-patterns"
     }
   ]
 }

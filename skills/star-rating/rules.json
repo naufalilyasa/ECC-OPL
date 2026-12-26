@@ -6,11 +6,20 @@
   "appliesTo": {
     "component": "star-rating",
     "selectors": [
-      "input[type=\"checkbox\"]",
-      "input[type=\"radio\"]",
-      "[role=\"switch\"]",
-      "[role=\"radiogroup\"]"
-    ]
+      "[data-rating]",
+      "[role=\"radiogroup\"][aria-label*=\"rating\" i]"
+    ],
+    "keywords": [
+      "starrating",
+      "rating",
+      "reviewscore"
+    ],
+    "excludePatterns": [
+      "StarIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "single-toggle favorite/bookmark stars or KPI cards"
   },
   "rules": [
     {
@@ -24,7 +33,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "stars fill ahead of cursor on hover before click, showing value about to commit",
-        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break"
+        "katalogSource": "Facebook (23).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/star-rating (core rules match); IG/FB posts of this version not indexed 2026-12-25; narration clipped half star vs web exact 44% clip; web adds fractional input + distribution break",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Hover mem-preview bintang sebelum klik.",
@@ -98,5 +114,6 @@
       "message": "Bintang untuk menilai, ring kontinu untuk ringkasan.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

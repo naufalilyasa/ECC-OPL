@@ -1,6 +1,7 @@
 ---
 name: filter-chips
-description: "Filter chips — 200 results, three taps, 12 left: one chip three states (idle surface+border, active filled+check, disabled dimmed no results behind it; active looking like idle feels broken), OR within a group widens, AND across groups narrows, every tap needs an answer (update result count same frame, silence makes users tap twice), one clear-all always paired with count (stacked filters trap people, always leave an exit), ten chips never fit a phone (one horizontal scrolling row, fade edge hints more, wrapping wall buries results), pin active filters on top (filters out of sight get forgotten, users must see why list shrank). Make sure to use this skill whenever building or reviewing filter chips, faceted search, product listing filters — even if user only says 'filter kami user tap dua kali' or 'chip filter numpuk nutupin hasil'."
+description: "Interactive filter chips & active facets: clear selected state, one-click remove (x), horizontal wrap/scroll, explicit \"Clear all\" when >=2 active. Not for: read-only status badges."
+scope: component
 ---
 
 # Filter Chips
@@ -22,3 +23,9 @@ Notes / conflicts (owner curation decision): Web matches all six rules; frame ad
 4. **clear-all.** single clear-all reset paired with live count.
 5. **overflow.** one horizontal scrolling row with edge fade, never wrap into wall.
 6. **active summary.** pin active filters sticky on top so users see why list shrank.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Interactive filter chips & active facets: clear selected state, one-click remove (x), horizontal wrap/scroll, explicit "Clear all" when >=2 active. Not for: read-only status badges.
+- **Not for:** read-only status badges or navigation tabs

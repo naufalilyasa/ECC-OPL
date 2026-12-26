@@ -1,1 +1,32 @@
-{"skill_name": "color-picker-ux", "evals": [{"id": 1, "prompt": "Color picker kami cuma hex, shade susah ditebak.", "expected_output": "OKLCH lightness/chroma/hue satu angka shade terprediksi.", "assertions": ["OKLCH", "lightness"]}, {"id": 2, "prompt": "Pasangan warna lolos picker tapi gagal kontras di review.", "expected_output": "Badge rasio kontras live saat pick.", "assertions": ["kontras", "live"]}, {"id": 3, "prompt": "Alpha terlihat bagus di putih tapi hilang di dark mode.", "expected_output": "Preview checkerboard terang dan gelap.", "assertions": ["checkerboard", "gelap"]}]}
+{
+  "skill_name": "color-picker-ux",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Color picker kami cuma hex, shade susah ditebak.",
+      "expected_output": "OKLCH lightness/chroma/hue satu angka shade terprediksi.",
+      "assertions": [
+        "OKLCH",
+        "lightness"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Pasangan warna lolos picker tapi gagal kontras di review.",
+      "expected_output": "Badge rasio kontras live saat pick.",
+      "assertions": [
+        "kontras",
+        "live"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Alpha terlihat bagus di putih tapi hilang di dark mode.",
+      "expected_output": "Preview checkerboard terang dan gelap.",
+      "assertions": [
+        "checkerboard",
+        "gelap"
+      ]
+    }
+  ]
+}

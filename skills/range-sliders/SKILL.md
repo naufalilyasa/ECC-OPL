@@ -1,6 +1,7 @@
 ---
 name: range-sliders
-description: "Range sliders — drag to 47 or 48, your finger can't tell: a 4px track is a coin flip, extend hit area far beyond the line so the whole row responds to drag; fill everything left of the thumb so value reads before checking (empty track gives no progress); continuous sliders never land exact, snap to steps (volume, rating, price are mostly discrete); float exact value above thumb while moving then let it fade; one thumb sets a point, two thumbs set a min-max range in one control; mouse is not the only input — arrows step, Home/End jump to edges. Make sure to use this skill whenever building or reviewing sliders, range inputs, price/volume controls — even if user only says 'slider kami susah kena nilai pas' or 'drag-nya sering meleset'."
+description: "Range sliders & dual thumbs (audio-only provenance): visible live value, keyboard arrow steps, min/max ticks, optional numeric input pair for precision. Not for: progress bars."
+scope: component
 ---
 
 # Range Sliders
@@ -22,3 +23,13 @@ Notes / conflicts (owner curation decision): AUDIO-ONLY anomaly: no frames, Span
 4. **value readout.** float exact value above thumb while dragging, fade after.
 5. **two-thumb range.** two thumbs = min-max range in one control, filled band between (web).
 6. **keyboard.** arrows step by step, Home/End jump to extremes.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Range sliders & dual thumbs (audio-only provenance): visible live value, keyboard arrow steps, min/max ticks, optional numeric input pair for precision. Not for: progress bars.
+- **Not for:** read-only progress bars or pagination controls
+
+## Provenance Notice (Audio-Only)
+
+> Primary source is audio-only without frame verification. Visual-only rules are tagged `unverifiedVisual: true` and must not be promoted to hard `block` gates without frame/fixture verification.

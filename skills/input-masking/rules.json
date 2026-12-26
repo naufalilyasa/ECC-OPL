@@ -6,11 +6,29 @@
   "appliesTo": {
     "component": "input-masking",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "input[data-mask]",
+      "input[autocomplete=\"cc-number\"]",
+      "input[type=\"tel\"]"
+    ],
+    "keywords": [
+      "maskedinput",
+      "cardinput",
+      "creditcardinput",
+      "phoneinput",
+      "cardnumber",
+      "expiryinput",
+      "cvvinput",
+      "ibaninput"
+    ],
+    "excludePatterns": [
+      "Input",
+      "CommandInput",
+      "ComboboxInput",
+      "SearchInput",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "generic text inputs, search bars, or OTP inputs"
   },
   "rules": [
     {
@@ -75,7 +93,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "validate on blur, forgive while typing; red = done and wrong",
-        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip.",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "Validasi saat blur, bukan keystroke pertama.",
@@ -92,7 +117,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "strip dashes/spaces on paste and reformat, never reject cleanable value",
-        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip."
+        "katalogSource": "Facebook (26).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/input-masking; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules exactly. Frame adds Amex=3 (narration only Visa/Mastercard) and final wrapped card chip.",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "Paste dibersihkan dan diformat ulang, jangan ditolak.",
@@ -115,5 +147,6 @@
       "message": "Tampil terformat, simpan digit mentah.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

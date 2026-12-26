@@ -7,10 +7,29 @@
     "component": "form-field-states",
     "selectors": [
       "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "[data-form-field]",
+      "fieldset"
+    ],
+    "keywords": [
+      "form",
+      "formfield",
+      "textfield",
+      "validation",
+      "checkoutform",
+      "signupform",
+      "loginform",
+      "submit"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "CommandInput",
+      "ComboboxInput",
+      "SearchInput",
+      "OtpInput",
+      "PasswordInput"
+    ],
+    "notFor": "OTP verification inputs, AI chat composers, or search bars"
   },
   "rules": [
     {
@@ -41,7 +60,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "block",
         "checkSpec": "focus ring contrast is at least 3:1 against the background, not a soft glow",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Ring fokus minimal kontras 3:1, bukan glow biru lembut yang gagal aksesibilitas.",
@@ -75,7 +101,19 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "success is confirmed inside the field (e.g. green check), not via toast",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Sukses dikonfirmasi di dalam field, bukan toast yang mencuri fokus dan cepat hilang.",
@@ -109,7 +147,17 @@
         "originalKind": "deterministic",
         "originalSeverity": "block",
         "checkSpec": "async loading shows a spinner inside the field and disables the input to prevent double submit",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "e2e-overlays-destructive-undo",
+        "automationCategory": "B",
+        "thresholds": {
+          "forbidStackedModals": true,
+          "reversibleUndoMs": [
+            5000,
+            8000
+          ],
+          "irreversibleRequireConfirm": true
+        }
       },
       "severity": "warn",
       "message": "Loading async: spinner di dalam field + input dinonaktifkan cegah double submit.",
@@ -127,7 +175,13 @@
         "originalSeverity": "warn",
         "checkSpec": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
@@ -145,7 +199,14 @@
         "originalSeverity": "warn",
         "checkSpec": "44px tall, 16px text; below 16 Safari on iPhone zooms the whole page on focus",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "44px tall, 16px text; below 16 Safari on iPhone zooms the whole page on focus",
@@ -163,7 +224,14 @@
         "originalSeverity": "warn",
         "checkSpec": "on focus draw a 2px ring in accent color with 2px offset (frame outline: 2px solid teal; outline-offset: 2px); a border that only changes shade is easy to miss",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "on focus draw a 2px ring in accent color with 2px offset (frame outline: 2px solid teal; outline-offset: 2px); a border that only changes shade is easy to miss",
@@ -181,7 +249,20 @@
         "originalSeverity": "warn",
         "checkSpec": "at rest the border needs 3:1 against the background; a field you cannot see will not get clicked",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "at rest the border needs 3:1 against the background; a field you cannot see will not get clicked",
@@ -199,7 +280,13 @@
         "originalSeverity": "warn",
         "checkSpec": "put errors under the field with an icon; border turns red only after user leaves the field, never while typing (frame onBlur={validate} aria-describedby=\"email-error\")",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "put errors under the field with an icon; border turns red only after user leaves the field, never while typing (frame onBlur={validate} aria-describedby=\"email-error\")",
@@ -217,11 +304,337 @@
         "originalSeverity": "warn",
         "checkSpec": "set right type and autocomplete like email or one-time-code (frame type=\"email\" autocomplete=\"email\"); keyboard and autofill do half the work",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "set right type and autocomplete like email or one-time-code (frame type=\"email\" autocomplete=\"email\"); keyboard and autofill do half the work",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "valid-01",
+      "decision": "Katalog kurasi: submit",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "submit",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "not only on submit; ten fields blind then all red at once is too late",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        },
+        "mergedFrom": "form-validation-timing"
+      },
+      "severity": "warn",
+      "message": "Jangan hanya submit, semua merah sekaligus.",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "valid-02",
+      "decision": "Katalog kurasi: keystroke",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keystroke",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "not every keystroke; punishes mid-word before finished",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "mergedFrom": "form-validation-timing"
+      },
+      "severity": "warn",
+      "message": "Jangan tiap keystroke di tengah kata.",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "valid-03",
+      "decision": "Katalog kurasi: blur",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blur",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validate on blur when user leaves field",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        },
+        "mergedFrom": "form-validation-timing"
+      },
+      "severity": "warn",
+      "message": "Validasi saat blur/keluar field.",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "valid-04",
+      "decision": "Katalog kurasi: after-error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "after-error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "once field wrong switch that one to live; clear error instant fixed, no resubmit",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "mergedFrom": "form-validation-timing"
+      },
+      "severity": "warn",
+      "message": "Sesudah error, live dan bersih seketika.",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "valid-05",
+      "decision": "Katalog kurasi: success",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "success",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "green check confirms right, not only flag wrong",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "mergedFrom": "form-validation-timing"
+      },
+      "severity": "warn",
+      "message": "Centang hijau konfirmasi benar.",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "form-mistakes-01",
+      "decision": "Katalog kurasi: placeholder-not-label",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "placeholder-not-label",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "placeholder vanishes moment you type, halfway nobody remembers what field asked; keep real label above field or float it up on focus — either way label never leaves (frame: label still there)",
+        "mergedFrom": "form-validation-timing",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
+      },
+      "severity": "warn",
+      "message": "placeholder vanishes moment you type, halfway nobody remembers what field asked; keep real label above field or float it up on focus — either way label never leaves (frame: label still there)",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "form-mistakes-02",
+      "decision": "Katalog kurasi: scold-late-praise-early",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "scold-late-praise-early",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "validate on blur when user leaves field; red on first keystroke punishes someone still typing; after first error check every keystroke so error clears moment it is fixed (frame: blur->error, keystroke->clear)",
+        "mergedFrom": "form-validation-timing",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
+      },
+      "severity": "warn",
+      "message": "validate on blur when user leaves field; red on first keystroke punishes someone still typing; after first error check every keystroke so error clears moment it is fixed (frame: blur->error, keystroke->clear)",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "form-mistakes-03",
+      "decision": "Katalog kurasi: submit-never-moves",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "submit-never-moves",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "submit button never moves; errors pushing it down make user chase it — reserve space under each field; on submit summary at top links to every broken field (frame: fixed button, error summary, space reserved)",
+        "mergedFrom": "form-validation-timing",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
+      },
+      "severity": "warn",
+      "message": "submit button never moves; errors pushing it down make user chase it — reserve space under each field; on submit summary at top links to every broken field (frame: fixed button, error summary, space reserved)",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "form-mistakes-04",
+      "decision": "Katalog kurasi: autofill-is-a-state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "autofill-is-a-state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Chrome paints autofilled fields pale blue, on dark form a bright block mid-design; style :autofill on purpose, match your surface, keep text readable (frame: browser default bright block)",
+        "mergedFrom": "form-validation-timing",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
+      },
+      "severity": "warn",
+      "message": "Chrome paints autofilled fields pale blue, on dark form a bright block mid-design; style :autofill on purpose, match your surface, keep text readable (frame: browser default bright block)",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "form-mistakes-05",
+      "decision": "Katalog kurasi: code-not-number",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "code-not-number",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "codes and postal codes are not quantities: type=number adds spinners, accepts letter E, changes on scroll; use inputmode=numeric (frame pattern [0-9]*, autocomplete one-time-code) — keypad opens, value stays text, leading zero kept ('042107')",
+        "mergedFrom": "form-validation-timing",
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
+      },
+      "severity": "warn",
+      "message": "codes and postal codes are not quantities: type=number adds spinners, accepts letter E, changes on scroll; use inputmode=numeric (frame pattern [0-9]*, autocomplete one-time-code) — keypad opens, value stays text, leading zero kept ('042107')",
+      "skillRef": "SKILL.md#merged-pattern-form-validation-timing"
+    },
+    {
+      "id": "submit-idempotency-01",
+      "decision": "Katalog kurasi: disable-first-tap",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "disable-first-tap",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "disable button instantly on first tap; slow network must not let user buy second time — one intent, one request, extra taps ignored",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha",
+        "mergedFrom": "submit-idempotency"
+      },
+      "severity": "warn",
+      "message": "disable button instantly on first tap; slow network must not let user buy second time — one intent, one request, extra taps ignored",
+      "skillRef": "SKILL.md#merged-pattern-submit-idempotency"
+    },
+    {
+      "id": "submit-idempotency-02",
+      "decision": "Katalog kurasi: spinner-width-locked",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "spinner-width-locked",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "swap label for spinner inside same button with width locked so nothing jumps; layout shift reads as broken (frame 0px, nothing moved)",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha",
+        "mergedFrom": "submit-idempotency"
+      },
+      "severity": "warn",
+      "message": "swap label for spinner inside same button with width locked so nothing jumps; layout shift reads as broken (frame 0px, nothing moved)",
+      "skillRef": "SKILL.md#merged-pattern-submit-idempotency"
+    },
+    {
+      "id": "submit-idempotency-03",
+      "decision": "Katalog kurasi: guard-plus-key",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "guard-plus-key",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "disabling UI is not enough: guard handler in code (frame if(inFlight) return) and hand server a real Idempotency-Key so duplicate returns same charge",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha",
+        "mergedFrom": "submit-idempotency"
+      },
+      "severity": "warn",
+      "message": "disabling UI is not enough: guard handler in code (frame if(inFlight) return) and hand server a real Idempotency-Key so duplicate returns same charge",
+      "skillRef": "SKILL.md#merged-pattern-submit-idempotency"
+    },
+    {
+      "id": "submit-idempotency-04",
+      "decision": "Katalog kurasi: resolve-check-or-error",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "resolve-check-or-error",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on success morph spinner into check for a full beat before moving user along; on error snap back and say why right there on the button",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha",
+        "mergedFrom": "submit-idempotency"
+      },
+      "severity": "warn",
+      "message": "on success morph spinner into check for a full beat before moving user along; on error snap back and say why right there on the button",
+      "skillRef": "SKILL.md#merged-pattern-submit-idempotency"
+    },
+    {
+      "id": "submit-idempotency-05",
+      "decision": "Katalog kurasi: reenable-on-response",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "reenable-on-response",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "re-enable only after real request resolves (frame onSettled), not on a timer (frame setTimeout 2000) and not on a guess",
+        "katalogSource": "Facebook (57).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check (Behind the Button is adjacent, not this); IG/FB official posts not indexed. Video is primary source. Frame examples: Nordic Cha",
+        "mergedFrom": "submit-idempotency"
+      },
+      "severity": "warn",
+      "message": "re-enable only after real request resolves (frame onSettled), not on a timer (frame setTimeout 2000) and not on a guess",
+      "skillRef": "SKILL.md#merged-pattern-submit-idempotency"
     }
+  ],
+  "scope": "component",
+  "mergedFrom": [
+    "form-validation-timing",
+    "submit-idempotency"
   ]
 }

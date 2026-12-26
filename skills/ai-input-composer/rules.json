@@ -6,11 +6,25 @@
   "appliesTo": {
     "component": "ai-input-composer",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "[data-ai-composer]",
+      "[data-prompt-input]",
+      "textarea[data-composer]"
+    ],
+    "keywords": [
+      "composer",
+      "promptinput",
+      "aicomposer",
+      "chatinput",
+      "messagecomposer"
+    ],
+    "excludePatterns": [
+      "Input",
+      "CommandInput",
+      "ComboboxInput",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "standard form text inputs, search bars, or command palettes"
   },
   "rules": [
     {
@@ -24,7 +38,15 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "starts calm: click in gets soft focus ring, border does not jump (kein Springen des Rands)",
-        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter"
+        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter",
+        "unverifiedVisual": true,
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "starts calm: click in gets soft focus ring, border does not jump (kein Springen des Rands)",
@@ -41,7 +63,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "type a single letter and send button wakes up — enabled state responds to first character, not before",
-        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter"
+        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "type a single letter and send button wakes up — enabled state responds to first character, not before",
@@ -58,7 +81,8 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "while writing field grows upward and toolbar stays exactly where it is",
-        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter"
+        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "while writing field grows upward and toolbar stays exactly where it is",
@@ -75,7 +99,17 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "drag a file in and it uploads right there in the composer; no modal window",
-        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter"
+        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter",
+        "unverifiedVisual": true,
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "drag a file in and it uploads right there in the composer; no modal window",
@@ -92,11 +126,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "press send and button becomes stop while answer is generating; premium is in state details — four layers, every state considered",
-        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter"
+        "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter",
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "press send and button becomes stop while answer is generating; premium is in state details — four layers, every state considered",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component",
+  "audioOnlyProvenance": true
 }

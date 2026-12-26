@@ -6,10 +6,17 @@
   "appliesTo": {
     "component": "de-ai-dashboard",
     "selectors": [
-      "main",
-      "section",
-      "header"
-    ]
+      "[data-de-ai]"
+    ],
+    "keywords": [
+      "deai",
+      "landinghero",
+      "pricingsection"
+    ],
+    "excludePatterns": [
+      "*"
+    ],
+    "notFor": "auto-selection on general components, data tables, or forms (opt-in via DESIGN.md)"
   },
   "rules": [
     {
@@ -74,7 +81,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "tell 4 shadows: 16px corners and a drop shadow on everything (cards, inputs, badges, chart) — when everything floats, nothing does; hairline borders, tighter radius on smaller parts (frame 16->12/8/6), shadow only on what opens above the page",
-        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "tell 4 shadows: 16px corners and a drop shadow on everything (cards, inputs, badges, chart) — when everything floats, nothing does; hairline borders, tighter radius on smaller parts (frame 16->12/8/6), shadow only on what opens above the page",
@@ -96,6 +112,191 @@
       "severity": "warn",
       "message": "tell 5 copy: 'Welcome back, Jordan' + wave and '+12.5% from last month' is placeholder copy, numbers with no shape; name the period (frame Revenue Aug 1 to Aug 31, 2026), tabular digits, a sparkline instead of a badge",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "de-ai-landing-hero-01",
+      "decision": "Katalog kurasi: headline-outcome",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "headline-outcome",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "gradient adjective headline ('Supercharge your workflow with AI') sells adjectives because it has no product to name; plain text, outcome first: say what it does and for whom ('Close the month in one afternoon' / 'Bookkeeping for small teams, without the spreadsheet')",
+        "katalogSource": "Facebook (68).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/de-ai-landing-hero agrees all five tells/fixes and adds click weight roughly 90/10 (frame 50/50, buttons 200x64 each); IG/FB official posts not indexed. Frame final: 'Start",
+        "mergedFrom": "de-ai-landing-hero"
+      },
+      "severity": "warn",
+      "message": "gradient adjective headline ('Supercharge your workflow with AI') sells adjectives because it has no product to name; plain text, outcome first: say what it does and for whom ('Close the month in one afternoon' / 'Bookkeeping for small teams, without the spreadsheet')",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-landing-hero-02",
+      "decision": "Katalog kurasi: one-accent-zero-blobs",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-accent-zero-blobs",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "no purple gradient blob behind everything; neutral background, the only color goes on the product screenshot and one primary button — 1 accent, 0 blobs, color goes on the product",
+        "katalogSource": "Facebook (68).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/de-ai-landing-hero agrees all five tells/fixes and adds click weight roughly 90/10 (frame 50/50, buttons 200x64 each); IG/FB official posts not indexed. Frame final: 'Start",
+        "mergedFrom": "de-ai-landing-hero"
+      },
+      "severity": "warn",
+      "message": "no purple gradient blob behind everything; neutral background, the only color goes on the product screenshot and one primary button — 1 accent, 0 blobs, color goes on the product",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-landing-hero-03",
+      "decision": "Katalog kurasi: one-primary-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-primary-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "two equal buttons same size side by side (frame 200x64 each, click weight 50/50) split the click; one primary, the second becomes a text link with an arrow (web: weight roughly 90/10)",
+        "katalogSource": "Facebook (68).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/de-ai-landing-hero agrees all five tells/fixes and adds click weight roughly 90/10 (frame 50/50, buttons 200x64 each); IG/FB official posts not indexed. Frame final: 'Start",
+        "mergedFrom": "de-ai-landing-hero"
+      },
+      "severity": "warn",
+      "message": "two equal buttons same size side by side (frame 200x64 each, click weight 50/50) split the click; one primary, the second becomes a text link with an arrow (web: weight roughly 90/10)",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-landing-hero-04",
+      "decision": "Katalog kurasi: real-proof",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "real-proof",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "'Trusted by 10,000+ users' + five grey logos is a number nobody can check and logos nobody recognizes; one quote with a name, a role, and a result with a unit (frame: closed August in three hours, used to take a week)",
+        "katalogSource": "Facebook (68).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/de-ai-landing-hero agrees all five tells/fixes and adds click weight roughly 90/10 (frame 50/50, buttons 200x64 each); IG/FB official posts not indexed. Frame final: 'Start",
+        "mergedFrom": "de-ai-landing-hero"
+      },
+      "severity": "warn",
+      "message": "'Trusted by 10,000+ users' + five grey logos is a number nobody can check and logos nobody recognizes; one quote with a name, a role, and a result with a unit (frame: closed August in three hours, used to take a week)",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-landing-hero-05",
+      "decision": "Katalog kurasi: show-the-product",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "show-the-product",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "three feature cards, icon in a circle, Fast/Secure/Easy one line each is on every generated page; replace the row with one product screenshot and three annotations pointing at real UI — show the product, not the adjectives",
+        "katalogSource": "Facebook (68).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/de-ai-landing-hero agrees all five tells/fixes and adds click weight roughly 90/10 (frame 50/50, buttons 200x64 each); IG/FB official posts not indexed. Frame final: 'Start",
+        "mergedFrom": "de-ai-landing-hero"
+      },
+      "severity": "warn",
+      "message": "three feature cards, icon in a circle, Fast/Secure/Easy one line each is on every generated page; replace the row with one product screenshot and three annotations pointing at real UI — show the product, not the adjectives",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-landing-hero"
+    },
+    {
+      "id": "de-ai-pricing-01",
+      "decision": "Katalog kurasi: one-highlight",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-highlight",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "only one tier gets the highlight: middle/pick lifts, other two step back (frame 1 highlight 2 quiet, 1 lifts 2 step back); three equal cards is no recommendation, top tier exists as anchor to make pick feel fair",
+        "katalogSource": "Facebook (72).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: De-AI Pricing ep.03 pattern NOT in designmotionhq.com/patterns index (76 patterns checked 2026-12-25); IG/FB official posts not indexed in search — video primary source. Adjacent web Von Restorff Effe",
+        "mergedFrom": "de-ai-pricing"
+      },
+      "severity": "warn",
+      "message": "only one tier gets the highlight: middle/pick lifts, other two step back (frame 1 highlight 2 quiet, 1 lifts 2 step back); three equal cards is no recommendation, top tier exists as anchor to make pick feel fair",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-pricing"
+    },
+    {
+      "id": "de-ai-pricing-02",
+      "decision": "Katalog kurasi: one-badge",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-badge",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Most popular badge on one tier only (frame 1 badge 0 runner-up, badges 3 -> 1); badge on every card is badge on none, rest get nothing not a smaller badge — silence makes label work",
+        "katalogSource": "Facebook (72).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: De-AI Pricing ep.03 pattern NOT in designmotionhq.com/patterns index (76 patterns checked 2026-12-25); IG/FB official posts not indexed in search — video primary source. Adjacent web Von Restorff Effe",
+        "mergedFrom": "de-ai-pricing"
+      },
+      "severity": "warn",
+      "message": "Most popular badge on one tier only (frame 1 badge 0 runner-up, badges 3 -> 1); badge on every card is badge on none, rest get nothing not a smaller badge — silence makes label work",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-pricing"
+    },
+    {
+      "id": "de-ai-pricing-03",
+      "decision": "Katalog kurasi: list-the-diff",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "list-the-diff",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "list what changes between tiers, not what repeats: 'Everything in Starter, plus' + three lines (frame 12 lines -> 12+3); twelve identical checkmarks are a wall, not a comparison",
+        "katalogSource": "Facebook (72).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: De-AI Pricing ep.03 pattern NOT in designmotionhq.com/patterns index (76 patterns checked 2026-12-25); IG/FB official posts not indexed in search — video primary source. Adjacent web Von Restorff Effe",
+        "mergedFrom": "de-ai-pricing"
+      },
+      "severity": "warn",
+      "message": "list what changes between tiers, not what repeats: 'Everything in Starter, plus' + three lines (frame 12 lines -> 12+3); twelve identical checkmarks are a wall, not a comparison",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-pricing"
+    },
+    {
+      "id": "de-ai-pricing-04",
+      "decision": "Katalog kurasi: one-primary-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-primary-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one primary button on the page (frame 1 filled 2 outlined, 3 gradients -> 3 outlined labels Choose Starter/Start with Team/Talk to sales); gradient buttons on all three is the AI signature, filled on the pick outlined on the rest",
+        "katalogSource": "Facebook (72).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: De-AI Pricing ep.03 pattern NOT in designmotionhq.com/patterns index (76 patterns checked 2026-12-25); IG/FB official posts not indexed in search — video primary source. Adjacent web Von Restorff Effe",
+        "mergedFrom": "de-ai-pricing"
+      },
+      "severity": "warn",
+      "message": "one primary button on the page (frame 1 filled 2 outlined, 3 gradients -> 3 outlined labels Choose Starter/Start with Team/Talk to sales); gradient buttons on all three is the AI signature, filled on the pick outlined on the rest",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-pricing"
+    },
+    {
+      "id": "de-ai-pricing-05",
+      "decision": "Katalog kurasi: saving-in-money",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "saving-in-money",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "annual toggle writes saving in money, not percent: $98 off beats 17% off (frame $49 x 12 = $588, Save $98/year, $ not %); nobody computes percent at checkout, monthly price stays struck through",
+        "katalogSource": "Facebook (72).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: De-AI Pricing ep.03 pattern NOT in designmotionhq.com/patterns index (76 patterns checked 2026-12-25); IG/FB official posts not indexed in search — video primary source. Adjacent web Von Restorff Effe",
+        "mergedFrom": "de-ai-pricing"
+      },
+      "severity": "warn",
+      "message": "annual toggle writes saving in money, not percent: $98 off beats 17% off (frame $49 x 12 = $588, Save $98/year, $ not %); nobody computes percent at checkout, monthly price stays struck through",
+      "skillRef": "SKILL.md#merged-pattern-de-ai-pricing"
     }
+  ],
+  "scope": "flow-template",
+  "mergedFrom": [
+    "de-ai-landing-hero",
+    "de-ai-pricing"
   ]
 }

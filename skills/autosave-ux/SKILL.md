@@ -1,6 +1,7 @@
 ---
 name: autosave-ux
-description: "Autosave — saved it wasn't wifi died mid-word, nothing saves every keystroke debounce timer starts pause resets typing 800ms silence one clean write, status pill state machine typing saving saved offline error never let it lie, offline local queue badge counts waiting reconnect drains oldest first, two tabs last-write-wins erases hour merge or warn never overwrite silence, closing unsaved browser beforeunload asks one ugly dialog beats afternoon retyped. Make sure to use this skill whenever designing autosave draft editor document notes — even if user only says 'bikin autosave kayak Google Docs'."
+description: "Debounced autosave & draft indicators: quiet Saving/Saved/Offline status badge, never steal focus or pop toasts per keystroke, preserve unsaved local draft on failure. Not for: explicit Submit forms."
+scope: component
 ---
 
 # Autosave UX
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-verified designmotionhq.com/p
 3. **offline-queue.** offline edits local queue badge counts waiting; reconnect drain oldest first.
 4. **conflict.** two tabs merge or warn; never last-write-wins overwrite in silence.
 5. **exit-guard.** closing unsaved: beforeunload browser asks first.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Debounced autosave & draft indicators: quiet Saving/Saved/Offline status badge, never steal focus or pop toasts per keystroke, preserve unsaved local draft on failure. Not for: explicit Submit forms.
+- **Not for:** explicit checkout/payment submit forms or toast systems

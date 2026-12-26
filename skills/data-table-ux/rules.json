@@ -7,9 +7,27 @@
     "component": "data-table",
     "selectors": [
       "table",
-      "[role='table']",
-      "[role='grid']"
-    ]
+      "[role=\"table\"]",
+      "[role=\"grid\"]"
+    ],
+    "keywords": [
+      "table",
+      "datatable",
+      "ledger",
+      "datagrid",
+      "spreadsheet"
+    ],
+    "excludePatterns": [
+      "CartesianGrid",
+      "*GridCard",
+      "CardGrid",
+      "LayoutGrid",
+      "BentoGrid",
+      "IconGrid",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "Recharts CartesianGrid, bento/card layout grids, or kanban boards"
   },
   "rules": [
     {
@@ -371,7 +389,18 @@
       "appliesTo": "virtualized or large scrolling tables",
       "severity": "info",
       "message": "Verify sticky header and identity column remain stable under live vertical/horizontal scrolling, sorting, filtering, and virtualization.",
-      "skillRef": "SKILL.md#4-sticky-context-while-scrolling"
+      "skillRef": "SKILL.md#4-sticky-context-while-scrolling",
+      "params": {
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
+      }
     },
     {
       "id": "dtu-j05-tooltip-and-abbreviation-clarity",
@@ -393,7 +422,18 @@
       "appliesTo": "sortable columns and touch/keyboard row action paths",
       "severity": "info",
       "message": "Confirm sort cycles tri-state (asc -> desc -> natural order), touch devices have a reachable kebab/primary action, and keyboard :focus-within reveals all row actions.",
-      "skillRef": "SKILL.md#6-actions-without-noise"
+      "skillRef": "SKILL.md#6-actions-without-noise",
+      "params": {
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
+      }
     },
     {
       "id": "dtu-j07-table-lifecycle-states",
@@ -407,112 +447,302 @@
       "skillRef": "SKILL.md#audit-checklist"
     },
     {
-      "id": "data-table-system-01",
-      "decision": "Katalog kurasi: align-by-type",
+      "id": "responsive-table-01",
+      "decision": "Katalog kurasi: rank-by-use",
       "evaluation": "judgment",
       "check": null,
       "reviewSurface": "canvas",
-      "appliesTo": "align-by-type",
+      "appliesTo": "rank-by-use",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "numbers right with tabular figures, text left; centered amounts never line up and eye can't compare — a column of amounts reads like a receipt",
-        "mergedFrom": "data-table-system",
-        "katalogSource": "data_table_ux existing (2026-12-12) + merge data-table-system (63) kurasi 2026-12-26 | Merge kurasi 2026-12-26: +6 rules dari data-table-system (kanonis: data-table-ux)."
+        "checkSpec": "don't shrink the table, restructure it: of six columns three fit one line — pick not the leftmost but ranked by use, identity / value / state; the ID leaves first, nobody reads it on a phone",
+        "katalogSource": "Facebook (64).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Re",
+        "mergedFrom": "responsive-table"
       },
       "severity": "warn",
-      "message": "numbers right with tabular figures, text left; centered amounts never line up and eye can't compare — a column of amounts reads like a receipt",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "message": "don't shrink the table, restructure it: of six columns three fit one line — pick not the leftmost but ranked by use, identity / value / state; the ID leaves first, nobody reads it on a phone",
+      "skillRef": "SKILL.md#merged-pattern-responsive-table"
     },
     {
-      "id": "data-table-system-02",
-      "decision": "Katalog kurasi: calm-rows",
+      "id": "responsive-table-02",
+      "decision": "Katalog kurasi: stack-two-lines",
       "evaluation": "judgment",
       "check": null,
       "reviewSurface": "canvas",
-      "appliesTo": "calm-rows",
+      "appliesTo": "stack-two-lines",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "no zebra by default (stripes fight content); one hairline between rows, hover lights the row you're on; stripes earn their place on very wide rows only (frame 12 columns wide)",
-        "mergedFrom": "data-table-system",
-        "katalogSource": "data_table_ux existing (2026-12-12) + merge data-table-system (63) kurasi 2026-12-26 | Merge kurasi 2026-12-26: +6 rules dari data-table-system (kanonis: data-table-ux)."
+        "checkSpec": "horizontal scroll hides half the row, stack instead: two lines per row, name left, amount right, status and due date underneath; the row reads as one thumb-sized unit",
+        "katalogSource": "Facebook (64).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Re",
+        "mergedFrom": "responsive-table"
       },
       "severity": "warn",
-      "message": "no zebra by default (stripes fight content); one hairline between rows, hover lights the row you're on; stripes earn their place on very wide rows only (frame 12 columns wide)",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "message": "horizontal scroll hides half the row, stack instead: two lines per row, name left, amount right, status and due date underneath; the row reads as one thumb-sized unit",
+      "skillRef": "SKILL.md#merged-pattern-responsive-table"
     },
     {
-      "id": "data-table-system-03",
-      "decision": "Katalog kurasi: density-presets",
+      "id": "responsive-table-03",
+      "decision": "Katalog kurasi: amount-slot",
       "evaluation": "judgment",
       "check": null,
       "reviewSurface": "canvas",
-      "appliesTo": "density-presets",
+      "appliesTo": "amount-slot",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "row height is a decision not padding: compact 40 ops, default 48 everyday, comfortable 56 review; three modes, one toggle",
-        "mergedFrom": "data-table-system",
-        "katalogSource": "data_table_ux existing (2026-12-12) + merge data-table-system (63) kurasi 2026-12-26 | Merge kurasi 2026-12-26: +6 rules dari data-table-system (kanonis: data-table-ux)."
+        "checkSpec": "cards kill comparison when amounts drift under names: one slot for the amount, top right on every card, tabular figures — a list of cards is still a column of numbers",
+        "katalogSource": "Facebook (64).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Re",
+        "mergedFrom": "responsive-table"
       },
       "severity": "warn",
-      "message": "row height is a decision not padding: compact 40 ops, default 48 everyday, comfortable 56 review; three modes, one toggle",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "message": "cards kill comparison when amounts drift under names: one slot for the amount, top right on every card, tabular figures — a list of cards is still a column of numbers",
+      "skillRef": "SKILL.md#merged-pattern-responsive-table"
     },
     {
-      "id": "data-table-system-04",
-      "decision": "Katalog kurasi: sticky-context",
+      "id": "responsive-table-04",
+      "decision": "Katalog kurasi: label-ambiguous",
       "evaluation": "judgment",
       "check": null,
       "reviewSurface": "canvas",
-      "appliesTo": "sticky-context",
+      "appliesTo": "label-ambiguous",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "pin identity/first column on horizontal scroll and pin header on vertical scroll (frame 12 columns, 6 on screen; position sticky left 0 top 0); context never leaves the screen",
-        "mergedFrom": "data-table-system",
-        "katalogSource": "data_table_ux existing (2026-12-12) + merge data-table-system (63) kurasi 2026-12-26 | Merge kurasi 2026-12-26: +6 rules dari data-table-system (kanonis: data-table-ux)."
+        "checkSpec": "no header row on a card, so label the ambiguous: 'Due Mar 04' means something, 'Mar 04' alone doesn't, a dollar amount needs no label; sorting moves to a control (frame: Sort - Due date)",
+        "katalogSource": "Facebook (64).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Re",
+        "mergedFrom": "responsive-table"
       },
       "severity": "warn",
-      "message": "pin identity/first column on horizontal scroll and pin header on vertical scroll (frame 12 columns, 6 on screen; position sticky left 0 top 0); context never leaves the screen",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "message": "no header row on a card, so label the ambiguous: 'Due Mar 04' means something, 'Mar 04' alone doesn't, a dollar amount needs no label; sorting moves to a control (frame: Sort - Due date)",
+      "skillRef": "SKILL.md#merged-pattern-responsive-table"
     },
     {
-      "id": "data-table-system-05",
-      "decision": "Katalog kurasi: empty-and-truncate",
+      "id": "responsive-table-05",
+      "decision": "Katalog kurasi: hidden-not-deleted",
       "evaluation": "judgment",
       "check": null,
       "reviewSurface": "canvas",
-      "appliesTo": "empty-and-truncate",
+      "appliesTo": "hidden-not-deleted",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "empty cell is a question (missing, zero, or loading?) — missing gets a dash not a blank; truncate long text with tooltip on hover instead of wrapping/exploding the row; numbers never truncate",
-        "mergedFrom": "data-table-system",
-        "katalogSource": "data_table_ux existing (2026-12-12) + merge data-table-system (63) kurasi 2026-12-26 | Merge kurasi 2026-12-26: +6 rules dari data-table-system (kanonis: data-table-ux)."
+        "checkSpec": "hidden isn't deleted: tap the row and invoice ID, notes and actions expand in place; a full record opens as a bottom sheet, never a new page for a glance",
+        "katalogSource": "Facebook (64).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Re",
+        "mergedFrom": "responsive-table"
       },
       "severity": "warn",
-      "message": "empty cell is a question (missing, zero, or loading?) — missing gets a dash not a blank; truncate long text with tooltip on hover instead of wrapping/exploding the row; numbers never truncate",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "message": "hidden isn't deleted: tap the row and invoice ID, notes and actions expand in place; a full record opens as a bottom sheet, never a new page for a glance",
+      "skillRef": "SKILL.md#merged-pattern-responsive-table"
     },
     {
-      "id": "data-table-system-06",
-      "decision": "Katalog kurasi: quiet-actions",
+      "id": "responsive-table-06",
+      "decision": "Katalog kurasi: table-owns-breakpoint",
       "evaluation": "judgment",
       "check": null,
       "reviewSurface": "canvas",
-      "appliesTo": "quiet-actions",
+      "appliesTo": "table-owns-breakpoint",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "action column on every row is noise (50 rows, 50 pencils); reveal on hover or focus, touch keeps a kebab; sort arrow only on the active column — one row, one set of actions",
-        "mergedFrom": "data-table-system",
-        "katalogSource": "data_table_ux existing (2026-12-12) + merge data-table-system (63) kurasi 2026-12-26 | Merge kurasi 2026-12-26: +6 rules dari data-table-system (kanonis: data-table-ux)."
+        "checkSpec": "the breakpoint belongs to the table, not the screen: six columns needs 700px, below that cards via one container query @container (max-width: 700px) — same table in a desktop side panel becomes cards too (frame example 592px container)",
+        "katalogSource": "Facebook (64).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed. CONFLICT: UX Engine web page (designmotionhq.com, checked 2026-12-25) describes Re",
+        "targetChecker": "dom-content-overflow-formatting",
+        "automationCategory": "A",
+        "thresholds": {
+          "forbidUnintendedHorizontalOverflow": true,
+          "forbidTruncatedNumeric": true
+        },
+        "exemptSelectors": [
+          "[data-scroll-x]",
+          "pre",
+          "code"
+        ],
+        "mergedFrom": "responsive-table"
       },
       "severity": "warn",
-      "message": "action column on every row is noise (50 rows, 50 pencils); reveal on hover or focus, touch keeps a kebab; sort arrow only on the active column — one row, one set of actions",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "message": "the breakpoint belongs to the table, not the screen: six columns needs 700px, below that cards via one container query @container (max-width: 700px) — same table in a desktop side panel becomes cards too (frame example 592px container)",
+      "skillRef": "SKILL.md#merged-pattern-responsive-table"
+    },
+    {
+      "id": "density-presets-01",
+      "decision": "Katalog kurasi: three-tokens-together",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "three-tokens-together",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "density changes three things at once: row height, padding, and font size (frame comfortable height 52px padding 16px font 15px; dense 32px/8px/13px); shrink only the font and rows stay tall with empty air around tiny text",
+        "katalogSource": "Facebook (121).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi ",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ],
+        "mergedFrom": "density-presets"
+      },
+      "severity": "warn",
+      "message": "density changes three things at once: row height, padding, and font size (frame comfortable height 52px padding 16px font 15px; dense 32px/8px/13px); shrink only the font and rows stay tall with empty air around tiny text",
+      "skillRef": "SKILL.md#merged-pattern-density-presets"
+    },
+    {
+      "id": "density-presets-02",
+      "decision": "Katalog kurasi: three-presets-no-slider",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "three-presets-no-slider",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "offer three presets, comfortable, compact, and dense, no slider (frame slider 38px bad); Gmail ships exactly three because nobody wants to drag a slider to find a readable table",
+        "katalogSource": "Facebook (121).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi ",
+        "mergedFrom": "density-presets"
+      },
+      "severity": "warn",
+      "message": "offer three presets, comfortable, compact, and dense, no slider (frame slider 38px bad); Gmail ships exactly three because nobody wants to drag a slider to find a readable table",
+      "skillRef": "SKILL.md#merged-pattern-density-presets"
+    },
+    {
+      "id": "density-presets-03",
+      "decision": "Katalog kurasi: tables-yes-forms-no",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tables-yes-forms-no",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "density belongs to tables and lists; forms never get it because a cramped input is harder to tap and harder to read (frame input 28px bad)",
+        "katalogSource": "Facebook (121).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi ",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ],
+        "mergedFrom": "density-presets"
+      },
+      "severity": "warn",
+      "message": "density belongs to tables and lists; forms never get it because a cramped input is harder to tap and harder to read (frame input 28px bad)",
+      "skillRef": "SKILL.md#merged-pattern-density-presets"
+    },
+    {
+      "id": "density-presets-04",
+      "decision": "Katalog kurasi: per-user-per-view",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "per-user-per-view",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "save the choice per user and per view (frame density: global bad): same person wants a dense invoice table and a comfortable inbox inside one app",
+        "katalogSource": "Facebook (121).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi ",
+        "mergedFrom": "density-presets"
+      },
+      "severity": "warn",
+      "message": "save the choice per user and per view (frame density: global bad): same person wants a dense invoice table and a comfortable inbox inside one app",
+      "skillRef": "SKILL.md#merged-pattern-density-presets"
+    },
+    {
+      "id": "density-presets-05",
+      "decision": "Katalog kurasi: default-from-pointer",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "default-from-pointer",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "pick the default from the pointer: touchscreen starts comfortable and mouse starts compact since a finger needs a taller row (frame dense 32px vs 40px)",
+        "katalogSource": "Facebook (121).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi ",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "minMobileTargetPx": 44,
+          "idealMobileTargetPx": 48,
+          "minDesktopTargetPx": 32
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ],
+        "mergedFrom": "density-presets"
+      },
+      "severity": "warn",
+      "message": "pick the default from the pointer: touchscreen starts comfortable and mouse starts compact since a finger needs a taller row (frame dense 32px vs 40px)",
+      "skillRef": "SKILL.md#merged-pattern-density-presets"
+    },
+    {
+      "id": "dtu-j14-tri-state-sort",
+      "decision": "Decision 4A: Tri-state column sort",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "e2e-interaction",
+      "appliesTo": "table thead th[aria-sort]",
+      "severity": "warn",
+      "message": "Sortable columns cycle cleanly through ascending -> descending -> original unsorted order so users can reset sort state.",
+      "skillRef": "SKILL.md#owner-decisions-2026-12-26",
+      "params": {
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "sortStates": [
+            "ascending",
+            "descending",
+            "none"
+          ]
+        },
+        "decisionRef": "4A"
+      }
+    },
+    {
+      "id": "dtu-j15-indeterminate-select-all",
+      "decision": "Decision 4A: Indeterminate select-all and row selection",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "e2e-interaction",
+      "appliesTo": "table input[type=\"checkbox\"]",
+      "severity": "warn",
+      "message": "Selectable tables show indeterminate state on the header select-all checkbox when only a subset of rows is selected.",
+      "skillRef": "SKILL.md#owner-decisions-2026-12-26",
+      "params": {
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireIndeterminateOnPartialSelect": true
+        },
+        "decisionRef": "4A"
+      }
     }
+  ],
+  "scope": "component",
+  "mergedFrom": [
+    "responsive-table",
+    "density-presets"
   ]
 }

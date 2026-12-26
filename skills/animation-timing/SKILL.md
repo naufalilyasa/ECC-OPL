@@ -1,6 +1,7 @@
 ---
 name: animation-timing
-description: "UI animation timing numbers — entrances 200-300ms (page transitions, modals, panels; 50ms feels broken, 700ms feels heavy), exits 150-200ms always faster than entrances (in 250 / out 150; same speed = sluggish), feedback under 100ms (button press, hover, toggle; slower feels laggy), attention 500-800ms with bounce/shake (errors, notifications, wiggle), list stagger 50ms per item (not 30, not 100). Make sure to use this skill whenever choosing, building, fixing, or reviewing animation durations, transitions, modal/panel motion, micro-interactions, hover/press feedback, notification motion, or staggered lists — even if the user only says \"it feels laggy\", \"too slow\", or \"make it snappier\"."
+description: "UI motion timing & view transitions: entrances 200-300ms, exits 150-200ms faster, composite-only transform/opacity, prefers-reduced-motion fallback. Not for: tooltip hover delays."
+scope: global-foundation
 ---
 
 # Animation Timing
@@ -44,3 +45,27 @@ entrance rule, precedence undecided.
    boring. Slow enough to notice, fast enough to not annoy.
 5. **Stagger 50ms per item** — not 30 (blurs into one), not 100
    (list crawls). The sweet spot where motion guides the eye.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** UI motion timing & view transitions: entrances 200-300ms, exits 150-200ms faster, composite-only transform/opacity, prefers-reduced-motion fallback. Not for: tooltip hover delays.
+- **Not for:** tooltip hover delays, toast auto-dismiss timers, or loading spinners
+
+## Merged Pattern: view-transitions
+
+### View Transitions
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (77).mp4`
+(85.2s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola View Transitions belum ditemukan di indeks web designmotionhq.com/patterns saat cek, posting IG/FB resmi versi ini tidak terindeks; video sumber primer. Frame: view-transition-name hero, width 1080px top 64px radius 0px contoh, li view-transition-name var(--trip) trip-1..5, ::view-transition-new(root) animation reveal 600ms clip-path circle(0 at var(--x) var(--y)), btn name share -> none -> dialog share showModal(), @view-transition navigation auto, Chrome 126+ Safari 18.2+. Tumpang tindih animation-timing + dark-mode-system + modal/sheet — keputusan kurasi owner.
+
+### Rules
+
+1. **same-name-morph.** card becomes page: card image and page header same view-transition-name (frame hero); browser snapshots both states and morphs size, position, corners interpolated; one line CSS no animation library.
+2. **spa-start-view-transition.** in SPA one document.startViewTransition call wraps DOM update.
+3. **unique-name-per-item.** reorder list: every item own unique view-transition-name (frame var(--trip), trip-1..5); sort/filter/delete each row slides to new spot; two items same name and whole transition is skipped.
+4. **theme-root-circular-wipe.** theme toggle: whole page one snapshot root; animate clip-path circle on ::view-transition-new(root) (frame reveal 600ms circle(0 at var(--x) var(--y))); dark mode spreads from clicked button.
+5. **modal-born-from-button.** modal grows from its button: button holds name (share), on open name moves to dialog (button none, dialog share, showModal); expands from tapped place instead of fading from nowhere.
+6. **cross-page-navigation-auto.** works across real page loads: @view-transition { navigation: auto } on both pages, multi-page no framework same morph; frame Chrome 126+ Safari 18.2+; without support instant swap, nothing breaks.

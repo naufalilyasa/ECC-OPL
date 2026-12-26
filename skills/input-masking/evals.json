@@ -1,1 +1,32 @@
-{"skill_name": "input-masking", "evals": [{"id": 1, "prompt": "Input kartu kami kursor lompat tiap spasi otomatis muncul. Kenapa?", "expected_output": "Caret harus tetap sesudah karakter yang diketik saat separator disisipkan.", "assertions": ["caret tetap", "separator"]}, {"id": 2, "prompt": "User paste nomor kartu pakai dash langsung error. Harusnya?", "expected_output": "Strip junk dan format ulang; jangan tolak nilai yang bisa dibersihkan.", "assertions": ["strip", "format ulang"]}, {"id": 3, "prompt": "Field kartu langsung merah di digit pertama dan kami simpan pakai spasi. Salahnya?", "expected_output": "Validasi on blur; tampil terformat simpan raw digit.", "assertions": ["blur", "store raw"]}]}
+{
+  "skill_name": "input-masking",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Input kartu kami kursor lompat tiap spasi otomatis muncul. Kenapa?",
+      "expected_output": "Caret harus tetap sesudah karakter yang diketik saat separator disisipkan.",
+      "assertions": [
+        "caret tetap",
+        "separator"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "User paste nomor kartu pakai dash langsung error. Harusnya?",
+      "expected_output": "Strip junk dan format ulang; jangan tolak nilai yang bisa dibersihkan.",
+      "assertions": [
+        "strip",
+        "format ulang"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Field kartu langsung merah di digit pertama dan kami simpan pakai spasi. Salahnya?",
+      "expected_output": "Validasi on blur; tampil terformat simpan raw digit.",
+      "assertions": [
+        "blur",
+        "store raw"
+      ]
+    }
+  ]
+}

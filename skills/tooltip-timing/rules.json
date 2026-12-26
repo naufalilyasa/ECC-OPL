@@ -7,9 +7,20 @@
     "component": "tooltip-timing",
     "selectors": [
       "[role=\"tooltip\"]",
-      "[data-tooltip]",
-      "[title]"
-    ]
+      "[data-tooltip]"
+    ],
+    "keywords": [
+      "tooltip",
+      "tooltipprovider",
+      "tooltiptrigger",
+      "hinttooltip"
+    ],
+    "excludePatterns": [
+      "TooltipContent",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "interactive popovers with buttons/forms or toast notifications"
   },
   "rules": [
     {
@@ -74,7 +85,27 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "place it 6 to 8px from the button (frame offset 8px) with a small arrow and let it flip so it never covers its own trigger",
-        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "place it 6 to 8px from the button (frame offset 8px) with a small arrow and let it flip so it never covers its own trigger",
@@ -91,7 +122,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "cap the width around 240px with 13px text in strong contrast; it is a label, not a card (frame bad 360px, 2.1:1)",
-        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "cap the width around 240px with 13px text in strong contrast; it is a label, not a card (frame bad 360px, 2.1:1)",
@@ -163,7 +207,14 @@
         "originalSeverity": "warn",
         "checkSpec": "mouse leave, Escape key, focus out, and tap outside all dismiss the tooltip",
         "mergedFrom": "tooltip-design",
-        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re"
+        "katalogSource": "Facebook (133).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/tooltip-design lima aturan: delay 300ms, arrow, flip dekat edge, dismissible mouse leave/Escape/blur/tap outside, cap width ~300px satu kalimat; posting IG/FB re",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Tooltip bisa ditutup dari mana saja: mouse leave, Esc, focus out, tap di luar.",
@@ -187,5 +238,6 @@
       "message": "Tooltip maksimal 300px dan satu kalimat; ini petunjuk, bukan dokumentasi.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

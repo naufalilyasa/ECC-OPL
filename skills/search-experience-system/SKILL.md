@@ -1,6 +1,7 @@
 ---
 name: search-experience-system
-description: "Search experience system, five parts most apps skip — descriptive placeholder as first onboarding (\"Search by name, SKU, or brand\", never bare \"Search\"), recent searches on focus (one tap refills, friction zero), autocomplete ranked by clicks not alphabet with category badges (3 sharp results beat 10 noisy), full keyboard (arrows/Enter/Escape, focus ring always visible), zero results never a dead end (alternatives, popular, category jumps). Make sure to use this skill whenever building or reviewing a search bar, autocomplete, command-style search input, or zero-results screen — even if the user only says \"search-nya sepi\" or \"user nggak nemu apa-apa\"."
+description: "Search bars, live results & Cmd+K command palettes: debounced instant results, matched-term highlight, keyboard arrow/Enter navigation, recent queries & helpful zero-results. Not for: table filters."
+scope: component
 ---
 
 # Search Experience System
@@ -60,3 +61,31 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: web Search 
 3. **shortcut-everywhere.** show the shortcut on the right, Command-K or slash, and make it work from anywhere on the page
 4. **results-as-you-type.** show results as you type after a short debounce of 150 to 200 milliseconds (frame 180ms): highlight the letters that matched
 5. **clear-then-close.** a clear button appears once there is text: Escape clears the query first, then closes the results
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Search bars, live results & Cmd+K command palettes: debounced instant results, matched-term highlight, keyboard arrow/Enter navigation, recent queries & helpful zero-results. Not for: table filters.
+- **Not for:** simple table column filters or form select dropdowns
+
+## Merged Pattern: command-palette
+
+### Command Palette
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (29).mp4`
+(51.8s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet. Cross-verified same day against
+designmotionhq.com/patterns/command-palette — rules match (see notes). The official
+Instagram/Facebook posts of this version were not found indexed via
+browser search on 2026-12-25; the owner's Facebook download is the
+primary source.
+
+Notes / conflicts (owner curation decision): Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps search-experience-system + navigation-patterns — owner curation.
+
+### Rules
+
+1. **matching.** fuzzy subsequence matching with matched letters highlighted; stg finds Settings.
+2. **structure.** group results Recent, Actions, Pages; never one flat list.
+3. **keyboard.** arrows move, Enter runs, Esc closes; no mouse needed.
+4. **empty state.** open prefilled with recent/suggested commands, never blank void.
+5. **async.** async command shows inline spinner, palette stays open, screen never freezes.
+6. **nesting.** command can drill into submenu with breadcrumb; Esc back exactly one level.

@@ -6,10 +6,27 @@
   "appliesTo": {
     "component": "search-experience-system",
     "selectors": [
-      "[role=\"combobox\"]",
+      "input[type=\"search\"]",
       "[role=\"search\"]",
-      "input[type=\"search\"]"
-    ]
+      "[data-command-palette]",
+      "[cmdk-root]"
+    ],
+    "keywords": [
+      "searchbar",
+      "searchinput",
+      "searchbox",
+      "commandpalette",
+      "commanddialog",
+      "cmdk",
+      "globalSearch",
+      "searchresults"
+    ],
+    "excludePatterns": [
+      "SearchIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "simple table column filters or form select dropdowns"
   },
   "rules": [
     {
@@ -40,7 +57,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "recent searches load on focus; one tap/click refills the bar",
-        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20"
+        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Empty state jangan kosong — recent searches muncul saat fokus, satu tap mengisi.",
@@ -57,7 +81,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "ranked by clicks/popularity not alphabet, category badge per option, ~3 sharp results beat 10 noisy",
-        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20"
+        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "Ranking by clicks bukan alfabet, badge kategori, 3 hasil tajam > 10 berisik.",
@@ -74,7 +104,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "arrow keys navigate, Enter selects, Escape closes, focus ring visible at every step",
-        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20"
+        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Keyboard lengkap dan focus ring selalu terlihat.",
@@ -163,7 +200,14 @@
         "originalSeverity": "warn",
         "checkSpec": "show results as you type after a short debounce of 150 to 200 milliseconds (frame 180ms): highlight the letters that matched",
         "mergedFrom": "obvious-search-bar",
-        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20"
+        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        }
       },
       "severity": "warn",
       "message": "show results as you type after a short debounce of 150 to 200 milliseconds (frame 180ms): highlight the letters that matched",
@@ -181,11 +225,144 @@
         "originalSeverity": "warn",
         "checkSpec": "a clear button appears once there is text: Escape clears the query first, then closes the results",
         "mergedFrom": "obvious-search-bar",
-        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20"
+        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "a clear button appears once there is text: Escape clears the query first, then closes the results",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "command-01",
+      "decision": "Katalog kurasi: matching",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "matching",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "fuzzy subsequence matching with matched letters highlighted; stg finds Settings",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se",
+        "mergedFrom": "command-palette"
+      },
+      "severity": "warn",
+      "message": "Fuzzy, bukan exact; huruf cocok di-highlight.",
+      "skillRef": "SKILL.md#merged-pattern-command-palette"
+    },
+    {
+      "id": "command-02",
+      "decision": "Katalog kurasi: structure",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "structure",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "group results Recent, Actions, Pages; never one flat list",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se",
+        "mergedFrom": "command-palette"
+      },
+      "severity": "warn",
+      "message": "Grup Recent/Actions/Pages, jangan list datar.",
+      "skillRef": "SKILL.md#merged-pattern-command-palette"
+    },
+    {
+      "id": "command-03",
+      "decision": "Katalog kurasi: keyboard",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keyboard",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "arrows move, Enter runs, Esc closes; no mouse needed",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        },
+        "mergedFrom": "command-palette"
+      },
+      "severity": "warn",
+      "message": "Panah gerak, Enter jalan, Esc tutup.",
+      "skillRef": "SKILL.md#merged-pattern-command-palette"
+    },
+    {
+      "id": "command-04",
+      "decision": "Katalog kurasi: empty state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "empty state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "open prefilled with recent/suggested commands, never blank void",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se",
+        "mergedFrom": "command-palette"
+      },
+      "severity": "warn",
+      "message": "Buka terisi recent, jangan kosong.",
+      "skillRef": "SKILL.md#merged-pattern-command-palette"
+    },
+    {
+      "id": "command-05",
+      "decision": "Katalog kurasi: async",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "async",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "async command shows inline spinner, palette stays open, screen never freezes",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se",
+        "mergedFrom": "command-palette"
+      },
+      "severity": "warn",
+      "message": "Spinner inline, palette tetap buka, layar jangan freeze.",
+      "skillRef": "SKILL.md#merged-pattern-command-palette"
+    },
+    {
+      "id": "command-06",
+      "decision": "Katalog kurasi: nesting",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "nesting",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "command can drill into submenu with breadcrumb; Esc back exactly one level",
+        "katalogSource": "Facebook (29).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/command-palette; IG/FB posts of this version not indexed 2026-12-25. Web matches all six rules; frame adds shortcut badges per row and breadcrumb chip on nested command. Overlaps se",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        },
+        "mergedFrom": "command-palette"
+      },
+      "severity": "warn",
+      "message": "Submenu + breadcrumb, Esc mundur satu level.",
+      "skillRef": "SKILL.md#merged-pattern-command-palette"
     }
+  ],
+  "scope": "component",
+  "mergedFrom": [
+    "command-palette"
   ]
 }

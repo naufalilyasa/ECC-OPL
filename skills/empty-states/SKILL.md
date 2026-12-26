@@ -1,6 +1,7 @@
 ---
 name: empty-states
-description: "Empty state rules — small illustration over void, human brand-voice copy, one mandatory primary CTA, four kinds of empty (first run, no results, error, filtered-out) each designed separately, and empty as onboarding with a ghost preview. Make sure to use this skill whenever building or reviewing any screen, list, table, inbox, search, or dashboard that can have zero items, no results, an error, or active filters, even if the user only says \"what if there's no data yet\" without mentioning empty states."
+description: "Empty states & first-run onboarding: distinguish no-data vs no-search-results vs cleared-inbox, clear headline + 1 primary CTA, progressive checklist & starter templates. Not for: error states."
+scope: component
 ---
 
 # Empty States
@@ -46,3 +47,26 @@ This candidate follows the April 2026 version above.
   2026-12-25.
 - The CTA must resolve the cause of emptiness (create, clear, retry,
   reset), not merely reload the same empty screen.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Empty states & first-run onboarding: distinguish no-data vs no-search-results vs cleared-inbox, clear headline + 1 primary CTA, progressive checklist & starter templates. Not for: error states.
+- **Not for:** error/failure states or loading skeletons
+
+## Merged Pattern: first-run-onboarding
+
+### First-Run Onboarding
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (92).mp4`
+(54.6s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola onboarding belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: Pennywise first run, 5 pieces, Get started 3 steps about 2 min, Create account ticked, empty Budgets one button Create your first budget, 1 tip near thumb zone, skip+resume progress kept. Inkonsistensi frame: piece 2 menampilkan 0/3 padahal Create account tercentang, frame akhir 1/3 — keputusan kurasi owner. Tumpang tindih empty-states + zeigarnik-effect + permission-prompt-system (ask after action) + tooltip-design — keputusan kurasi owner.
+
+### Rules
+
+1. **one-question-before-value.** ask one question on first run then open the app; every extra question (frame role question before a budget) costs activation, user quits before seeing value.
+2. **checklist-one-already-done.** home opens on a checklist of 3 tasks with 1 already ticked (frame 1/3, 3 steps about 2 min); already started, so user taps next task instead of closing.
+3. **empty-state-one-button.** empty home shows one button instead of a blank list (frame Create your first budget); tap it and the first item fills the space.
+4. **one-coach-mark-near-thumb.** one coach mark near the thumb on the button needed next; past three tooltips people stop reading and tap through (frame 5 tips 0 read).
+5. **skip-same-corner-resume.** Skip stays in the same corner on every step so user can leave anytime; on return the checklist remembers where they stopped, progress kept.

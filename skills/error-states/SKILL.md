@@ -1,6 +1,7 @@
 ---
 name: error-states
-description: "Error state design rules — type the error first (validation inline+specific, network non-blocking/transient, server full-surface/blocking, permission gated/requires action; never a 500 modal for a typo), every error needs a way out (retry/refresh/contact, never a dead-end OK), severity drives surface (inline recoverable, toast transient, modal only when nothing else works), write copy for humans (\"Lost connection, reconnecting in 5 seconds\" not \"An error occurred\"), prevent with live inline validation (checklist progress, disable submit until valid). Make sure to use this skill whenever designing, building, fixing, or reviewing error handling, error messages, validation errors, network/server/permission failures, retry flows, or recovery UX — even if the user only says \"the error looks bad\" or \"users get stuck\"."
+description: "Recoverable error states & banners: human-readable cause + concrete next action/Retry, inline next to failing surface (not fleeting toast for blockers), preserve user input. Not for: empty states."
+scope: component
 ---
 
 # Error States
@@ -44,3 +45,9 @@ distilled) — timing of when errors fire may differ.
 5. **Prevent with live validation.** Validate inline as the user
    types, show progress (criteria checklist), disable submit until
    valid, catch problems early — before submit, not after.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Recoverable error states & banners: human-readable cause + concrete next action/Retry, inline next to failing surface (not fleeting toast for blockers), preserve user input. Not for: empty states.
+- **Not for:** zero-data empty states or destructive confirmation dialogs

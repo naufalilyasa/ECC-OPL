@@ -8,8 +8,25 @@
     "selectors": [
       "nav",
       "[role=\"navigation\"]",
-      "[role=\"tree\"]"
-    ]
+      "aside[data-sidebar]"
+    ],
+    "keywords": [
+      "navigation",
+      "navbar",
+      "sidebar",
+      "appsidebar",
+      "bottomtabs",
+      "topnav",
+      "breadcrumb"
+    ],
+    "excludePatterns": [
+      "SidebarMenuButton",
+      "SidebarMenuSubButton",
+      "SidebarMenuBadge",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "in-page segmented tabs, pagination, or context menus"
   },
   "rules": [
     {
@@ -97,5 +114,6 @@
       "message": "Breadcrumb hanya untuk hierarki >2 level; di struktur datar cuma jadi noise.",
       "skillRef": "SKILL.md"
     }
-  ]
+  ],
+  "scope": "component"
 }

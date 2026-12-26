@@ -8,8 +8,27 @@
     "selectors": [
       "button",
       "[role=\"button\"]",
-      "a.btn"
-    ]
+      "a[data-button]"
+    ],
+    "keywords": [
+      "button",
+      "cta",
+      "actionbutton",
+      "submitbutton",
+      "primarybutton"
+    ],
+    "excludePatterns": [
+      "*Radio*",
+      "*Toggle*",
+      "*Switch*",
+      "*Icon",
+      "*Context",
+      "SidebarMenuButton",
+      "SidebarMenuSubButton",
+      "SelectScrollUpButton",
+      "SelectScrollDownButton"
+    ],
+    "notFor": "toggle switches, radio buttons, tabs, or dropdown triggers"
   },
   "rules": [
     {
@@ -23,7 +42,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "a button has five parts: shadow (depth), fill (the color), border (the edge), label (the action), and focus ring (keyboard)",
-        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks ",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "a button has five parts: shadow (depth), fill (the color), border (the edge), label (the action), and focus ring (keyboard)",
@@ -40,7 +66,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "the tap target is at least 44px tall, even if the button looks smaller",
-        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks ",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "minMobileTargetPx": 44,
+          "idealMobileTargetPx": 48,
+          "minDesktopTargetPx": 32
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "the tap target is at least 44px tall, even if the button looks smaller",
@@ -108,7 +147,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "the focus ring stays visible for keyboard users; never ship outline: none (frame: Focus always visible)",
-        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks "
+        "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks ",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "the focus ring stays visible for keyboard users; never ship outline: none (frame: Focus always visible)",
@@ -130,6 +176,242 @@
       "severity": "warn",
       "message": "a disabled button says why, e.g. Name your workspace first",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "disabled-buttons-01",
+      "decision": "Katalog kurasi: tab-order",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tab-order",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "disabled button drops out tab order; keyboard skips, screen reader silent, block unannounced",
+        "katalogSource": "Facebook (51).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/disabled-buttons 2026-12-25: all rules match web (tab order, pointer-events dead tooltip, ~1.9:1 vs 4.5:1, validate on click focus first blocker, busy aria-busy holds focus). Frame-",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        },
+        "mergedFrom": "disabled-buttons"
+      },
+      "severity": "warn",
+      "message": "disabled button drops out tab order; keyboard skips, screen reader silent, block unannounced",
+      "skillRef": "SKILL.md#merged-pattern-disabled-buttons"
+    },
+    {
+      "id": "disabled-buttons-02",
+      "decision": "Katalog kurasi: contrast",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "contrast",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "grey-on-grey disabled label fails contrast (~1.9:1 vs 4.5:1 required)",
+        "katalogSource": "Facebook (51).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/disabled-buttons 2026-12-25: all rules match web (tab order, pointer-events dead tooltip, ~1.9:1 vs 4.5:1, validate on click focus first blocker, busy aria-busy holds focus). Frame-",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ],
+        "mergedFrom": "disabled-buttons"
+      },
+      "severity": "warn",
+      "message": "grey-on-grey disabled label fails contrast (~1.9:1 vs 4.5:1 required)",
+      "skillRef": "SKILL.md#merged-pattern-disabled-buttons"
+    },
+    {
+      "id": "disabled-buttons-03",
+      "decision": "Katalog kurasi: tooltip-dead",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tooltip-dead",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tooltip on disabled never fires: pointer events dead, reason unreachable by design",
+        "katalogSource": "Facebook (51).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/disabled-buttons 2026-12-25: all rules match web (tab order, pointer-events dead tooltip, ~1.9:1 vs 4.5:1, validate on click focus first blocker, busy aria-busy holds focus). Frame-",
+        "mergedFrom": "disabled-buttons"
+      },
+      "severity": "warn",
+      "message": "tooltip on disabled never fires: pointer events dead, reason unreachable by design",
+      "skillRef": "SKILL.md#merged-pattern-disabled-buttons"
+    },
+    {
+      "id": "disabled-buttons-04",
+      "decision": "Katalog kurasi: keep-live",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "keep-live",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep button live, validate on click, light blocking fields, focus first blocker",
+        "katalogSource": "Facebook (51).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/disabled-buttons 2026-12-25: all rules match web (tab order, pointer-events dead tooltip, ~1.9:1 vs 4.5:1, validate on click focus first blocker, busy aria-busy holds focus). Frame-",
+        "mergedFrom": "disabled-buttons"
+      },
+      "severity": "warn",
+      "message": "keep button live, validate on click, light blocking fields, focus first blocker",
+      "skillRef": "SKILL.md#merged-pattern-disabled-buttons"
+    },
+    {
+      "id": "disabled-buttons-05",
+      "decision": "Katalog kurasi: busy-not-disabled",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "busy-not-disabled",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "loading is busy not disabled: hold focus, spinner, aria-busy true; greying loses user place",
+        "katalogSource": "Facebook (51).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/disabled-buttons 2026-12-25: all rules match web (tab order, pointer-events dead tooltip, ~1.9:1 vs 4.5:1, validate on click focus first blocker, busy aria-busy holds focus). Frame-",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        },
+        "mergedFrom": "disabled-buttons"
+      },
+      "severity": "warn",
+      "message": "loading is busy not disabled: hold focus, spinner, aria-busy true; greying loses user place",
+      "skillRef": "SKILL.md#merged-pattern-disabled-buttons"
+    },
+    {
+      "id": "behind-the-button-01",
+      "decision": "Katalog kurasi: client-validate",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "client-validate",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "browser validates first, 0 network; instant feedback frontend job, speed not safety",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
+        "mergedFrom": "behind-the-button"
+      },
+      "severity": "warn",
+      "message": "browser validates first, 0 network; instant feedback frontend job, speed not safety",
+      "skillRef": "SKILL.md#merged-pattern-behind-the-button"
+    },
+    {
+      "id": "behind-the-button-02",
+      "decision": "Katalog kurasi: request",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "request",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one JSON payload + headers + auth token leaves",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
+        "mergedFrom": "behind-the-button"
+      },
+      "severity": "warn",
+      "message": "one JSON payload + headers + auth token leaves",
+      "skillRef": "SKILL.md#merged-pattern-behind-the-button"
+    },
+    {
+      "id": "behind-the-button-03",
+      "decision": "Katalog kurasi: server-trust",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "server-trust",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "backend revalidates stricter, never trust client; recompute total from catalog",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
+        "mergedFrom": "behind-the-button"
+      },
+      "severity": "warn",
+      "message": "backend revalidates stricter, never trust client; recompute total from catalog",
+      "skillRef": "SKILL.md#merged-pattern-behind-the-button"
+    },
+    {
+      "id": "behind-the-button-04",
+      "decision": "Katalog kurasi: business-logic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "business-logic",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "stock check, price check, payment charge server-side",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
+        "mergedFrom": "behind-the-button"
+      },
+      "severity": "warn",
+      "message": "stock check, price check, payment charge server-side",
+      "skillRef": "SKILL.md#merged-pattern-behind-the-button"
+    },
+    {
+      "id": "behind-the-button-05",
+      "decision": "Katalog kurasi: transaction",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "transaction",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "one transaction wraps order items inventory payment; all commit or none",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
+        "mergedFrom": "behind-the-button"
+      },
+      "severity": "warn",
+      "message": "one transaction wraps order items inventory payment; all commit or none",
+      "skillRef": "SKILL.md#merged-pattern-behind-the-button"
+    },
+    {
+      "id": "behind-the-button-06",
+      "decision": "Katalog kurasi: server-truth-optimistic",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "server-truth-optimistic",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "repaint server truth order ID; optimistic cheap like/rename only, money earns spinner",
+        "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
+        "targetChecker": "e2e-form-validation-submit",
+        "automationCategory": "B",
+        "thresholds": {
+          "validateOnBlurOrSubmitOnly": true,
+          "clearErrorOnInput": true,
+          "idempotentSubmitLock": true
+        },
+        "mergedFrom": "behind-the-button"
+      },
+      "severity": "warn",
+      "message": "repaint server truth order ID; optimistic cheap like/rename only, money earns spinner",
+      "skillRef": "SKILL.md#merged-pattern-behind-the-button"
     }
+  ],
+  "scope": "component",
+  "mergedFrom": [
+    "disabled-buttons",
+    "behind-the-button"
   ]
 }

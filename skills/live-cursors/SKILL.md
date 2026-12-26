@@ -1,6 +1,7 @@
 ---
 name: live-cursors
-description: "Live Cursors — multiplayer presence is a system: server sends 10 positions a second screen draws 60 interpolation fills gaps cursors glide not teleport, every user color hash from ID same person same color every session deterministic no server coordination, avatar stack three faces then +5 counter feel the room before reading names, selection lock element glows editor color one shape one editor conflict prevented before exists, follow mode click avatar viewport follows their pans zooms live review without screen share. Make sure to use this skill whenever designing collaborative canvas multiplayer presence live cursors follow mode — even if user only says 'canvas kami mau lihat kursor teman'."
+description: "Multiplayer presence & live cursors: distinct high-contrast participant colors, name pills that fade when idle, stack 3 presence avatars + +N counter, smooth interpolation. Not for: static avatars."
+scope: component
 ---
 
 # Live Cursors
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches all five rules. Frame-o
 3. **presence-stack.** avatar stack 3 faces then +5 overflow counter before anyone speaks.
 4. **selection-lock.** selected element locked outlined in editor color; one shape one editor.
 5. **follow-mode.** click avatar binds viewport to theirs: pans and zooms live.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Multiplayer presence & live cursors: distinct high-contrast participant colors, name pills that fade when idle, stack 3 presence avatars + +N counter, smooth interpolation. Not for: static avatars.
+- **Not for:** static user avatar lists or chat typing indicators

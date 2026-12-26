@@ -1,8 +1,0 @@
-{
- "skill_name": "peak-end-rule",
- "evals": [
-  {"id":1,"prompt":"Checkout kami 60 detik mulus tapi halaman suksesnya cuma teks 'Order placed.' kecil. User bilang pengalamannya biasa aja. Kenapa?","expected_output":"Cold ending; memory peak+end bukan rata-rata. Ending joyful/confetti diingat ~40% lebih tinggi (94 vs 58).","assertions":["peak+end bukan rata-rata","cold ending disebut masalah","ending dirayakan/confetti"]},
-  {"id":2,"prompt":"Onboarding kami sempurna tapi langkah terakhir sering payment error. Rating user jelek terus padahal 99% flow bagus.","expected_output":"Bad ending membunuh flow; user hanya ingat error, 99% yang bekerja hilang (memory 22/100).","assertions":["hanya error yang diingat","99% yang bekerja hilang","jangan akhiri flow dengan error/friction"]},
-  {"id":3,"prompt":"Budget desain terbatas, mending poles semua langkah checkout merata atau fokus di mana?","expected_output":"Konsentrasi di satu peak sengaja + ending; satu delight mengalahkan lima netral.","assertions":["satu peak sengaja","satu delight > lima netral","effort tidak disebar merata"]}
- ]
-}

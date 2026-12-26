@@ -1,6 +1,7 @@
 ---
 name: password-field-ux
-description: "Password field UX — eight characters one symbol still weak, strength is entropy not checkboxes (length beats symbols: 23-char passphrase 73 bits/3 centuries vs complex short 28 bits/2 hours in source example), show requirements checklist while typing ticking green before submit never rules-after-submit, live strength meter growing bar coaches almost, eye toggle for masked-dot typos and never block paste so password managers fill stronger, offer one-tap generated unique saved password zero typing/weak/reuse. Make sure to use this skill whenever building or reviewing sign-up, login, password fields — even if user only says 'password kami wajib simbol tapi tetap lemah' or 'paste password kami diblokir'."
+description: "Password inputs & strength meters: show/hide eye toggle (accessible label), live requirement checklist (not vague bar only), allow paste & password managers. Not for: OTP or plain text inputs."
+scope: component
 ---
 
 # Password Field UX
@@ -22,3 +23,9 @@ Notes / conflicts (owner curation decision): Web matches all six insights. Frame
 4. **reveal.** eye toggle to unmask; masked dots cause typos.
 5. **paste.** never block paste; password managers fill stronger passwords.
 6. **generated.** offer one-tap generated unique saved password; zero typing weak reuse.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Password inputs & strength meters: show/hide eye toggle (accessible label), live requirement checklist (not vague bar only), allow paste & password managers. Not for: OTP or plain text inputs.
+- **Not for:** generic text inputs, OTP codes, or login layout

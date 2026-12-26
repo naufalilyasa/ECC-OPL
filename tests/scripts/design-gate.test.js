@@ -80,13 +80,13 @@ test('rules.json validator accepts data-table-ux/rules.json with verified anchor
   const res = validateRulesFile(RULES_PATH, { knownChecks: KNOWN_CHECKS, verifyFixtures: true });
   assert.equal(res.valid, true, `rules.json errors: ${JSON.stringify(res.errors)}`);
   assert.equal(res.summary.deterministic, 18);
-  assert.equal(res.summary.judgment, 13);
+  assert.equal(res.summary.judgment, 20);
   assert.equal(res.summary.block, 9);
   assert.equal(res.summary.warn, 9);
 
-  // Verify pattern-mapper discovers all 115 curated catalog pattern skills with zero invalid skips
+  // Verify pattern-mapper discovers all 73 consolidated canonical pattern skills with zero invalid skips
   const discovered = discoverPatternSkills(path.join(REPO_ROOT, 'skills'));
-  assert.equal(discovered.length, 115, `Expected 115 pattern skills, discovered ${discovered.length}`);
+  assert.equal(discovered.length, 73, `Expected 73 canonical pattern skills, discovered ${discovered.length}`);
   assert.ok(discovered.some(s => s.skill === 'data-table-ux'));
   assert.ok(discovered.some(s => s.skill === 'typography-system'));
   assert.ok(discovered.some(s => s.skill === 'toast-seven-rules'));
@@ -133,7 +133,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
 
   const browser = await launchBrowser();
   try {
-    // Golden pass
+    // Golden pass (18 deterministic passed + 20 judgment deferred -> honest PASS_PARTIAL)
     const golden = await evaluateGate({
       target: path.join(SKILL_DIR, 'fixtures/golden-pass.html'),
       rulesPath: RULES_PATH,
@@ -141,10 +141,22 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
       browser,
       waitAfterLoadMs: 80,
     });
-    assert.equal(golden.verdict, 'PASS', `Golden fixture failed:\n${formatReportText(golden)}`);
+    assert.equal(golden.verdict, 'PASS_PARTIAL', `Golden fixture failed:\n${formatReportText(golden)}`);
+    assert.equal(golden.exitCode, 0);
     assert.equal(golden.counts.blockFailed, 0);
     assert.equal(golden.counts.warnFailed, 0);
-    assert.equal(golden.counts.judgmentDeferred, 13);
+    assert.equal(golden.counts.judgmentDeferred, 20);
+    assert.equal(golden.coverage.deterministicExecuted, 18);
+
+    // Judgment-only skill must report UNENFORCED, never misleading PASS
+    const typoUnenforced = await evaluateGate({
+      target: path.join(SKILL_DIR, 'fixtures/golden-pass.html'),
+      rulesPath: path.join(REPO_ROOT, 'skills/typography-system/rules.json'),
+      browser,
+      waitAfterLoadMs: 60,
+    });
+    assert.equal(typoUnenforced.verdict, 'UNENFORCED');
+    assert.equal(typoUnenforced.coverage.deterministicExecuted, 0);
 
     // Legitimate edge cases pass (zero false positives)
     const edges = await evaluateGate({
@@ -154,7 +166,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
       browser,
       waitAfterLoadMs: 80,
     });
-    assert.equal(edges.verdict, 'PASS', `Edge-cases fixture had false positives:\n${formatReportText(edges)}`);
+    assert.equal(edges.verdict, 'PASS_PARTIAL', `Edge-cases fixture had false positives:\n${formatReportText(edges)}`);
     assert.equal(edges.counts.blockFailed, 0);
     assert.equal(edges.counts.warnFailed, 0);
 
@@ -166,7 +178,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
       browser,
       waitAfterLoadMs: 60,
     });
-    assert.equal(monoPass.verdict, 'PASS', `Monospace PASS fixture failed:\n${formatReportText(monoPass)}`);
+    assert.equal(monoPass.verdict, 'PASS_PARTIAL', `Monospace PASS fixture failed:\n${formatReportText(monoPass)}`);
     const monoDtu02 = monoPass.rules.find(r => r.id === 'dtu-02-numeric-tabular-nums');
     assert.equal(monoDtu02.status, 'PASS');
     assert.match(monoDtu02.reason, /via monospace/);
@@ -243,7 +255,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
       assert.match(formatted, /dtu-08-row-height-density-token/);
       assert.match(formatted, /Actual:/);
       assert.match(formatted, /Expected:/);
-      assert.match(formatted, /Deferred to Canvas \/ Human Judgment \(13\)/);
+      assert.match(formatted, /Deferred to Canvas \/ Human Judgment \(20\)/);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

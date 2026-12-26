@@ -6,9 +6,33 @@
   "appliesTo": {
     "component": "real-content-overflow",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-truncate]",
+      "[data-clamp]",
+      ".truncate"
+    ],
+    "keywords": [
+      "truncatedtext",
+      "lineclamp",
+      "overflowtext",
+      "ellipsistext"
+    ],
+    "excludePatterns": [
+      "*Content",
+      "DialogContent",
+      "CardContent",
+      "PopoverContent",
+      "TabsContent",
+      "TooltipContent",
+      "AlertDialogContent",
+      "SelectContent",
+      "DropdownMenuContent",
+      "AccordionContent",
+      "SheetContent",
+      "DrawerContent",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "Radix/shadcn *Content primitives or intentional horizontal scroll areas"
   },
   "rules": [
     {
@@ -56,7 +80,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches",
-        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character"
+        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "fontVariantNumeric": "tabular-nums",
+          "acceptMonospace": true
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches",
@@ -79,5 +116,6 @@
       "message": "overflow-wrap anywhere for long URL/hash one word no break; not word-break break-all",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

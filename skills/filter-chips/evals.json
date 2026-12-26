@@ -1,1 +1,33 @@
-{"skill_name": "filter-chips", "evals": [{"id": 1, "prompt": "User tap chip filter kami dua kali karena nggak yakin kepencet. Kenapa?", "expected_output": "Count harus update same frame dan state active jelas beda dari idle.", "assertions": ["same frame", "active beda idle"]}, {"id": 2, "prompt": "Filter warna+ukuran kami hasil malah makin banyak tiap tambah grup. Logikanya?", "expected_output": "OR dalam grup, AND antar grup.", "assertions": ["OR dalam", "AND antar"]}, {"id": 3, "prompt": "Sepuluh chip di HP kami wrap nutupin hasil, user kejebak filter. Perbaiki?", "expected_output": "Satu baris scroll + fade, clear-all + count, pin filter aktif di atas.", "assertions": ["scroll satu baris", "clear-all", "pin aktif"]}]}
+{
+  "skill_name": "filter-chips",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "User tap chip filter kami dua kali karena nggak yakin kepencet. Kenapa?",
+      "expected_output": "Count harus update same frame dan state active jelas beda dari idle.",
+      "assertions": [
+        "same frame",
+        "active beda idle"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Filter warna+ukuran kami hasil malah makin banyak tiap tambah grup. Logikanya?",
+      "expected_output": "OR dalam grup, AND antar grup.",
+      "assertions": [
+        "OR dalam",
+        "AND antar"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Sepuluh chip di HP kami wrap nutupin hasil, user kejebak filter. Perbaiki?",
+      "expected_output": "Satu baris scroll + fade, clear-all + count, pin filter aktif di atas.",
+      "assertions": [
+        "scroll satu baris",
+        "clear-all",
+        "pin aktif"
+      ]
+    }
+  ]
+}

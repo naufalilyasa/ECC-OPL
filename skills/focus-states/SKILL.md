@@ -1,6 +1,7 @@
 ---
 name: focus-states
-description: "Focus States — press Tab where did focus go: outline none is not style choice, ring needs 2px width 2px offset 3:1 contrast every background light and dark, kill default ship better one, focus-visible click no ring Tab ring, focus follows DOM not layout visual order equals DOM order, modal traps focus Tab wraps Escape closes hands focus back to opener, skip link first element invisible until focused jumps 40 links one press. Make sure to use this skill whenever reviewing keyboard navigation focus ring modal a11y skip link — even if user only says 'outline kami matikan biar bersih'."
+description: "Keyboard focus visibility & navigation: distinct :focus-visible ring >=3:1 contrast, never outline:none without replacement, logical Tab order & focus trap. Not for: hover-only styles."
+scope: global-foundation
 ---
 
 # Focus States
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches all rules; web says 'en
 3. **dom-order.** focus follows DOM; visual order = DOM order, no CSS reorder teleport.
 4. **trap.** modal traps focus Tab wraps; Escape closes returns focus to opener.
 5. **skip-link.** skip link first element invisible until focused jumps nav one press.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Keyboard focus visibility & navigation: distinct :focus-visible ring >=3:1 contrast, never outline:none without replacement, logical Tab order & focus trap. Not for: hover-only styles.
+- **Not for:** pointer hover states or form validation copy

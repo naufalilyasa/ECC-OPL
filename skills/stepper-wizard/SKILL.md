@@ -1,6 +1,7 @@
 ---
 name: stepper-wizard
-description: "Stepper wizard / multi-step form system — twelve fields one wall becomes four steps one path; chunk long forms (three fields read effortlessly, twelve in a row trigger scroll fatigue), group by context not count (Personal, Shipping, Payment, Review; each step earns its own screen, random splits feel arbitrary), always show progress with exactly one indicator (linear bar, numbered dots, or step labels — pick one), validate inside the step not at the end (block Next while invalid, inline red beats final-screen rejection), persist state on every step change so Back and Refresh never lose data. Make sure to use this skill whenever building or reviewing multi-step forms, checkout, signup/onboarding wizard, stepper, or long form — even if the user only says \"formnya kepanjangan\" or \"checkout bertahap\"."
+description: "Multi-step wizards & guided flows: 3-5 named steps with progress indicator, allow jumping back to completed steps, preserve draft state, validate per step before Next. Not for: pagination."
+scope: flow-template
 ---
 
 # Stepper Wizard
@@ -41,3 +42,9 @@ when to split is specified beyond the 3-effortless / 12-fatigue example.
 5. **Persist state every step change.** Back preserves data; Refresh
    too (frame: `localStorage wizardState {step, fields}`). Lose the
    form once, lose the user forever.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `flow-template`
+- **Use for:** Multi-step wizards & guided flows: 3-5 named steps with progress indicator, allow jumping back to completed steps, preserve draft state, validate per step before Next. Not for: pagination.
+- **Not for:** list pagination or sibling view tabs

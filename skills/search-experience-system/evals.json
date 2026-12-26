@@ -57,6 +57,36 @@
         "clears"
       ],
       "mergedFrom": "obvious-search-bar"
+    },
+    {
+      "id": "command-palette-1",
+      "prompt": "Ketik stg di Cmd+K kami hasilnya No results, padahal ada Settings. Kenapa?",
+      "expected_output": "Fuzzy matching, bukan exact substring; highlight huruf cocok.",
+      "assertions": [
+        "fuzzy",
+        "highlight"
+      ],
+      "sourcePattern": "command-palette"
+    },
+    {
+      "id": "command-palette-2",
+      "prompt": "Palette kami dibuka kosong melompong, user bingung mulai dari mana.",
+      "expected_output": "Prefill recent/suggested commands sebagai starting point.",
+      "assertions": [
+        "prefill recent",
+        "starting point"
+      ],
+      "sourcePattern": "command-palette"
+    },
+    {
+      "id": "command-palette-3",
+      "prompt": "Command switch project kami membekukan seluruh layar saat loading.",
+      "expected_output": "Spinner inline, palette tetap buka.",
+      "assertions": [
+        "spinner inline",
+        "palette tetap buka"
+      ],
+      "sourcePattern": "command-palette"
     }
   ]
 }

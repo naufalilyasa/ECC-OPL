@@ -6,9 +6,18 @@
   "appliesTo": {
     "component": "pull-to-refresh",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-pull-to-refresh]"
+    ],
+    "keywords": [
+      "pulltorefresh",
+      "refreshcontrol"
+    ],
+    "excludePatterns": [
+      "RefreshCwIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "desktop reload buttons or infinite scroll pagination"
   },
   "rules": [
     {
@@ -113,5 +122,6 @@
       "message": "never freeze/lock the list while reload runs; keep it alive, updates in place",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

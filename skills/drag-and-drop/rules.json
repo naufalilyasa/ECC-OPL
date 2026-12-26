@@ -6,10 +6,26 @@
   "appliesTo": {
     "component": "drag-and-drop",
     "selectors": [
-      "input[type=\"file\"]",
       "[draggable=\"true\"]",
-      ".dropzone"
-    ]
+      "[data-dnd-item]",
+      "[data-sortable]"
+    ],
+    "keywords": [
+      "draggable",
+      "sortable",
+      "draghandle",
+      "droppable",
+      "reorderlist"
+    ],
+    "excludePatterns": [
+      "DndContext",
+      "*Context",
+      "*Provider",
+      "FileUpload*",
+      "Dropzone*",
+      "*Icon"
+    ],
+    "notFor": "React DndContext providers, file upload dropzones, or pane resize handles"
   },
   "rules": [
     {
@@ -91,11 +107,24 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "toast on drop with 5 second undo window",
-        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out"
+        "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out",
+        "targetChecker": "e2e-toast-tooltip-timing",
+        "automationCategory": "B",
+        "thresholds": {
+          "minDurationMs": 4000,
+          "msPer10Words": 1000,
+          "undoDurationMs": [
+            5000,
+            8000
+          ],
+          "maxVisibleStack": 3,
+          "pauseOnHoverAndHidden": true
+        }
       },
       "severity": "warn",
       "message": "Toast sesudah drop dengan undo 5 detik.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

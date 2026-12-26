@@ -6,9 +6,22 @@
   "appliesTo": {
     "component": "dark-mode-system",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-theme=\"dark\"]",
+      ".dark",
+      "body"
+    ],
+    "keywords": [
+      "darkmode",
+      "darktheme",
+      "theme",
+      "themeswitcher"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "light-mode color palettes or standalone color pickers"
   },
   "rules": [
     {
@@ -22,7 +35,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "start near black, not pure black: frame page #0B0D10 (L 5%), card #13161B (L 9%), chip #1A1E25 (L 12%); pure black saves OLED battery but kills depth, every surface fights for one plane (#000 + #FFF = zero depth)",
-        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI"
+        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "start near black, not pure black: frame page #0B0D10 (L 5%), card #13161B (L 9%), chip #1A1E25 (L 12%); pure black saves OLED battery but kills depth, every surface fights for one plane (#000 + #FFF = zero depth)",
@@ -56,7 +82,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "never pure white text (vibrates, burns after one paragraph); three tiers one variable: primary 87%, secondary 60%, disabled 38%",
-        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI"
+        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "never pure white text (vibrates, burns after one paragraph); three tiers one variable: primary 87%, secondary 60%, disabled 38%",
@@ -90,7 +122,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "edges need a hairline: 1px white at 8% alpha rgb(255 255 255 / .08) reads on any surface and adapts as surface lightens; use alpha, not fixed gray (frame fixed #2A2A2A drifts, alpha 8% constant)",
-        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI"
+        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "edges need a hairline: 1px white at 8% alpha rgb(255 255 255 / .08) reads on any surface and adapts as surface lightens; use alpha, not fixed gray (frame fixed #2A2A2A drifts, alpha 8% constant)",
@@ -130,5 +175,6 @@
       "message": "illustrations get a redrawn dark variant, not a filter (frame light variant brightness(.9) still glares)",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "global-foundation"
 }

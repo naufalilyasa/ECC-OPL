@@ -51,6 +51,27 @@
         "lighter surface"
       ],
       "mergedFrom": "shadow-system"
+    },
+    {
+      "assertions": [
+        "menyebut parent stacking context sebagai pembatas child 9999",
+        "tidak menaikkan z-index dropdown lebih besar lagi",
+        "elemen ber-z-index punya position non-static"
+      ],
+      "expected_output": "Diagnosis stacking context parent card; perbaiki parent/isolation, bukan menaikkan angka child.",
+      "id": "z-index-mastery-1",
+      "prompt": "Dropdown di dalam card selalu tampil di belakang modal padahal z-index-nya sudah 9999. Perbaiki CSS-nya.",
+      "sourcePattern": "z-index-mastery"
+    },
+    {
+      "assertions": [
+        "root komponen memakai isolation: isolate",
+        "z-index internal kecil/relatif, bukan 9999 global"
+      ],
+      "expected_output": "Root komponen isolation: isolate, layer internal relatif di dalam komponen.",
+      "id": "z-index-mastery-2",
+      "prompt": "Buat komponen tooltip reusable yang layer internalnya tidak mengganggu z-index halaman.",
+      "sourcePattern": "z-index-mastery"
     }
   ]
 }

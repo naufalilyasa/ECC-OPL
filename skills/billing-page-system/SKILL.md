@@ -1,6 +1,7 @@
 ---
 name: billing-page-system
-description: "Billing page five zones users open billing for one number, next charge amount and date sits top above plan name what users came for, saved card expires warning beside it update before charge fails instead of angry email, invoice rows date amount status pill download icon invoice ID at end scan by date first one row five facts, switch plans prorated amount above confirm button see what today costs next invoice no surprise, cancel bottom plain text link easy to find never red alarm or maze. Make sure to use this skill whenever designing billing, subscription, invoice, or plan change page — even if user only says 'halaman billing'."
+description: "SaaS billing & subscription pages: current plan & next charge upfront, usage meters, payment method & downloadable invoice history, honest non-hostile cancel link. Not for: marketing pricing."
+scope: flow-template
 ---
 
 # Billing Page System
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola billin
 3. **invoice-row-date-first-id-last.** invoice row shows date, amount, status pill and download icon; invoice ID moves to the end of the row because users scan by date first.
 4. **prorated-above-confirm.** on plan switch the prorated amount due today appears above the confirm button (frame $63.33, then $360/month), so the next invoice holds no surprise.
 5. **cancel-plain-link-bottom.** cancel sits at the bottom as a plain text link: easy to find, never a red alarm button and never buried in a settings maze.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `flow-template`
+- **Use for:** SaaS billing & subscription pages: current plan & next charge upfront, usage meters, payment method & downloadable invoice history, honest non-hostile cancel link. Not for: marketing pricing.
+- **Not for:** public marketing pricing tables or checkout forms

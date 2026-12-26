@@ -6,10 +6,24 @@
   "appliesTo": {
     "component": "badge-system",
     "selectors": [
-      ".badge",
       "[data-badge]",
-      "[role=\"status\"]"
-    ]
+      "[data-status]",
+      ".badge"
+    ],
+    "keywords": [
+      "badge",
+      "statusbadge",
+      "statuspill",
+      "pill",
+      "tag"
+    ],
+    "excludePatterns": [
+      "*FilterChip*",
+      "*Chip*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "interactive filter chips, primary buttons, or alerts"
   },
   "rules": [
     {
@@ -215,11 +229,21 @@
         "originalSeverity": "warn",
         "checkSpec": "keep it small 20-22px tall, 12px text (frame badge 22px text 12px, name 14px always louder); badge supports row, never shouts louder than name",
         "mergedFrom": "status-badge-system",
-        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear "
+        "katalogSource": "Facebook (60).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame summary lists 3 headline rules (cap 99+, pin to corner, clear ",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "keep it small 20-22px tall, 12px text (frame badge 22px text 12px, name 14px always louder); badge supports row, never shouts louder than name",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

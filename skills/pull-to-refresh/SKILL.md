@@ -1,6 +1,7 @@
 ---
 name: pull-to-refresh
-description: "Pull to refresh pull is a promise — refresh fires past threshold line never before release below snaps back no reload, drag resists elastic content carries weight one-to-one drag feels cheap finger moves more than content, at threshold stretch indicator hands off full ring becomes spinner gesture becomes loader itself, one short haptic tick at threshold arms thumb before finger lifts feedback before release, rubber band overshoot then settle hard stop feels broken, never freeze list don't lock scroll while reload runs updates in place frozen content feels dead. Make sure to use this skill whenever pull down refresh list feed mobile gesture — even if user only says 'tarik ke bawah buat refresh'."
+description: "Mobile pull-to-refresh feeds: rubber-band resistance, clear release threshold indicator, settle smoothly without content jump, desktop alternative refresh trigger. Not for: pagination."
+scope: component
 ---
 
 # Pull to Refresh
@@ -18,3 +19,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern NOT
 4. **haptic-tick.** one short haptic tick at the threshold, before release; hand knows it armed.
 5. **overshoot-settle.** past threshold rubber-band overshoots then settles; hard stop feels broken.
 6. **scroll-alive.** never freeze/lock the list while reload runs; keep it alive, updates in place.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Mobile pull-to-refresh feeds: rubber-band resistance, clear release threshold indicator, settle smoothly without content jump, desktop alternative refresh trigger. Not for: pagination.
+- **Not for:** desktop reload buttons or infinite scroll pagination

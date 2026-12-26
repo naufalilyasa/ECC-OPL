@@ -1,6 +1,7 @@
 ---
 name: card-system
-description: "Cards are a system border shadow flat background decides, one card one entity one title one subject one place to go cards for everything AI made tell form section not card settings sections, border on white shadow on tinted flat inside panel background picks treatment shadow barely reads white border noise gray, clickable card clickable everywhere one action whole surface two buttons inside not card panel hover lifts whole thing, never nest cards card inside card box inside box flatten inner dividers do grouping, media inside cards one aspect ratio across grid 16 by 9 every card cropped never stretched one tall image breaks row, dark mode kills shadows borders come back one step lighter than surface elevation becomes surface tint. Make sure to use this skill whenever card component grid panel nested card clickable card — even if user only says 'semua kubikin card'."
+description: "UI cards & summary tiles: surface separation (border/shadow/flat), consistent padding, clear title-metric-meta hierarchy, restrained hover elevation. Not for: empty states or modals."
+scope: component
 ---
 
 # Card System
@@ -18,3 +19,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: Cards-are-a
 4. **never-nest.** never nest cards: card inside card is box inside box (frame 0 nested dividers inside); flatten the inner one, dividers do the grouping.
 5. **one-media-ratio.** media inside cards keeps one aspect ratio across the grid: 16:9 on every card (frame 1 ratio 0 broken rows), cropped never stretched; one tall image breaks the row.
 6. **dark-mode-borders.** dark mode kills shadows, borders come back: one step lighter than the surface, elevation becomes surface tint.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** UI cards & summary tiles: surface separation (border/shadow/flat), consistent padding, clear title-metric-meta hierarchy, restrained hover elevation. Not for: empty states or modals.
+- **Not for:** empty states, credit-card input forms, or modal dialogs

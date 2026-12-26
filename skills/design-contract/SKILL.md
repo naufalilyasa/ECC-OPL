@@ -36,6 +36,7 @@ Create, validate, and freeze the project-wide `DESIGN.md` v2 contract once per p
      node scripts/design-gate/cli.js contract-init --project <dir> --id <slug> --name "<Name>"
      ```
    - Fill structured frontmatter tokens (`$colors.*`, `$spacing.density.*`, `$typography.*`, `$rounded.*`, all 10 `states.*`, optional `dataViz`, and `pageContract.sections`).
+   - Optionally declare opt-in `patternSkills` at top-level or per `pageContract.sections[]` to activate `style-preset` / `flow-template` skills (e.g., `de-ai-dashboard`, `reverse-engineered-linear`, `reverse-engineered-stripe-checkout`); opt-in presets never auto-trigger without explicit contract declaration.
 3. **Validate Schema & Token Integrity**:
    - Run Tahap 1 validator (fails closed on broken `$token` references, cycles, missing mandatory states, or `dataViz` namespace collision):
      ```bash

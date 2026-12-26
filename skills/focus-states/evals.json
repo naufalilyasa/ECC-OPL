@@ -1,1 +1,32 @@
-{"skill_name": "focus-states", "evals": [{"id": 1, "prompt": "Outline kami matikan biar bersih.", "expected_output": "Ship ring lebih baik 2px offset 2px 3:1.", "assertions": ["2px", "3:1"]}, {"id": 2, "prompt": "Ring muncul juga saat klik mouse.", "expected_output": "focus-visible: click no ring Tab ring.", "assertions": ["focus-visible", "Tab"]}, {"id": 3, "prompt": "Modal kami focus bocor ke belakang.", "expected_output": "Trap Tab wrap, Escape return focus opener.", "assertions": ["trap", "Escape"]}]}
+{
+  "skill_name": "focus-states",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Outline kami matikan biar bersih.",
+      "expected_output": "Ship ring lebih baik 2px offset 2px 3:1.",
+      "assertions": [
+        "2px",
+        "3:1"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Ring muncul juga saat klik mouse.",
+      "expected_output": "focus-visible: click no ring Tab ring.",
+      "assertions": [
+        "focus-visible",
+        "Tab"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Modal kami focus bocor ke belakang.",
+      "expected_output": "Trap Tab wrap, Escape return focus opener.",
+      "assertions": [
+        "trap",
+        "Escape"
+      ]
+    }
+  ]
+}

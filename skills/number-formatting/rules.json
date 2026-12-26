@@ -6,11 +6,32 @@
   "appliesTo": {
     "component": "number-formatting",
     "selectors": [
-      "form",
-      "input",
-      "textarea",
-      "select"
-    ]
+      "[data-metric]",
+      "[data-kpi]",
+      "[data-currency]",
+      "[data-amount]"
+    ],
+    "keywords": [
+      "kpi",
+      "metric",
+      "currency",
+      "amount",
+      "price",
+      "money",
+      "revenue",
+      "balance",
+      "statcard",
+      "numeric",
+      "counter",
+      "percent"
+    ],
+    "excludePatterns": [
+      "*Input",
+      "*Field",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "credit-card/phone input masking or form validation"
   },
   "rules": [
     {
@@ -24,7 +45,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "tabular figures lock every digit to same width (frame font-variant-numeric: tabular-nums); proportional 1 thin 0 wide makes columns wobble, decimals snap into straight column",
-        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "fontVariantNumeric": "tabular-nums",
+          "acceptMonospace": true
+        },
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "tabular figures lock every digit to same width (frame font-variant-numeric: tabular-nums); proportional 1 thin 0 wide makes columns wobble, decimals snap into straight column",
@@ -58,7 +92,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "abbreviate big values compact by default (1K thousand, 1M million, frame 1B billion), full precision exact value on hover",
-        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i"
+        "katalogSource": "Facebook (58).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; adjacent web Data Table pattern agrees tabular figures + right-align numeric columns; IG/FB official posts not indexed. Video i",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "abbreviate big values compact by default (1K thousand, 1M million, frame 1B billion), full precision exact value on hover",
@@ -98,5 +139,6 @@
       "message": "pin currency symbol out of number column, align decimals not dollar signs (frame $ pinned left, decimals aligned)",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

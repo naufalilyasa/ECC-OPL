@@ -1,6 +1,7 @@
 ---
 name: inline-editing
-description: "Inline Editing — click title it is an input nothing moved: editable text whispers affordance pencil on hover soft background tint no signal files support tickets, zero layout shift swap same font same size same padding border transparent to accent one jump illusion collapses, Enter commits Escape cancels blur is the fight pick one rule save or discard never break it, save optimistically update screen while request flying server fails roll back keep draft say why, match mode to cost of typo every cell editable cheap mistakes explicit Edit expensive. Make sure to use this skill whenever designing click-to-edit rename title editable cells inline forms — even if user only says 'judul dokumen mau bisa diedit langsung'."
+description: "Click-to-edit inline text & cells: subtle hover affordance, zero layout jump between view/edit modes, Enter saves, Escape reverts, blur commits cleanly. Not for: full multi-field forms."
+scope: component
 ---
 
 # Inline Editing
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches all five rules. Frame-o
 3. **keyboard-blur.** Enter commits, Escape cancels; blur save-or-discard pick one rule never break.
 4. **optimistic-save.** update screen while request flying; failure roll back keep draft say why.
 5. **mode-cost.** match mode to typo cost: every cell editable cheap, explicit Edit expensive.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Click-to-edit inline text & cells: subtle hover affordance, zero layout jump between view/edit modes, Enter saves, Escape reverts, blur commits cleanly. Not for: full multi-field forms.
+- **Not for:** standard multi-field forms or modal editors

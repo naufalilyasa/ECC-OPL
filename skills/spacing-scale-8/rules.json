@@ -6,9 +6,27 @@
   "appliesTo": {
     "component": "spacing-scale-8",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "main",
+      "section",
+      "[data-layout]",
+      "[data-spacing]"
+    ],
+    "keywords": [
+      "spacing",
+      "layout",
+      "grid",
+      "stack",
+      "section",
+      "container",
+      "divider"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider",
+      "CartesianGrid"
+    ],
+    "notFor": "typography scale, color contrast, or animation timing"
   },
   "rules": [
     {
@@ -39,7 +57,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "space inside a group is smaller than space between groups: 8px between label and field, 32 between sections, eye sees groups without a single divider (frame gap 8px / section 16px)",
-        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s"
+        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "space inside a group is smaller than space between groups: 8px between label and field, 32 between sections, eye sees groups without a single divider (frame gap 8px / section 16px)",
@@ -73,7 +100,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "padding follows the type: 16px label gets 8 to 12px padding, 48px title gets 32px of air",
-        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s"
+        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "padding follows the type: 16px label gets 8 to 12px padding, 48px title gets 32px of air",
@@ -90,11 +126,503 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "check with an 8px grid overlay: every edge should land on a line (frame edge 221 % 8 = 5 bad)",
-        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s"
+        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "check with an 8px grid overlay: every edge should land on a line (frame edge 221 % 8 = 5 bad)",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "whitespace-system-01",
+      "decision": "Katalog kurasi: 30-to-50-empty",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "30-to-50-empty",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "leave 30-50% of a screen empty (frame empty 0% wrong): empty space is where the eye starts",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida",
+        "mergedFrom": "whitespace-system"
+      },
+      "severity": "warn",
+      "message": "leave 30-50% of a screen empty (frame empty 0% wrong): empty space is where the eye starts",
+      "skillRef": "SKILL.md#merged-pattern-whitespace-system"
+    },
+    {
+      "id": "whitespace-system-02",
+      "decision": "Katalog kurasi: around-twice-inside",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "around-twice-inside",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "space around a group at least twice the space inside it (Wertheimer 1923; frame inside 8 around 24, equal 16|16 wrong): things close together read as one group",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida",
+        "mergedFrom": "whitespace-system"
+      },
+      "severity": "warn",
+      "message": "space around a group at least twice the space inside it (Wertheimer 1923; frame inside 8 around 24, equal 16|16 wrong): things close together read as one group",
+      "skillRef": "SKILL.md#merged-pattern-whitespace-system"
+    },
+    {
+      "id": "whitespace-system-03",
+      "decision": "Katalog kurasi: most-room-most-important",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "most-room-most-important",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "give the most important element the most room: at least twice the gap used anywhere else (frame others 12, button 32)",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida",
+        "mergedFrom": "whitespace-system"
+      },
+      "severity": "warn",
+      "message": "give the most important element the most room: at least twice the gap used anywhere else (frame others 12, button 32)",
+      "skillRef": "SKILL.md#merged-pattern-whitespace-system"
+    },
+    {
+      "id": "whitespace-system-04",
+      "decision": "Katalog kurasi: 45-to-75-chars",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "45-to-75-chars",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep lines of text 45-75 characters (frame 112 chars per line wrong): narrow the column instead of filling the width",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida",
+        "mergedFrom": "whitespace-system"
+      },
+      "severity": "warn",
+      "message": "keep lines of text 45-75 characters (frame 112 chars per line wrong): narrow the column instead of filling the width",
+      "skillRef": "SKILL.md#merged-pattern-whitespace-system"
+    },
+    {
+      "id": "whitespace-system-05",
+      "decision": "Katalog kurasi: remove-before-squeeze",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "remove-before-squeeze",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "running out of room remove one element before you shrink the gaps (frame gap 4 wrong): fewer items with space look richer than everything squeezed in",
+        "katalogSource": "Facebook (125).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola whitespace belum ada di indeks web 76 pattern; web Visual Hierarchy sepakat whitespace signal + most important more padding, Proximity Rule sepakat gap dalam<antar grup, posting IG/FB resmi tida",
+        "mergedFrom": "whitespace-system"
+      },
+      "severity": "warn",
+      "message": "running out of room remove one element before you shrink the gaps (frame gap 4 wrong): fewer items with space look richer than everything squeezed in",
+      "skillRef": "SKILL.md#merged-pattern-whitespace-system"
+    },
+    {
+      "id": "proximity-grouping-01",
+      "decision": "Katalog kurasi: label-8-field-24-above",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "label-8-field-24-above",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put a label 8 pixels from its field and 24 from the one above: equal gaps (frame above 16 / field 16) make it belong to both",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr",
+        "mergedFrom": "proximity-grouping"
+      },
+      "severity": "warn",
+      "message": "put a label 8 pixels from its field and 24 from the one above: equal gaps (frame above 16 / field 16) make it belong to both",
+      "skillRef": "SKILL.md#merged-pattern-proximity-grouping"
+    },
+    {
+      "id": "proximity-grouping-02",
+      "decision": "Katalog kurasi: heading-twice-above",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "heading-twice-above",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a section heading needs at least twice as much space above as below (frame above 32 / below 12): otherwise it floats between two sections",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr",
+        "mergedFrom": "proximity-grouping"
+      },
+      "severity": "warn",
+      "message": "a section heading needs at least twice as much space above as below (frame above 32 / below 12): otherwise it floats between two sections",
+      "skillRef": "SKILL.md#merged-pattern-proximity-grouping"
+    },
+    {
+      "id": "proximity-grouping-03",
+      "decision": "Katalog kurasi: pair-within-600",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pair-within-600",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "on a wide row a value far from its label gets lost (frame pair 1180 px wrong): keep the pair within about 600 pixels",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr",
+        "mergedFrom": "proximity-grouping"
+      },
+      "severity": "warn",
+      "message": "on a wide row a value far from its label gets lost (frame pair 1180 px wrong): keep the pair within about 600 pixels",
+      "skillRef": "SKILL.md#merged-pattern-proximity-grouping"
+    },
+    {
+      "id": "proximity-grouping-04",
+      "decision": "Katalog kurasi: button-under-form",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "button-under-form",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "place the button 16 to 24 pixels under the last field (frame button 24 px under): pinned in a far corner, it belongs to nothing",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr",
+        "mergedFrom": "proximity-grouping"
+      },
+      "severity": "warn",
+      "message": "place the button 16 to 24 pixels under the last field (frame button 24 px under): pinned in a far corner, it belongs to nothing",
+      "skillRef": "SKILL.md#merged-pattern-proximity-grouping"
+    },
+    {
+      "id": "proximity-grouping-05",
+      "decision": "Katalog kurasi: caption-hugs-photo",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "caption-hugs-photo",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a caption sits closer to its photo than to the next paragraph, half the gap or less (frame photo 8 / text 24)",
+        "katalogSource": "Facebook (129).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Proximity Rule sepakat inti (within < between, spacing grouping tanpa border) tapi angka web form ~12px/~40px vs video label 8/24 + heading 32/12; posting IG/FB resmi tidak terindeks saat cek. Fr",
+        "mergedFrom": "proximity-grouping"
+      },
+      "severity": "warn",
+      "message": "a caption sits closer to its photo than to the next paragraph, half the gap or less (frame photo 8 / text 24)",
+      "skillRef": "SKILL.md#merged-pattern-proximity-grouping"
+    },
+    {
+      "id": "alignment-edges-01",
+      "decision": "Katalog kurasi: one-main-edge",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-main-edge",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "count the vertical lines your left edges draw: one screen needs one main edge and two or three in total at most (frame 5 left edges wrong, 2 edges right)",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s",
+        "mergedFrom": "alignment-edges"
+      },
+      "severity": "warn",
+      "message": "count the vertical lines your left edges draw: one screen needs one main edge and two or three in total at most (frame 5 left edges wrong, 2 edges right)",
+      "skillRef": "SKILL.md#merged-pattern-alignment-edges"
+    },
+    {
+      "id": "alignment-edges-02",
+      "decision": "Katalog kurasi: exact-or-16-apart",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "exact-or-16-apart",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a gap of 1-4px between two edges reads as a mistake (frame gap 3px): align exactly, or offset by 16 or more so it looks intended",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ],
+        "mergedFrom": "alignment-edges"
+      },
+      "severity": "warn",
+      "message": "a gap of 1-4px between two edges reads as a mistake (frame gap 3px): align exactly, or offset by 16 or more so it looks intended",
+      "skillRef": "SKILL.md#merged-pattern-alignment-edges"
+    },
+    {
+      "id": "alignment-edges-03",
+      "decision": "Katalog kurasi: edges-on-8-grid",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "edges-on-8-grid",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "put every edge on an 8px grid, 16/24/32 (frame 13, 19, 27px wrong): edges then line up on their own",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ],
+        "mergedFrom": "alignment-edges"
+      },
+      "severity": "warn",
+      "message": "put every edge on an 8px grid, 16/24/32 (frame 13, 19, 27px wrong): edges then line up on their own",
+      "skillRef": "SKILL.md#merged-pattern-alignment-edges"
+    },
+    {
+      "id": "alignment-edges-04",
+      "decision": "Katalog kurasi: numbers-right-text-left",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "numbers-right-text-left",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "numbers align right, text aligns left (frame numbers centered wrong): those two rules cover every column of a table",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s",
+        "mergedFrom": "alignment-edges"
+      },
+      "severity": "warn",
+      "message": "numbers align right, text aligns left (frame numbers centered wrong): those two rules cover every column of a table",
+      "skillRef": "SKILL.md#merged-pattern-alignment-edges"
+    },
+    {
+      "id": "alignment-edges-05",
+      "decision": "Katalog kurasi: share-an-edge",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "share-an-edge",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "every element should share an edge with at least one other (frame 2 orphans wrong): anything that aligns with nothing looks dropped there",
+        "katalogSource": "Facebook (127).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola alignment edges belum ada di indeks web 76 pattern; web Grid System/Visual Hierarchy berdekatan, posting IG/FB resmi tidak terindeks saat cek. Frame: 5 left edges salah, 2 edges benar, gap 3px s",
+        "mergedFrom": "alignment-edges"
+      },
+      "severity": "warn",
+      "message": "every element should share an edge with at least one other (frame 2 orphans wrong): anything that aligns with nothing looks dropped there",
+      "skillRef": "SKILL.md#merged-pattern-alignment-edges"
+    },
+    {
+      "id": "borders-vs-space-01",
+      "decision": "Katalog kurasi: space-not-lines",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "space-not-lines",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "replace the line between groups with space: 24px of gap separates better than a 1px border, the eye groups what sits close",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ],
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "replace the line between groups with space: 24px of gap separates better than a 1px border, the eye groups what sits close",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-02",
+      "decision": "Katalog kurasi: background-not-border",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "background-not-border",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "swap a border for a background shift: group on zinc-900 over zinc-950, groups rows without drawing a single line",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "swap a border for a background shift: group on zinc-900 over zinc-950, groups rows without drawing a single line",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-03",
+      "decision": "Katalog kurasi: one-divider-per-level",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-divider-per-level",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "keep one divider per level: card border plus a line under every row draws the bottom edge twice, pick one",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "keep one divider per level: card border plus a line under every row draws the bottom edge twice, pick one",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-04",
+      "decision": "Katalog kurasi: lines-6-to-8-inset",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "lines-6-to-8-inset",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "when a line has to stay drop it to 6-8% opacity (frame rgba(255,255,255,0.08)); inset row dividers so they start at the text, not the icon, icons line up as one column",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "when a line has to stay drop it to 6-8% opacity (frame rgba(255,255,255,0.08)); inset row dividers so they start at the text, not the icon, icons line up as one column",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-05",
+      "decision": "Katalog kurasi: tables-horizontal-only",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "tables-horizontal-only",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "in a data table keep horizontal lines and drop the vertical ones: aligned columns already separate themselves",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "in a data table keep horizontal lines and drop the vertical ones: aligned columns already separate themselves",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-06",
+      "decision": "Katalog kurasi: borders-mean-state",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "borders-mean-state",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "save borders for state: a border on focus or selection means something because nothing else on screen has one",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        },
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "save borders for state: a border on focus or selection means something because nothing else on screen has one",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
+    },
+    {
+      "id": "borders-vs-space-07",
+      "decision": "Katalog kurasi: inputs-keep-border",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "inputs-keep-border",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "edge case inputs keep their border (frame looks like text, 1.2:1 wrong): field without an edge looks like plain text, give that outline 3:1 contrast, not 8%",
+        "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ],
+        "mergedFrom": "borders-vs-space"
+      },
+      "severity": "warn",
+      "message": "edge case inputs keep their border (frame looks like text, 1.2:1 wrong): field without an edge looks like plain text, give that outline 3:1 contrast, not 8%",
+      "skillRef": "SKILL.md#merged-pattern-borders-vs-space"
     }
+  ],
+  "scope": "global-foundation",
+  "mergedFrom": [
+    "whitespace-system",
+    "proximity-grouping",
+    "alignment-edges",
+    "borders-vs-space"
   ]
 }

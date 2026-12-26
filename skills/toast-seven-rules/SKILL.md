@@ -1,6 +1,7 @@
 ---
 name: toast-seven-rules
-description: "Readable toast seven rules: at least 4 seconds plus 1 second per 10 words pause on hover and while page hidden, one position whole app bottom-center mobile bottom-right desktop never over primary button, stack max 3 newest on top, undo inside toast 5-8 seconds for undoable delete, blocking errors never toast stay inline by field, role=status so screen readers read without stealing focus, same message twice update existing toast add a count. Make sure to use this skill whenever building toasts/snackbars/notifications — even if user only says 'toast-nya nggak kebaca'."
+description: "Toasts & 4-surface notifications (toast/banner/modal/badge): severity-based persistence (4s+1s/10w, pause on hover/tab hide), max 3 stack, 5-8s Undo, role=status. Not for: inline form errors."
+scope: component
 ---
 
 # Toast Seven Rules Rules
@@ -65,3 +66,69 @@ This candidate follows the April 2026 version above.
 5. **Color coding, never color alone.** Each type needs an icon plus a
    left border color; background tint alone isn't enough — about 6% of
    users can't distinguish the colors.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Toasts & 4-surface notifications (toast/banner/modal/badge): severity-based persistence (4s+1s/10w, pause on hover/tab hide), max 3 stack, 5-8s Undo, role=status. Not for: inline form errors.
+- **Not for:** inline form field validation errors or destructive confirmation modals
+
+## Merged Pattern: notification-system
+
+### Notification System
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (20).mp4`
+(50.1s, designmotionhq) via faster-whisper transcript + 8-frame contact
+sheet. Cross-verified same day against
+designmotionhq.com/patterns/notification-system — all rules match the web
+page (four surfaces, trigger picks volume with the same four examples,
+persistence contract, stack behavior, over-escalation = zero attention).
+The official Instagram/Facebook posts of this version were not found
+indexed via browser search on 2026-12-25; the owner's Facebook download
+is the primary source.
+
+Frame-only details: lifecycle labels AUTO-DISMISS 4s + UNDO / MANUAL
+CLICK X / BLOCKING REQUIRES ACTION / QUIET UNTIL CLEARED, "Persistence
+is part of the contract", stack examples (Saved to drafts / Comment
+added / Item archived toasts vs stacked Update available modals).
+Differences vs web: video fixes toast at 4 seconds, web says "a few
+seconds"; video scopes undo to destructive actions, web says toasts
+"should offer undo" generally. Notes for owner curation: overlaps
+toast-notifications (toast timing/undo detail), error-states (severity
+drives surface), and a future Modal Hierarchy pattern; precedence is an
+owner curation decision.
+
+### Rules
+
+1. **Four surfaces, four volumes.** Toast slides in the corner, banner
+   takes the full top, modal blocks everything, badge just sits there.
+   Same content, four different volumes — pick deliberately.
+2. **Severity picks the surface, never habit.** New message = toast,
+   server degraded = banner, card declined = modal, 3 unread comments
+   = badge. The trigger picks the volume.
+3. **Persistence is part of the contract.** Toast auto-dismisses in
+   4 seconds (add undo for destructive actions); banner stays until
+   the user clicks X; modal demands a choice before anything else
+   moves; badge waits quietly until cleared.
+4. **Stack behavior.** Three toasts breathe in a stack; three modals
+   are a trainwreck. Never queue blocking dialogs on top of each other.
+5. **Wrong surface = zero attention.** Mixed surfaces by severity,
+   never by habit. Over-escalating everything to the loudest surface
+   trains users to tune out.
+
+## Merged Pattern: success-system
+
+### Success System
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (74).mp4`
+(76.9s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-check 2026-12-25: Success-is-a-System pattern NOT in designmotionhq.com/patterns index (76 patterns); IG/FB official posts not indexed — video primary. Frame examples INV-2051, amount 2,400.00, recipient ap@northwind.example, due Oct 12 2026, what/who/when; next View invoice/Send another/Back to invoices (1 primary next 1 way back); toast Notifications saved Undo 0.3s frame vs narration toast leaves in four seconds; payment receipt Team 5 seats $48 Visa Sep 23 2026. Overlap toast-notifications (4s), notification-system, peak-end-rule (celebrate end), zeigarnik-effect (open loop), empty-states/microcopy — owner curation.
+
+### Rules
+
+1. **say-what-happened.** say what happened with specifics what/who/when (frame Invoice sent to Northwind Labs, INV-2051, amount 2,400.00, recipient, due Oct 12 2026); 'Success! Your action was completed' tells nothing, vague success feels like a maybe.
+2. **offer-next-action.** every success screen offers the next action (frame 1 primary next 1 way back: View invoice, Send another, Back to invoices); checkmark with no button is a dead end, user closes the tab right there.
+3. **dismissal-follows-stakes.** dismissal follows stakes (frame reversible = toast, money = page): saved setting gets a toast that leaves in four seconds, payment gets a page that stays with receipt and email — nobody screenshots a toast.
+4. **one-open-loop.** success is not the end: leave one open loop / one thread to pull (track the payment, share the report, invite the team; frame Sent -> Opened -> Paid, Notify me when paid); finished task with a thread brings people back.
+5. **celebrate-rare-win.** celebration scales with rarity (frame confetti = milestones only, celebration saved for the first paid invoice); confetti on every save trains people to ignore it — rare joy lands, constant joy is noise.

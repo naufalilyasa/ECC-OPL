@@ -1,6 +1,7 @@
 ---
 name: file-tree
-description: "File tree four levels deep where are you, indent 16px a step per level thin guideline drops from every open folder follow the line instead of counting gaps, rotate chevron quarter circle 90deg transition 180ms keep same icon never swap glyphs eye stays put, arrow keys drive whole tree right opens left closes up down move rows role tree aria-expanded never reach mouse, lazy children large folder fetches only when opened skeleton rows hold place rest of tree stays usable one spinner over whole panel locks every click, spring-loaded folders drag file onto closed folder wait 600ms hover it springs open drop deeper without letting go. Make sure to use this skill whenever designing or reviewing a file tree, folder explorer, sidebar tree, drag into folder — even if user only says 'tree foldernya gimana'."
+description: "Hierarchical file & folder trees: clear 16-20px indent guides, expand/collapse chevrons, arrow-key ARIA treegrid navigation, rename/loading inline cues. Not for: flat sidebars."
+scope: component
 ---
 
 # File Tree
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola file t
 3. **arrow-keys-whole-tree.** arrow keys drive whole tree, never reach mouse: right opens folder, left closes it, up/down move between rows (frame role=tree, aria-expanded).
 4. **lazy-children-skeleton.** large folder fetches children only when opened (frame node_modules 1,284 items); skeleton rows hold place underneath while rest of tree stays usable — never one spinner over whole panel locking every click.
 5. **spring-loaded-folders.** drag file onto closed folder and wait (frame wait 600ms hover); it springs open so file drops deeper without letting go.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Hierarchical file & folder trees: clear 16-20px indent guides, expand/collapse chevrons, arrow-key ARIA treegrid navigation, rename/loading inline cues. Not for: flat sidebars.
+- **Not for:** flat navigation sidebars or data tables

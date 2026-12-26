@@ -1,6 +1,7 @@
 ---
 name: navigation-patterns
-description: "Navigation pattern selection rules — mobile = bottom tabs (3–5 top-level destinations, always visible, thumb-reachable), desktop = persistent sidebar (hierarchical content or 5+ sections, never hidden behind a click or collapsed by default), hamburger only for secondary mobile content (never primary nav; hiding primary drops engagement ~40%, desktop hamburger ~56%), command palette (Cmd K) only as a power-user accelerator paired with visible nav (never primary for new users), breadcrumbs only when hierarchy is deeper than 2 levels (never on flat structures). Make sure to use this skill whenever choosing, building, fixing, or reviewing app navigation, menus, tab bars, sidebars, hamburger menus, command palettes, or breadcrumbs / information architecture — users getting lost, hidden primary destinations, or \"which nav pattern\" questions — even if the user only says \"the menu feels wrong\"."
+description: "App navigation architecture: desktop sidebar visible & expanded by default (collapsible optional), mobile bottom tabs 3-5 top destinations, clear active indicator & breadcrumbs. Not for: in-page tabs."
+scope: component
 ---
 
 # Navigation Patterns
@@ -44,3 +45,13 @@ Mobile = tabs. Desktop = sidebar. Everything else has a specific job.
 5. **Breadcrumbs — only when hierarchy goes deeper than two levels**
    (nested 3+). They show position ("where am I?"), not navigation.
    On a flat/two-level structure they add noise, not orientation.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** App navigation architecture: desktop sidebar visible & expanded by default (collapsible optional), mobile bottom tabs 3-5 top destinations, clear active indicator & breadcrumbs. Not for: in-page tabs.
+- **Not for:** in-page segmented tabs, pagination, or context menus
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 8A (Owner-approved 2026-12-26):** Desktop sidebar is visible and expanded by default (user-collapsible allowed, never hidden behind a hamburger by default); mobile bottom tabs hold `3–5` top-level destinations. `-40%` / `-56%` engagement figures are retained as reference context only.

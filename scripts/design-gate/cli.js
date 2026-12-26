@@ -5,7 +5,13 @@ const path = require('node:path');
 const { validateDesignContract } = require('./validate-design-contract');
 const { validateRulesFile } = require('./validate-rules');
 const { KNOWN_CHECKS } = require('./checks/data-table-checks');
-const { evaluateGate, formatReportText } = require('./gate-engine');
+const {
+  launchBrowser,
+  evaluateGate,
+  aggregateGateReports,
+  formatReportText,
+  formatMultiReportText,
+} = require('./gate-engine');
 const { initDesignContract, freezeDesignContract } = require('./design-contract-workflow');
 const { mapComponentsToPatterns, formatMappingReport } = require('./pattern-mapper');
 const { prepareCanvasSession, classifyCanvasFeedback } = require('./canvas-bridge');
@@ -43,8 +49,8 @@ async function main() {
       'Usage:',
       '  node scripts/design-gate/cli.js validate-contract <DESIGN.md> [--json]',
       '  node scripts/design-gate/cli.js validate-rules <rules.json> [--verify-fixtures] [--json]',
-      '  node scripts/design-gate/cli.js run --target <html-or-url> --rules <rules.json> [--design <DESIGN.md>] [--mode section|full] [--section <css>] [--format text|json]',
-      '  node scripts/design-gate/cli.js ui-ux-gate --target <html-or-url> [--rules <rules.json>] [--project <dir>] [--design <DESIGN.md>] [--mode section|full] [--section <css>] [--section-id <id>] [--allow-warn] [--format text|json]',
+      '  node scripts/design-gate/cli.js run --target <html-or-url> --rules <rules.json> [--design <DESIGN.md>] [--mode section|full] [--section <css>] [--require-coverage] [--format text|json]',
+      '  node scripts/design-gate/cli.js ui-ux-gate --target <html-or-url> [--rules <rules.json>] [--project <dir>] [--design <DESIGN.md>] [--mode section|full] [--section <css>] [--section-id <id>] [--allow-warn] [--require-coverage] [--format text|json]',
       '  node scripts/design-gate/cli.js contract-init --project <dir> [--id <slug>] [--name "<Name>"] [--overwrite]',
       '  node scripts/design-gate/cli.js contract-freeze --project <dir> --token "APPROVE DESIGN-CONTRACT <sha256>"',
       '  node scripts/design-gate/cli.js pattern-map --project <dir> [--design <DESIGN.md>] [--format text|json]',
@@ -89,43 +95,73 @@ async function main() {
 
   if (cmd === 'run' || cmd === 'ui-ux-gate') {
     if (!flags.target) { console.error('Missing required --target <html-or-url>'); process.exit(2); }
-    let rulesPath = flags.rules || null;
+    let rulesPaths = flags.rules ? [flags.rules] : [];
     let designPath = flags.design || null;
-    if (flags.project && (!rulesPath || !designPath)) {
+    if (flags.project && (rulesPaths.length === 0 || !designPath)) {
       const state = loadBuildState(flags.project);
-      if (!rulesPath && state.patternMapping?.selectedRuleSets?.length) {
+      if (rulesPaths.length === 0 && state.patternMapping?.selectedRuleSets?.length) {
         const selected = state.patternMapping.selectedRuleSets;
         const secSkills = flags['section-id'] ? (state.sections?.[flags['section-id']]?.patternSkills || []) : [];
-        const picked = (secSkills.length && selected.find(r => secSkills.includes(r.skill)))
-          || selected.find(r => r.skill === 'data-table-ux')
-          || selected[0];
-        rulesPath = picked.rulesPath;
+        const matchedSets = secSkills.length
+          ? selected.filter(r => secSkills.includes(r.skill))
+          : selected;
+        rulesPaths = (matchedSets.length ? matchedSets : selected).map(r => r.rulesPath);
       }
       if (!designPath && state.contract?.path) {
         designPath = path.resolve(flags.project, state.contract.path);
       }
     }
-    if (!rulesPath) { console.error('Missing --rules <rules.json> (or run pattern-map with --project first)'); process.exit(2); }
-    const report = await evaluateGate({
-      target: flags.target,
-      rulesPath,
-      designContractPath: designPath,
-      mode: flags.mode === 'section' ? 'section' : 'full',
-      sectionSelector: flags.section || null,
-      sectionId: flags['section-id'] || null,
-      projectRoot: flags.project || null,
-    });
-    if (flags.format === 'json') {
-      console.log(JSON.stringify(report, null, 2));
+    if (rulesPaths.length === 0) { console.error('Missing --rules <rules.json> (or run pattern-map with --project first)'); process.exit(2); }
+
+    const requireCoverage = Boolean(flags['require-coverage']);
+    let output;
+    if (rulesPaths.length === 1) {
+      output = await evaluateGate({
+        target: flags.target,
+        rulesPath: rulesPaths[0],
+        designContractPath: designPath,
+        mode: flags.mode === 'section' ? 'section' : 'full',
+        sectionSelector: flags.section || null,
+        sectionId: flags['section-id'] || null,
+        projectRoot: flags.project || null,
+        requireCoverage,
+      });
+      if (flags.format === 'json') console.log(JSON.stringify(output, null, 2));
+      else console.log(formatReportText(output));
     } else {
-      console.log(formatReportText(report));
+      const browser = await launchBrowser();
+      const reports = [];
+      try {
+        for (const rp of rulesPaths) {
+          reports.push(await evaluateGate({
+            target: flags.target,
+            rulesPath: rp,
+            designContractPath: designPath,
+            mode: flags.mode === 'section' ? 'section' : 'full',
+            sectionSelector: flags.section || null,
+            sectionId: flags['section-id'] || null,
+            projectRoot: flags.project || null,
+            requireCoverage,
+            browser,
+          }));
+        }
+      } finally {
+        await browser.close();
+      }
+      output = aggregateGateReports(reports, { requireCoverage });
+      if (flags.format === 'json') console.log(JSON.stringify(output, null, 2));
+      else console.log(formatMultiReportText(output));
     }
+
     if (cmd === 'ui-ux-gate') {
-      if (report.verdict === 'BLOCK') process.exit(1);
-      if (report.verdict === 'WARN' && !flags['allow-warn']) process.exit(3);
+      if (output.verdict === 'BLOCK') process.exit(1);
+      if (output.verdict === 'WARN' && !flags['allow-warn']) process.exit(3);
+      if (output.verdict === 'UNENFORCED' && requireCoverage) process.exit(3);
       process.exit(0);
     }
-    process.exit(report.verdict === 'BLOCK' ? 1 : 0);
+    if (output.verdict === 'BLOCK') process.exit(1);
+    if (output.verdict === 'UNENFORCED' && requireCoverage) process.exit(3);
+    process.exit(0);
   }
 
   if (cmd === 'contract-init') {

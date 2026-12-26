@@ -6,10 +6,21 @@
   "appliesTo": {
     "component": "copy-to-clipboard",
     "selectors": [
-      "button",
-      "[role=\"button\"]",
-      "a.btn"
-    ]
+      "[data-copy]",
+      "button[aria-label*=\"copy\" i]"
+    ],
+    "keywords": [
+      "copybutton",
+      "clipboard",
+      "copycode",
+      "copyvalue"
+    ],
+    "excludePatterns": [
+      "CopyIcon",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "generic action buttons or multi-step share dialogs"
   },
   "rules": [
     {
@@ -74,7 +85,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "announce 'copied' via live region (frame aria-live=\"polite\"); screen readers hear nothing when icon quietly changes, silent success is failure",
-        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite"
+        "katalogSource": "Facebook (56).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: spinner-wait 480ms vs instant 0ms, aria-live=\"polite",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "automationCategory": "A",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "announce 'copied' via live region (frame aria-live=\"polite\"); screen readers hear nothing when icon quietly changes, silent success is failure",
@@ -97,5 +114,6 @@
       "message": "on insecure origin clipboard call fails silently (frame NotAllowedError); fall back to execCommand('copy') — a silent button lies",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

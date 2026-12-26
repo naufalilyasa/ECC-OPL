@@ -1,6 +1,7 @@
 ---
 name: reverse-engineered-stripe-checkout
-description: "Stripe checkout feels safe from five decisions, order summary stays sticky beside the form and total on the pay button matches it exactly, card brand recognized on digit one inside the field before any judgment, errors wait on blur never red on keystroke, Apple Pay and Google Pay sit above every card field fastest way is default one tap no typing six fields skipped, one column form labels above fields eyes go straight down one line not seven jumps. Make sure to use this skill whenever designing or reviewing a checkout, payment form, card field, wallet pay — even if user only says 'checkoutnya gimana biar aman'."
+description: "Opt-in Stripe Checkout preset: two-column summary+payment layout, inline brand-detected card input, express pay separation, reassuring error & submit lock. Opt-in for payment flows."
+scope: style-preset
 ---
 
 # Reverse-Engineered Stripe Checkout
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola Stripe
 3. **errors-on-blur-not-keystroke.** no red while typing: validate on blur when she leaves field, never on input/keystroke; only then flag missing digits (frame: event input, no error shown).
 4. **wallets-first.** Apple Pay and Google Pay sit above every card field; fastest way to pay is default, 1 tap no typing vs 6 fields before she can pay; or pay with card below.
 5. **one-column-labels-above.** form runs in one column, every label above its field stays visible while typing; eyes go straight down, eye path 1 line vs 7 jumps zigzag.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `style-preset`
+- **Use for:** Opt-in Stripe Checkout preset: two-column summary+payment layout, inline brand-detected card input, express pay separation, reassuring error & submit lock. Opt-in for payment flows.
+- **Not for:** non-payment forms or general dashboards

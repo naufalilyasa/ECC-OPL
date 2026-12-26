@@ -1,6 +1,7 @@
 ---
 name: responsive-dashboard-mobile
-description: "Dashboard breaks on phone five spots at 375px, table keeps every column status deadline hide behind swipe under 640px each row becomes card, big figure wraps plus sign lands alone keep amounts one line nowrap tabular-nums shrink 48px wraps to 30px max on phones, input text under 16px Safari zooms use 16px right keyboard per field inputmode autocomplete enterkeyhint, thumb misses 28px buttons touch pointer coarse min-height 44px mouse pointer fine keeps dense layout, fixed bottom bar slides under home indicator pad safe area leave room under content last row visible. Make sure to use this skill whenever making a dashboard or app responsive/mobile — even if user only says 'di HP rusak nih'."
+description: "Responsive dashboard reflow for mobile: stack KPI cards cleanly, prioritize top metric first, adapt dense charts/tables without horizontal page overflow, thumb-zone actions. Not for: landing pages."
+scope: flow-template
 ---
 
 # Responsive Dashboard Mobile
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola respon
 3. **input-16px-right-keyboard.** input text under 16px makes iOS Safari zoom on tap; use 16px on phones with right keyboard per field (frame inputmode=numeric, autocomplete=cc-number, enterkeyhint=next).
 4. **touch-44-pointer-coarse-only.** thumbs miss 28px buttons: @media (pointer: coarse) min-height 44px; mouse (pointer: fine) keeps dense layout, rule only applies to touch.
 5. **bottom-bar-safe-area.** fixed bottom bar pad with safe-area inset and leave room under content so it never covers last row / slides under home indicator.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `flow-template`
+- **Use for:** Responsive dashboard reflow for mobile: stack KPI cards cleanly, prioritize top metric first, adapt dense charts/tables without horizontal page overflow, thumb-zone actions. Not for: landing pages.
+- **Not for:** marketing landing pages or standalone data tables

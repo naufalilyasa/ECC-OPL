@@ -6,10 +6,16 @@
   "appliesTo": {
     "component": "reverse-engineered-vercel",
     "selectors": [
-      "main",
-      "section",
-      "header"
-    ]
+      "[data-preset=\"vercel\"]"
+    ],
+    "keywords": [
+      "vercelpreset",
+      "brandstudy"
+    ],
+    "excludePatterns": [
+      "*"
+    ],
+    "notFor": "automated DOM gate checks or general component mapping"
   },
   "rules": [
     {
@@ -96,6 +102,378 @@
       "severity": "warn",
       "message": "Visit, Logs and Settings stay in one menu until you reach for a card, so 20 cards never turn into a wall of icons",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "reverse-engineered-notion-blank-page-01",
+      "decision": "Katalog kurasi: focus-in-title-no-create",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "focus-in-title-no-create",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "new page opens with cursor already in the title, 0 clicks to type; no create button or document-name dialog before the first word",
+        "katalogSource": "Facebook (94).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Notion blank page belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer, frame Notion-style page ",
+        "mergedFrom": "reverse-engineered-notion-blank-page"
+      },
+      "severity": "warn",
+      "message": "new page opens with cursor already in the title, 0 clicks to type; no create button or document-name dialog before the first word",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-notion-blank-page"
+    },
+    {
+      "id": "reverse-engineered-notion-blank-page-02",
+      "decision": "Katalog kurasi: hover-actions-zero-chrome",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "hover-actions-zero-chrome",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "icon, cover and comment stay hidden until hover on the title (frame 0 chrome until hover); page opens with nothing between user and first word",
+        "katalogSource": "Facebook (94).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Notion blank page belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer, frame Notion-style page ",
+        "mergedFrom": "reverse-engineered-notion-blank-page"
+      },
+      "severity": "warn",
+      "message": "icon, cover and comment stay hidden until hover on the title (frame 0 chrome until hover); page opens with nothing between user and first word",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-notion-blank-page"
+    },
+    {
+      "id": "reverse-engineered-notion-blank-page-03",
+      "decision": "Katalog kurasi: one-grey-slash-hint",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-grey-slash-hint",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "body shows one grey line teaching the slash shortcut (Press '/' for commands); pressing slash opens every block type in a menu, no tutorial needed",
+        "katalogSource": "Facebook (94).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Notion blank page belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer, frame Notion-style page ",
+        "mergedFrom": "reverse-engineered-notion-blank-page"
+      },
+      "severity": "warn",
+      "message": "body shows one grey line teaching the slash shortcut (Press '/' for commands); pressing slash opens every block type in a menu, no tutorial needed",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-notion-blank-page"
+    },
+    {
+      "id": "reverse-engineered-notion-blank-page-04",
+      "decision": "Katalog kurasi: pale-placeholder-gone-on-type",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pale-placeholder-gone-on-type",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "placeholder grey is pale enough to never be mistaken for content and disappears when typing, so the field never looks filled",
+        "katalogSource": "Facebook (94).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Notion blank page belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer, frame Notion-style page ",
+        "mergedFrom": "reverse-engineered-notion-blank-page"
+      },
+      "severity": "warn",
+      "message": "placeholder grey is pale enough to never be mistaken for content and disappears when typing, so the field never looks filled",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-notion-blank-page"
+    },
+    {
+      "id": "reverse-engineered-notion-blank-page-05",
+      "decision": "Katalog kurasi: starters-vanish-first-key",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "starters-vanish-first-key",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "a few starting points wait under the cursor (frame Table, Board, List, Templates) and vanish on the first key/letter, page stays clean",
+        "katalogSource": "Facebook (94).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Notion blank page belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer, frame Notion-style page ",
+        "mergedFrom": "reverse-engineered-notion-blank-page"
+      },
+      "severity": "warn",
+      "message": "a few starting points wait under the cursor (frame Table, Board, List, Templates) and vanish on the first key/letter, page stays clean",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-notion-blank-page"
+    },
+    {
+      "id": "reverse-engineered-raycast-01",
+      "decision": "Katalog kurasi: cached-first-stale-first",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cached-first-stale-first",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "last results show up first (cached/stale first, no spinner, frame 40 ms, rows on screen 7); fresh results replace them row by row (fresh 1/7)",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin",
+        "mergedFrom": "reverse-engineered-raycast"
+      },
+      "severity": "warn",
+      "message": "last results show up first (cached/stale first, no spinner, frame 40 ms, rows on screen 7); fresh results replace them row by row (fresh 1/7)",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-raycast"
+    },
+    {
+      "id": "reverse-engineered-raycast-02",
+      "decision": "Katalog kurasi: progress-line-not-spinner",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "progress-line-not-spinner",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "thin progress line under search bar shows the work while fresh results load; no spinner blocking the list",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin",
+        "mergedFrom": "reverse-engineered-raycast"
+      },
+      "severity": "warn",
+      "message": "thin progress line under search bar shows the work while fresh results load; no spinner blocking the list",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-raycast"
+    },
+    {
+      "id": "reverse-engineered-raycast-03",
+      "decision": "Katalog kurasi: action-bar-names-action-and-key",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "action-bar-names-action-and-key",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "bottom bar always names main action + key that runs it (Open Command Enter, Actions Command K); same keys same spot every row, read every time so shortcuts stick without tutorial (times seen 10)",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin",
+        "mergedFrom": "reverse-engineered-raycast"
+      },
+      "severity": "warn",
+      "message": "bottom bar always names main action + key that runs it (Open Command Enter, Actions Command K); same keys same spot every row, read every time so shortcuts stick without tutorial (times seen 10)",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-raycast"
+    },
+    {
+      "id": "reverse-engineered-raycast-04",
+      "decision": "Katalog kurasi: cmdk-second-palette",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "cmdk-second-palette",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "Command K opens second palette/action panel on selected row (copy, paste, pin); every action lists its own shortcut so next time skip panel entirely",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin",
+        "mergedFrom": "reverse-engineered-raycast"
+      },
+      "severity": "warn",
+      "message": "Command K opens second palette/action panel on selected row (copy, paste, pin); every action lists its own shortcut so next time skip panel entirely",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-raycast"
+    },
+    {
+      "id": "reverse-engineered-raycast-05",
+      "decision": "Katalog kurasi: blur-not-dim",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "blur-not-dim",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "window blurs desktop behind (frame blur 20px, context kept) instead of dimming (black veil 60%, context lost); still see which app is behind, list stays readable",
+        "katalogSource": "Facebook (82).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Raycast belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: no spin",
+        "mergedFrom": "reverse-engineered-raycast"
+      },
+      "severity": "warn",
+      "message": "window blurs desktop behind (frame blur 20px, context kept) instead of dimming (black veil 60%, context lost); still see which app is behind, list stays readable",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-raycast"
+    },
+    {
+      "id": "reverse-engineered-airbnb-search-01",
+      "decision": "Katalog kurasi: full-screen-sheet-one-task",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "full-screen-sheet-one-task",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "tapping the search pill opens a full-screen sheet covering the page: 1 screen = 1 task, nothing else competes for the thumb",
+        "katalogSource": "Facebook (93).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Airbnb search belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Search Experience System berdekatan), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "reverse-engineered-airbnb-search"
+      },
+      "severity": "warn",
+      "message": "tapping the search pill opens a full-screen sheet covering the page: 1 screen = 1 task, nothing else competes for the thumb",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-airbnb-search"
+    },
+    {
+      "id": "reverse-engineered-airbnb-search-02",
+      "decision": "Katalog kurasi: one-step-folds-to-line",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "one-step-folds-to-line",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "where, when, who come one step at a time, never a long form; each finished step folds into one line that can be tapped again",
+        "katalogSource": "Facebook (93).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Airbnb search belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Search Experience System berdekatan), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "reverse-engineered-airbnb-search"
+      },
+      "severity": "warn",
+      "message": "where, when, who come one step at a time, never a long form; each finished step folds into one line that can be tapped again",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-airbnb-search"
+    },
+    {
+      "id": "reverse-engineered-airbnb-search-03",
+      "decision": "Katalog kurasi: live-count-on-button",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "live-count-on-button",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "result count sits on the button and updates as filters change (frame Show 312 places); user sees what is left before committing",
+        "katalogSource": "Facebook (93).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Airbnb search belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Search Experience System berdekatan), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "reverse-engineered-airbnb-search"
+      },
+      "severity": "warn",
+      "message": "result count sits on the button and updates as filters change (frame Show 312 places); user sees what is left before committing",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-airbnb-search"
+    },
+    {
+      "id": "reverse-engineered-airbnb-search-04",
+      "decision": "Katalog kurasi: map-list-one-bottom-pill",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "map-list-one-bottom-pill",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "map and list sit behind one floating pill near the bottom in the thumb zone; thumb stays low, never travels to the top",
+        "katalogSource": "Facebook (93).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Airbnb search belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Search Experience System berdekatan), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "reverse-engineered-airbnb-search"
+      },
+      "severity": "warn",
+      "message": "map and list sit behind one floating pill near the bottom in the thumb zone; thumb stays low, never travels to the top",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-airbnb-search"
+    },
+    {
+      "id": "reverse-engineered-airbnb-search-05",
+      "decision": "Katalog kurasi: recent-nearby-before-typing",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "recent-nearby-before-typing",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "before typing, sheet shows recent searches and nearby places; most trips start with one tap, zero keystrokes, instead of a keyboard",
+        "katalogSource": "Facebook (93).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Airbnb search belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; web Search Experience System berdekatan), posting IG/FB resmi tidak terindeks saat cek; video su",
+        "mergedFrom": "reverse-engineered-airbnb-search"
+      },
+      "severity": "warn",
+      "message": "before typing, sheet shows recent searches and nearby places; most trips start with one tap, zero keystrokes, instead of a keyboard",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-airbnb-search"
+    },
+    {
+      "id": "reverse-engineered-revolut-01",
+      "decision": "Katalog kurasi: balance-largest-text",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "balance-largest-text",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "your balance is the largest text on screen, so you check your money first; each transaction below is written smaller",
+        "katalogSource": "Facebook (102).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Prancis, TANPA frame — aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola Revolut belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi",
+        "unverifiedVisual": true,
+        "mergedFrom": "reverse-engineered-revolut"
+      },
+      "severity": "warn",
+      "message": "your balance is the largest text on screen, so you check your money first; each transaction below is written smaller",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-revolut"
+    },
+    {
+      "id": "reverse-engineered-revolut-02",
+      "decision": "Katalog kurasi: signed-transactions",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "signed-transactions",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "each transaction says who you paid and how much with a minus sign; money coming in gets a plus, so a refund never looks like a payment",
+        "katalogSource": "Facebook (102).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Prancis, TANPA frame — aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola Revolut belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi",
+        "unverifiedVisual": true,
+        "mergedFrom": "reverse-engineered-revolut"
+      },
+      "severity": "warn",
+      "message": "each transaction says who you paid and how much with a minus sign; money coming in gets a plus, so a refund never looks like a payment",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-revolut"
+    },
+    {
+      "id": "reverse-engineered-revolut-03",
+      "decision": "Katalog kurasi: review-before-send",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "review-before-send",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "before sending, a review screen recaps recipient, amount, and arrival time; a wrong name is caught there, before the money leaves",
+        "katalogSource": "Facebook (102).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Prancis, TANPA frame — aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola Revolut belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi",
+        "unverifiedVisual": true,
+        "mergedFrom": "reverse-engineered-revolut"
+      },
+      "severity": "warn",
+      "message": "before sending, a review screen recaps recipient, amount, and arrival time; a wrong name is caught there, before the money leaves",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-revolut"
+    },
+    {
+      "id": "reverse-engineered-revolut-04",
+      "decision": "Katalog kurasi: pending-then-completed",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "pending-then-completed",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "after sending, the transfer shows as pending, then moves to completed; you never have to guess whether money left your account",
+        "katalogSource": "Facebook (102).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Prancis, TANPA frame — aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola Revolut belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi",
+        "unverifiedVisual": true,
+        "mergedFrom": "reverse-engineered-revolut"
+      },
+      "severity": "warn",
+      "message": "after sending, the transfer shows as pending, then moves to completed; you never have to guess whether money left your account",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-revolut"
+    },
+    {
+      "id": "reverse-engineered-revolut-05",
+      "decision": "Katalog kurasi: freeze-on-card-screen",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "freeze-on-card-screen",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "if you lose your card, the freeze/block button sits right on the card screen; one press locks it, no digging through settings",
+        "katalogSource": "Facebook (102).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Prancis, TANPA frame — aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: pola Revolut belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi",
+        "unverifiedVisual": true,
+        "mergedFrom": "reverse-engineered-revolut"
+      },
+      "severity": "warn",
+      "message": "if you lose your card, the freeze/block button sits right on the card screen; one press locks it, no digging through settings",
+      "skillRef": "SKILL.md#merged-pattern-reverse-engineered-revolut"
     }
+  ],
+  "scope": "style-preset",
+  "mergedFrom": [
+    "reverse-engineered-notion-blank-page",
+    "reverse-engineered-raycast",
+    "reverse-engineered-airbnb-search",
+    "reverse-engineered-revolut"
   ]
 }

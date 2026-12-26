@@ -7,9 +7,21 @@
     "component": "kanban-system",
     "selectors": [
       "[data-kanban]",
-      ".kanban",
-      "[role=\"list\"]"
-    ]
+      "[data-board]",
+      "[role=\"region\"][aria-label*=\"board\" i]"
+    ],
+    "keywords": [
+      "kanban",
+      "swimlane",
+      "boardcolumn",
+      "taskboard"
+    ],
+    "excludePatterns": [
+      "*Dashboard*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "KPI dashboards, data tables, or simple vertical lists"
   },
   "rules": [
     {
@@ -23,7 +35,26 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "drag preview lifts: scale 1.03, +8px shadow, 3 degree tilt (Trello tilts same way); tilt says card is in your hand, flat drag reads not grabbed",
-        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1."
+        "katalogSource": "Facebook (76).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola Kanban belum ditemukan di indeks web designmotionhq.com/patterns (search site: 2026-12-25 no results), posting IG/FB resmi versi ini tidak terindeks saat cek; video sumber primer. Frame: scale 1.",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ]
       },
       "severity": "warn",
       "message": "drag preview lifts: scale 1.03, +8px shadow, 3 degree tilt (Trello tilts same way); tilt says card is in your hand, flat drag reads not grabbed",
@@ -97,5 +128,6 @@
       "message": "swimlanes before second board: split rows by team or priority, same columns same flow, 1 board N lanes; two boards means two truths",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

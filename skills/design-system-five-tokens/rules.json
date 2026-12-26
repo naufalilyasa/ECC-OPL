@@ -6,9 +6,19 @@
   "appliesTo": {
     "component": "design-system-five-tokens",
     "selectors": [
-      "body",
-      "main"
-    ]
+      ":root",
+      "[data-design-tokens]"
+    ],
+    "keywords": [
+      "designtokens",
+      "tokenprovider",
+      "themeprovider"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "individual component behaviors or E2E flows"
   },
   "rules": [
     {
@@ -107,7 +117,26 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "token five, shadows: two levels, small for cards, large for anything that floats (frame: shadow-sm surface, shadow-lg toast)",
-        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo"
+        "katalogSource": "Facebook (103).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/design-system-kit + /design-tokens (crawled 2026-12-25) cocok sebagian: semantic token by job/meaning not hue, spacing 4px scale, type scale tetap, dark/light mo",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ]
       },
       "severity": "warn",
       "message": "token five, shadows: two levels, small for cards, large for anything that floats (frame: shadow-sm surface, shadow-lg toast)",
@@ -130,5 +159,6 @@
       "message": "pull the screen apart, every layer is just tokens; swap the color roles and you get light mode for free",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "global-foundation"
 }

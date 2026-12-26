@@ -6,9 +6,25 @@
   "appliesTo": {
     "component": "shadow-one-sun",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "[data-elevation]",
+      "[role=\"dialog\"]",
+      "[role=\"menu\"]",
+      "[role=\"tooltip\"]"
+    ],
+    "keywords": [
+      "shadow",
+      "elevation",
+      "zindex",
+      "layer",
+      "popover",
+      "overlay"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "border radius or animation transitions"
   },
   "rules": [
     {
@@ -73,7 +89,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "keep the blur at twice the drop (frame drop 16, blur 32, box-shadow: 0 16px 32px)",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "keep the blur at twice the drop (frame drop 16, blur 32, box-shadow: 0 16px 32px)",
@@ -90,7 +115,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "one sun, one number per height: card 4 (0 4px 8px), menu 12 (0 12px 24px), dialog 24 (0 24px 48px)",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
       "message": "one sun, one number per height: card 4 (0 4px 8px), menu 12 (0 12px 24px), dialog 24 (0 24px 48px)",
@@ -108,7 +142,26 @@
         "originalSeverity": "warn",
         "checkSpec": "stop using one shadow, stack two: tight contact 0 1px 2px, wide lift 0 8px 24px",
         "mergedFrom": "shadow-system",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ]
       },
       "severity": "warn",
       "message": "stop using one shadow, stack two: tight contact 0 1px 2px, wide lift 0 8px 24px",
@@ -144,7 +197,26 @@
         "originalSeverity": "warn",
         "checkSpec": "light comes from above: positive Y offset, 0 X offset, on every shadow in the app (frame y:+10px), nothing lit by two suns",
         "mergedFrom": "shadow-system",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ]
       },
       "severity": "warn",
       "message": "light comes from above: positive Y offset, 0 X offset, on every shadow in the app (frame y:+10px), nothing lit by two suns",
@@ -180,11 +252,119 @@
         "originalSeverity": "warn",
         "checkSpec": "in dark mode shadows vanish: raise elevation with a lighter surface and a 1px top border instead",
         "mergedFrom": "shadow-system",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "in dark mode shadows vanish: raise elevation with a lighter surface and a 1px top border instead",
       "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "zi-01",
+      "decision": "Katalog kurasi: elements with z-index",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "elements with z-index",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "z-index is only set together with position relative/absolute/fixed/sticky, never relied on for static elements",
+        "katalogSource": "Facebook (5).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/z-index-mastery; IG/FB post of this version not indexed 2026-12-25; later IG 2026-12-23 adds dialog showModal escape",
+        "mergedFrom": "z-index-mastery"
+      },
+      "severity": "warn",
+      "message": "z-index hanya bekerja pada elemen ber-position (relative/absolute/fixed/sticky).",
+      "skillRef": "SKILL.md#merged-pattern-z-index-mastery"
+    },
+    {
+      "id": "zi-02",
+      "decision": "Katalog kurasi: layering bug fixes",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "layering bug fixes",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "block",
+        "checkSpec": "fix targets the parent stacking context; a child z-index (e.g. 9999) is never escalated to beat an element outside its parent context",
+        "katalogSource": "Facebook (5).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/z-index-mastery; IG/FB post of this version not indexed 2026-12-25; later IG 2026-12-23 adds dialog showModal escape",
+        "mergedFrom": "z-index-mastery"
+      },
+      "severity": "warn",
+      "message": "Parent stacking context membatasi child; naikkan/perbaiki parent-nya, bukan angka child.",
+      "skillRef": "SKILL.md#merged-pattern-z-index-mastery"
+    },
+    {
+      "id": "zi-03",
+      "decision": "Katalog kurasi: reusable components with internal layers",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "reusable components with internal layers",
+      "params": {
+        "originalKind": "deterministic",
+        "originalSeverity": "warn",
+        "checkSpec": "component root uses isolation: isolate so internal z-index does not leak into the page stack",
+        "katalogSource": "Facebook (5).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/z-index-mastery; IG/FB post of this version not indexed 2026-12-25; later IG 2026-12-23 adds dialog showModal escape",
+        "targetChecker": "dom-geometry-radius-shadow-z",
+        "automationCategory": "A",
+        "contractTokenRef": "$rounded",
+        "thresholds": {
+          "defaultScalePx": [
+            4,
+            8,
+            12,
+            16,
+            24,
+            9999
+          ],
+          "concentricTolerancePx": 1,
+          "requireIsolationOnOverlay": true
+        },
+        "exemptSelectors": [
+          "[data-pill]",
+          ".rounded-full"
+        ],
+        "mergedFrom": "z-index-mastery"
+      },
+      "severity": "warn",
+      "message": "Komponen reusable pakai isolation: isolate agar layer internalnya tidak bocor.",
+      "skillRef": "SKILL.md#merged-pattern-z-index-mastery"
+    },
+    {
+      "id": "zi-04",
+      "decision": "Katalog kurasi: z-index debugging process",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
+      "appliesTo": "z-index debugging process",
+      "params": {
+        "originalKind": "judgment",
+        "originalSeverity": "warn",
+        "checkSpec": "stacking is inspected visually (Chrome DevTools Layers panel) before changing values; no trial-and-error escalation to 9000/9999",
+        "katalogSource": "Facebook (5).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/z-index-mastery; IG/FB post of this version not indexed 2026-12-25; later IG 2026-12-23 adds dialog showModal escape",
+        "mergedFrom": "z-index-mastery"
+      },
+      "severity": "warn",
+      "message": "Debug stacking secara visual (DevTools Layers), jangan menebak dengan angka 9999.",
+      "skillRef": "SKILL.md#merged-pattern-z-index-mastery"
     }
+  ],
+  "scope": "global-foundation",
+  "mergedFrom": [
+    "z-index-mastery"
   ]
 }

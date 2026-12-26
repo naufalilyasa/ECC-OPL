@@ -6,10 +6,19 @@
   "appliesTo": {
     "component": "billing-page-system",
     "selectors": [
-      "main",
-      "section",
-      "header"
-    ]
+      "[data-billing-page]"
+    ],
+    "keywords": [
+      "billingpage",
+      "subscriptionpage",
+      "planbilling",
+      "invoicehistory"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "public marketing pricing tables or checkout forms"
   },
   "rules": [
     {
@@ -97,5 +106,6 @@
       "message": "cancel sits at the bottom as a plain text link: easy to find, never a red alarm button and never buried in a settings maze",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "flow-template"
 }

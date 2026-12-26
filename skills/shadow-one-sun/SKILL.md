@@ -1,6 +1,7 @@
 ---
 name: shadow-one-sun
-description: "Shadow one sun elevation: follow the shadows three suns card lit right menu left dialog below nothing belongs together, switch two off one sun up top every shadow falls same way, higher it floats further shadow drops and softer both numbers grow together, keep blur twice the drop drop 16 blur 32 box-shadow 0 16px 32px, one number per height card 4 menu 12 dialog 24. Make sure to use this skill whenever setting box-shadow, elevation, card/menu/dialog depth — even if user only says 'shadow-nya acak'."
+description: "Elevation shadows & z-index stacking: dual-layer contact+ambient shadow from one light source, isolation:isolate on reusable overlays, disciplined z-index scale. Not for: corner radius."
+scope: global-foundation
 ---
 
 # Shadow One Sun Rules
@@ -37,3 +38,50 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: web resmi d
 3. **light-from-above.** light comes from above: positive Y offset, 0 X offset, on every shadow in the app (frame y:+10px), nothing lit by two suns.
 4. **elevation-scale.** elevation is a scale not a guess: card, dropdown, modal each gets one shadow token (frame shadow-1/2/3), no component gets a custom value.
 5. **dark-mode-lighter-surface.** in dark mode shadows vanish: raise elevation with a lighter surface and a 1px top border instead.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Elevation shadows & z-index stacking: dual-layer contact+ambient shadow from one light source, isolation:isolate on reusable overlays, disciplined z-index scale. Not for: corner radius.
+- **Not for:** border radius or animation transitions
+
+## Merged Pattern: z-index-mastery
+
+### Z-Index Mastery
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (5).mp4`
+(48.0s, designmotionhq) via faster-whisper transcript + 8-frame contact
+sheet. Cross-verified same day against designmotionhq.com/patterns/z-index-mastery
+— all four rules match, and the web page adds the arms-race framing
+(9999 → 99999 is a symptom of an unexpected stacking context). The
+official Instagram/Facebook post of this April 2026 version was not found
+indexed via social/browser search on 2026-12-25; the owner's Facebook
+download is the primary source.
+
+Version notes (owner curation decisions, not merged):
+- Later @designmotionhq z-index video (IG 2026-12-23,
+  instagram.com/reel/DhTHWqAhwc6): modal 9999 stuck behind header 10
+  because its parent context is 1; transform/opacity also create the
+  trapping context; recommended escape is native `<dialog>` +
+  `showModal()` (top layer), not a bigger number. This candidate does
+  not include the dialog rule — decide at curation whether to add it.
+- The source states rule 1 without the CSS flex/grid-item exception;
+  kept faithful to the source.
+
+This candidate follows the April 2026 version above.
+
+### Four rules
+
+1. **z-index needs position.** It only works on positioned elements —
+   relative, absolute, fixed, or sticky. On a static element the browser
+   ignores it completely.
+2. **Parent caps child.** Every stacking context is its own universe: a
+   child at z-index 9999 inside a context of 1 still sits below a sibling
+   context of 2. Raising the child number never fixes it; fix the parent
+   context.
+3. **`isolation: isolate` for components.** One line creates a new
+   stacking context with no position required, so a reusable component's
+   internal layers never leak into the rest of the app.
+4. **Debug visually, stop guessing.** Chrome DevTools' Layers panel shows
+   every stacking context in three dimensions. Inspect the real stack
+   instead of spraying z-index 9000/9999 everywhere.

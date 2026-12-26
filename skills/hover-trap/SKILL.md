@@ -1,6 +1,7 @@
 ---
 name: hover-trap
-description: "Hover trap touch has no hover — hover card actions appear tap nothing browser fakes hover first tap becomes sticky hover actions freeze lit until tap elsewhere, guard media query not device sniff @media hover hover asks pointer tablet with mouse full treatment, pair pointer coarse targets grow padding, anything hidden behind hover gone on mobile move actions into card swipe bottom sheet, hover reveals extras never primary action, tap targets 44px 20px icon passes review misses thumb pad hit area keep icon small. Make sure to use this skill whenever hover reveal card actions mobile touch responsive — even if user only says 'di HP tombolnya nggak muncul'."
+description: "Touch-safe interaction without hover traps: never hide critical actions behind hover-only, >=44px mobile touch targets, clear pointer & touch parity. Not for: tooltip timing."
+scope: global-foundation
 ---
 
 # Hover Trap
@@ -18,3 +19,9 @@ Notes / conflicts (owner curation decision): Cross-verified designmotionhq.com/p
 4. **hidden-home.** hover-hidden actions get real home: in card, behind swipe, or bottom sheet.
 5. **never-primary.** hover reveals extras only, never primary action; primary always visible/tappable.
 6. **tap-target.** tap target 44px hit area, icon stays 20px; pad box not icon.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Touch-safe interaction without hover traps: never hide critical actions behind hover-only, >=44px mobile touch targets, clear pointer & touch parity. Not for: tooltip timing.
+- **Not for:** desktop tooltip hover delays or drag-and-drop

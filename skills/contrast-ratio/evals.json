@@ -24,6 +24,117 @@
       "assertions": [
         "solid"
       ]
+    },
+    {
+      "id": "gray-scale-system-1",
+      "prompt": "Gray baru beda 2 poin dari step?",
+      "expected_output": "Merge: di bawah 3 poin tidak terlihat bedanya.",
+      "assertions": [
+        "3"
+      ],
+      "sourcePattern": "gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-2",
+      "prompt": "Dark mode tinggal flip skala, teks putih murni?",
+      "expected_output": "Tidak: page 900 card 800 text 100.",
+      "assertions": [
+        "900"
+      ],
+      "sourcePattern": "gray-scale-system"
+    },
+    {
+      "id": "gray-scale-system-3",
+      "prompt": "Border solid gray di atas foto?",
+      "expected_output": "Tidak: transparent black/white alpha.",
+      "assertions": [
+        "transparent"
+      ],
+      "sourcePattern": "gray-scale-system"
+    },
+    {
+      "id": "color-split-60-30-10-1",
+      "prompt": "Tiga warna sama-sama dominan?",
+      "expected_output": "Tidak: 60/30/10, shrink third to 10% or drop it.",
+      "assertions": [
+        "60"
+      ],
+      "sourcePattern": "color-split-60-30-10"
+    },
+    {
+      "id": "color-split-60-30-10-2",
+      "prompt": "Aksen di tujuh elemen satu layar?",
+      "expected_output": "Tidak: accent three max per screen.",
+      "assertions": [
+        "three"
+      ],
+      "sourcePattern": "color-split-60-30-10"
+    },
+    {
+      "id": "color-split-60-30-10-3",
+      "prompt": "Gray polos tanpa hue?",
+      "expected_output": "Tint grays about 4% accent hue.",
+      "assertions": [
+        "4%"
+      ],
+      "sourcePattern": "color-split-60-30-10"
+    },
+    {
+      "id": "gradient-oklch-1",
+      "prompt": "Gradasi biru ke kuning tengahnya abu-abu, gimana?",
+      "expected_output": "Interpolate in oklch, middle stays bright.",
+      "assertions": [
+        "oklch"
+      ],
+      "sourcePattern": "gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-2",
+      "prompt": "Hue berlawanan 168 derajat langsung blend aja?",
+      "expected_output": "Tidak: route far hues, oklch + middle stop.",
+      "assertions": [
+        "middle stop"
+      ],
+      "sourcePattern": "gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-3",
+      "prompt": "Gradient gelap besar banding, teks di atasnya?",
+      "expected_output": "Add grain faint noise; stops close in lightness behind text.",
+      "assertions": [
+        "grain"
+      ],
+      "sourcePattern": "gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-4",
+      "prompt": "Gradien biru-kuning tengahnya abu, ganti warna?",
+      "expected_output": "Tidak: mix in oklch, jalur melengkung lewat teal.",
+      "assertions": [
+        "oklch"
+      ],
+      "mergedFrom": "gradient-oklch-mixing",
+      "sourcePattern": "gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-5",
+      "prompt": "Sintaksnya?",
+      "expected_output": "linear-gradient(in oklch, #2563EB, #FACC15).",
+      "assertions": [
+        "in oklch"
+      ],
+      "mergedFrom": "gradient-oklch-mixing",
+      "sourcePattern": "gradient-oklch"
+    },
+    {
+      "id": "gradient-oklch-6",
+      "prompt": "Support browser?",
+      "expected_output": "Chrome, Safari, Firefox semua support.",
+      "assertions": [
+        "Firefox"
+      ],
+      "mergedFrom": "gradient-oklch-mixing",
+      "sourcePattern": "gradient-oklch"
     }
   ]
 }

@@ -1,6 +1,7 @@
 ---
 name: color-picker-ux
-description: "Color picker UX — pick a color whole UI answers, five parts: OKLCH beside hex (hex for machines, lightness/chroma/hue change one number predictable shade), picker memory recent swatches + saved palettes last five picks one tap away, live contrast ratio badge at pick time flips red to green bad pairs die before ship, alpha preview on checkerboard light and dark (transparency lies on white), one pick generates tints/shades 10 tokens one decision. Make sure to use this skill whenever building or reviewing color picker, palette, design-token color tooling — even if user only says 'picker warna kami cuma hex dan slider'."
+description: "Interactive color pickers: 2D saturation-brightness plane, hue/alpha sliders, direct hex/RGB/HSL input, saved swatches, live WCAG contrast preview. Not for: design system color tokens."
+scope: component
 ---
 
 # Color Picker UX
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches all five parts. Frame-o
 3. **contrast.** live contrast ratio badge at pick time flips red to green.
 4. **alpha.** preview alpha on checkerboard light and dark before commit.
 5. **palette.** generate tints and shades from single hue; 10 tokens one decision.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Interactive color pickers: 2D saturation-brightness plane, hue/alpha sliders, direct hex/RGB/HSL input, saved swatches, live WCAG contrast preview. Not for: design system color tokens.
+- **Not for:** static color palette tokens or dark mode theming

@@ -1,6 +1,7 @@
 ---
 name: bulk-actions
-description: "Bulk actions selection is a system not a lone checkbox — header checkbox three states empty partial checked indeterminate dash not optional partial click resolves select-all never clear, select all grabs six rows on screen while 247 in table name the number Select all 247 matching never bare all count re-reads live as filter changes, shift-click picks range, selection lives app state selectedIds survives paging not visible rows DOM dies page change, destructive bulk delete skip confirm modal echo count Delete 247 run immediately undo ten seconds countdown ring reversible beats careful. Make sure to use this skill whenever bulk select checkbox table rows delete many — even if user only says 'pilih semua baris tabel'."
+description: "Multi-select & floating bulk action bars: indeterminate select-all, clear selected count, sticky contextual bar, explicit scope (\"all 50 on page\" vs \"all 420\"). Not for: single-item buttons."
+scope: component
 ---
 
 # Bulk Actions
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-verified designmotionhq.com/p
 3. **shift-range.** shift-click picks a range; desktop users expect it.
 4. **selection-is-state.** selection lives in app state (selectedIds), not visible rows/DOM; survives paging.
 5. **undo-not-confirm.** destructive bulk: no confirm modal; echo count in button (Delete 247), run immediately, undo 10 seconds with countdown; reversible beats careful.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Multi-select & floating bulk action bars: indeterminate select-all, clear selected count, sticky contextual bar, explicit scope ("all 50 on page" vs "all 420"). Not for: single-item buttons.
+- **Not for:** single-item row actions or filter bars

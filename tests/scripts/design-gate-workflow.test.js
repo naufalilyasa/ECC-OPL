@@ -168,7 +168,7 @@ test('Tahap 2 E2E: /design-contract init+freeze, pattern mapping, /ui-ux-gate se
       waitAfterLoadMs: 60,
     });
     assert.equal(secPass.mode, 'section');
-    assert.equal(secPass.verdict, 'PASS');
+    assert.equal(secPass.verdict, 'PASS_PARTIAL');
     assert.equal(secPass.exitCode, 0);
     assert.ok(fs.existsSync(secPass.reportPath));
 
@@ -267,7 +267,7 @@ test('Tahap 2 E2E: /design-contract init+freeze, pattern mapping, /ui-ux-gate se
     assert.equal(regateRes.ok, true);
     assert.deepEqual(regateRes.regatedSections, ['invoice-ledger-table']);
     assert.deepEqual(regateRes.skippedFreshSections, ['invoice-kpi-summary']);
-    assert.equal(regateRes.results[0].verdict, 'PASS');
+    assert.equal(regateRes.results[0].verdict, 'PASS_PARTIAL');
     assert.equal(regateRes.results[0].newStatus, 'FRESH');
 
     // 7. Approved WebP baseline capture -> real RIFF....WEBP file under tracked docs/design/baselines/

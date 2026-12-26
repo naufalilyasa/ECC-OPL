@@ -6,11 +6,29 @@
   "appliesTo": {
     "component": "dropdown-design",
     "selectors": [
-      "[role=\"menu\"]",
-      "[role=\"listbox\"]",
       "select",
-      ".dropdown"
-    ]
+      "[role=\"combobox\"]",
+      "[role=\"listbox\"]",
+      "[data-dropdown]"
+    ],
+    "keywords": [
+      "dropdown",
+      "select",
+      "combobox",
+      "picker",
+      "popovermenu"
+    ],
+    "excludePatterns": [
+      "SelectContent",
+      "SelectScrollUpButton",
+      "SelectScrollDownButton",
+      "DatePicker*",
+      "ColorPicker*",
+      "ContextMenu*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "date pickers, color pickers, or right-click context menus"
   },
   "rules": [
     {
@@ -24,7 +42,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "trigger has a clear caret icon, a visible hover state, and a large click target (narration minimum 44px; frame/web after-state 48px — gate threshold pending owner curation)",
-        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Trigger dropdown harus jelas bisa diklik: caret terlihat, ada hover state, target klik besar (narasi min 44px, frame/web 48px).",
@@ -58,7 +83,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "block",
         "checkSpec": "arrow keys move the highlight, Enter selects, Esc closes; keyboard navigation is always implemented",
-        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Navigasi keyboard dropdown wajib: panah untuk bergerak, Enter memilih, Esc menutup.",
@@ -98,5 +130,6 @@
       "message": "Animasi buka dropdown sekitar 150ms; 50ms terlalu cepat, 500ms terasa lambat.",
       "skillRef": "SKILL.md"
     }
-  ]
+  ],
+  "scope": "component"
 }

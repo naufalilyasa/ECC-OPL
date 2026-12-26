@@ -1,6 +1,7 @@
 ---
 name: microcopy
-description: "Microcopy — same form different words one converts, five moves: button label is promise/payoff not chore (Create my free account not Submit, last thing read before committing), error is detour sign not dead end (That email's taken want to log in, not Invalid input), empty state teaches first action one button one next step not void bug, placeholder is not label vanishes taking question keep label pinned, write like person not server (no operation failed/invalid entry, words carry brand louder than palette). Make sure to use this skill whenever writing or reviewing button labels, error copy, empty states, placeholders, tone — even if user only says 'tombol kami cuma Submit dan errornya Invalid input'."
+description: "UI microcopy & action labels: specific verb-noun buttons (\"Save changes\", not \"OK\"), empathetic actionable errors, concise empty-state & helper copy. Opt-in editorial review; not DOM-checked."
+scope: style-preset
 ---
 
 # Microcopy
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches five moves plus copy-ca
 3. **empty.** empty state teaches first action; one button one next step.
 4. **placeholder.** placeholder is not label; keep persistent label pinned.
 5. **tone.** write like person not server; no operation failed invalid entry.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `style-preset`
+- **Use for:** UI microcopy & action labels: specific verb-noun buttons ("Save changes", not "OK"), empathetic actionable errors, concise empty-state & helper copy. Opt-in editorial review; not DOM-checked.
+- **Not for:** automated DOM layout/token checks

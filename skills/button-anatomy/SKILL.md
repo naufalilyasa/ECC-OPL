@@ -1,6 +1,7 @@
 ---
 name: button-anatomy
-description: "Button anatomy your button breaks six rules here's the fix, parts shadow fill border label focus ring, tap target at least 44px tall even if button looks smaller, label says the action Create workspace not Submit, one primary button per screen Cancel goes ghost eye knows where to land, loading keep width swap label for spinner ignore second click requests sent 1, focus ring stays visible keyboard never outline none, disabled button says why Name your workspace first. Make sure to use this skill whenever designing, building or reviewing any button, CTA, primary/ghost action or button loading/disabled/focus state — even if user only says 'tombolnya biasa aja'."
+description: "Buttons & CTAs: visual hierarchy (1 primary), padding/icon alignment, explain disabled state (never silent grey-out), loading & in-flight feedback. Not for: toggle switches or tabs."
+scope: component
 ---
 
 # Button Anatomy Six Rules
@@ -19,3 +20,48 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola button
 5. **loading-keeps-width.** while it loads keep the width, swap the label for a spinner, and ignore the second click (frame: same width, Requests sent: 1).
 6. **focus-ring-visible.** the focus ring stays visible for keyboard users; never ship outline: none (frame: Focus always visible).
 7. **disabled-says-why.** a disabled button says why, e.g. Name your workspace first.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Buttons & CTAs: visual hierarchy (1 primary), padding/icon alignment, explain disabled state (never silent grey-out), loading & in-flight feedback. Not for: toggle switches or tabs.
+- **Not for:** toggle switches, radio buttons, tabs, or dropdown triggers
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 2A (Owner-approved 2026-12-26):** Never silently grey-out disabled primary buttons without explanation; either show why disabled nearby or keep enabled to reveal inline validation errors on click.
+
+## Merged Pattern: disabled-buttons
+
+### Disabled Buttons
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (51).mp4`
+(49.1s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-verified designmotionhq.com/patterns/disabled-buttons 2026-12-25: all rules match web (tab order, pointer-events dead tooltip, ~1.9:1 vs 4.5:1, validate on click focus first blocker, busy aria-busy holds focus). Frame-only: 3 clicks 0 events, two blockers region+terms, validation list 1 to fix/fixed/focus, state audit disabled vs busy vs done. IG/FB official posts not indexed. Overlaps form-validation-timing + form-field-states + loading-states-system + tooltip-design — owner curation.
+
+### Rules
+
+1. **tab-order.** disabled button drops out tab order; keyboard skips, screen reader silent, block unannounced.
+2. **contrast.** grey-on-grey disabled label fails contrast (~1.9:1 vs 4.5:1 required).
+3. **tooltip-dead.** tooltip on disabled never fires: pointer events dead, reason unreachable by design.
+4. **keep-live.** keep button live, validate on click, light blocking fields, focus first blocker.
+5. **busy-not-disabled.** loading is busy not disabled: hold focus, spinner, aria-busy true; greying loses user place.
+
+## Merged Pattern: behind-the-button
+
+### Behind the Button
+
+Distilled 2026-12-25 from `~/Downloads/Video/design-ui-ux/Facebook (47).mp4`
+(62.1s, designmotionhq) via faster-whisper transcript + 8-frame contact sheet.
+
+Notes / conflicts (owner curation decision): Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, forged total 0.01, schema+types/token verified/total re-computed, order #4127, inventory 4->3. IG/FB official posts not indexed 2026-12-25. Overlaps optimistic-ui (money waits vs delete truth) + form-validation-timing — owner curation.
+
+### Rules
+
+1. **client-validate.** browser validates first, 0 network; instant feedback frontend job, speed not safety.
+2. **request.** one JSON payload + headers + auth token leaves.
+3. **server-trust.** backend revalidates stricter, never trust client; recompute total from catalog.
+4. **business-logic.** stock check, price check, payment charge server-side.
+5. **transaction.** one transaction wraps order items inventory payment; all commit or none.
+6. **server-truth-optimistic.** repaint server truth order ID; optimistic cheap like/rename only, money earns spinner.

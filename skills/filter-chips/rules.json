@@ -6,10 +6,22 @@
   "appliesTo": {
     "component": "filter-chips",
     "selectors": [
-      "[role=\"listbox\"]",
-      ".chip",
-      ".filter-chip"
-    ]
+      "[data-filter-chip]",
+      "[data-facet-bar]"
+    ],
+    "keywords": [
+      "filterchip",
+      "filterbar",
+      "facet",
+      "chipgroup",
+      "activefilters"
+    ],
+    "excludePatterns": [
+      "*Badge*",
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "read-only status badges or navigation tabs"
   },
   "rules": [
     {
@@ -114,5 +126,6 @@
       "message": "Filter aktif dipin di atas, terlihat alasannya.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

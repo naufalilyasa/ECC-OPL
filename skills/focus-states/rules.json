@@ -6,9 +6,25 @@
   "appliesTo": {
     "component": "focus-states",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "a",
+      "button",
+      "input",
+      "select",
+      "textarea",
+      "[tabindex]"
+    ],
+    "keywords": [
+      "focus",
+      "focusring",
+      "focustrap",
+      "keyboardnav"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "pointer hover states or form validation copy"
   },
   "rules": [
     {
@@ -22,7 +38,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "never outline none without better replacement; ring 2px width 2px offset 3:1 contrast light+dark",
-        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +",
+        "targetChecker": "dom-color-contrast",
+        "automationCategory": "A",
+        "contractTokenRef": "$colors",
+        "thresholds": {
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3,
+          "minDarkSurfaceLightnessPct": 4
+        },
+        "exemptSelectors": [
+          "[disabled]",
+          "[aria-disabled=\"true\"]",
+          "::placeholder"
+        ]
       },
       "severity": "warn",
       "message": "Ring 2px offset 2px kontras 3:1.",
@@ -39,7 +68,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "focus-visible: mouse click no ring, Tab ring",
-        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Klik tanpa ring, Tab dengan ring.",
@@ -56,7 +92,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "focus follows DOM; visual order = DOM order, no CSS reorder teleport",
-        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "Urutan visual = urutan DOM.",
@@ -73,7 +118,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "modal traps focus Tab wraps; Escape closes returns focus to opener",
-        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Modal kunci fokus, Escape kembalikan ke pembuka.",
@@ -96,5 +148,6 @@
       "message": "Skip link elemen pertama, muncul saat fokus.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "global-foundation"
 }

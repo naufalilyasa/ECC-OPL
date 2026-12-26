@@ -1,6 +1,7 @@
 ---
 name: kanban-system
-description: "Kanban is a system one drag five decisions behind it, drag preview lifts scale 1.03 plus 8px shadow 3 degree tilt in hand, placeholder exact card height 96px zero layout shift column opens once, WIP limits live on column header In progress 4 of 4 turns amber at limit, columns collapse to vertical label with count Done 42 collapse dont scroll horizontal scroll is failure, swimlanes before second board split rows by team or priority same columns same flow two boards two truths. Make sure to use this skill whenever designing or reviewing a kanban board, drag card antar kolom, WIP limit, swimlane — even if user only says 'board tugasnya gimana'."
+description: "Kanban boards & swimlane columns: WIP limits, card density, column scroll & collapse, drag drop-zone cues, quick-add ergonomics. Not for: data tables or general card grids."
+scope: component
 ---
 
 # Kanban System
@@ -17,3 +18,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pola Kanban
 3. **wip-limit-on-header.** WIP limits live on column header (In progress 4/4); hit limit and header turns amber; board says stop before manager does.
 4. **collapse-dont-scroll.** columns collapse to vertical label with count (Done 42); horizontal scroll is failure mode, scrolling sideways loses board; collapse > scroll.
 5. **swimlanes-before-second-board.** swimlanes before second board: split rows by team or priority, same columns same flow, 1 board N lanes; two boards means two truths.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Kanban boards & swimlane columns: WIP limits, card density, column scroll & collapse, drag drop-zone cues, quick-add ergonomics. Not for: data tables or general card grids.
+- **Not for:** KPI dashboards, data tables, or simple vertical lists

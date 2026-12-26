@@ -1,6 +1,7 @@
 ---
 name: file-upload-ux
-description: "File upload UX — same file, one feels broken one feels safe, five signals: dropzone answers back before the drop (border, glow, copy shift to Release to upload; nothing reacting makes users hesitate), honest progress not spinner (percent + time left so user decides wait or walk away), inline retry when upload dies at 90% (file stays loaded, one tap resumes, never start over), filename is not feedback (thumbnail, type, size as visual proof right file received), independent queue (each file own progress and own retry, one failure never blocks the other nine). Make sure to use this skill whenever building or reviewing file upload, dropzone, attachment flows — even if user only says 'upload gagal di 90% harus ulang dari awal' or 'dropzone kami nggak bereaksi'."
+description: "File upload dropzones & progress lists: explicit allowed types/size upfront, drag-over border highlight, per-file progress + cancel/retry, inline error per bad file. Not for: card drag-and-drop."
+scope: component
 ---
 
 # File Upload UX
@@ -21,3 +22,9 @@ Notes / conflicts (owner curation decision): Web matches all five signals. Frame
 3. **recovery.** failed upload inline retry, file stays loaded, one tap resumes; never start over.
 4. **preview.** thumbnail, type, size as proof; filename alone is not feedback.
 5. **queue.** each file own progress and own retry; one failure never blocks others.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** File upload dropzones & progress lists: explicit allowed types/size upfront, drag-over border highlight, per-file progress + cancel/retry, inline error per bad file. Not for: card drag-and-drop.
+- **Not for:** kanban drag-and-drop or file-tree browsers

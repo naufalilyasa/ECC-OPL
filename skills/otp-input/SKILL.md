@@ -1,6 +1,7 @@
 ---
 name: otp-input
-description: "OTP input — a system, not six boxes: paste is the primary path (strip non-digits value.replace(/\\D/g,'') and distribute one digit per box, one paste six boxes done), auto-advance on digit and backspace on empty jumps back, one string source of truth not six states (boxes are a view), mobile inputmode=numeric + autocomplete=one-time-code so SMS autofills with zero taps, resend locked behind visible 30s timer (spam = 429 rate-limit ban), wrong code shakes+clears+refocuses box one and right code locks every box green Verified — instant feedback, never silent fail. Make sure to use this skill whenever building or reviewing OTP/verification code inputs, auth code flows — even if user only says 'kode OTP kami paste nggak jalan' or 'user spam resend kena rate limit'."
+description: "OTP verification inputs: 6 single-digit numeric boxes, auto-advance/backspace, clipboard paste across boxes, autocomplete=\"one-time-code\". Not for: password or generic inputs."
+scope: component
 ---
 
 # OTP Input
@@ -22,3 +23,9 @@ Notes / conflicts (owner curation decision): Web matches all six rules; web spec
 4. **mobile.** inputmode=numeric + autocomplete=one-time-code for SMS autofill.
 5. **resend.** resend locked behind visible 30s countdown timer.
 6. **feedback.** wrong code shakes+clears+refocuses box one; right code locks all boxes green Verified.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** OTP verification inputs: 6 single-digit numeric boxes, auto-advance/backspace, clipboard paste across boxes, autocomplete="one-time-code". Not for: password or generic inputs.
+- **Not for:** generic text inputs, passwords, or credit card numbers

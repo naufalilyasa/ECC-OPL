@@ -1,6 +1,7 @@
 ---
 name: concentric-corners
-description: "Concentric corners border radius: inner radius equals outer radius minus padding, 24 card with 8 padding holds 16 button, 24 inside 24 outside does not fit, radius grows with size about 6 chip 8 field 16 card 24 sheet, pills only buttons tags toggles round card looks giant button, pick one corner family sharp soft or round, anything touching screen edge zero radius that side full-width sheet rounds top corners only. Make sure to use this skill whenever setting border-radius, nested card/button corners, sheet corners — even if user only says 'sudut card-nya nggak nyambung'."
+description: "Border radius & concentric corners: default 4/8/12/16/24/9999 scale, inner = outer - padding (pills exempt), zero radius on docked edges. Not for: shadows or spacing grid."
+scope: global-foundation
 ---
 
 # Concentric Corners Rules
@@ -38,3 +39,13 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: designmotio
 4. **edge-zero.** a corner means space beyond it; touching an edge, no corner: bottom-docked sheet top corners round bottom 0, frame sidebar left edge 0, toast bottom edge 0.
 5. **ring-formula.** selection ring drawn as its own box 2px out flips the formula: outer = inner + gap (8 in, 10 out); inheriting the radius pinches the corner.
 6. **image-clip.** edge-to-edge image in rounded card: square corners poke through, let the card clip it (overflow hidden, image-radius 0); inset image subtract the padding, same rule (inset 8, radius 12 - 8 = 4).
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Border radius & concentric corners: default 4/8/12/16/24/9999 scale, inner = outer - padding (pills exempt), zero radius on docked edges. Not for: shadows or spacing grid.
+- **Not for:** box shadows, z-index layering, or spacing grid
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 1A (Owner-approved 2026-12-26):** Default radius scale is `4 / 8 / 12 / 16 / 24 / 9999` (`24px` optional for large panels), compatible with `DESIGN.md` `$rounded.*` tokens. Concentric formula `innerRadius = outerRadius - padding` applies strictly (`±1px` tolerance), with full pills (`9999px`) exempt.

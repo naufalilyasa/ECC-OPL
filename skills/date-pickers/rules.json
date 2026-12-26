@@ -7,10 +7,20 @@
     "component": "date-pickers",
     "selectors": [
       "input[type=\"date\"]",
-      "[role=\"grid\"]",
-      ".calendar",
-      ".datepicker"
-    ]
+      "[data-date-picker]",
+      "[data-date-range]"
+    ],
+    "keywords": [
+      "datepicker",
+      "daterange",
+      "dateinput",
+      "birthdayinput"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context"
+    ],
+    "notFor": "full-page scheduling calendars or timestamps"
   },
   "rules": [
     {
@@ -75,7 +85,14 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "arrows move cursor, direct typing, Enter validates, Escape closes, PageUp month, Shift+PageUp year",
-        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only",
+        "targetChecker": "e2e-focus-hover-keyboard",
+        "automationCategory": "B",
+        "thresholds": {
+          "requireFocusVisibleDelta": true,
+          "requireEscapeDismiss": true,
+          "maxHoverCls": 0
+        }
       },
       "severity": "warn",
       "message": "Keyboard lengkap: panah, ketik langsung, Enter, Escape, PageUp/Shift+PageUp.",
@@ -92,11 +109,32 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "full-screen sheet not popover, vertical scroll, today anchored top, big confirm bottom, touch target >=44px",
-        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only"
+        "katalogSource": "Facebook (16).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/date-pickers (five parts match); IG/FB posts of this version not indexed 2026-12-25; ~90% preset coverage creator figure unverified; touch >=44px and Home/End keys frame-only",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "gridBasePx": 4,
+          "preferredScalePx": [
+            4,
+            8,
+            16,
+            24,
+            32,
+            48
+          ],
+          "edgeTolerancePx": 1
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "Mobile itu sheet full-screen, bukan popover kecil; confirm besar di bawah.",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "component"
 }

@@ -24,6 +24,114 @@
       "assertions": [
         "45"
       ]
+    },
+    {
+      "id": "line-length-readability-1",
+      "prompt": "Paragraf 128 karakter per baris?",
+      "expected_output": "Tidak: 45-75, sweet spot 65.",
+      "assertions": [
+        "65"
+      ],
+      "sourcePattern": "line-length-readability"
+    },
+    {
+      "id": "line-length-readability-2",
+      "prompt": "max-width di wrapper halaman?",
+      "expected_output": "Tidak: 65ch di teksnya, bukan halaman.",
+      "assertions": [
+        "65ch"
+      ],
+      "sourcePattern": "line-length-readability"
+    },
+    {
+      "id": "line-length-readability-3",
+      "prompt": "Body text justified?",
+      "expected_output": "Tidak: align left, justified bikin rivers.",
+      "assertions": [
+        "left"
+      ],
+      "sourcePattern": "line-length-readability"
+    },
+    {
+      "id": "type-scale-ratio-1",
+      "prompt": "Heading 23px body 22px?",
+      "expected_output": "Tidak: satu rasio, beda 1px terbaca kesalahan.",
+      "assertions": [
+        "ratio"
+      ],
+      "sourcePattern": "type-scale-ratio"
+    },
+    {
+      "id": "type-scale-ratio-2",
+      "prompt": "Paragraf 14px?",
+      "expected_output": "Tidak: body mulai 16px, lebih kecil hanya label/caption.",
+      "assertions": [
+        "16px"
+      ],
+      "sourcePattern": "type-scale-ratio"
+    },
+    {
+      "id": "type-scale-ratio-3",
+      "prompt": "Weight 300/400/500/700/900?",
+      "expected_output": "Tidak: dua weight 400/600.",
+      "assertions": [
+        "400"
+      ],
+      "sourcePattern": "type-scale-ratio"
+    },
+    {
+      "id": "ui-font-selection-1",
+      "prompt": "Font dashboard aman saja Inter?",
+      "expected_output": "Inter aman+tabular tapi generik; Geist teknis+Geist Mono, Plex dense enterprise, Manrope consumer, Satoshi premium.",
+      "assertions": [
+        "Geist"
+      ],
+      "sourcePattern": "ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-2",
+      "prompt": "Satoshi boleh dibagikan file-nya?",
+      "expected_output": "Tidak: gratis komersial Fontshare, no redistribution.",
+      "assertions": [
+        "redistribution"
+      ],
+      "sourcePattern": "ui-font-selection"
+    },
+    {
+      "id": "ui-font-selection-3",
+      "prompt": "Angka tabel goyang saat berubah?",
+      "expected_output": "Cek tabular dulu: font-variant-numeric: tabular-nums.",
+      "assertions": [
+        "tabular-nums"
+      ],
+      "sourcePattern": "ui-font-selection"
+    },
+    {
+      "id": "font-from-product-world-1",
+      "prompt": "App kelihatan template AI, ganti warna saja?",
+      "expected_output": "Tidak: blame the font, default stack sama = starter template; pilih font dari dunia produk.",
+      "assertions": [
+        "dunia produk"
+      ],
+      "sourcePattern": "font-from-product-world"
+    },
+    {
+      "id": "font-from-product-world-2",
+      "prompt": "Font sudah tampil di laptopku, cukup?",
+      "expected_output": "Tidak: load woff2 beneran, kalau tidak fallback yang ship ke visitor.",
+      "assertions": [
+        "fallback"
+      ],
+      "sourcePattern": "font-from-product-world"
+    },
+    {
+      "id": "font-from-product-world-3",
+      "prompt": "Tiga font biar hierarki jelas?",
+      "expected_output": "Tidak: satu family dua weight 400/700, hierarki dari size+weight.",
+      "assertions": [
+        "dua weight"
+      ],
+      "sourcePattern": "font-from-product-world"
     }
   ]
 }

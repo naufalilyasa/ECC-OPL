@@ -6,9 +6,22 @@
   "appliesTo": {
     "component": "hover-trap",
     "selectors": [
-      "body",
-      "main"
-    ]
+      "button",
+      "a",
+      "[role=\"menuitem\"]",
+      "[data-row-actions]"
+    ],
+    "keywords": [
+      "hoveraction",
+      "rowactions",
+      "touchtarget"
+    ],
+    "excludePatterns": [
+      "*Icon",
+      "*Context",
+      "*Provider"
+    ],
+    "notFor": "desktop tooltip hover delays or drag-and-drop"
   },
   "rules": [
     {
@@ -56,7 +69,20 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "pair pointer coarse to grow targets (frame padding 12px) when pointer is thumb",
-        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover ",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "minMobileTargetPx": 44,
+          "idealMobileTargetPx": 48,
+          "minDesktopTargetPx": 32
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "pair pointer coarse to grow targets (frame padding 12px) when pointer is thumb",
@@ -73,7 +99,16 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "hover-hidden actions get real home: in card, behind swipe, or bottom sheet",
-        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover ",
+        "targetChecker": "e2e-gestures-scroll-sort",
+        "automationCategory": "B",
+        "thresholds": {
+          "minPickupSignals": 2,
+          "undoDurationMs": [
+            5000,
+            8000
+          ]
+        }
       },
       "severity": "warn",
       "message": "hover-hidden actions get real home: in card, behind swipe, or bottom sheet",
@@ -107,11 +142,25 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "tap target 44px hit area, icon stays 20px; pad box not icon",
-        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover ",
+        "targetChecker": "dom-spacing-targets-alignment",
+        "automationCategory": "A",
+        "contractTokenRef": "$spacing",
+        "thresholds": {
+          "minMobileTargetPx": 44,
+          "idealMobileTargetPx": 48,
+          "minDesktopTargetPx": 32
+        },
+        "exemptSelectors": [
+          "p a",
+          "li a",
+          "inline-link"
+        ]
       },
       "severity": "warn",
       "message": "tap target 44px hit area, icon stays 20px; pad box not icon",
       "skillRef": "SKILL.md#rules"
     }
-  ]
+  ],
+  "scope": "global-foundation"
 }

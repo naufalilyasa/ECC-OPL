@@ -1,8 +1,35 @@
 {
- "skill_name": "stepper-wizard",
- "evals": [
-  {"id":1,"prompt":"Form signup kami 12 field satu halaman scroll. Pengguna banyak yang kabur. Perbaiki gimana?","expected_output":"Chunk jadi step per konteks (mis. Personal/Shipping/Payment/Review), bukan potongan jumlah acak; 3 field effortless, 12 berderet scroll fatigue.","assertions":["chunk per konteks bukan count","12 field satu dinding ditolak","tiap step layar sendiri"]},
-  {"id":2,"prompt":"Wizard checkout kami error email baru muncul di step terakhir setelah submit. Bagus?","expected_output":"Tidak: validasi di dalam step, blokir Next saat invalid, error inline merah; error step 1 jangan muncul di step 4.","assertions":["validasi per step","block Next invalid","inline beats final rejection"]},
-  {"id":3,"prompt":"Di wizard kami tombol Back dan refresh menghapus semua isian. Indikator progres juga kami pasang bar + dots + label sekaligus.","expected_output":"Persist state tiap ganti step (mis. localStorage wizardState {step, fields}) agar Back/Refresh aman; progres cukup satu indikator, pilih satu.","assertions":["persist state tiap step","Back+Refresh preserve","satu indikator progres"]}
- ]
+  "skill_name": "stepper-wizard",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Form signup kami 12 field satu halaman scroll. Pengguna banyak yang kabur. Perbaiki gimana?",
+      "expected_output": "Chunk jadi step per konteks (mis. Personal/Shipping/Payment/Review), bukan potongan jumlah acak; 3 field effortless, 12 berderet scroll fatigue.",
+      "assertions": [
+        "chunk per konteks bukan count",
+        "12 field satu dinding ditolak",
+        "tiap step layar sendiri"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Wizard checkout kami error email baru muncul di step terakhir setelah submit. Bagus?",
+      "expected_output": "Tidak: validasi di dalam step, blokir Next saat invalid, error inline merah; error step 1 jangan muncul di step 4.",
+      "assertions": [
+        "validasi per step",
+        "block Next invalid",
+        "inline beats final rejection"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Di wizard kami tombol Back dan refresh menghapus semua isian. Indikator progres juga kami pasang bar + dots + label sekaligus.",
+      "expected_output": "Persist state tiap ganti step (mis. localStorage wizardState {step, fields}) agar Back/Refresh aman; progres cukup satu indikator, pilih satu.",
+      "assertions": [
+        "persist state tiap step",
+        "Back+Refresh preserve",
+        "satu indikator progres"
+      ]
+    }
+  ]
 }

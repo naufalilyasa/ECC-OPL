@@ -1,6 +1,7 @@
 ---
 name: dropdown-design
-description: "Dropdown/select menu rules — obvious trigger with caret, hover state and a large click target, flip upward at the viewport edge instead of clipping, full keyboard navigation (arrows/Enter/Esc), search past 10 items and virtualization past 100, and an open animation around 150ms. Make sure to use this skill whenever building, fixing, or reviewing a dropdown, select, combobox, or menu — trigger sizing, menu clipping at the bottom of the screen, keyboard support, long option lists, or menu animation timing — even if the user only says \"the dropdown feels broken\" or \"the menu gets cut off\"."
+description: "Dropdowns, selects & comboboxes: >=44px mobile touch target (48px ideal), ~150ms open/close, search when >10 items, virtualize >100, keyboard navigation. Not for: right-click context menus."
+scope: component
 ---
 
 # Dropdown Design
@@ -44,3 +45,13 @@ This candidate follows the April 2026 version above.
    items, virtualize the list.
 5. **Animate around 150ms.** Fast enough to feel instant, slow enough to
    feel smooth; 50ms reads too fast, 500ms feels janky/sluggish.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** Dropdowns, selects & comboboxes: >=44px mobile touch target (48px ideal), ~150ms open/close, search when >10 items, virtualize >100, keyboard navigation. Not for: right-click context menus.
+- **Not for:** date pickers, color pickers, or right-click context menus
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 7A (Owner-approved 2026-12-26):** Touch target minimum is `>=44px` on mobile (`48px` ideal; desktop `>=32–36px` per `DESIGN.md` density). Open/close animation targets `120–180ms` (`~150ms`). Enable search filter above `10` items and virtualize above `100` items.

@@ -1,6 +1,7 @@
 ---
 name: ai-input-composer
-description: "Why this AI input feels premium four layers every state considered, starts calm click in soft focus ring border does not jump, type a single letter and send button wakes up, while writing field grows upward and toolbar stays where it is, drag a file in and it uploads right there no modal window, press send and button becomes stop while answer generates, premium lives in state details. Make sure to use this skill whenever designing or reviewing an AI chat input, prompt composer, send/stop button, attachment drop — even if user only says 'input AI-nya gimana biar premium'."
+description: "AI prompt & chat composers (audio-only provenance): calm resting ring without border jump, send wakes on text, auto-grow up to ~5 lines, streaming stop state. Not for: generic form inputs."
+scope: component
 ---
 
 # AI Input Composer
@@ -17,3 +18,13 @@ Notes / conflicts (owner curation decision): Audio saja narasi Jerman, TANPA fra
 3. **grows-up-toolbar-stays.** while writing field grows upward and toolbar stays exactly where it is.
 4. **drop-file-no-modal.** drag a file in and it uploads right there in the composer; no modal window.
 5. **send-becomes-stop.** press send and button becomes stop while answer is generating; premium is in state details — four layers, every state considered.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** AI prompt & chat composers (audio-only provenance): calm resting ring without border jump, send wakes on text, auto-grow up to ~5 lines, streaming stop state. Not for: generic form inputs.
+- **Not for:** standard form text inputs, search bars, or command palettes
+
+## Provenance Notice (Audio-Only)
+
+> Primary source is audio-only without frame verification. Visual-only rules are tagged `unverifiedVisual: true` and must not be promoted to hard `block` gates without frame/fixture verification.

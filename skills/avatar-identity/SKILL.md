@@ -1,6 +1,7 @@
 ---
 name: avatar-identity
-description: "Avatar identity rules — initials fallback with hashed color, person vs team shape, avatar stack overlap and +N overflow, presence status dot, and fixed size scale. Make sure to use this skill whenever building or reviewing anything that shows people or teams: avatars, profile pictures, member lists, assignee pickers, comment threads, presence/online indicators, workspace switchers, or avatar stacks, even if the user only says \"show who is on this task\" without mentioning avatars."
+description: "User avatars & stacks: deterministic initials fallback, accessible alt/aria-label, overlap ~30% with 2px surface ring, +N overflow cap after 4. Not for: brand logos or icons."
+scope: component
 ---
 
 # Avatar Identity
@@ -41,3 +42,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern NOT
 4. **overlap-cap.** overlap avatars to show group, cap the row and spill rest into +N (narration +3, frame summary +1 — cap count unspecified).
 5. **status-on-ring.** ring around avatar shows who's online; status lives on the ring, never a second badge.
 6. **three-sizes.** pick three sizes and stop: 24 lists, 32 headers, 40 profiles; three tokens, nothing between.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `component`
+- **Use for:** User avatars & stacks: deterministic initials fallback, accessible alt/aria-label, overlap ~30% with 2px surface ring, +N overflow cap after 4. Not for: brand logos or icons.
+- **Not for:** product icons, logos, or image galleries

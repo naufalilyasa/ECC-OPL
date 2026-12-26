@@ -1,1 +1,32 @@
-{"skill_name": "inline-editing", "evals": [{"id": 1, "prompt": "User tidak tahu judul bisa diedit, file tiket rename.", "expected_output": "Affordance pencil hover + tint.", "assertions": ["pencil", "hover"]}, {"id": 2, "prompt": "Saat klik edit, teks loncat 3px.", "expected_output": "Same font size padding, border transparan ke aksen, zero shift.", "assertions": ["padding", "zero"]}, {"id": 3, "prompt": "Blur di satu layar save di layar lain discard.", "expected_output": "Pilih satu aturan blur, jangan dilanggar.", "assertions": ["blur", "satu aturan"]}]}
+{
+  "skill_name": "inline-editing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "User tidak tahu judul bisa diedit, file tiket rename.",
+      "expected_output": "Affordance pencil hover + tint.",
+      "assertions": [
+        "pencil",
+        "hover"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Saat klik edit, teks loncat 3px.",
+      "expected_output": "Same font size padding, border transparan ke aksen, zero shift.",
+      "assertions": [
+        "padding",
+        "zero"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Blur di satu layar save di layar lain discard.",
+      "expected_output": "Pilih satu aturan blur, jangan dilanggar.",
+      "assertions": [
+        "blur",
+        "satu aturan"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 ---
 name: design-system-five-tokens
-description: "Build a design system five tokens one screen, gray wireframe every value from a token never typed by hand, color roles named by job not hue background surface text muted primary, spacing every gap multiple of four 4 8 16 24, type pick four sizes never one in between, radius nested corners outer equals inner plus padding, shadows two levels small for cards large for anything that floats, pull screen apart every layer just tokens swap color roles light mode for free. Make sure to use this skill whenever building a design system, token set, color roles, spacing/type/radius/shadow scales — even if user only says 'warna dan spacing asal konsisten'."
+description: "Minimal five-token design system foundation: color, typography, spacing, radius, and shadow tokens bound cleanly to DESIGN.md. Not for: component interaction states."
+scope: global-foundation
 ---
 
 # Design System Five Tokens Rules
@@ -19,3 +20,9 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: web resmi d
 5. **radius-outer-inner-padding.** token four, radius: nested corners follow one rule, outer equals inner plus padding (frame: Surface r 24).
 6. **shadows-two-levels.** token five, shadows: two levels, small for cards, large for anything that floats (frame: shadow-sm surface, shadow-lg toast).
 7. **swap-roles-light-mode.** pull the screen apart, every layer is just tokens; swap the color roles and you get light mode for free.
+
+## Trigger Scope & Boundaries
+
+- **Scope:** `global-foundation`
+- **Use for:** Minimal five-token design system foundation: color, typography, spacing, radius, and shadow tokens bound cleanly to DESIGN.md. Not for: component interaction states.
+- **Not for:** individual component behaviors or E2E flows
