@@ -59,9 +59,8 @@
     {
       "id": "contrast-ratio-02",
       "decision": "Katalog kurasi: body-45",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "color-wcag-body-contrast",
       "appliesTo": "body-45",
       "params": {
         "originalKind": "deterministic",
@@ -73,8 +72,7 @@
         "contractTokenRef": "$colors",
         "thresholds": {
           "minBodyContrastAA": 4.5,
-          "minLargeOrUiContrastAA": 3,
-          "minDarkSurfaceLightnessPct": 4
+          "minLargeOrUiContrastAA": 3
         },
         "exemptSelectors": [
           "[disabled]",

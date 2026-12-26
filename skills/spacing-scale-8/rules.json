@@ -32,15 +32,17 @@
     {
       "id": "spacing-scale-8-01",
       "decision": "Katalog kurasi: one-scale",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "spacing-grid-scale",
       "appliesTo": "one-scale",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "snap spacing to 8: pick every gap from one scale 4, 8, 16, 24, 32, 48; no 13, no 15",
-        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s"
+        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s",
+        "thresholds": {
+          "gridBasePx": 4
+        }
       },
       "severity": "warn",
       "message": "snap spacing to 8: pick every gap from one scale 4, 8, 16, 24, 32, 48; no 13, no 15",

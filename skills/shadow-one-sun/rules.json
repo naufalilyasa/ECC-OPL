@@ -347,9 +347,8 @@
     {
       "id": "zi-04",
       "decision": "Katalog kurasi: z-index debugging process",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "static-css-zindex-discipline",
       "appliesTo": "z-index debugging process",
       "params": {
         "originalKind": "judgment",

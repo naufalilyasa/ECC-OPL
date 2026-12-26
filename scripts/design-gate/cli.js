@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const { validateDesignContract } = require('./validate-design-contract');
 const { validateRulesFile } = require('./validate-rules');
-const { KNOWN_CHECKS } = require('./checks/data-table-checks');
+const { KNOWN_CHECKS } = require('./checks');
 const {
-  launchBrowser,
   evaluateGate,
-  aggregateGateReports,
+  evaluateGateMulti,
   formatReportText,
   formatMultiReportText,
 } = require('./gate-engine');
@@ -98,17 +98,37 @@ async function main() {
     let rulesPaths = flags.rules ? [flags.rules] : [];
     let designPath = flags.design || null;
     if (flags.project && (rulesPaths.length === 0 || !designPath)) {
-      const state = loadBuildState(flags.project);
-      if (rulesPaths.length === 0 && state.patternMapping?.selectedRuleSets?.length) {
-        const selected = state.patternMapping.selectedRuleSets;
-        const secSkills = flags['section-id'] ? (state.sections?.[flags['section-id']]?.patternSkills || []) : [];
-        const matchedSets = secSkills.length
-          ? selected.filter(r => secSkills.includes(r.skill))
-          : selected;
-        rulesPaths = (matchedSets.length ? matchedSets : selected).map(r => r.rulesPath);
-      }
+      let state = loadBuildState(flags.project);
       if (!designPath && state.contract?.path) {
         designPath = path.resolve(flags.project, state.contract.path);
+      }
+      if (rulesPaths.length === 0) {
+        const existingSelected = state.patternMapping?.selectedRuleSets || [];
+        const existingFoundation = state.patternMapping?.foundationRuleSets || [];
+        const hasMissingPath = [...existingSelected, ...existingFoundation].some(r => !r?.rulesPath || !fs.existsSync(r.rulesPath));
+        if (existingSelected.length === 0 || hasMissingPath) {
+          mapComponentsToPatterns({
+            projectRoot: flags.project,
+            designPath,
+            persist: true,
+          });
+          state = loadBuildState(flags.project);
+        }
+        const selected = state.patternMapping?.selectedRuleSets || [];
+        const foundation = state.patternMapping?.foundationRuleSets || [];
+        const secSkills = flags['section-id'] ? (state.sections?.[flags['section-id']]?.patternSkills || []) : [];
+        if (secSkills.length) {
+          const matchedSets = selected.filter(r => secSkills.includes(r.skill));
+          rulesPaths = (matchedSets.length ? matchedSets : selected).map(r => r.rulesPath);
+        } else {
+          // Include all mapped component/flow skills PLUS deterministic global-foundation skills
+          const detFoundation = foundation.filter(r => (r.deterministicCount || 0) > 0);
+          const merged = new Map();
+          for (const r of [...selected, ...detFoundation]) {
+            if (r && r.rulesPath && fs.existsSync(r.rulesPath)) merged.set(r.skill, r.rulesPath);
+          }
+          rulesPaths = [...merged.values()];
+        }
       }
     }
     if (rulesPaths.length === 0) { console.error('Missing --rules <rules.json> (or run pattern-map with --project first)'); process.exit(2); }
@@ -129,39 +149,32 @@ async function main() {
       if (flags.format === 'json') console.log(JSON.stringify(output, null, 2));
       else console.log(formatReportText(output));
     } else {
-      const browser = await launchBrowser();
-      const reports = [];
-      try {
-        for (const rp of rulesPaths) {
-          reports.push(await evaluateGate({
-            target: flags.target,
-            rulesPath: rp,
-            designContractPath: designPath,
-            mode: flags.mode === 'section' ? 'section' : 'full',
-            sectionSelector: flags.section || null,
-            sectionId: flags['section-id'] || null,
-            projectRoot: flags.project || null,
-            requireCoverage,
-            browser,
-          }));
-        }
-      } finally {
-        await browser.close();
-      }
-      output = aggregateGateReports(reports, { requireCoverage });
+      // Single page.goto + shared DOM snapshot across all mapped rulesets (30x faster)
+      output = await evaluateGateMulti({
+        target: flags.target,
+        rulesPaths,
+        designContractPath: designPath,
+        mode: flags.mode === 'section' ? 'section' : 'full',
+        sectionSelector: flags.section || null,
+        sectionId: flags['section-id'] || null,
+        projectRoot: flags.project || null,
+        requireCoverage,
+      });
       if (flags.format === 'json') console.log(JSON.stringify(output, null, 2));
       else console.log(formatMultiReportText(output));
     }
 
     if (cmd === 'ui-ux-gate') {
-      if (output.verdict === 'BLOCK') process.exit(1);
-      if (output.verdict === 'WARN' && !flags['allow-warn']) process.exit(3);
-      if (output.verdict === 'UNENFORCED' && requireCoverage) process.exit(3);
-      process.exit(0);
+      if (output.verdict === 'BLOCK') { process.exitCode = 1; return; }
+      if (output.verdict === 'WARN' && !flags['allow-warn']) { process.exitCode = 3; return; }
+      if (output.verdict === 'UNENFORCED' && requireCoverage) { process.exitCode = 3; return; }
+      process.exitCode = 0;
+      return;
     }
-    if (output.verdict === 'BLOCK') process.exit(1);
-    if (output.verdict === 'UNENFORCED' && requireCoverage) process.exit(3);
-    process.exit(0);
+    if (output.verdict === 'BLOCK') { process.exitCode = 1; return; }
+    if (output.verdict === 'UNENFORCED' && requireCoverage) { process.exitCode = 3; return; }
+    process.exitCode = 0;
+    return;
   }
 
   if (cmd === 'contract-init') {

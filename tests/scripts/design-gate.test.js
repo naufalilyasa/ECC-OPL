@@ -149,14 +149,14 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
     assert.equal(golden.coverage.deterministicExecuted, 18);
 
     // Judgment-only skill must report UNENFORCED, never misleading PASS
-    const typoUnenforced = await evaluateGate({
+    const microcopyUnenforced = await evaluateGate({
       target: path.join(SKILL_DIR, 'fixtures/golden-pass.html'),
-      rulesPath: path.join(REPO_ROOT, 'skills/typography-system/rules.json'),
+      rulesPath: path.join(REPO_ROOT, 'skills/microcopy/rules.json'),
       browser,
       waitAfterLoadMs: 60,
     });
-    assert.equal(typoUnenforced.verdict, 'UNENFORCED');
-    assert.equal(typoUnenforced.coverage.deterministicExecuted, 0);
+    assert.equal(microcopyUnenforced.verdict, 'UNENFORCED');
+    assert.equal(microcopyUnenforced.coverage.deterministicExecuted, 0);
 
     // Legitimate edge cases pass (zero false positives)
     const edges = await evaluateGate({

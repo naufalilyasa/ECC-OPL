@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { validateDesignContract } = require('./validate-design-contract');
 const { validateRulesFile } = require('./validate-rules');
-const { KNOWN_CHECKS } = require('./checks/data-table-checks');
+const { KNOWN_CHECKS } = require('./checks');
 const { loadBuildState, saveBuildState, sha256File, sha256String } = require('./build-state');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -346,6 +346,7 @@ function mapComponentsToPatterns(options) {
       hitCount: entry.hitCount,
       rulesPath: entry.skill.rulesPath,
       rulesSha256: entry.skill.rulesSha256,
+      deterministicCount: entry.skill.ruleCounts?.deterministic || 0,
     }));
 
   // Global foundation skills are tracked separately when a valid DESIGN.md contract is active
@@ -358,6 +359,7 @@ function mapComponentsToPatterns(options) {
           scope: s.scope,
           rulesPath: s.rulesPath,
           rulesSha256: s.rulesSha256,
+          deterministicCount: s.ruleCounts?.deterministic || 0,
         }))
     : [];
 

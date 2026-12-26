@@ -27,9 +27,8 @@
     {
       "id": "dark-mode-system-01",
       "decision": "Katalog kurasi: near-black-base",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "color-dark-no-pure-black",
       "appliesTo": "near-black-base",
       "params": {
         "originalKind": "deterministic",
@@ -57,9 +56,8 @@
     {
       "id": "dark-mode-system-02",
       "decision": "Katalog kurasi: elevation-lightness",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "color-dark-elevation-separation",
       "appliesTo": "elevation-lightness",
       "params": {
         "originalKind": "deterministic",

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <title>Fase 1 Fail Fixture (Deliberate Violations)</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 13px;
+      background: #000000;
+      color: #333333;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      width: 1200px;
+    }
+    .card {
+      background: #000000;
+      padding: 15px;
+      z-index: 999999;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.9;
+      font-weight: 100;
+      color: #444444;
+    }
+    p.wide {
+      width: 1180px;
+      font-size: 15px;
+      line-height: 1.15;
+      color: #3a3a3a;
+    }
+    .kpi {
+      font-size: 23px;
+      font-weight: 700;
+      font-variant-numeric: normal;
+      font-family: Arial, sans-serif;
+    }
+    .tiny-btn {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 0;
+      transition: transform 300ms ease;
+    }
+    input:invalid {
+      border-color: red;
+    }
+    .s1 { font-size: 11px; font-weight: 200; }
+    .s2 { font-size: 13px; font-weight: 300; }
+    .s3 { font-size: 14px; font-weight: 400; }
+    .s4 { font-size: 17px; font-weight: 500; }
+    .s5 { font-size: 19px; font-weight: 600; }
+    .s6 { font-size: 21px; font-weight: 700; }
+    .s7 { font-size: 25px; font-weight: 800; }
+    .s8 { font-size: 31px; font-weight: 900; }
+    .s9 { font-size: 37px; }
+  </style>
+</head>
+<body>
+  <main class="stack">
+    <article class="card" data-card="true">
+      <h1>Broken Dark Canvas</h1>
+      <p class="wide">This intentionally wide body paragraph stretches far beyond the 85 character readability measure while using cramped line height and low contrast dark gray text on a pure black background so every typography and contrast check triggers reliably.</p>
+      <div class="kpi" data-kpi="true">$48,290.00</div>
+      <span class="s1">a1</span><span class="s2">a2</span><span class="s3">a3</span>
+      <span class="s4">a4</span><span class="s5">a5</span><span class="s6">a6</span>
+      <span class="s7">a7</span><span class="s8">a8</span><span class="s9">a9</span>
+    </article>
+    <form>
+      <input type="text" required />
+      <button class="tiny-btn" type="button"></button>
+      <div onclick="void(0)">Fake button div</div>
+    </form>
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='%23999'/%3E%3C/svg%3E" width="32" height="32" />
+  </main>
+</body>
+</html>

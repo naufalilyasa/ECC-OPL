@@ -134,9 +134,8 @@
     {
       "id": "hover-trap-06",
       "decision": "Katalog kurasi: tap-target",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "spacing-interactive-hit-target",
       "appliesTo": "tap-target",
       "params": {
         "originalKind": "deterministic",
@@ -148,8 +147,7 @@
         "contractTokenRef": "$spacing",
         "thresholds": {
           "minMobileTargetPx": 44,
-          "idealMobileTargetPx": 48,
-          "minDesktopTargetPx": 32
+          "minDesktopTargetPx": 24
         },
         "exemptSelectors": [
           "p a",

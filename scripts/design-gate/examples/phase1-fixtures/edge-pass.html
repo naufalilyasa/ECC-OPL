@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fase 1 Edge-Case Pass Fixture (Zero False Positives)</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #F5F7FA;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    .mono-kpi {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .banner-grad {
+      background-image: linear-gradient(90deg, #1E293B, #334155);
+      color: #FFFFFF;
+      padding: 16px;
+    }
+    button:disabled {
+      color: #94A3B8;
+      background: #E2E8F0;
+      min-height: 36px;
+      padding: 8px 16px;
+    }
+    .clickable-accessible {
+      display: inline-block;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+  </style>
+</head>
+<body>
+  <main class="grid">
+    <!-- Monospace KPI without explicit tabular-nums MUST PASS -->
+    <div class="mono-kpi" data-kpi="true">12,480 ms</div>
+    <!-- Text over gradient background MUST BE EXEMPT from naive solid contrast FP -->
+    <div class="banner-grad"><span>Hero overlay text</span></div>
+    <!-- Disabled button low contrast MUST BE EXEMPT -->
+    <button type="button" disabled>Disabled Action</button>
+    <!-- Decorative img with alt="" MUST PASS -->
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%234F46E5'/%3E%3C/svg%3E" width="16" height="16" alt="" />
+    <!-- Div with onclick + role + tabindex="0" MUST PASS -->
+    <div class="clickable-accessible" onclick="void(0)" role="button" tabindex="0">Accessible Custom Control</div>
+    <!-- Inline link inside paragraph MUST NOT trigger 44px hit-target FP -->
+    <p style="max-width: 60ch;">Short paragraph with an <a href="#details" style="color:#1E40AF;">inline link</a> and enough characters to remain cleanly within the comfortable readable measure.</p>
+  </main>
+</body>
+</html>

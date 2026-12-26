@@ -37,9 +37,8 @@
     {
       "id": "number-formatting-01",
       "decision": "Katalog kurasi: tabular-figures",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-numeric-tabular",
       "appliesTo": "tabular-figures",
       "params": {
         "originalKind": "deterministic",

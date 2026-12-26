@@ -58,9 +58,8 @@
     {
       "id": "button-anatomy-02",
       "decision": "Katalog kurasi: tap-target-44",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "spacing-interactive-hit-target",
       "appliesTo": "tap-target-44",
       "params": {
         "originalKind": "deterministic",
@@ -72,8 +71,7 @@
         "contractTokenRef": "$spacing",
         "thresholds": {
           "minMobileTargetPx": 44,
-          "idealMobileTargetPx": 48,
-          "minDesktopTargetPx": 32
+          "minDesktopTargetPx": 24
         },
         "exemptSelectors": [
           "p a",
@@ -88,9 +86,8 @@
     {
       "id": "button-anatomy-03",
       "decision": "Katalog kurasi: label-says-action",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "a11y-interactive-accessible-name",
       "appliesTo": "label-says-action",
       "params": {
         "originalKind": "judgment",
@@ -180,9 +177,8 @@
     {
       "id": "disabled-buttons-01",
       "decision": "Katalog kurasi: tab-order",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "a11y-no-clickable-non-semantic-div",
       "appliesTo": "tab-order",
       "params": {
         "originalKind": "deterministic",

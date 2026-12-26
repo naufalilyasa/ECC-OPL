@@ -5,7 +5,13 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { validateDesignContract } = require('./validate-design-contract');
 const { validateRulesFile } = require('./validate-rules');
-const { CHECK_REGISTRY, KNOWN_CHECKS, extractTablesFromPage } = require('./checks/data-table-checks');
+const {
+  TABLE_CHECK_REGISTRY,
+  GENERIC_CHECK_REGISTRY,
+  KNOWN_CHECKS,
+  extractTablesFromPage,
+  extractPageAuditSnapshot,
+} = require('./checks');
 const { loadBuildState, saveBuildState } = require('./build-state');
 
 function loadPlaywright() {
@@ -209,19 +215,38 @@ async function evaluateGate(options) {
   const ownedBrowser = !externalBrowser;
   const browser = externalBrowser || (await launchBrowser());
 
+  const detRules = ruleset.rules.filter(r => r.evaluation === 'deterministic');
+  const needsTables = detRules.some(r => Boolean(TABLE_CHECK_REGISTRY[r.check]));
+  const needsPageSnap = detRules.some(r => Boolean(GENERIC_CHECK_REGISTRY[r.check]));
+
   let tables = [];
+  let pageSnapshot = null;
   let pageTitle = '';
+  let finalUrl = targetUrl;
+  const isFileUrl = /^file:\/\//i.test(targetUrl);
   try {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
-    await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+    if (isFileUrl) {
       await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
-    });
+    } else {
+      await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+        await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
+      });
+    }
     if (waitAfterLoadMs > 0) await page.waitForTimeout(waitAfterLoadMs);
     pageTitle = await page.title().catch(() => '');
-    tables = await extractTablesFromPage(page, {
-      sectionSelector: mode === 'section' ? sectionSelector : null,
-    });
+    finalUrl = page.url() || targetUrl;
+    if (needsTables) {
+      tables = await extractTablesFromPage(page, {
+        sectionSelector: mode === 'section' ? sectionSelector : null,
+      });
+    }
+    if (needsPageSnap) {
+      pageSnapshot = await extractPageAuditSnapshot(page, {
+        sectionSelector: mode === 'section' ? sectionSelector : null,
+      });
+    }
     await context.close();
   } finally {
     if (ownedBrowser) await browser.close();
@@ -244,8 +269,9 @@ async function evaluateGate(options) {
       continue;
     }
 
-    const checkFn = CHECK_REGISTRY[rule.check];
-    if (!checkFn) {
+    const tableCheckFn = TABLE_CHECK_REGISTRY[rule.check];
+    const genericCheckFn = GENERIC_CHECK_REGISTRY[rule.check];
+    if (!tableCheckFn && !genericCheckFn) {
       ruleResults.push({
         id: rule.id,
         decision: rule.decision,
@@ -255,6 +281,23 @@ async function evaluateGate(options) {
         message: `Unregistered check "${rule.check}"`,
         skillRef: rule.skillRef,
         findings: [],
+      });
+      continue;
+    }
+
+    if (genericCheckFn) {
+      const res = genericCheckFn(pageSnapshot, rule, designTokens);
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'deterministic',
+        check: rule.check,
+        severity: rule.severity,
+        status: res.status,
+        reason: res.status === 'SKIP' ? (res.reason || 'not applicable') : (res.status === 'PASS' ? (res.checked || 'ok') : null),
+        message: rule.message,
+        skillRef: rule.skillRef,
+        findings: res.status === 'FAIL' && Array.isArray(res.violations) ? res.violations : [],
       });
       continue;
     }
@@ -278,7 +321,7 @@ async function evaluateGate(options) {
     const checkedNotes = [];
     const skipReasons = [];
     for (const tbl of tables) {
-      const res = checkFn(tbl, rule, designTokens);
+      const res = tableCheckFn(tbl, rule, designTokens);
       if (res.status === 'FAIL' && Array.isArray(res.violations)) {
         for (const v of res.violations) allViolations.push(v);
       } else if (res.status === 'PASS') {
@@ -331,6 +374,8 @@ async function evaluateGate(options) {
     sectionId: sectionId || null,
     target,
     targetUrl,
+    finalUrl,
+    redirected: finalUrl !== targetUrl,
     pageTitle,
     skill: ruleset.skill,
     rulesVersion: ruleset.version,
@@ -394,6 +439,9 @@ function formatReportText(report) {
   const lines = [];
   lines.push(`DESIGN GATE REPORT — ${report.skill} (v${report.rulesVersion}) [mode=${report.mode || 'full'}${report.sectionSelector ? ` section=${report.sectionSelector}` : ''}]`);
   lines.push(`Target:  ${report.target}${report.pageTitle ? ` ("${report.pageTitle}")` : ''}`);
+  if (report.redirected && report.finalUrl) {
+    lines.push(`Final:   ${report.finalUrl} (redirected)`);
+  }
   if (report.designContract) lines.push(`Design:  ${report.designContract}`);
   lines.push(`Tables:  ${report.tablesFound}`);
   lines.push(`Verdict:  ${report.verdict} (exit=${report.exitCode ?? (report.verdict === 'BLOCK' ? 1 : 0)}, block=${report.counts.blockFailed}, warn=${report.counts.warnFailed}, pass=${report.counts.passed}, skip=${report.counts.skipped}, judgment=${report.counts.judgmentDeferred})`);
@@ -440,9 +488,285 @@ function formatReportText(report) {
   return lines.join('\n');
 }
 
+function evaluateRulesetOnSnapshot(ruleset, ctx) {
+  const {
+    target,
+    targetUrl,
+    finalUrl,
+    pageTitle,
+    designContractPath,
+    designTokens,
+    mode,
+    sectionSelector,
+    sectionId,
+    tables,
+    pageSnapshot,
+    requireCoverage,
+  } = ctx;
+
+  const ruleResults = [];
+  for (const rule of ruleset.rules) {
+    if (rule.evaluation === 'judgment') {
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'judgment',
+        reviewSurface: rule.reviewSurface,
+        severity: rule.severity,
+        status: 'JUDGMENT',
+        message: rule.message,
+        skillRef: rule.skillRef,
+        findings: [],
+      });
+      continue;
+    }
+
+    const tableCheckFn = TABLE_CHECK_REGISTRY[rule.check];
+    const genericCheckFn = GENERIC_CHECK_REGISTRY[rule.check];
+    if (!tableCheckFn && !genericCheckFn) {
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'deterministic',
+        severity: rule.severity,
+        status: 'ERROR',
+        message: `Unregistered check "${rule.check}"`,
+        skillRef: rule.skillRef,
+        findings: [],
+      });
+      continue;
+    }
+
+    if (genericCheckFn) {
+      const res = genericCheckFn(pageSnapshot, rule, designTokens);
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'deterministic',
+        check: rule.check,
+        severity: rule.severity,
+        status: res.status,
+        reason: res.status === 'SKIP' ? (res.reason || 'not applicable') : (res.status === 'PASS' ? (res.checked || 'ok') : null),
+        message: rule.message,
+        skillRef: rule.skillRef,
+        findings: res.status === 'FAIL' && Array.isArray(res.violations) ? res.violations : [],
+      });
+      continue;
+    }
+
+    if (tables.length === 0) {
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'deterministic',
+        severity: rule.severity,
+        status: 'SKIP',
+        reason: 'No rendered <table> elements found on page',
+        message: rule.message,
+        skillRef: rule.skillRef,
+        findings: [],
+      });
+      continue;
+    }
+
+    const allViolations = [];
+    const checkedNotes = [];
+    const skipReasons = [];
+    for (const tbl of tables) {
+      const res = tableCheckFn(tbl, rule, designTokens);
+      if (res.status === 'FAIL' && Array.isArray(res.violations)) {
+        for (const v of res.violations) allViolations.push(v);
+      } else if (res.status === 'PASS') {
+        checkedNotes.push(res.checked || tbl.selector);
+      } else if (res.status === 'SKIP') {
+        skipReasons.push(res.reason || 'not applicable');
+      }
+    }
+
+    let status = 'PASS';
+    if (allViolations.length > 0) status = 'FAIL';
+    else if (checkedNotes.length === 0 && skipReasons.length > 0) status = 'SKIP';
+
+    ruleResults.push({
+      id: rule.id,
+      decision: rule.decision,
+      evaluation: 'deterministic',
+      check: rule.check,
+      severity: rule.severity,
+      status,
+      reason: status === 'SKIP' ? skipReasons[0] : (status === 'PASS' ? checkedNotes.join('; ') : null),
+      message: rule.message,
+      skillRef: rule.skillRef,
+      findings: allViolations,
+    });
+  }
+
+  const blockFailed = ruleResults.filter(r => r.status === 'FAIL' && r.severity === 'block').length;
+  const warnFailed = ruleResults.filter(r => r.status === 'FAIL' && r.severity === 'warn').length;
+  const passed = ruleResults.filter(r => r.status === 'PASS').length;
+  const skipped = ruleResults.filter(r => r.status === 'SKIP').length;
+  const judgmentDeferred = ruleResults.filter(r => r.status === 'JUDGMENT').length;
+  const deterministicTotal = ruleResults.filter(r => r.evaluation === 'deterministic').length;
+  const { verdict, exitCode, coverage } = computeVerdictAndCoverage(
+    {
+      blockFailed,
+      warnFailed,
+      passed,
+      skipped,
+      judgmentDeferred,
+      deterministicTotal,
+      totalRules: ruleResults.length,
+    },
+    { requireCoverage }
+  );
+
+  return {
+    mode,
+    sectionSelector: mode === 'section' ? sectionSelector : null,
+    sectionId: sectionId || null,
+    target,
+    targetUrl,
+    finalUrl,
+    redirected: finalUrl !== targetUrl,
+    pageTitle,
+    skill: ruleset.skill,
+    rulesVersion: ruleset.version,
+    designContract: designContractPath ? path.resolve(designContractPath) : null,
+    designTokensUsed: designTokens ? {
+      densityRowHeightsPx: designTokens.densityRowHeightsPx,
+      tableCellMinPx: designTokens.tableCellMinPx,
+    } : null,
+    tablesFound: tables.length,
+    verdict,
+    exitCode,
+    coverage,
+    counts: {
+      blockFailed,
+      warnFailed,
+      passed,
+      skipped,
+      judgmentDeferred,
+      totalRules: ruleResults.length,
+    },
+    rules: ruleResults,
+  };
+}
+
+async function evaluateGateMulti(options) {
+  const {
+    target,
+    rulesPaths = [],
+    designContractPath = null,
+    mode = 'full',
+    sectionSelector = null,
+    sectionId = null,
+    projectRoot = null,
+    viewport = { width: 1280, height: 800 },
+    waitAfterLoadMs = 300,
+    browser: externalBrowser = null,
+    requireCoverage = false,
+  } = options;
+
+  const validatedSets = [];
+  for (const rp of rulesPaths) {
+    const rv = validateRulesFile(rp, { knownChecks: KNOWN_CHECKS });
+    if (!rv.valid) {
+      const detail = rv.errors.map(e => `${e.code}: ${e.message}`).join('; ');
+      throw new Error(`Invalid rules.json (${rp}): ${detail}`);
+    }
+    validatedSets.push(rv.data);
+  }
+
+  let designTokens = null;
+  if (designContractPath) {
+    const dv = validateDesignContract(designContractPath);
+    if (!dv.valid) {
+      const detail = dv.errors.map(e => `${e.code}: ${e.message}`).join('; ');
+      throw new Error(`Invalid DESIGN.md (${designContractPath}): ${detail}`);
+    }
+    designTokens = dv.tokens;
+  }
+
+  const allDetRules = validatedSets.flatMap(rs => rs.rules.filter(r => r.evaluation === 'deterministic'));
+  const needsTables = allDetRules.some(r => Boolean(TABLE_CHECK_REGISTRY[r.check]));
+  const needsPageSnap = allDetRules.some(r => Boolean(GENERIC_CHECK_REGISTRY[r.check]));
+
+  const targetUrl = resolveTargetUrl(target);
+  const ownedBrowser = !externalBrowser;
+  const browser = externalBrowser || (await launchBrowser());
+
+  let tables = [];
+  let pageSnapshot = null;
+  let pageTitle = '';
+  let finalUrl = targetUrl;
+  const isFileUrl = /^file:\/\//i.test(targetUrl);
+  try {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    if (isFileUrl) {
+      await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
+    } else {
+      await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+        await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
+      });
+    }
+    if (waitAfterLoadMs > 0) await page.waitForTimeout(waitAfterLoadMs);
+    pageTitle = await page.title().catch(() => '');
+    finalUrl = page.url() || targetUrl;
+    if (needsTables) {
+      tables = await extractTablesFromPage(page, {
+        sectionSelector: mode === 'section' ? sectionSelector : null,
+      });
+    }
+    if (needsPageSnap) {
+      pageSnapshot = await extractPageAuditSnapshot(page, {
+        sectionSelector: mode === 'section' ? sectionSelector : null,
+      });
+    }
+    await context.close();
+  } finally {
+    if (ownedBrowser) await browser.close();
+  }
+
+  const reports = validatedSets.map(rs => evaluateRulesetOnSnapshot(rs, {
+    target,
+    targetUrl,
+    finalUrl,
+    pageTitle,
+    designContractPath,
+    designTokens,
+    mode,
+    sectionSelector,
+    sectionId,
+    tables,
+    pageSnapshot,
+    requireCoverage,
+  }));
+
+  const aggregated = aggregateGateReports(reports, { requireCoverage });
+  aggregated.target = target;
+  aggregated.targetUrl = targetUrl;
+  aggregated.finalUrl = finalUrl;
+  aggregated.redirected = finalUrl !== targetUrl;
+  aggregated.pageTitle = pageTitle;
+
+  if (projectRoot) {
+    const absProject = path.resolve(projectRoot);
+    const reportsDir = path.join(absProject, '.ecc-opl', 'design-gate', 'reports');
+    fs.mkdirSync(reportsDir, { recursive: true });
+    const slug = (sectionId || path.basename(String(target)).replace(/[^a-zA-Z0-9_-]/g, '-')) + `-${mode}`;
+    const reportPath = path.join(reportsDir, `${slug}.json`);
+    fs.writeFileSync(reportPath, JSON.stringify(aggregated, null, 2) + '\n', 'utf8');
+    aggregated.reportPath = reportPath;
+  }
+
+  return aggregated;
+}
+
 module.exports = {
   launchBrowser,
   evaluateGate,
+  evaluateGateMulti,
   computeVerdictAndCoverage,
   aggregateGateReports,
   formatReportText,

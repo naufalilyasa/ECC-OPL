@@ -363,6 +363,20 @@
       "severity": "warn",
       "message": "works across real page loads: @view-transition { navigation: auto } on both pages, multi-page no framework same morph; frame Chrome 126+ Safari 18.2+; without support instant swap, nothing breaks",
       "skillRef": "SKILL.md#merged-pattern-view-transitions"
+    },
+    {
+      "id": "anim-06-reduced-motion",
+      "decision": "Motion accessibility: prefers-reduced-motion fallback",
+      "evaluation": "deterministic",
+      "check": "static-css-reduced-motion-guard",
+      "appliesTo": "stylesheets",
+      "severity": "warn",
+      "message": "Stylesheets with transitions/animations >150ms must include a @media (prefers-reduced-motion: reduce) fallback.",
+      "skillRef": "SKILL.md#trigger-scope-boundaries",
+      "params": {
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C"
+      }
     }
   ],
   "scope": "global-foundation",

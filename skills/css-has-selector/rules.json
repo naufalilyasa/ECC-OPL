@@ -50,9 +50,8 @@
     {
       "id": "css-has-selector-02",
       "decision": "Katalog kurasi: validation-without-handler",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "static-css-no-eager-invalid",
       "appliesTo": "validation-without-handler",
       "params": {
         "originalKind": "deterministic",

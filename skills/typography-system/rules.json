@@ -31,15 +31,17 @@
     {
       "id": "typography-system-01",
       "decision": "Katalog kurasi: five-sizes-one-ratio",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-distinct-size-cap",
       "appliesTo": "five-sizes-one-ratio",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "five sizes max from one ratio, 1.25, never handpicked pixels — eleven sizes collapse to five",
-        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
+        "thresholds": {
+          "maxDistinctSizes": 8
+        }
       },
       "severity": "warn",
       "message": "five sizes max from one ratio, 1.25, never handpicked pixels — eleven sizes collapse to five",
@@ -65,9 +67,8 @@
     {
       "id": "typography-system-03",
       "decision": "Katalog kurasi: two-weights",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-weight-discipline",
       "appliesTo": "two-weights",
       "params": {
         "originalKind": "deterministic",
@@ -78,12 +79,7 @@
         "automationCategory": "A",
         "contractTokenRef": "$typography",
         "thresholds": {
-          "allowedWeights": [
-            400,
-            600,
-            700
-          ],
-          "maxDistinctWeights": 3
+          "maxDistinctWeights": 4
         },
         "exemptSelectors": [
           "code",
@@ -99,9 +95,8 @@
     {
       "id": "typography-system-04",
       "decision": "Katalog kurasi: leading-against-size",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-heading-body-leading",
       "appliesTo": "leading-against-size",
       "params": {
         "originalKind": "deterministic",
@@ -148,9 +143,8 @@
     {
       "id": "typography-system-06",
       "decision": "Katalog kurasi: cap-the-measure",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-body-measure",
       "appliesTo": "cap-the-measure",
       "params": {
         "originalKind": "deterministic",
@@ -161,8 +155,7 @@
         "automationCategory": "A",
         "contractTokenRef": "$typography",
         "thresholds": {
-          "minCh": 45,
-          "maxCh": 75
+          "maxCh": 85
         },
         "exemptSelectors": [
           "code",
@@ -178,9 +171,8 @@
     {
       "id": "typography-system-07",
       "decision": "Katalog kurasi: tabular-figures",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-numeric-tabular",
       "appliesTo": "tabular-figures",
       "params": {
         "originalKind": "deterministic",

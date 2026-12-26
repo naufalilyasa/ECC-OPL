@@ -159,9 +159,8 @@
     {
       "id": "avatar-fallback-01",
       "decision": "Katalog kurasi: fallback-chain",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "a11y-img-alt-text",
       "appliesTo": "fallback-chain",
       "params": {
         "originalKind": "deterministic",

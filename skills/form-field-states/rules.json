@@ -35,9 +35,8 @@
     {
       "id": "ffs-01",
       "decision": "Katalog kurasi: field default state",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "a11y-form-controls-labeled",
       "appliesTo": "field default state",
       "params": {
         "originalKind": "deterministic",
