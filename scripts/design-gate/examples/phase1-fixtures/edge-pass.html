@@ -39,6 +39,19 @@
       background: #FFFFFF;
       color: #0F172A;
     }
+    .shadcn-switch {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      border: 0;
+      background: #4F46E5;
+      border-radius: 9999px;
+    }
+    .shadcn-switch::after {
+      content: "";
+      position: absolute;
+      inset: -8px -12px;
+    }
   </style>
 </head>
 <body>
@@ -53,10 +66,10 @@
     <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%234F46E5'/%3E%3C/svg%3E" width="16" height="16" alt="" />
     <!-- Div with onclick + role + tabindex="0" MUST PASS -->
     <div class="clickable-accessible" onclick="void(0)" role="button" tabindex="0">Accessible Custom Control</div>
-    <!-- Radix-style <button role="switch" id="..."> labeled via <label for="..."> MUST NOT trigger unlabeled-button FP -->
+    <!-- Radix-style <button role="switch" id="..."> labeled via <label for="..."> with 32x18px rail + ::after expanded hit-box (56x34px) MUST PASS -->
     <div>
       <label for="radix-switch-demo">Traffic capture</label>
-      <button id="radix-switch-demo" type="button" role="switch" aria-checked="true" style="width:36px;height:24px;border:0;background:#4F46E5;border-radius:9999px;"></button>
+      <button id="radix-switch-demo" class="shadcn-switch" type="button" role="switch" aria-checked="true"></button>
     </div>
     <!-- Inline link inside paragraph MUST NOT trigger 44px hit-target FP -->
     <p style="max-width: 60ch;">Short paragraph with an <a href="#details" style="color:#1E40AF;">inline link</a> and enough characters to remain cleanly within the comfortable readable measure.</p>

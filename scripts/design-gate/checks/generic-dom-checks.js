@@ -221,7 +221,7 @@ async function extractPageAuditSnapshot(page, options = {}) {
       }
     }
 
-    // 3. Spacing & interactive targets
+    // 3. Spacing & interactive targets (includes CSS ::before / ::after expanded hit-areas)
     const interactiveTargets = [];
     for (const el of rootEl.querySelectorAll('button, [role="button"], [role="switch"], [role="tab"], select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])')) {
       if (!isVisible(el) || isDisabledOrExempt(el)) continue;
@@ -229,11 +229,26 @@ async function extractPageAuditSnapshot(page, options = {}) {
       const parentTh = el.closest('th');
       if (parentTh && parentTh.getBoundingClientRect().height >= 32) continue;
       const rect = el.getBoundingClientRect();
+      let effWidth = rect.width;
+      let effHeight = rect.height;
+      for (const pseudo of ['::after', '::before']) {
+        const pcs = getComputedStyle(el, pseudo);
+        if (pcs && pcs.content && pcs.content !== 'none' && pcs.content !== 'normal' && pcs.position === 'absolute' && pcs.pointerEvents !== 'none') {
+          const pw = parseFloat(pcs.width);
+          const ph = parseFloat(pcs.height);
+          const negX = Math.max(0, -(parseFloat(pcs.left) || 0)) + Math.max(0, -(parseFloat(pcs.right) || 0));
+          const negY = Math.max(0, -(parseFloat(pcs.top) || 0)) + Math.max(0, -(parseFloat(pcs.bottom) || 0));
+          if (Number.isFinite(pw) && pw > effWidth) effWidth = pw;
+          if (Number.isFinite(ph) && ph > effHeight) effHeight = ph;
+          if (rect.width + negX > effWidth) effWidth = rect.width + negX;
+          if (rect.height + negY > effHeight) effHeight = rect.height + negY;
+        }
+      }
       interactiveTargets.push({
         selector: cssPath(el),
         tag: el.tagName.toLowerCase(),
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
+        width: Math.round(effWidth),
+        height: Math.round(effHeight),
         label: ((el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || '').trim()).slice(0, 30),
       });
     }
