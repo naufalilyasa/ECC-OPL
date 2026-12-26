@@ -58,8 +58,9 @@
     {
       "id": "button-anatomy-02",
       "decision": "Katalog kurasi: tap-target-44",
-      "evaluation": "deterministic",
-      "check": "spacing-interactive-hit-target",
+      "evaluation": "judgment",
+      "check": null,
+      "reviewSurface": "canvas",
       "appliesTo": "tap-target-44",
       "params": {
         "originalKind": "deterministic",
@@ -68,6 +69,7 @@
         "katalogSource": "Facebook (101).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola button anatomy belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25; terdekat Behind the Button + Disabled Buttons), posting IG/FB resmi versi ini tidak terindeks ",
         "targetChecker": "dom-spacing-targets-alignment",
         "automationCategory": "A",
+        "dedupedBy": "hover-trap:hover-trap-06",
         "contractTokenRef": "$spacing",
         "thresholds": {
           "minMobileTargetPx": 44,

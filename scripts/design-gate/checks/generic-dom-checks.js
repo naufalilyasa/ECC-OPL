@@ -257,13 +257,16 @@ async function extractPageAuditSnapshot(page, options = {}) {
     const unlabeledButtons = [];
     for (const btn of rootEl.querySelectorAll('button, [role="button"]')) {
       if (!isVisible(btn) || btn.closest('[aria-hidden="true"]')) continue;
+      const id = btn.getAttribute('id');
+      const hasForLabel = id ? Boolean(document.querySelector(`label[for="${CSS.escape(id)}"]`)) : false;
+      const hasWrapLabel = Boolean(btn.closest('label'));
       const text = (btn.innerText || btn.textContent || '').trim();
       const ariaLabel = (btn.getAttribute('aria-label') || '').trim();
       const ariaLabelledBy = (btn.getAttribute('aria-labelledby') || '').trim();
       const title = (btn.getAttribute('title') || '').trim();
       const imgAlt = btn.querySelector('img[alt]')?.getAttribute('alt')?.trim() || '';
       const svgLabel = btn.querySelector('svg[aria-label], svg title')?.textContent?.trim() || '';
-      if (!text && !ariaLabel && !ariaLabelledBy && !title && !imgAlt && !svgLabel) {
+      if (!hasForLabel && !hasWrapLabel && !text && !ariaLabel && !ariaLabelledBy && !title && !imgAlt && !svgLabel) {
         unlabeledButtons.push({ selector: cssPath(btn) });
       }
     }
