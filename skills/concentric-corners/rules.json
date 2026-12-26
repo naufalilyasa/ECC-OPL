@@ -27,9 +27,8 @@
     {
       "id": "concentric-corners-01",
       "decision": "Katalog kurasi: inner-outer-minus-padding",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "geo-concentric-corners",
       "appliesTo": "inner-outer-minus-padding",
       "params": {
         "originalKind": "deterministic",

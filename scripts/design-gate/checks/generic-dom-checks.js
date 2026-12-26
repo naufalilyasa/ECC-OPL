@@ -193,11 +193,18 @@ async function extractPageAuditSnapshot(page, options = {}) {
     for (const m of rootEl.querySelectorAll('[data-metric], [data-kpi], [data-currency], [data-amount]')) {
       if (!isVisible(m)) continue;
       const cs = getComputedStyle(m);
+      const isTruncated =
+        (cs.overflow === 'hidden' || cs.overflowX === 'hidden' || cs.textOverflow === 'ellipsis') &&
+        m.scrollWidth > m.clientWidth + 1;
       metricNodes.push({
         selector: cssPath(m),
         text: (m.innerText || '').trim().slice(0, 30),
         fontVariantNumeric: cs.fontVariantNumeric || '',
         fontFamily: cs.fontFamily || '',
+        textOverflow: cs.textOverflow || 'clip',
+        scrollWidth: m.scrollWidth,
+        clientWidth: m.clientWidth,
+        isTruncated,
       });
     }
 
@@ -306,8 +313,12 @@ async function extractPageAuditSnapshot(page, options = {}) {
       }
     }
 
-    // 5. Static CSS / stylesheet & z-index inspection
+    // 5. Static CSS / stylesheet & z-index inspection + Fase 2 motion/geometry/svg/overflow
     const eagerInvalidSelectors = [];
+    const slowTransitions = [];
+    const layoutKeyframes = [];
+    const LAYOUT_PROPS = ['width', 'height', 'top', 'left', 'right', 'bottom', 'margin', 'padding'];
+    const EXEMPT_KEYFRAME_RE = /accordion|collapsible|radix|caret|progress/i;
     let hasReducedMotionMedia = false;
     let hasNonTrivialMotionCss = false;
     try {
@@ -328,6 +339,17 @@ async function extractPageAuditSnapshot(page, options = {}) {
               if (r.cssRules) walkRules(r.cssRules);
             } else if (r.type === CSSRule.KEYFRAMES_RULE) {
               hasNonTrivialMotionCss = true;
+              const kfName = r.name || '';
+              if (!EXEMPT_KEYFRAME_RE.test(kfName)) {
+                for (const kf of Array.from(r.cssRules || [])) {
+                  for (const lp of LAYOUT_PROPS) {
+                    if (kf.style && kf.style.getPropertyValue(lp)) {
+                      layoutKeyframes.push({ name: kfName, property: lp });
+                      break;
+                    }
+                  }
+                }
+              }
             } else if (r.type === CSSRule.STYLE_RULE) {
               const sel = r.selectorText || '';
               if (/:invalid\b/.test(sel) && !/:user-invalid\b/.test(sel) && !/:focus/.test(sel)) {
@@ -335,8 +357,17 @@ async function extractPageAuditSnapshot(page, options = {}) {
               }
               const td = r.style?.transitionDuration || '';
               const ad = r.style?.animationDuration || '';
-              for (const d of [td, ad]) {
-                const m = d.match(/([\d.]+)(m?s)/);
+              const isSpinner = /spin|pulse|bounce|shimmer|skeleton|loading/i.test(sel);
+              if (td && !isSpinner) {
+                const m = td.match(/([\d.]+)(m?s)/);
+                if (m) {
+                  const ms = m[2] === 's' ? parseFloat(m[1]) * 1000 : parseFloat(m[1]);
+                  if (ms > 150) hasNonTrivialMotionCss = true;
+                  if (ms > 600) slowTransitions.push({ selector: sel.slice(0, 80), durationMs: Math.round(ms) });
+                }
+              }
+              if (ad) {
+                const m = ad.match(/([\d.]+)(m?s)/);
                 if (m) {
                   const ms = m[2] === 's' ? parseFloat(m[1]) * 1000 : parseFloat(m[1]);
                   if (ms > 150) hasNonTrivialMotionCss = true;
@@ -363,6 +394,72 @@ async function extractPageAuditSnapshot(page, options = {}) {
       }
     }
 
+    // 6. Nested concentric corners & reusable non-fixed overlays
+    const nestedCorners = [];
+    for (const outer of rootEl.querySelectorAll('[data-card], .card, [role="dialog"], [data-surface]')) {
+      if (!isVisible(outer)) continue;
+      const oCs = getComputedStyle(outer);
+      const outerRadius = parseFloat(oCs.borderTopLeftRadius) || 0;
+      const paddingPx = Math.min(parseFloat(oCs.paddingTop) || 0, parseFloat(oCs.paddingLeft) || 0);
+      if (outerRadius < 8 || paddingPx < 4) continue;
+      for (const inner of outer.querySelectorAll(':scope > button, :scope > input, :scope > [data-inner], :scope > .card, :scope > div > button')) {
+        if (!isVisible(inner)) continue;
+        const iCs = getComputedStyle(inner);
+        const innerRadius = parseFloat(iCs.borderTopLeftRadius) || 0;
+        if (innerRadius > 0) {
+          nestedCorners.push({
+            outerSelector: cssPath(outer),
+            innerSelector: cssPath(inner),
+            outerRadius: Math.round(outerRadius),
+            innerRadius: Math.round(innerRadius),
+            paddingPx: Math.round(paddingPx),
+          });
+          if (nestedCorners.length >= 40) break;
+        }
+      }
+    }
+
+    const localOverlays = [];
+    for (const ov of rootEl.querySelectorAll('[data-overlay], [role="menu"], [role="tooltip"]')) {
+      if (!isVisible(ov)) continue;
+      const cs = getComputedStyle(ov);
+      if ((cs.position === 'relative' || cs.position === 'absolute') && cs.zIndex !== 'auto') {
+        localOverlays.push({
+          selector: cssPath(ov),
+          position: cs.position,
+          zIndex: cs.zIndex,
+          isolation: cs.isolation || 'auto',
+        });
+      }
+    }
+
+    // 7. UI icon SVGs (<=32px, excluding brand logos, illustrations, charts)
+    const svgIcons = [];
+    for (const svg of rootEl.querySelectorAll('svg')) {
+      if (!isVisible(svg)) continue;
+      if (svg.closest('[data-brand-logo], [data-illustration], [data-chart], .recharts-wrapper, .recharts-surface')) continue;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width > 32 || rect.height > 32 || rect.width < 8 || rect.height < 8) continue;
+      const swAttr = svg.getAttribute('stroke-width') || svg.querySelector('[stroke-width]')?.getAttribute('stroke-width');
+      const swCs = getComputedStyle(svg).strokeWidth;
+      const rawSw = swAttr || (swCs && swCs !== '1px' ? swCs : null);
+      const parsedSw = rawSw ? parseFloat(rawSw) : null;
+      svgIcons.push({
+        selector: cssPath(svg),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+        hasViewBox: svg.hasAttribute('viewBox'),
+        strokeWidth: Number.isFinite(parsedSw) ? parsedSw : null,
+      });
+      if (svgIcons.length >= 80) break;
+    }
+
+    // 8. Document horizontal overflow
+    const docOverflow = {
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    };
+
     return {
       viewport: { width: window.innerWidth, height: window.innerHeight },
       bodyBg: bodyCs.backgroundColor,
@@ -382,9 +479,15 @@ async function extractPageAuditSnapshot(page, options = {}) {
       missingAltImages,
       clickableNonSemantic,
       eagerInvalidSelectors: [...new Set(eagerInvalidSelectors)].slice(0, 10),
+      slowTransitions: slowTransitions.slice(0, 10),
+      layoutKeyframes: layoutKeyframes.slice(0, 10),
       hasReducedMotionMedia,
       hasNonTrivialMotionCss,
       runawayZIndex: runawayZIndex.slice(0, 10),
+      nestedCorners,
+      localOverlays,
+      svgIcons,
+      docOverflow,
     };
   }, sectionSelector);
 }

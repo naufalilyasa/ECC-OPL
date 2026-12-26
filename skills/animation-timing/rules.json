@@ -27,9 +27,8 @@
     {
       "id": "anim-01",
       "decision": "Katalog kurasi: entrance animations (page transitions, modals, panels)",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "motion-no-slow-sluggish-transitions",
       "appliesTo": "entrance animations (page transitions, modals, panels)",
       "params": {
         "originalKind": "deterministic",
@@ -39,19 +38,7 @@
         "targetChecker": "dom-motion-css",
         "automationCategory": "A",
         "thresholds": {
-          "entranceMs": [
-            200,
-            300
-          ],
-          "exitMs": [
-            150,
-            200
-          ],
-          "compositeOnlyProps": [
-            "transform",
-            "opacity"
-          ],
-          "requireReducedMotion": true
+          "maxTransitionMs": 600
         },
         "exemptSelectors": [
           "[data-spinner]",
@@ -376,6 +363,20 @@
       "params": {
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C"
+      }
+    },
+    {
+      "id": "anim-07-composite-only",
+      "decision": "Motion performance: GPU composite-only keyframes",
+      "evaluation": "deterministic",
+      "check": "motion-composite-only-keyframes",
+      "appliesTo": "stylesheets",
+      "severity": "warn",
+      "message": "CSS @keyframes should animate GPU-composite properties (transform, opacity) rather than layout-thrashing width/height/top/left (Radix accordion exempt).",
+      "skillRef": "SKILL.md#trigger-scope-boundaries",
+      "params": {
+        "targetChecker": "dom-motion-css",
+        "automationCategory": "A"
       }
     }
   ],

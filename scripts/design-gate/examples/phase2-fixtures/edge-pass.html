@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fase 2 Edge-Case Pass Fixture (Zero FP)</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #FFFFFF; font-family: sans-serif; }
+    .card {
+      padding: 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      max-width: 420px;
+    }
+    /* Full pill (9999px) inside 12px card MUST BE EXEMPT per Decision 1A */
+    .card > button.pill {
+      border-radius: 9999px;
+      padding: 8px 16px;
+    }
+    /* Infinite spinner >600ms MUST BE EXEMPT */
+    .animate-spin {
+      transition: transform 1000ms linear;
+    }
+    /* Radix accordion height keyframe MUST BE EXEMPT */
+    @keyframes accordion-down {
+      from { height: 0; }
+      to { height: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-spin { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" data-card="true">
+    <button class="pill" type="button">Pill Action</button>
+    <!-- Brand logo SVG without viewBox or thick stroke MUST BE EXEMPT -->
+    <span data-brand-logo="true"><svg width="24" height="24" stroke-width="4"><rect width="24" height="24"/></svg></span>
+    <!-- Optical tolerance 1.75px vs 2px (spread 0.25 <= 1.0) MUST PASS -->
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/></svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+  </div>
+</body>
+</html>

@@ -38,9 +38,8 @@
     {
       "id": "real-content-overflow-01",
       "decision": "Katalog kurasi: min-width-0",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "overflow-no-horizontal-page-bleed",
       "appliesTo": "min-width-0",
       "params": {
         "originalKind": "deterministic",
@@ -72,9 +71,8 @@
     {
       "id": "real-content-overflow-03",
       "decision": "Katalog kurasi: tabular-nums",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "overflow-no-truncated-metrics",
       "appliesTo": "tabular-nums",
       "params": {
         "originalKind": "deterministic",

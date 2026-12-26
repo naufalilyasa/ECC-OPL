@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fase 2 Fail Fixture</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #FFFFFF; font-family: sans-serif; }
+    .bleed { width: 2200px; height: 20px; background: #E2E8F0; }
+    .card {
+      padding: 12px;
+      border-radius: 16px;
+      background: #F1F5F9;
+      width: 300px;
+    }
+    .card > button {
+      border-radius: 16px;
+      padding: 8px 16px;
+      transition: transform 850ms ease;
+    }
+    @keyframes badSlide {
+      from { width: 100px; top: 0px; }
+      to { width: 200px; top: 10px; }
+    }
+    .leaky-menu {
+      position: relative;
+      z-index: 25;
+      background: #FFFFFF;
+      padding: 8px;
+    }
+    .clipped-kpi {
+      width: 48px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bleed">Wide overflow element</div>
+  <div class="card" data-card="true">
+    <button type="button">Bad 16px-in-16px</button>
+    <div class="clipped-kpi" data-kpi="true">$9,876,543.21</div>
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"><circle cx="10" cy="10" r="8"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>
+  </div>
+  <div class="leaky-menu" role="menu">Unisolated overlay</div>
+</body>
+</html>

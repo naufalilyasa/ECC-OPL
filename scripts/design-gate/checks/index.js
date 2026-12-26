@@ -7,10 +7,25 @@ const {
 } = require('./data-table-checks');
 
 const {
-  GENERIC_CHECK_REGISTRY,
-  KNOWN_GENERIC_CHECKS,
+  GENERIC_CHECK_REGISTRY: PHASE1_GENERIC_REGISTRY,
+  KNOWN_GENERIC_CHECKS: KNOWN_PHASE1_CHECKS,
   extractPageAuditSnapshot,
 } = require('./generic-dom-checks');
+
+const {
+  PHASE2_CHECK_REGISTRY,
+  KNOWN_PHASE2_CHECKS,
+} = require('./phase2-dom-checks');
+
+const GENERIC_CHECK_REGISTRY = {
+  ...PHASE1_GENERIC_REGISTRY,
+  ...PHASE2_CHECK_REGISTRY,
+};
+
+const KNOWN_GENERIC_CHECKS = new Set([
+  ...KNOWN_PHASE1_CHECKS,
+  ...KNOWN_PHASE2_CHECKS,
+]);
 
 const ALL_CHECK_REGISTRY = {
   ...TABLE_CHECK_REGISTRY,
@@ -27,6 +42,8 @@ module.exports = {
   KNOWN_TABLE_CHECKS,
   GENERIC_CHECK_REGISTRY,
   KNOWN_GENERIC_CHECKS,
+  PHASE2_CHECK_REGISTRY,
+  KNOWN_PHASE2_CHECKS,
   ALL_CHECK_REGISTRY,
   KNOWN_CHECKS: ALL_KNOWN_CHECKS,
   extractTablesFromPage,

@@ -310,9 +310,8 @@
     {
       "id": "zi-03",
       "decision": "Katalog kurasi: reusable components with internal layers",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "geo-overlay-isolation",
       "appliesTo": "reusable components with internal layers",
       "params": {
         "originalKind": "deterministic",

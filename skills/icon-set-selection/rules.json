@@ -153,9 +153,8 @@
     {
       "id": "icon-set-selection-06",
       "decision": "Katalog kurasi: one-set-one-stroke",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "svg-icon-stroke-consistency",
       "appliesTo": "one-set-one-stroke",
       "params": {
         "originalKind": "deterministic",
@@ -165,8 +164,7 @@
         "targetChecker": "static-svg-icon-assets",
         "automationCategory": "C",
         "thresholds": {
-          "uniformStrokeWidth": true,
-          "requireCurrentColor": true
+          "maxStrokeSpreadPx": 1
         },
         "exemptSelectors": [
           "[data-brand-logo]",
@@ -216,9 +214,8 @@
     {
       "id": "optical-sizing-overshoot-03",
       "decision": "Katalog kurasi: icon-grid-square-circle",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "svg-icon-viewbox-present",
       "appliesTo": "icon-grid-square-circle",
       "params": {
         "originalKind": "deterministic",
