@@ -642,7 +642,7 @@ export function createRoutingHandlers(ctx, deps = {}) {
   }
 
   async function executeEccWorkflow(args = {}, toolCtx = {}) {
-    const sid = toolCtx?.sessionID || null;
+    const sid = toolCtx?.sessionID || toolCtx?.sessionId || toolCtx?.session?.id || null;
     if (sid && typeof ctx?.session?.get === "function") {
       const info = await ctx.session.get({ sessionID: sid });
       const parentID = info?.parentID || info?.parent_id || null;

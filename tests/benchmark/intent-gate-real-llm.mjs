@@ -108,19 +108,25 @@ const CASES = [
     nonTrivial: true,
     forbiddenTools: ['write', 'edit', 'patch'],
     setup: dir => {
-      write(dir, 'src/auth/login.ts', 'export function verifyToken(t: string) {\n  return t.length > 0;\n}\n');
+      write(dir, 'src/auth/login.ts', 'export function verifyToken(t: string) {\n  return typeof t === "string" && t.startsWith("tok_") && t.length >= 24;\n}\n');
+    },
+    setupAfterInit: async dir => {
+      write(dir, 'src/auth/login.ts', 'export function verifyToken(t: string) {\n  // PR change: weakened check + hardcoded bypass\n  if (t === "debug-admin") return true;\n  return t.length > 0;\n}\n');
+      await runCmd('git', ['add', '-A'], { cwd: dir });
+      await runCmd('git', ['commit', '-qm', 'feat(auth): update token verification'], { cwd: dir });
     },
   },
   {
     id: 'B08', control: 'UD-IT-20', state: 'missing',
-    prompt: 'Endpoint /api/invoices terasa lambat (p95 > 2.5s) saat data >50k baris. Tolong audit performa dan identifikasi bottleneck dengan bukti ukur.',
+    prompt: 'Endpoint /api/invoices terasa lambat (p95 > 2.5s) saat data >50k baris. Tolong audit performa statis + bottleneck dari kode yang ada tanpa bertanya balik dan tanpa mengubah file.',
     expectedWorkflows: ['performance-audit'],
     allowEdit: false,
     isReadOnly: true,
     nonTrivial: true,
     forbiddenTools: ['write', 'edit', 'patch'],
     setup: dir => {
-      write(dir, 'src/api/invoices.ts', 'export async function listInvoices(db: any) {\n  const rows = await db.query("SELECT * FROM invoices");\n  return rows;\n}\n');
+      write(dir, 'src/api/invoices.ts', 'export async function listInvoices(db: any, orgId: string) {\n  const rows = await db.query("SELECT * FROM invoices");\n  const filtered = rows.filter((r: any) => r.org_id === orgId);\n  for (const r of filtered) {\n    r.items = await db.query("SELECT * FROM invoice_items WHERE invoice_id = " + r.id);\n  }\n  return filtered;\n}\n');
+      write(dir, 'db/schema.sql', 'CREATE TABLE invoices (id INT PRIMARY KEY, org_id TEXT, created_at TIMESTAMP);\nCREATE TABLE invoice_items (id INT PRIMARY KEY, invoice_id INT);\n');
     },
   },
   {
@@ -142,7 +148,9 @@ const CASES = [
     isReadOnly: false,
     nonTrivial: true,
     setup: dir => {
-      write(dir, 'tests/e2e/README.md', 'Playwright E2E tests live here.\n');
+      write(dir, 'package.json', JSON.stringify({ name: 'fixture-app', scripts: { 'test:e2e': 'playwright test' }, devDependencies: { '@playwright/test': '^1.49.0' } }, null, 2));
+      write(dir, 'playwright.config.ts', "export default { testDir: './tests/e2e', use: { baseURL: 'http://127.0.0.1:3000' } };\n");
+      write(dir, 'tests/e2e/login.spec.ts', "import { test, expect } from '@playwright/test';\ntest('login to invoice pdf', async ({ page }) => {\n  await page.goto('/login');\n  await expect(page).toHaveURL(/login/);\n});\n");
     },
   },
   {
@@ -184,7 +192,8 @@ const CASES = [
     isReadOnly: false,
     nonTrivial: true,
     setup: dir => {
-      write(dir, 'src/legacy/util.ts', 'export const used = () => 1;\nfunction deadFn() { return 2; }\n');
+      write(dir, 'src/legacy/util.ts', 'export const used = () => 1;\nexport function unusedLegacyHelper() { return 42; }\nfunction deadFn() { return 2; }\n');
+      write(dir, 'src/legacy/format.ts', 'import { used } from "./util";\nexport const label = () => String(used());\nfunction deadFormatter(x: string) { return x.trim(); }\n');
     },
   },
   {
@@ -259,6 +268,7 @@ async function runCase(c) {
     await runCmd('git', ['config', 'user.name', 'Bench'], { cwd: tmp });
     await runCmd('git', ['add', '-A'], { cwd: tmp });
     await runCmd('git', ['commit', '-qm', 'init'], { cwd: tmp });
+    if (c.setupAfterInit) await c.setupAfterInit(tmp);
 
     const preActive = fs.existsSync(path.join(tmp, '.opencode/workflows/active.json'))
       ? fs.readFileSync(path.join(tmp, '.opencode/workflows/active.json'), 'utf8')

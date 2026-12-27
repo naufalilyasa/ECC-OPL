@@ -1776,14 +1776,24 @@ const V2_PLUGIN = {
           if (!alreadyPresent) {
             event.system.push({ type: "text", text });
             if (text.startsWith("Lifecycle:") && process.env.ECC_SHADOW_OBSERVE_OFF !== "1") {
-              workflowIntent?.recordRoutingShadow?.(root, {
-                event: "intake_guidance_applied",
-                sourceLabel: "AUDIT_DERIVED",
-                mainRuntime: "opencode",
-                intakeType: existingText.includes("Lifecycle:") ? "repeat" : "initial",
-                guidanceChars: text.length,
-                sessionId: typeof sessionId === "string" ? sessionId : null,
-              });
+              const logged = ((globalThis as { __eccIntakeLoggedSessions?: Set<string> })
+                .__eccIntakeLoggedSessions ??= new Set<string>());
+              const logKey = `${root}::${typeof sessionId === "string" && sessionId ? sessionId : "anon"}::${text.includes("previous workflow is done") ? "done" : "missing"}`;
+              if (!logged.has(logKey)) {
+                logged.add(logKey);
+                if (logged.size > 500) {
+                  const first = logged.values().next().value;
+                  if (first) logged.delete(first);
+                }
+                workflowIntent?.recordRoutingShadow?.(root, {
+                  event: "intake_guidance_applied",
+                  sourceLabel: "AUDIT_DERIVED",
+                  mainRuntime: "opencode",
+                  intakeType: existingText.includes("Lifecycle:") ? "repeat" : "initial",
+                  guidanceChars: text.length,
+                  sessionId: typeof sessionId === "string" ? sessionId : null,
+                });
+              }
             }
           }
         } else if (diagnostic && !existingText.includes(diagnostic)) {
