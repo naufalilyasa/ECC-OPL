@@ -9,7 +9,7 @@ const path = require('node:path');
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const DESIGN_TEMPLATE = path.join(REPO_ROOT, 'skills/design-contract-system/templates/design-contract-v2.md');
 const DESIGN_EXAMPLE = path.join(REPO_ROOT, 'scripts/design-gate/examples/ledger-lite/DESIGN.md');
-const SKILL_DIR = path.join(REPO_ROOT, 'skills/data-table-ux');
+const SKILL_DIR = path.join(REPO_ROOT, 'resources/design-patterns/data-table-ux');
 const RULES_PATH = path.join(SKILL_DIR, 'rules.json');
 
 const {
@@ -84,8 +84,8 @@ test('rules.json validator accepts data-table-ux/rules.json with verified anchor
   assert.equal(res.summary.block, 9);
   assert.equal(res.summary.warn, 9);
 
-  // Verify pattern-mapper discovers all 73 consolidated canonical pattern skills with zero invalid skips
-  const discovered = discoverPatternSkills(path.join(REPO_ROOT, 'skills'));
+  // Verify pattern-mapper discovers all 73 consolidated canonical pattern skills from resources/design-patterns
+  const discovered = discoverPatternSkills(path.join(REPO_ROOT, 'resources/design-patterns'));
   assert.equal(discovered.length, 73, `Expected 73 canonical pattern skills, discovered ${discovered.length}`);
   assert.ok(discovered.some(s => s.skill === 'data-table-ux'));
   assert.ok(discovered.some(s => s.skill === 'typography-system'));
@@ -151,7 +151,7 @@ test('gate engine passes golden + edge-cases fixtures with zero false positives 
     // Judgment-only skill must report UNENFORCED, never misleading PASS
     const microcopyUnenforced = await evaluateGate({
       target: path.join(SKILL_DIR, 'fixtures/golden-pass.html'),
-      rulesPath: path.join(REPO_ROOT, 'skills/microcopy/rules.json'),
+      rulesPath: path.join(REPO_ROOT, 'resources/design-patterns/microcopy/rules.json'),
       browser,
       waitAfterLoadMs: 60,
     });

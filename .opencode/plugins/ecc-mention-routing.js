@@ -10,7 +10,7 @@
 // 3. `task` / `subagent` native dispatch guard refusing external roles cleanly
 //    while directing OpenCode-main to `ecc_delegate`.
 
-import { appendFileSync, mkdirSync, renameSync, statSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +48,53 @@ function loadModule(relPath) {
 const resolver = loadModule("scripts/lib/agent-config/resolver.js");
 const delegator = loadModule("scripts/agent-routing/delegate-role.js");
 const admission = loadModule("scripts/agent-routing/external-admission.js");
+
+const ECC_WORKFLOW_COMMANDS = [
+  "direct",
+  "plan",
+  "plan-prd",
+  "tdd",
+  "code-review-quick",
+  "verify",
+  "design-build",
+  "design-contract",
+  "ui-ux-gate",
+  "e2e",
+  "refactor-clean",
+  "update-docs",
+];
+
+const ECC_WORKFLOW_INPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    command: {
+      type: "string",
+      enum: ECC_WORKFLOW_COMMANDS,
+      description:
+        "Workflow command to load into the active turn. Choose 'direct' only for trivial single-file edits (typo, config, copy). " +
+        "For features, bugfixes, refactors, UI, or verification, pick the matching workflow command.",
+    },
+    reason: {
+      type: "string",
+      description: "One-line reason why this workflow matches the user request.",
+    },
+  },
+  required: ["command", "reason"],
+  additionalProperties: false,
+};
+
+const ECC_WORKFLOW_OUTPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" },
+    command: { type: "string" },
+    reason: { type: "string" },
+    loadedFrom: { type: ["string", "null"] },
+    instructions: { type: ["string", "null"] },
+    code: { type: ["string", "null"] },
+    message: { type: ["string", "null"] },
+  },
+};
 
 const ECC_DELEGATE_INPUT_SCHEMA = {
   type: "object",
@@ -575,10 +622,95 @@ export function createRoutingHandlers(ctx, deps = {}) {
     };
   }
 
+  async function executeEccWorkflow(args = {}, toolCtx = {}) {
+    const sid = toolCtx?.sessionID || null;
+    if (sid && typeof ctx?.session?.get === "function") {
+      const info = await ctx.session.get({ sessionID: sid });
+      const parentID = info?.parentID || info?.parent_id || null;
+      if (parentID) {
+        const denied = {
+          ok: false,
+          command: typeof args.command === "string" ? args.command : "",
+          reason: typeof args.reason === "string" ? args.reason : "",
+          loadedFrom: null,
+          instructions: null,
+          code: "RECURSION_DENIED",
+          message: `Child session "${sid}" (parent=${parentID}) cannot call ecc_workflow recursively.`,
+        };
+        return { output: denied, content: JSON.stringify(denied), title: "ecc_workflow:denied" };
+      }
+    }
+
+    const command = typeof args.command === "string" ? args.command.trim() : "";
+    const reason = typeof args.reason === "string" ? args.reason.trim() : "";
+    if (!ECC_WORKFLOW_COMMANDS.includes(command)) {
+      const bad = {
+        ok: false,
+        command,
+        reason,
+        loadedFrom: null,
+        instructions: null,
+        code: "INVALID_WORKFLOW_COMMAND",
+        message: `Unknown command "${command}". Choose one of: ${ECC_WORKFLOW_COMMANDS.join(", ")}.`,
+      };
+      return { output: bad, content: JSON.stringify(bad), title: "ecc_workflow:invalid" };
+    }
+
+    if (command === "direct") {
+      const out = {
+        ok: true,
+        command: "direct",
+        reason,
+        loadedFrom: null,
+        instructions: "Proceed directly with the smallest complete edit and proportional verification. If scope expands past 1 file or touches auth/DB/API/business logic, call ecc_workflow again and delegate code-reviewer before finishing.",
+        code: null,
+        message: "Direct route selected.",
+      };
+      return { output: out, content: JSON.stringify(out), title: "ecc_workflow:direct" };
+    }
+
+    const candidates = [
+      resolve(projectRoot, ".opencode", "commands", `${command}.md`),
+      resolve(PLUGIN_DIR, "..", "commands", `${command}.md`),
+      resolve(REPO_SCRIPTS_ROOT, ".opencode", "commands", `${command}.md`),
+      join(homedir(), ".config", "opencode", "commands", `${command}.md`),
+    ];
+    const cmdPath = firstExisting(candidates);
+    if (!cmdPath) {
+      const missing = {
+        ok: false,
+        command,
+        reason,
+        loadedFrom: null,
+        instructions: null,
+        code: "WORKFLOW_FILE_NOT_FOUND",
+        message: `Workflow file for "${command}" was not found in project or global commands.`,
+      };
+      return { output: missing, content: JSON.stringify(missing), title: `ecc_workflow:${command}` };
+    }
+
+    const content = readFileSync(cmdPath, "utf8");
+    const out = {
+      ok: true,
+      command,
+      reason,
+      loadedFrom: cmdPath,
+      instructions: content,
+      code: null,
+      message: `Loaded workflow contract "/${command}" (${content.length} chars). Follow its steps in this turn.`,
+    };
+    return {
+      output: out,
+      content: `${out.message}\n\n${content}`,
+      title: `ecc_workflow:${command}`,
+    };
+  }
+
   return {
     onPrompt,
     onToolExecuteBefore,
     executeEccDelegate,
+    executeEccWorkflow,
   };
 }
 
@@ -601,6 +733,17 @@ export default {
           input: ECC_DELEGATE_INPUT_SCHEMA,
           output: ECC_DELEGATE_OUTPUT_SCHEMA,
           execute: handlers.executeEccDelegate,
+        });
+        registry.add({
+          name: "ecc_workflow",
+          description:
+            "Select and load an ECC workflow command contract directly into the active turn's tool output before editing files. " +
+            "Choose 'direct' only for trivial single-file edits (typo/config/copy); for features, bugfixes, refactors, UI, or " +
+            "multi-file changes, pass the matching command (plan, tdd, refactor-clean, design-build, design-contract, ui-ux-gate, e2e, verify, code-review-quick, update-docs).",
+          options: { codemode: false },
+          input: ECC_WORKFLOW_INPUT_SCHEMA,
+          output: ECC_WORKFLOW_OUTPUT_SCHEMA,
+          execute: handlers.executeEccWorkflow,
         });
       });
     }

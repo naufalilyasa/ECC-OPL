@@ -58,7 +58,7 @@ Every report emits an explicit `coverage` block (`deterministicExecuted`, `deter
 node scripts/design-gate/cli.js pattern-map --project <project-dir> --design DESIGN.md
 
 # Cheap per-section gate (single explicit rules.json)
-node scripts/design-gate/cli.js ui-ux-gate --target <file-or-local-url> --mode section --section "#invoice-ledger-table" --rules skills/data-table-ux/rules.json --design DESIGN.md
+node scripts/design-gate/cli.js ui-ux-gate --target <file-or-local-url> --mode section --section "#invoice-ledger-table" --rules resources/design-patterns/data-table-ux/rules.json --design DESIGN.md
 
 # Full-page multi-skill gate (runs ALL mapped selectedRuleSets from build-state.json in one browser session)
 node scripts/design-gate/cli.js ui-ux-gate --target <file-or-local-url> --mode full --project <project-dir> --design DESIGN.md

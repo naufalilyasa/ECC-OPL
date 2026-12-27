@@ -37,7 +37,7 @@ const RETAINED_MODULES = [
 const RETAINED_SKILL_FAMILIES = [
   'skills/better-typography',
   'skills/design-build',
-  'skills/typography-system',
+  'resources/design-patterns/typography-system',
   'skills/ux-typography',
   'skills/workflow-state',
 ];

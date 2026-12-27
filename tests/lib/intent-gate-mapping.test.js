@@ -236,12 +236,15 @@ test('ecc-mention-routing quoted/code/example/negation guard blocks synthetic di
   await onPrompt({ prompt: { text: '@explore summarize repo layout' } });
   assert.equal(called, 1, 'explicit @explore must still trigger dispatch once');
 
-  // Verify ecc_delegate registration metadata includes bounded task/acceptance hints
-  let addedTool = null;
+  // Verify ecc_delegate and ecc_workflow registration metadata
+  const addedTools = new Map();
   await MentionPlugin.setup({
     location: { directory: proj },
-    tool: { transform: async fn => fn({ add(spec) { addedTool = spec; } }) },
+    tool: { transform: async fn => fn({ add(spec) { addedTools.set(spec.name, spec); } }) },
   });
+  assert.ok(addedTools.has('ecc_delegate'));
+  assert.ok(addedTools.has('ecc_workflow'));
+  const addedTool = addedTools.get('ecc_delegate');
   assert.equal(addedTool.name, 'ecc_delegate');
   assert.equal(addedTool.options.codemode, false);
   assert.match(addedTool.description, /acceptance/);
@@ -271,10 +274,11 @@ test('shadow logging redacts prompts/secrets, rotates at cap, and compatibility 
   assert.equal(compatNoHerdr.cases.length, 7);
   const byCmd = Object.fromEntries(compatNoHerdr.cases.map(c => [`${c.command}:${c.role}`, c]));
   assert.equal(byCmd['/plan:planner'].verdict, 'COMPATIBLE_VIA_ECC_DELEGATE_TEXT_TO_MAIN_FREEZE');
-  assert.equal(byCmd['/tdd:tdd-guide'].verdict, 'COMPATIBLE_VIA_ECC_DELEGATE_REQUIRES_HERDR_ENV');
-  assert.equal(byCmd['/e2e:e2e-runner'].verdict, 'PARTIAL_CAPABILITY_READ_ONLY');
+  assert.equal(byCmd['/tdd:tdd-guide'].verdict, 'COMPATIBLE');
+  assert.equal(byCmd['/e2e:e2e-runner'].verdict, 'COMPATIBLE');
 
   const compatHerdr = inspectPriorityCompatibility({ repositoryRoot: REPO, env: { ...process.env, HERDR_ENV: '1' } });
   const byCmdHerdr = Object.fromEntries(compatHerdr.cases.map(c => [`${c.command}:${c.role}`, c]));
-  assert.equal(byCmdHerdr['/tdd:tdd-guide'].verdict, 'COMPATIBLE_VIA_ECC_DELEGATE');
+  assert.equal(byCmdHerdr['/tdd:tdd-guide'].verdict, 'COMPATIBLE');
+  assert.equal(byCmdHerdr['/e2e:e2e-runner'].verdict, 'COMPATIBLE');
 });

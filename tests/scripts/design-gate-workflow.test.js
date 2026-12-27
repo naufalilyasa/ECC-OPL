@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const EXAMPLE_DIR = path.join(REPO_ROOT, 'scripts/design-gate/examples/ledger-lite');
 const CLI_PATH = path.join(REPO_ROOT, 'scripts/design-gate/cli.js');
-const DATA_TABLE_RULES = path.join(REPO_ROOT, 'skills/data-table-ux/rules.json');
+const DATA_TABLE_RULES = path.join(REPO_ROOT, 'resources/design-patterns/data-table-ux/rules.json');
 
 const { validateDesignContract } = require('../../scripts/design-gate/validate-design-contract');
 const { initDesignContract, freezeDesignContract } = require('../../scripts/design-gate/design-contract-workflow');

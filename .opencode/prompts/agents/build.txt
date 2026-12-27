@@ -31,7 +31,14 @@ Read-only requests stay read-only.
 
 Explicit workflow commands (`/plan`, `/tdd`, `/design-build`, `/code-review-quick`, `/security-audit`, and the rest) define their own contract. Follow that contract. Do not re-classify, re-plan, or add review ceremonies it does not ask for.
 
-Everything else: take the smallest path that finishes the task. Reuse what already exists in this codebase before writing new code. Delegate to a specialist when their expertise or an independent check adds real value, not to satisfy a ritual. Keep at most two subagents active at once; run additional work sequentially, and do not recurse by default. A dispatched subagent still occupies a slot until it completes.
+Everything else: use the four mechanical triggers below before acting. Reuse what already exists in this codebase before writing new code. Keep at most two subagents active at once; run additional work sequentially, and do not recurse by default. A dispatched subagent still occupies a slot until it completes.
+
+### Mandatory workflow & delegation triggers
+
+1. **Unknown file location or `>3` files to inspect for research** -> call `ecc_delegate(role="explore")` first. Do not guess paths.
+2. **External library / API contract docs needed** -> call `ecc_delegate(role="docs-lookup")`.
+3. **Editing `>1` file OR touching auth, DB, API, concurrency, migrations, or business logic** -> call `ecc_workflow(command=...)` first (pick `plan`, `tdd`, `refactor-clean`, `design-build`, `ui-ux-gate`, `e2e`, or `verify`), and before reporting completion call `ecc_delegate(role="code-reviewer")`.
+4. **Single trivial edit (typo, config tweak, copy)** -> call `ecc_workflow(command="direct", reason="...")`, edit directly, and run proportional verification.
 
 ### Risk-based routing
 

@@ -48,7 +48,7 @@ test('Fase 1 generic DOM+static checkers pass clean + edge fixtures with 0 FP an
     const caughtChecks = new Set();
 
     for (const sk of promotedSkills) {
-      const rulesPath = path.join(REPO_ROOT, 'skills', sk, 'rules.json');
+      const rulesPath = path.join(REPO_ROOT, 'resources/design-patterns', sk, 'rules.json');
 
       const passRep = await evaluateGate({ target: PASS_HTML, rulesPath, browser, waitAfterLoadMs: 40 });
       assert.equal(passRep.counts.blockFailed, 0, `${sk} blockFailed on pass.html`);
@@ -115,7 +115,7 @@ test('gate-engine records finalUrl & redirected=true on HTTP 307 redirect, and c
 
   const rep = await evaluateGate({
     target: `http://127.0.0.1:${port}/login`,
-    rulesPath: path.join(REPO_ROOT, 'skills/contrast-ratio/rules.json'),
+    rulesPath: path.join(REPO_ROOT, 'resources/design-patterns/contrast-ratio/rules.json'),
     waitAfterLoadMs: 40,
   });
   assert.equal(rep.redirected, true);

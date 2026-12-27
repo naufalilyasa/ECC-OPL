@@ -18,7 +18,7 @@ This document is a thin policy layer. It does not redefine any workflow.
 |---|---|---|
 | `skills/orch-pipeline` (+ `orch-*` operations) | Pipeline phases (Research → Plan → TDD → Review → Record), the size classifier, the two human gates | Route multi-step work into it; never restate or replace its phases |
 | `skills/plan-orchestrate` | Turning an approved plan into the right slash command per step | May be used by the Plan stage; no second plan-to-command scheme is defined here |
-| Workflow commands (`/plan`, `/plan-prd`, `/tdd`, `/design-build`, `/plan-canvas`, `/verify`, `/code-review-quick`, `/security-audit`, `/performance-audit`, `/e2e`, `/deep-research`, `/update-docs`, `/refactor-clean`, `/typography`) | Their own contracts, gates and output artifacts | Choose the entry point using `rules/workflow-routing-catalog.json` (`WF-01..WF-13`); command contract wins for its procedure; treat unverified external conflicts honestly |
+| Workflow commands (`/plan`, `/plan-prd`, `/tdd`, `/design-contract`, `/design-build`, `/plan-canvas`, `/ui-ux-gate`, `/verify`, `/code-review-quick`, `/security-audit`, `/performance-audit`, `/e2e`, `/deep-research`, `/update-docs`, `/refactor-clean`, `/typography`) | Their own contracts, gates and output artifacts | Choose the entry point using `rules/workflow-routing-catalog.json` (`WF-01..WF-15`); command contract wins for its procedure; treat unverified external conflicts honestly |
 | `verify` verdict vocabulary | Honest closing verdicts and report sections | Reused for completion reporting (section 4) |
 
 If this document and an existing workflow disagree about how that workflow runs, the workflow
@@ -54,7 +54,7 @@ A task has one stage and several characteristics. There is no exclusive 8-class 
 State the chosen route and its reason in one line at the start of a non-trivial task
 (`Rute: /plan karena ...`), so the owner can correct it early.
 
-Canonical capability selection lives in `rules/workflow-routing-catalog.json` (`WF-01`..`WF-13`, distinguishing `REQUIRED` / `CONDITIONAL` / `OPTIONAL` / `PROHIBITED` delegation, manual-only `/security-audit`, and brief/plan/TDD reuse). Keep small/clear changes and plain questions direct; never confuse workflow selection (`selected` -> `found` -> `started` -> `delegated` -> `result` -> `verified`) with actual execution or completion.
+Canonical capability selection lives in `rules/workflow-routing-catalog.json` (`WF-01`..`WF-15`, distinguishing `REQUIRED` / `CONDITIONAL` / `OPTIONAL` / `PROHIBITED` delegation, manual-only `/security-audit`, and brief/plan/TDD reuse). Keep small/clear changes and plain questions direct; never confuse workflow selection (`selected` -> `found` -> `started` -> `delegated` -> `result` -> `verified`) with actual execution or completion.
 
 ## 2. Routing table (to existing workflows)
 

@@ -31,7 +31,7 @@ test('Fase 2 generic checkers pass clean + edge fixtures with 0 FP and catch all
     let passedClean = 0;
 
     for (const sk of phase2Skills) {
-      const rulesPath = path.join(REPO_ROOT, 'skills', sk, 'rules.json');
+      const rulesPath = path.join(REPO_ROOT, 'resources/design-patterns', sk, 'rules.json');
 
       const passRep = await evaluateGate({ target: PASS_HTML, rulesPath, browser, waitAfterLoadMs: 40 });
       assert.equal(passRep.counts.blockFailed, 0, `${sk} blockFailed on pass.html`);

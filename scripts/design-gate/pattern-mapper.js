@@ -8,7 +8,11 @@ const { KNOWN_CHECKS } = require('./checks');
 const { loadBuildState, saveBuildState, sha256File, sha256String } = require('./build-state');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const DEFAULT_SKILLS_ROOT = path.join(REPO_ROOT, 'skills');
+const DEFAULT_SKILLS_ROOT = [
+  path.join(REPO_ROOT, 'resources', 'design-patterns'),
+  path.join(REPO_ROOT, 'design-patterns'),
+  path.join(REPO_ROOT, 'skills'),
+].find(p => fs.existsSync(p)) || path.join(REPO_ROOT, 'resources', 'design-patterns');
 
 function discoverPatternSkills(skillsRoot = DEFAULT_SKILLS_ROOT) {
   const absSkills = path.resolve(skillsRoot);

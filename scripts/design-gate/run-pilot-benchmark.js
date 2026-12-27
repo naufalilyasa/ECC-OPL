@@ -7,7 +7,7 @@ const { KNOWN_CHECKS } = require('./checks/data-table-checks');
 const { launchBrowser, evaluateGate, formatReportText } = require('./gate-engine');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const SKILL_DIR = path.join(REPO_ROOT, 'skills/data-table-ux');
+const SKILL_DIR = path.join(REPO_ROOT, 'resources/design-patterns/data-table-ux');
 const RULES_PATH = path.join(SKILL_DIR, 'rules.json');
 const DESIGN_PATH = path.join(REPO_ROOT, 'scripts/design-gate/examples/ledger-lite/DESIGN.md');
 
