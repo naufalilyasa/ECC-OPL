@@ -32,16 +32,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "under 640px each table row becomes a card (frame 375px); never keep every column so status/deadline hide behind a swipe",
-        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
-        "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu"
       },
       "severity": "warn",
       "message": "under 640px each table row becomes a card (frame 375px); never keep every column so status/deadline hide behind a swipe",

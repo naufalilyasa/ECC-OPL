@@ -59,16 +59,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "space inside a group is smaller than space between groups: 8px between label and field, 32 between sections, eye sees groups without a single divider (frame gap 8px / section 16px)",
-        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s"
       },
       "severity": "warn",
       "message": "space inside a group is smaller than space between groups: 8px between label and field, 32 between sections, eye sees groups without a single divider (frame gap 8px / section 16px)",
@@ -102,16 +93,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "padding follows the type: 16px label gets 8 to 12px padding, 48px title gets 32px of air",
-        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (118).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola spacing scale belum ada di indeks web 76 pattern; web Proximity Rule sepakat gap dalam grup lebih kecil dari antar grup (contoh web ~12px field/~40px section vs video 8/32, dan frame group 8px/s"
       },
       "severity": "warn",
       "message": "padding follows the type: 16px label gets 8 to 12px padding, 48px title gets 32px of air",
@@ -476,15 +458,6 @@
         "originalSeverity": "warn",
         "checkSpec": "replace the line between groups with space: 24px of gap separates better than a 1px border, the eye groups what sits close",
         "katalogSource": "Facebook (124).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola border-vs-space belum ada di indeks web 76 pattern; web Proximity Rule sepakat spacing groups tanpa border (~12px related/~40px sections), posting IG/FB resmi tidak terindeks saat cek. Frame: ga",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ],
         "mergedFrom": "borders-vs-space"
       },
       "severity": "warn",
@@ -605,8 +578,7 @@
         "contractTokenRef": "$colors",
         "thresholds": {
           "minBodyContrastAA": 4.5,
-          "minLargeOrUiContrastAA": 3,
-          "minDarkSurfaceLightnessPct": 4
+          "minLargeOrUiContrastAA": 3
         },
         "exemptSelectors": [
           "[disabled]",

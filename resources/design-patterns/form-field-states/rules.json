@@ -100,19 +100,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "success is confirmed inside the field (e.g. green check), not via toast",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
-        "targetChecker": "e2e-toast-tooltip-timing",
-        "automationCategory": "B",
-        "thresholds": {
-          "minDurationMs": 4000,
-          "msPer10Words": 1000,
-          "undoDurationMs": [
-            5000,
-            8000
-          ],
-          "maxVisibleStack": 3,
-          "pauseOnHoverAndHidden": true
-        }
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
       },
       "severity": "warn",
       "message": "Sukses dikonfirmasi di dalam field, bukan toast yang mencuri fokus dan cepat hilang.",
@@ -146,17 +134,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "block",
         "checkSpec": "async loading shows a spinner inside the field and disables the input to prevent double submit",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
-        "targetChecker": "e2e-overlays-destructive-undo",
-        "automationCategory": "B",
-        "thresholds": {
-          "forbidStackedModals": true,
-          "reversibleUndoMs": [
-            5000,
-            8000
-          ],
-          "irreversibleRequireConfirm": true
-        }
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
       },
       "severity": "warn",
       "message": "Loading async: spinner di dalam field + input dinonaktifkan cegah double submit.",
@@ -254,8 +232,7 @@
         "contractTokenRef": "$colors",
         "thresholds": {
           "minBodyContrastAA": 4.5,
-          "minLargeOrUiContrastAA": 3,
-          "minDarkSurfaceLightnessPct": 4
+          "minLargeOrUiContrastAA": 3
         },
         "exemptSelectors": [
           "[disabled]",
@@ -525,16 +502,7 @@
         "originalSeverity": "warn",
         "checkSpec": "codes and postal codes are not quantities: type=number adds spinners, accepts letter E, changes on scroll; use inputmode=numeric (frame pattern [0-9]*, autocomplete one-time-code) — keypad opens, value stays text, leading zero kept ('042107')",
         "mergedFrom": "form-validation-timing",
-        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
       },
       "severity": "warn",
       "message": "codes and postal codes are not quantities: type=number adds spinners, accepts letter E, changes on scroll; use inputmode=numeric (frame pattern [0-9]*, autocomplete one-time-code) — keypad opens, value stays text, leading zero kept ('042107')",

@@ -479,6 +479,11 @@ function computeInjection(
     if (!reason) return { text: null, diagnostic: null };
     if (reason === "missing") {
       if (opts.suppressIntakeGuidance) return { text: null, diagnostic: null };
+      const loadedSessions = (globalThis as { __eccWorkflowLoadedSessions?: Set<string> })
+        .__eccWorkflowLoadedSessions;
+      if (liveSession && loadedSessions?.has(liveSession)) {
+        return { text: null, diagnostic: null };
+      }
       const guidanceEnabled = workflowIntent?.isIntentGuidanceEnabled?.(process.env) ?? false;
       const dynamic = guidanceEnabled
         ? workflowIntent?.buildIntakeGuidance?.({ root, reason: "missing" })

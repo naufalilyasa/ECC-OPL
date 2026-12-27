@@ -263,13 +263,6 @@
         "originalSeverity": "warn",
         "checkSpec": "optimistic flip first, spinner in knob while pending, roll back with error feedback if server fails; user never waits for network",
         "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        },
         "mergedFrom": "toggle-anatomy"
       },
       "severity": "warn",

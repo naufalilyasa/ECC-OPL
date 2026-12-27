@@ -89,16 +89,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "keep the blur at twice the drop (frame drop 16, blur 32, box-shadow: 0 16px 32px)",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
       },
       "severity": "warn",
       "message": "keep the blur at twice the drop (frame drop 16, blur 32, box-shadow: 0 16px 32px)",
@@ -115,16 +106,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "one sun, one number per height: card 4 (0 4px 8px), menu 12 (0 12px 24px), dialog 24 (0 24px 48px)",
-        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; "
       },
       "severity": "warn",
       "message": "one sun, one number per height: card 4 (0 4px 8px), menu 12 (0 12px 24px), dialog 24 (0 24px 48px)",
@@ -258,8 +240,7 @@
         "contractTokenRef": "$colors",
         "thresholds": {
           "minBodyContrastAA": 4.5,
-          "minLargeOrUiContrastAA": 3,
-          "minDarkSurfaceLightnessPct": 4
+          "minLargeOrUiContrastAA": 3
         },
         "exemptSelectors": [
           "[disabled]",

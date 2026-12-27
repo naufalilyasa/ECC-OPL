@@ -68,9 +68,11 @@ test('Fase 1 generic DOM+static checkers pass clean + edge fixtures with 0 FP an
       }
     }
 
-    assert.ok(totalDetPassedOnClean >= 16, `Expected >=16 deterministic passes on clean fixture, got ${totalDetPassedOnClean}`);
-    assert.ok(totalDetFailedOnBroken >= 14, `Expected >=14 deterministic violations on fail fixture, got ${totalDetFailedOnBroken}`);
-    // Verify all 5 checker domains caught real failures on fail.html
+    assert.ok(totalDetPassedOnClean >= 14, `Expected >=14 deterministic passes on clean fixture, got ${totalDetPassedOnClean}`);
+    assert.ok(totalDetFailedOnBroken >= 12, `Expected >=12 deterministic violations on fail fixture, got ${totalDetFailedOnBroken}`);
+    // Verify active checker domains caught real failures on fail.html
+    // (a11y-interactive-accessible-name & a11y-no-clickable-non-semantic-div remain in registry
+    //  after Round-3 un-wired mis-mapped button-anatomy-03 & disabled-buttons-01 back to judgment)
     for (const mustCatch of [
       'typo-body-measure',
       'typo-heading-body-leading',
@@ -81,10 +83,8 @@ test('Fase 1 generic DOM+static checkers pass clean + edge fixtures with 0 FP an
       'color-dark-no-pure-black',
       'spacing-interactive-hit-target',
       'spacing-grid-scale',
-      'a11y-interactive-accessible-name',
       'a11y-form-controls-labeled',
       'a11y-img-alt-text',
-      'a11y-no-clickable-non-semantic-div',
       'static-css-no-eager-invalid',
       'static-css-reduced-motion-guard',
       'static-css-zindex-discipline',

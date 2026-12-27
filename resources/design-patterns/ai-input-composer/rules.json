@@ -100,16 +100,7 @@
         "originalSeverity": "warn",
         "checkSpec": "drag a file in and it uploads right there in the composer; no modal window",
         "katalogSource": "Facebook (86).m4a designmotionhq, distilled 2026-12-25. Audio saja narasi Jerman, TANPA frame: aturan visual-only (ukuran ring, animasi tumbuh, ikon) tidak terverifikasi. Cross-check 2026-12-25: pola AI input/composer belum ada di indeks web designmotionhq.com/patterns (76 patter",
-        "unverifiedVisual": true,
-        "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "drag a file in and it uploads right there in the composer; no modal window",

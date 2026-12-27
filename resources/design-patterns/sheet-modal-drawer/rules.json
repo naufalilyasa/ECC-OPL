@@ -86,16 +86,7 @@
         "originalSeverity": "warn",
         "checkSpec": "swipe to close reads velocity not distance: short flick closes from anywhere, slow drag must cross midline; distance alone leaves sheet stuck",
         "katalogSource": "Facebook (78).m4a designmotionhq, distilled 2026-12-25. Audio saja TANPA frame: aturan visual-only tidak terverifikasi. Cross-check 2026-12-25: web designmotionhq.com/patterns/modal-hierarchy (crawled 2026-12-25) sepakat modal full scrim satu keputusan kritis/destruktif, bottom s",
-        "unverifiedVisual": true,
-        "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "unverifiedVisual": true
       },
       "severity": "warn",
       "message": "swipe to close reads velocity not distance: short flick closes from anywhere, slow drag must cross midline; distance alone leaves sheet stuck",

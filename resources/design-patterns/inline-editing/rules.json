@@ -99,14 +99,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "update screen while request flying; failure roll back keep draft say why",
-        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (43).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/inline-editing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only measured example: font-size 46=46, padding 10=10, border 2px transparent->"
       },
       "severity": "warn",
       "message": "Optimistic, gagal rollback draft tetap.",

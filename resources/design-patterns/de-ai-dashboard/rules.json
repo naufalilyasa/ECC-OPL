@@ -81,16 +81,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "tell 4 shadows: 16px corners and a drop shadow on everything (cards, inputs, badges, chart) — when everything floats, nothing does; hairline borders, tighter radius on smaller parts (frame 16->12/8/6), shadow only on what opens above the page",
-        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (65).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web pattern is De-AI Landing Hero (designmotionhq.com/patterns/de-ai-landing-hero) — same five-tells framing, different surface and rules (gradient headline, purple blob, two equal buttons ~90/10, fak"
       },
       "severity": "warn",
       "message": "tell 4 shadows: 16px corners and a drop shadow on everything (cards, inputs, badges, chart) — when everything floats, nothing does; hairline borders, tighter radius on smaller parts (frame 16->12/8/6), shadow only on what opens above the page",

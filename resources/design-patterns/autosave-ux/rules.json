@@ -34,14 +34,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "never every keystroke; timer resets typing, 800ms silence then one clean write",
-        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (45).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/autosave-ux 2026-12-25: all five rules match (web: roughly/around 800ms). Frame-only: debounce window 750/800ms writes:0, queue example 3 pending synced 1/4, beforeunload code, 2 un"
       },
       "severity": "warn",
       "message": "never every keystroke; timer resets typing, 800ms silence then one clean write",

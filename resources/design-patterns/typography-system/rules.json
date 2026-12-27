@@ -584,10 +584,6 @@
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        },
         "mergedFrom": "font-from-product-world"
       },
       "severity": "warn",

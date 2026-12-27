@@ -356,7 +356,8 @@
       "appliesTo": "tables opting into zebra striping via data-zebra-justified='true'",
       "severity": "info",
       "message": "Confirm on canvas that zebra striping is genuinely earned (very wide horizontal scan or comfortable read-only report) and uses extremely low contrast.",
-      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default"
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default",
+      "params": {}
     },
     {
       "id": "dtu-j02-selectable-row-target",
@@ -367,7 +368,8 @@
       "appliesTo": "selectable tables with row checkboxes",
       "severity": "info",
       "message": "Confirm on canvas/interaction that the whole row acts as selection target with full-row tint, accent edge bar, and distinct indeterminate partial selection.",
-      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default"
+      "skillRef": "SKILL.md#2-calm-rows-no-zebra-by-default",
+      "params": {}
     },
     {
       "id": "dtu-j03-density-preset-task-fit",
@@ -378,7 +380,8 @@
       "appliesTo": "table density control and default preset choice",
       "severity": "info",
       "message": "Confirm default density matches user task (compact for ops scanning, comfortable for customer review) and density preference persists where appropriate.",
-      "skillRef": "SKILL.md#3-density-is-a-token-not-a-guess"
+      "skillRef": "SKILL.md#3-density-is-a-token-not-a-guess",
+      "params": {}
     },
     {
       "id": "dtu-j04-sticky-under-virtualization",
@@ -392,14 +395,7 @@
       "skillRef": "SKILL.md#4-sticky-context-while-scrolling",
       "params": {
         "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "automationCategory": "B"
       }
     },
     {
@@ -411,7 +407,8 @@
       "appliesTo": "truncated text cells and abbreviated large numbers",
       "severity": "info",
       "message": "Confirm truncated text and abbreviated figures (e.g. 1.2M) reveal full exact values cleanly via hover and keyboard-focus tooltips.",
-      "skillRef": "SKILL.md#5-cells-answer-questions"
+      "skillRef": "SKILL.md#5-cells-answer-questions",
+      "params": {}
     },
     {
       "id": "dtu-j06-tri-state-sort-and-touch-actions",
@@ -425,14 +422,7 @@
       "skillRef": "SKILL.md#6-actions-without-noise",
       "params": {
         "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "automationCategory": "B"
       }
     },
     {
@@ -444,7 +434,8 @@
       "appliesTo": "empty, skeleton loading, error, pagination, and narrow-screen responsive layout",
       "severity": "info",
       "message": "Confirm empty state, density-matched skeleton loading state, error recovery, pagination/virtualization, and narrow-screen prioritized inline-expandable rows.",
-      "skillRef": "SKILL.md#audit-checklist"
+      "skillRef": "SKILL.md#audit-checklist",
+      "params": {}
     },
     {
       "id": "responsive-table-01",
@@ -575,21 +566,14 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "density changes three things at once: row height, padding, and font size (frame comfortable height 52px padding 16px font 15px; dense 32px/8px/13px); shrink only the font and rows stay tall with empty air around tiny text",
+        "checkSpec": "Density token controls row height (40/48/56px) and cell padding without shrinking body cell font-size below 13px (Decision 4A & dtu-09).",
         "katalogSource": "Facebook (121).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web Data Table designmotionhq.com/patterns/data-table sepakat density sebagai token satu kontrol, tapi nilai web 36/48/60px vs frame video comfortable 52/16/15 dan dense 32/8/13; posting IG/FB resmi ",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ],
-        "mergedFrom": "density-presets"
+        "mergedFrom": "density-presets",
+        "supersededNote": "density changes three things at once: row height, padding, and font size (frame comfortable height 52px padding 16px font 15px; dense 32px/8px/13px); shrink only the font and rows stay tall with empty air around tiny text",
+        "decisionRef": "4A"
       },
       "severity": "warn",
-      "message": "density changes three things at once: row height, padding, and font size (frame comfortable height 52px padding 16px font 15px; dense 32px/8px/13px); shrink only the font and rows stay tall with empty air around tiny text",
+      "message": "Density presets change row height (40/48/56px default) and cell padding together; never shrink body cell font-size below 13px to fake density (dtu-09 & Decision 4A; 32px ultra-dense only via opt-in reverse-engineered-linear).",
       "skillRef": "SKILL.md#merged-pattern-density-presets"
     },
     {

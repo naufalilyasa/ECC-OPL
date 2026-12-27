@@ -34,16 +34,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "same sender under two minutes = one group, one avatar; 4px gap inside the group, 16px between groups (frame 13 avatars -> 6, 39% shorter) — the reader scans people, not lines",
-        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter ",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
       },
       "severity": "warn",
       "message": "same sender under two minutes = one group, one avatar; 4px gap inside the group, 16px between groups (frame 13 avatars -> 6, 39% shorter) — the reader scans people, not lines",
@@ -84,14 +75,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "hit Enter and the bubble is already there (frame bubble in list at 0f, Sent at +12f); sent state fades in after, failed shows a red inline retry on the message — never a spinner between you and your own words, 0 spinners",
-        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter ",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
       },
       "severity": "warn",
       "message": "hit Enter and the bubble is already there (frame bubble in list at 0f, Sent at +12f); sent state fades in after, failed shows a red inline retry on the message — never a spinner between you and your own words, 0 spinners",

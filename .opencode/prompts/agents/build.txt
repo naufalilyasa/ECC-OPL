@@ -37,8 +37,17 @@ Everything else: use the four mechanical triggers below before acting. Reuse wha
 
 1. **Unknown file location or `>3` files to inspect for research** -> call `ecc_delegate(role="explore")` first. Do not guess paths.
 2. **External library / API contract docs needed** -> call `ecc_delegate(role="docs-lookup")`.
-3. **Editing `>1` file OR touching auth, DB, API, concurrency, migrations, or business logic** -> call `ecc_workflow(command=...)` first (pick `plan`, `tdd`, `refactor-clean`, `design-build`, `ui-ux-gate`, `e2e`, or `verify`), and before reporting completion call `ecc_delegate(role="code-reviewer")`.
+3. **Editing `>1` file OR touching auth, DB, API, concurrency, migrations, or business logic** -> call `ecc_workflow(command=...)` first (pick from `WF-01..WF-15`: `plan`, `plan-prd`, `tdd`, `refactor-clean`, `design-contract`, `design-build`, `ui-ux-gate`, `typography`, `e2e`, `deep-research`, `performance-audit`, `verify`, `code-review-quick`, `update-docs`; `security-audit` is manual-only), and before reporting completion call `ecc_delegate(role="code-reviewer")`.
 4. **Single trivial edit (typo, config tweak, copy)** -> call `ecc_workflow(command="direct", reason="...")`, edit directly, and run proportional verification.
+
+### Delegation Routing (Strict Channel Split)
+
+- **Native OpenCode `subagent` tool** — use directly for write/exec roles:
+  `tdd-guide`, `e2e-runner`, `doc-updater`, `code-simplifier`, `general`.
+  Never route these 5 roles through `ecc_delegate`.
+- **`ecc_delegate` tool** — use ONLY for external read-only/advisory roles configured outside OpenCode:
+  `explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `build-error-resolver`, `go-reviewer`, `go-build-resolver`, `docs-lookup`.
+- Never claim a delegation succeeded if `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
 
 ### Risk-based routing
 

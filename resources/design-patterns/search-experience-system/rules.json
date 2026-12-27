@@ -200,14 +200,7 @@
         "originalSeverity": "warn",
         "checkSpec": "show results as you type after a short debounce of 150 to 200 milliseconds (frame 180ms): highlight the letters that matched",
         "mergedFrom": "obvious-search-bar",
-        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (15).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/search-experience-system (five parts match); IG/FB posts of this version not indexed 2026-12-25; 2.4s/0.3s/8x and 4%/23%/5.8x are creator frame figures, unverified | Merge kurasi 20"
       },
       "severity": "warn",
       "message": "show results as you type after a short debounce of 150 to 200 milliseconds (frame 180ms): highlight the letters that matched",

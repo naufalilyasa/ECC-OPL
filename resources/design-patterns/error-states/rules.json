@@ -74,19 +74,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "severity drives surface: inline recoverable, toast transient, modal only for true blockers when nothing else works",
-        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified",
-        "targetChecker": "e2e-toast-tooltip-timing",
-        "automationCategory": "B",
-        "thresholds": {
-          "minDurationMs": 4000,
-          "msPer10Words": 1000,
-          "undoDurationMs": [
-            5000,
-            8000
-          ],
-          "maxVisibleStack": 3,
-          "pauseOnHoverAndHidden": true
-        }
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
       },
       "severity": "warn",
       "message": "Severity menentukan surface: inline recoverable, toast transient, modal hanya blocker sejati.",
@@ -119,11 +107,13 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "live inline validation as the user types with visible criteria progress, submit disabled until valid, problems caught before submit",
-        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified"
+        "checkSpec": "Live criteria checklist allowed for complex rules (e.g. password), validate standard fields on blur, and never silently disable submit without visible reason or click-to-focus first blocker (Owner Decision 2A).",
+        "katalogSource": "Facebook (10).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/error-states (all five rules match); IG/FB posts of this version not indexed 2026-12-25; 80% prevention figure narration-only, unverified",
+        "supersededNote": "Cegah dengan live validation: progres kriteria terlihat, submit nonaktif sampai valid.",
+        "decisionRef": "2A"
       },
       "severity": "warn",
-      "message": "Cegah dengan live validation: progres kriteria terlihat, submit nonaktif sampai valid.",
+      "message": "Cegah error lewat validasi yang jelas: checklist kriteria live untuk aturan kompleks (mis. password), tetapi jangan diam-diam disable tombol submit tanpa penjelasan atau fokus ke field error pertama (Decision 2A).",
       "skillRef": "SKILL.md"
     }
   ],

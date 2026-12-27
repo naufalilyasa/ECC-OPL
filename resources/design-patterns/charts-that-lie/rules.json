@@ -197,16 +197,7 @@
         "originalSeverity": "warn",
         "checkSpec": "twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change)",
         "mergedFrom": "chart-five-fixes",
-        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga",
-        "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "katalogSource": "Facebook (24).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/charts-that-lie; IG/FB posts of this version not indexed 2026-12-25. Web adds title-with-takeaway ('Revenue flat since March', frame-only in video) as sixth insight; narration 2% ga"
       },
       "severity": "warn",
       "message": "twelve series is spaghetti nobody can follow; once chart passes five series switch to sortable table (frame or small multiples, usage + trend sparkline + change)",

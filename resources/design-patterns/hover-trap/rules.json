@@ -99,16 +99,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "hover-hidden actions get real home: in card, behind swipe, or bottom sheet",
-        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover ",
-        "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "katalogSource": "Facebook (50).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/hover-trap 2026-12-25: all rules match web (sticky hover, hover:hover gate, pointer coarse, in-card/swipe/bottom-sheet, never primary, 44px pad 20px glyph). Frame-only: still-hover "
       },
       "severity": "warn",
       "message": "hover-hidden actions get real home: in card, behind swipe, or bottom sheet",

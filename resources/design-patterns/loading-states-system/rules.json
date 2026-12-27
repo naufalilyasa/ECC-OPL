@@ -89,14 +89,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "likes/saves/bookmarks and other ~99%-success mutations update instantly and roll back only on failure",
-        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
       },
       "severity": "warn",
       "message": "Mutasi yang ~99% berhasil tampil instan (optimistic), rollback hanya bila gagal.",
@@ -214,14 +207,7 @@
         "originalSeverity": "warn",
         "checkSpec": "for actions go further with Optimistic UI: show the like instantly and quietly roll it back if the server fails (frame: 128, Server: failed)",
         "mergedFrom": "skeleton-loading",
-        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (4).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-20 + designmotionhq.com/patterns/loading-states-system; IG 2026-11-19 same five rules; FB post not indexed 2026-12-25 | Merge kurasi 2026-12-26: +5 rules dari skeleton-loading (kanonis: loading-state"
       },
       "severity": "warn",
       "message": "for actions go further with Optimistic UI: show the like instantly and quietly roll it back if the server fails (frame: 128, Server: failed)",
@@ -275,13 +261,6 @@
         "originalSeverity": "warn",
         "checkSpec": "on request failure roll back cleanly, undo like restore count",
         "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        },
         "mergedFrom": "optimistic-ui"
       },
       "severity": "warn",
@@ -336,14 +315,7 @@
         "originalSeverity": "warn",
         "checkSpec": "change screen on tap, then send request; like appears in one frame (frame 1 frame, 16ms) not after 800ms round trip",
         "mergedFrom": "optimistic-ui",
-        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
       },
       "severity": "warn",
       "message": "change screen on tap, then send request; like appears in one frame (frame 1 frame, 16ms) not after 800ms round trip",
@@ -361,14 +333,7 @@
         "originalSeverity": "warn",
         "checkSpec": "only actions that almost never fail: likes, checks, reorders (frame optimistic = rarelyFails && canUndo); never payments or deletes you cannot undo, those need real pending state",
         "mergedFrom": "optimistic-ui",
-        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        }
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
       },
       "severity": "warn",
       "message": "only actions that almost never fail: likes, checks, reorders (frame optimistic = rarelyFails && canUndo); never payments or deletes you cannot undo, those need real pending state",
@@ -422,19 +387,7 @@
         "originalSeverity": "warn",
         "checkSpec": "when retries run out roll back out loud: undo change with short shake (frame shake 300ms) and toast that says what failed, never silently",
         "mergedFrom": "optimistic-ui",
-        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O",
-        "targetChecker": "e2e-toast-tooltip-timing",
-        "automationCategory": "B",
-        "thresholds": {
-          "minDurationMs": 4000,
-          "msPer10Words": 1000,
-          "undoDurationMs": [
-            5000,
-            8000
-          ],
-          "maxVisibleStack": 3,
-          "pauseOnHoverAndHidden": true
-        }
+        "katalogSource": "Facebook (36).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/optimistic-ui; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds: don't show charge/booking/confirmation before server clears. Frame-only: optimistic O"
       },
       "severity": "warn",
       "message": "when retries run out roll back out loud: undo change with short shake (frame shake 300ms) and toast that says what failed, never silently",

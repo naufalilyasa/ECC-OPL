@@ -49,6 +49,16 @@ const resolver = loadModule("scripts/lib/agent-config/resolver.js");
 const delegator = loadModule("scripts/agent-routing/delegate-role.js");
 const admission = loadModule("scripts/agent-routing/external-admission.js");
 
+function resolveOpenCodeConfigDir(env = process.env) {
+  if (env?.OPENCODE_CONFIG_DIR && env.OPENCODE_CONFIG_DIR.trim()) {
+    return resolve(env.OPENCODE_CONFIG_DIR.trim());
+  }
+  const xdg = env?.XDG_CONFIG_HOME && env.XDG_CONFIG_HOME.trim()
+    ? resolve(env.XDG_CONFIG_HOME.trim())
+    : join(homedir(), ".config");
+  return join(xdg, "opencode");
+}
+
 const ECC_WORKFLOW_COMMANDS = [
   "direct",
   "plan",
@@ -62,6 +72,10 @@ const ECC_WORKFLOW_COMMANDS = [
   "e2e",
   "refactor-clean",
   "update-docs",
+  "deep-research",
+  "performance-audit",
+  "typography",
+  "security-audit", // manual-only: ONLY on explicit user request (UD-IT-26)
 ];
 
 const ECC_WORKFLOW_INPUT_SCHEMA = {
@@ -614,6 +628,11 @@ export function createRoutingHandlers(ctx, deps = {}) {
       retryable: result.retryable === true,
       text: result.text ?? null,
       limitations: Array.isArray(result.limitations) ? result.limitations : [],
+      ...(result.taskStatus === "NATIVE_ROUTE_SELECTED" && result.dispatched !== true
+        ? {
+            actionRequired: `No external delegation ran. Role "${result.role}" is native to OpenCode — invoke native subagent(agent="${result.role}") directly.`,
+          }
+        : {}),
     };
     return {
       output: outPayload,
@@ -673,7 +692,7 @@ export function createRoutingHandlers(ctx, deps = {}) {
       resolve(projectRoot, ".opencode", "commands", `${command}.md`),
       resolve(PLUGIN_DIR, "..", "commands", `${command}.md`),
       resolve(REPO_SCRIPTS_ROOT, ".opencode", "commands", `${command}.md`),
-      join(homedir(), ".config", "opencode", "commands", `${command}.md`),
+      join(resolveOpenCodeConfigDir(process.env), "commands", `${command}.md`),
     ];
     const cmdPath = firstExisting(candidates);
     if (!cmdPath) {
@@ -690,6 +709,10 @@ export function createRoutingHandlers(ctx, deps = {}) {
     }
 
     const content = readFileSync(cmdPath, "utf8");
+    if (sid) {
+      globalThis.__eccWorkflowLoadedSessions = globalThis.__eccWorkflowLoadedSessions || new Set();
+      globalThis.__eccWorkflowLoadedSessions.add(sid);
+    }
     const out = {
       ok: true,
       command,
@@ -724,11 +747,12 @@ export default {
         registry.add({
           name: "ecc_delegate",
           description:
-            "Delegate a bounded, separable material task to a configured ECC role (explore, planner, tdd-guide, " +
-            "code-reviewer, doc-updater, docs-lookup, architect, e2e-runner, etc.) via autonomous non-prompt dispatch. " +
-            "Provide role, clear bounded task, acceptance criteria, and bounded context; ECC resolves runtime/model/variant " +
-            "automatically (do not pass overrides, and never bypass external-runtime refusals with native subagent/task). " +
-            "Returned output is evidence for you to verify against acceptance, not automatic completion.",
+            "Delegate a bounded, separable material task to an EXTERNAL ECC specialist role only " +
+            "(explore, planner, plan-reviewer, code-reviewer, architect, security-reviewer, database-reviewer, " +
+            "build-error-resolver, go-reviewer, go-build-resolver). Do NOT use for native OpenCode roles " +
+            "(tdd-guide, e2e-runner, doc-updater, code-simplifier, general) — invoke the native subagent tool directly for those. " +
+            "Provide bounded task, acceptance criteria, and context; do not pass runtime/model/variant overrides, " +
+            "never bypass external-runtime refusals with native subagent/task, and verify returned output against acceptance.",
           options: { codemode: false },
           input: ECC_DELEGATE_INPUT_SCHEMA,
           output: ECC_DELEGATE_OUTPUT_SCHEMA,

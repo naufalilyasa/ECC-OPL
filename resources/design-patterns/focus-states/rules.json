@@ -44,8 +44,7 @@
         "contractTokenRef": "$colors",
         "thresholds": {
           "minBodyContrastAA": 4.5,
-          "minLargeOrUiContrastAA": 3,
-          "minDarkSurfaceLightnessPct": 4
+          "minLargeOrUiContrastAA": 3
         },
         "exemptSelectors": [
           "[disabled]",
@@ -92,16 +91,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "focus follows DOM; visual order = DOM order, no CSS reorder teleport",
-        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +",
-        "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "katalogSource": "Facebook (37).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/focus-states; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules; web says 'enough contrast' without number, frame specifies 3:1 (examples 3.2:1 light+dark) +"
       },
       "severity": "warn",
       "message": "Urutan visual = urutan DOM.",

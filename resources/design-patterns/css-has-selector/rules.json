@@ -37,11 +37,7 @@
         "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": ":has() is the parent selector: .plan:has(:checked) styles the whole card from its own radio/checkbox; for 20 years CSS only looked down and forward, now it looks up — every browser since 2023 (frame Chrome 105, Safari 15.4, Firefox 121, Edge 105)",
@@ -56,18 +52,19 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": ".field:has(:user-invalid) { border-color: var(--error) } turns border, label and icon at once — no onChange, no error state in React, the browser already knows the email is wrong; escalate form:has(:user-invalid) and the pay button greys out with it (web: opacity .4)",
+        "checkSpec": ".field:has(:user-invalid) styles invalid state after blur/interaction without eager :invalid; submit CTA disable/explanation defers to button-anatomy (Owner Decision 2A).",
         "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
         "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+          "requireUserInvalidForCssHas": true
+        },
+        "supersededNote": ".field:has(:user-invalid) { border-color: var(--error) } turns border, label and icon at once — no onChange, no error state in React, the browser already knows the email is wrong; escalate form:has(:user-invalid) and the pay button greys out with it (web: opacity .4)",
+        "decisionRef": "2A"
       },
       "severity": "warn",
-      "message": ".field:has(:user-invalid) { border-color: var(--error) } turns border, label and icon at once — no onChange, no error state in React, the browser already knows the email is wrong; escalate form:has(:user-invalid) and the pay button greys out with it (web: opacity .4)",
+      "message": ".field:has(:user-invalid) styles invalid field border/label/icon after blur/interaction; never silently grey-out primary submit CTAs via form:has(:user-invalid) — follow button-anatomy (Decision 2A).",
       "skillRef": "SKILL.md#rules"
     },
     {
@@ -84,11 +81,7 @@
         "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": ".app:has(aside) { grid-template-columns: 280px 1fr }: render a sidebar and the grid grows a column, remove it and the grid collapses — layout follows the DOM, not a boolean prop",
@@ -108,11 +101,7 @@
         "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": ".plans:has(> :nth-child(n + 5)) { --density: compact }: four cards sit wide, a fifth arrives and all of them tighten — a quantity query in CSS, no counting in JavaScript (frame: children 4, --density wide)",
@@ -132,11 +121,7 @@
         "katalogSource": "Facebook (66).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/css-has-selector agrees all five selectors (web adds form opacity .4, :user-invalid vs :invalid timing so errors show after leaving field, do/don't list); IG/FB official po",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": "body:has(dialog[open]) { overflow: hidden } plus body:has(dialog[open]) .app { opacity: .4 }: scroll locks, page behind dims, the dialog itself does nothing; close it and everything comes back, no cleanup effect — 1 attribute, 2 rules",

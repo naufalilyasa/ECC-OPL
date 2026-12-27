@@ -99,14 +99,7 @@
         "checkSpec": "while dragging, invisible overlay over whole page; otherwise iframe/text selection eats mouse and panel freezes mid-drag",
         "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap",
         "targetChecker": "e2e-gestures-scroll-sort",
-        "automationCategory": "B",
-        "thresholds": {
-          "minPickupSignals": 2,
-          "undoDurationMs": [
-            5000,
-            8000
-          ]
-        }
+        "automationCategory": "B"
       },
       "severity": "warn",
       "message": "while dragging, invisible overlay over whole page; otherwise iframe/text selection eats mouse and panel freezes mid-drag",

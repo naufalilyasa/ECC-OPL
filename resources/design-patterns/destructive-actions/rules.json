@@ -210,18 +210,6 @@
         "originalSeverity": "warn",
         "checkSpec": "undo stack Cmd+Z walks back every step in order",
         "katalogSource": "Facebook (38).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/undo-ux; IG/FB posts of this version not indexed 2026-12-25. Web matches all rules, adds visible countdown timer on undo toast. Frame-only: confirm 3 clicks every time vs undo 1 cli",
-        "targetChecker": "e2e-toast-tooltip-timing",
-        "automationCategory": "B",
-        "thresholds": {
-          "minDurationMs": 4000,
-          "msPer10Words": 1000,
-          "undoDurationMs": [
-            5000,
-            8000
-          ],
-          "maxVisibleStack": 3,
-          "pauseOnHoverAndHidden": true
-        },
         "mergedFrom": "undo-ux"
       },
       "severity": "warn",

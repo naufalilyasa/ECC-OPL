@@ -33,20 +33,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "each level shifts right one step (frame 16px + guides, vs 8px no guides) and thin guideline drops from every open folder; four levels down follow the line instead of counting gaps",
-        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "thresholds": {
-          "minCh": 45,
-          "maxCh": 75
-        },
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook (87).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola file tree belum ada di indeks web designmotionhq.com/patterns (76 pattern, crawled 2026-12-25), posting IG/FB resmi tidak terindeks saat cek; video sumber primer. Frame: 8px no guides vs 16px + g"
       },
       "severity": "warn",
       "message": "each level shifts right one step (frame 16px + guides, vs 8px no guides) and thin guideline drops from every open folder; four levels down follow the line instead of counting gaps",

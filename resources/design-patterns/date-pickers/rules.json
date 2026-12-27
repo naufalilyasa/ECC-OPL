@@ -114,16 +114,7 @@
         "automationCategory": "A",
         "contractTokenRef": "$spacing",
         "thresholds": {
-          "gridBasePx": 4,
-          "preferredScalePx": [
-            4,
-            8,
-            16,
-            24,
-            32,
-            48
-          ],
-          "edgeTolerancePx": 1
+          "minMobileTargetPx": 44
         },
         "exemptSelectors": [
           "p a",

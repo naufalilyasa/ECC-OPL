@@ -88,8 +88,8 @@
     {
       "id": "button-anatomy-03",
       "decision": "Katalog kurasi: label-says-action",
-      "evaluation": "deterministic",
-      "check": "a11y-interactive-accessible-name",
+      "evaluation": "judgment",
+      "check": null,
       "appliesTo": "label-says-action",
       "params": {
         "originalKind": "judgment",
@@ -99,7 +99,8 @@
       },
       "severity": "warn",
       "message": "the label says the action: Create workspace, not Submit",
-      "skillRef": "SKILL.md#rules"
+      "skillRef": "SKILL.md#rules",
+      "reviewSurface": "canvas"
     },
     {
       "id": "button-anatomy-04",
@@ -179,8 +180,8 @@
     {
       "id": "disabled-buttons-01",
       "decision": "Katalog kurasi: tab-order",
-      "evaluation": "deterministic",
-      "check": "a11y-no-clickable-non-semantic-div",
+      "evaluation": "judgment",
+      "check": null,
       "appliesTo": "tab-order",
       "params": {
         "originalKind": "deterministic",
@@ -198,7 +199,8 @@
       },
       "severity": "warn",
       "message": "disabled button drops out tab order; keyboard skips, screen reader silent, block unannounced",
-      "skillRef": "SKILL.md#merged-pattern-disabled-buttons"
+      "skillRef": "SKILL.md#merged-pattern-disabled-buttons",
+      "reviewSurface": "canvas"
     },
     {
       "id": "disabled-buttons-02",
@@ -217,8 +219,7 @@
         "contractTokenRef": "$colors",
         "thresholds": {
           "minBodyContrastAA": 4.5,
-          "minLargeOrUiContrastAA": 3,
-          "minDarkSurfaceLightnessPct": 4
+          "minLargeOrUiContrastAA": 3
         },
         "exemptSelectors": [
           "[disabled]",
@@ -393,13 +394,6 @@
         "originalSeverity": "warn",
         "checkSpec": "repaint server truth order ID; optimistic cheap like/rename only, money earns spinner",
         "katalogSource": "Facebook (47).mp4 designmotionhq, distilled 2026-12-25. Cross-verified designmotionhq.com/patterns/behind-the-button 2026-12-25: rules match; web compresses six steps into five insights (request/token step folded in). Frame-only: 0 network calls, POST /api/orders total $89.00, fo",
-        "targetChecker": "e2e-form-validation-submit",
-        "automationCategory": "B",
-        "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
-        },
         "mergedFrom": "behind-the-button"
       },
       "severity": "warn",

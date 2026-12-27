@@ -91,26 +91,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "overlap about 30% of avatar width, 2px ring in surface color, overflow +N after 4 faces",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
-        "targetChecker": "dom-geometry-radius-shadow-z",
-        "automationCategory": "A",
-        "contractTokenRef": "$rounded",
-        "thresholds": {
-          "defaultScalePx": [
-            4,
-            8,
-            12,
-            16,
-            24,
-            9999
-          ],
-          "concentricTolerancePx": 1,
-          "requireIsolationOnOverlay": true
-        },
-        "exemptSelectors": [
-          "[data-pill]",
-          ".rounded-full"
-        ]
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
       },
       "severity": "warn",
       "message": "Stack overlap ~30%, ring 2px warna permukaan, +N sesudah 4.",
@@ -209,16 +190,7 @@
         "originalSeverity": "warn",
         "checkSpec": "two initials by default first+last name, drop to single letter only at tiny sizes (frame 16px); JD reads as person, lone J reads as bug",
         "mergedFrom": "avatar-fallback",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
-        "targetChecker": "dom-typography-metrics",
-        "automationCategory": "A",
-        "contractTokenRef": "$typography",
-        "exemptSelectors": [
-          "code",
-          "pre",
-          "kbd",
-          "svg"
-        ]
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
       },
       "severity": "warn",
       "message": "two initials by default first+last name, drop to single letter only at tiny sizes (frame 16px); JD reads as person, lone J reads as bug",

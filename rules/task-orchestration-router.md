@@ -79,6 +79,15 @@ state machine.
 
 ## 3. Delegation loop
 
+### Executing Selected Workflows (`ecc_workflow`)
+- For material work matching one of `WF-01..WF-15` (`rules/workflow-routing-catalog.json`), invoke `ecc_workflow({ command, reason })` first to load the canonical command contract before editing files.
+- `security-audit` is **manual-only**: never auto-select it unless the user explicitly asks for a security audit.
+- Small, clear edits and plain questions stay `direct` (no `ecc_workflow` required).
+
+### Strict Channel Split (OpenCode-main)
+- **Native OpenCode `subagent` tool** — use directly for write/exec roles: `tdd-guide`, `e2e-runner`, `doc-updater`, `code-simplifier`, `general`. Never route these 5 roles through `ecc_delegate`.
+- **`ecc_delegate` tool** — use ONLY for external read-only/advisory roles configured outside OpenCode (`explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `build-error-resolver`, `go-reviewer`, `go-build-resolver`, `docs-lookup`). Never claim a delegation succeeded if `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
+
 - **Non-prompt delegation (`ecc_delegate`) on OpenCode-main**: give the owner a plain-language workflow — do NOT wait for the owner to type `@role`. When delegating a bounded task to an ECC role, call `ecc_delegate` (`{ role, task, acceptance, context, sessionId? }`) and let the ECC resolver choose `runtime`, `model`, and `variant` from configuration (`~/.config/ecc-opl/config.jsonc` / `.ecc-opl/config.jsonc`). Never pass runtime/model/variant overrides, and never bypass external-runtime guards with native `subagent`/`task` calls.
 - **AGY-main dispatch**: use `agy-main-dispatch.js` for `opencode`, `codebuddy-cli`, and `freepi-cli` roles, and native subagents only when resolved runtime is `antigravity-cli`.
 - **Direct work vs delegation**: delegate material work that can be cleanly separated and verified; avoid ceremonial delegation for trivial single-file edits or simple answers. When skipping delegation on eligible material work, state the reason briefly (`Direct-work reason: ...`).

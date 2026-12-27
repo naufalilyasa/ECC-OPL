@@ -62,4 +62,46 @@ test('ecc-mention-routing registers ecc_workflow alongside ecc_delegate and load
   const childRes = await wf.execute({ command: 'tdd', reason: 'child attempt' }, { sessionID: 'child-sid' });
   assert.equal(childRes.output.ok, false);
   assert.equal(childRes.output.code, 'RECURSION_DENIED');
+
+  // 5. full 15-workflow catalog parity + direct
+  const fs = require('node:fs');
+  const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'rules/workflow-routing-catalog.json'), 'utf8'));
+  const enumSet = new Set(wf.input.properties.command.enum);
+  assert.ok(enumSet.has('direct'), 'enum must include direct');
+  for (const entry of catalog.workflows) {
+    const cmdName = entry.command.replace(/^\//, '');
+    assert.ok(enumSet.has(cmdName), `enum missing catalog workflow: ${cmdName}`);
+  }
+  assert.equal(enumSet.size, catalog.workflows.length + 1, 'enum must match 15 workflows + direct exactly');
+
+  // 6. loaded session marker set to suppress missing-state nag loop
+  assert.ok(globalThis.__eccWorkflowLoadedSessions?.has('root-sid'), 'root-sid must be recorded as loaded');
+
+  // 7. OPENCODE_CONFIG_DIR respected when project/repo commands absent
+  const os = require('node:os');
+  const tmpCfg = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-wf-cfg-'));
+  const tmpProj = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-wf-proj-'));
+  try {
+    fs.mkdirSync(path.join(tmpCfg, 'commands'), { recursive: true });
+    fs.writeFileSync(path.join(tmpCfg, 'commands', 'typography.md'), '# custom typo marker\n', 'utf8');
+    const prevCfg = process.env.OPENCODE_CONFIG_DIR;
+    process.env.OPENCODE_CONFIG_DIR = tmpCfg;
+    try {
+      const reg2 = new Map();
+      await plugin.setup({
+        directory: tmpProj,
+        tool: { async transform(fn) { fn({ add(t) { reg2.set(t.name, t); } }); }, hook() {} },
+        session: { hook() {}, async get() { return {}; } },
+      });
+      const r2 = await reg2.get('ecc_workflow').execute({ command: 'typography', reason: 'override check' }, { sessionID: 's2' });
+      assert.equal(r2.output.ok, true);
+      assert.ok(r2.output.loadedFrom.endsWith(path.join('commands', 'typography.md')));
+    } finally {
+      if (prevCfg === undefined) delete process.env.OPENCODE_CONFIG_DIR;
+      else process.env.OPENCODE_CONFIG_DIR = prevCfg;
+    }
+  } finally {
+    fs.rmSync(tmpCfg, { recursive: true, force: true });
+    fs.rmSync(tmpProj, { recursive: true, force: true });
+  }
 });

@@ -500,10 +500,6 @@
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        },
         "mergedFrom": "gradient-oklch"
       },
       "severity": "warn",
@@ -525,10 +521,6 @@
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        },
         "mergedFrom": "gradient-oklch"
       },
       "severity": "warn",
@@ -550,10 +542,6 @@
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        },
         "mergedFrom": "gradient-oklch"
       },
       "severity": "warn",
@@ -575,10 +563,6 @@
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        },
         "mergedFrom": "gradient-oklch"
       },
       "severity": "warn",
@@ -600,10 +584,6 @@
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
         "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        },
         "mergedFrom": "gradient-oklch"
       },
       "severity": "warn",
@@ -625,11 +605,7 @@
         "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": "browser mixes hex colors in RGB: every color is a point in the cube, gradient is a straight line between two points; blue to yellow that line runs through the gray center",
@@ -650,11 +626,7 @@
         "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": "halfway there it keeps less than a fifth of its color (frame 18%) — muddy midpoint is interpolation, not the endpoints",
@@ -675,11 +647,7 @@
         "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": "mix in OKLCH instead: path keeps its color and curves around the gray through teal",
@@ -700,11 +668,7 @@
         "katalogSource": "Facebook (104).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: web resmi designmotionhq.com/patterns/gradient-design (crawled 2026-12-25) cocok sebagian: hue travel jauh = muddy gray dead zone, tetangga blend bersih, grain sembunyikan banding, jangan body text d",
         "targetChecker": "static-css-and-tokens",
         "automationCategory": "C",
-        "contractTokenRef": "$tokens",
-        "thresholds": {
-          "requireUserInvalidForCssHas": true,
-          "requireReducedMotionMediaQuery": true
-        }
+        "contractTokenRef": "$tokens"
       },
       "severity": "warn",
       "message": "add in oklch to your linear gradient: background: linear-gradient(in oklch, #2563EB, #FACC15); Chrome, Safari, and Firefox all support it",
