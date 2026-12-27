@@ -176,14 +176,7 @@
         "originalSeverity": "warn",
         "checkSpec": "44px tall, 16px text; below 16 Safari on iPhone zooms the whole page on focus",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
-        "targetChecker": "e2e-focus-hover-keyboard",
-        "automationCategory": "B",
-        "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
-        }
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
       },
       "severity": "warn",
       "message": "44px tall, 16px text; below 16 Safari on iPhone zooms the whole page on focus",
@@ -280,14 +273,7 @@
         "originalSeverity": "warn",
         "checkSpec": "set right type and autocomplete like email or one-time-code (frame type=\"email\" autocomplete=\"email\"); keyboard and autofill do half the work",
         "mergedFrom": "text-input-anatomy",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
-        "targetChecker": "e2e-focus-hover-keyboard",
-        "automationCategory": "B",
-        "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
-        }
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
       },
       "severity": "warn",
       "message": "set right type and autocomplete like email or one-time-code (frame type=\"email\" autocomplete=\"email\"); keyboard and autofill do half the work",
@@ -409,14 +395,7 @@
         "originalSeverity": "warn",
         "checkSpec": "placeholder vanishes moment you type, halfway nobody remembers what field asked; keep real label above field or float it up on focus — either way label never leaves (frame: label still there)",
         "mergedFrom": "form-validation-timing",
-        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr",
-        "targetChecker": "e2e-focus-hover-keyboard",
-        "automationCategory": "B",
-        "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
-        }
+        "katalogSource": "Facebook (34).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-validation-timing; IG/FB posts of this version not indexed 2026-12-25. Web matches all five rules. Frame-only: on-submit example 5 fields all red (narration ten fields), keystr"
       },
       "severity": "warn",
       "message": "placeholder vanishes moment you type, halfway nobody remembers what field asked; keep real label above field or float it up on focus — either way label never leaves (frame: label still there)",

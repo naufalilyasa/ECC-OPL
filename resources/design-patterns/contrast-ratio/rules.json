@@ -166,8 +166,7 @@
         },
         "exemptSelectors": [
           "[disabled]",
-          "[aria-disabled=\"true\"]",
-          "::placeholder"
+          "[aria-disabled=\"true\"]"
         ]
       },
       "severity": "warn",

@@ -51,14 +51,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "no time on every bubble; a date divider when the date changes, the exact time only on hover — precision on demand, never in the way",
-        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter ",
-        "targetChecker": "e2e-focus-hover-keyboard",
-        "automationCategory": "B",
-        "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
-        }
+        "katalogSource": "Facebook (69).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: 13 avatars -> 6, 39% shorter; timeline Enter "
       },
       "severity": "warn",
       "message": "no time on every bubble; a date divider when the date changes, the exact time only on hover — precision on demand, never in the way",

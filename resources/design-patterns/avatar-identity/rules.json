@@ -125,13 +125,7 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "diameter in {24,32,40,64}px; initials font-size about 40% of diameter",
-        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity).",
-        "targetChecker": "dom-semantics-a11y-controls",
-        "automationCategory": "A",
-        "thresholds": {
-          "requireAccessibleName": true,
-          "requireNativeOrRole": true
-        }
+        "katalogSource": "Facebook.mp4 designmotionhq, distilled 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari avatar-fallback (kanonis: avatar-identity)."
       },
       "severity": "warn",
       "message": "Ukuran avatar dari skala tetap 24/32/40/64, inisial ~40% diameter.",

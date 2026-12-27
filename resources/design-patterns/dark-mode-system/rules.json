@@ -81,11 +81,11 @@
         "originalSeverity": "warn",
         "checkSpec": "never pure white text (vibrates, burns after one paragraph); three tiers one variable: primary 87%, secondary 60%, disabled 38%",
         "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI",
-        "targetChecker": "dom-semantics-a11y-controls",
+        "targetChecker": "dom-color-contrast",
         "automationCategory": "A",
         "thresholds": {
-          "requireAccessibleName": true,
-          "requireNativeOrRole": true
+          "minBodyContrastAA": 4.5,
+          "minLargeOrUiContrastAA": 3
         }
       },
       "severity": "warn",
