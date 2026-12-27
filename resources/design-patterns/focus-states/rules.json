@@ -72,7 +72,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         }
       },

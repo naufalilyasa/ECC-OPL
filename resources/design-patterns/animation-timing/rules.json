@@ -64,10 +64,6 @@
         "targetChecker": "dom-motion-css",
         "automationCategory": "A",
         "thresholds": {
-          "entranceMs": [
-            200,
-            300
-          ],
           "exitMs": [
             150,
             200
@@ -102,19 +98,12 @@
         "targetChecker": "dom-motion-css",
         "automationCategory": "A",
         "thresholds": {
-          "entranceMs": [
-            200,
-            300
-          ],
-          "exitMs": [
-            150,
-            200
-          ],
           "compositeOnlyProps": [
             "transform",
             "opacity"
           ],
-          "requireReducedMotion": true
+          "requireReducedMotion": true,
+          "feedbackMaxMs": 100
         },
         "exemptSelectors": [
           "[data-spinner]",
@@ -140,19 +129,15 @@
         "targetChecker": "dom-motion-css",
         "automationCategory": "A",
         "thresholds": {
-          "entranceMs": [
-            200,
-            300
-          ],
-          "exitMs": [
-            150,
-            200
-          ],
           "compositeOnlyProps": [
             "transform",
             "opacity"
           ],
-          "requireReducedMotion": true
+          "requireReducedMotion": true,
+          "attentionMs": [
+            500,
+            800
+          ]
         },
         "exemptSelectors": [
           "[data-spinner]",
@@ -178,19 +163,12 @@
         "targetChecker": "dom-motion-css",
         "automationCategory": "A",
         "thresholds": {
-          "entranceMs": [
-            200,
-            300
-          ],
-          "exitMs": [
-            150,
-            200
-          ],
           "compositeOnlyProps": [
             "transform",
             "opacity"
           ],
-          "requireReducedMotion": true
+          "requireReducedMotion": true,
+          "staggerPerItemMs": 50
         },
         "exemptSelectors": [
           "[data-spinner]",

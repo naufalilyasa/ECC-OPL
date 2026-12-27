@@ -63,7 +63,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "shadows die on dark (black on black invisible, card floats nowhere); raise with lightness — higher surface lighter: frame 0 page #0B0D10, 1 card #13161B, 2 menu #1A1E25, 3 modal #222730",
-        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI"
+        "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI",
+        "targetChecker": "dom-color-contrast",
+        "thresholds": {
+          "minElevationDeltaPct": 3,
+          "maxElevationDeltaPct": 5
+        },
+        "decisionRef": "3A"
       },
       "severity": "warn",
       "message": "shadows die on dark (black on black invisible, card floats nowhere); raise with lightness — higher surface lighter: frame 0 page #0B0D10, 1 card #13161B, 2 menu #1A1E25, 3 modal #222730",

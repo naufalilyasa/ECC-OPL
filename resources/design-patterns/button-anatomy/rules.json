@@ -47,7 +47,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         }
       },
@@ -152,7 +151,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         }
       },
@@ -192,7 +190,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         },
         "mergedFrom": "disabled-buttons"

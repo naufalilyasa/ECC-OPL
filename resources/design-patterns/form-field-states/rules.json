@@ -42,7 +42,12 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "label sits outside/above the field with helper text below; placeholder is never the label",
-        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states)."
+        "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
+        "targetChecker": "dom-semantics-a11y-controls",
+        "thresholds": {
+          "requireAccessibleName": true,
+          "requireNativeOrRole": true
+        }
       },
       "severity": "warn",
       "message": "Label di luar field, helper di bawah; placeholder bukan label karena hilang saat mengetik.",
@@ -64,7 +69,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         }
       },
@@ -153,12 +157,7 @@
         "checkSpec": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
         "mergedFrom": "text-input-anatomy",
         "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
-        "targetChecker": "dom-semantics-a11y-controls",
-        "automationCategory": "A",
-        "thresholds": {
-          "requireAccessibleName": true,
-          "requireNativeOrRole": true
-        }
+        "automationCategory": "A"
       },
       "severity": "warn",
       "message": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
@@ -199,7 +198,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         }
       },
