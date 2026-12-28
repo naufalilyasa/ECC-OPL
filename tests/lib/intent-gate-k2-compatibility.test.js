@@ -65,13 +65,14 @@ function setupTempHomeAndRepo(t) {
   return { root, home, proj, stateDir, env: { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), PATH: process.env.PATH } };
 }
 
-test('K2 characterization: HEAD had STOP/native conflicts on /plan, /tdd, /e2e, /update-docs; K2 aligns them via ecc_delegate while preserving gates', () => {
-  // Verify pre-K2 baseline from git HEAD
+test('K2 characterization: pre-K2 had STOP/native conflicts on /plan, /tdd, /e2e, /update-docs; K2 aligns them via ecc_delegate while preserving gates', t => {
+  const { home, env } = setupTempHomeAndRepo(t);
+  // Verify pre-K2 baseline from the pinned commit right before K2 (91aee76c~1 = de7c7d86)
   for (const cmd of ['plan', 'tdd', 'e2e']) {
-    const before = spawnSync('git', ['show', `HEAD:.opencode/commands/${cmd}.md`], { cwd: REPO, encoding: 'utf8' });
+    const before = spawnSync('git', ['show', `91aee76c~1:.opencode/commands/${cmd}.md`], { cwd: REPO, encoding: 'utf8' });
     assert.equal(before.status, 0);
     const cBefore = inspectCommandContract(before.stdout);
-    assert.equal(cBefore.stopsOnExternalMode, true, `HEAD ${cmd}.md should characterize external STOP conflict`);
+    assert.equal(cBefore.stopsOnExternalMode, true, `pre-K2 ${cmd}.md should characterize external STOP conflict`);
     assert.equal(cBefore.routesExternalViaEccDelegate, false);
   }
 
@@ -93,9 +94,11 @@ test('K2 characterization: HEAD had STOP/native conflicts on /plan, /tdd, /e2e, 
   assert.match(rcText, /refactor-clean-evidence\.cjs/);
   assert.match(rcText, /PHP_ISOLATION_NOT_VERIFIED/);
 
-  // Matrix inspection with supplied AGY models shows mandatory P4b compatible and general commands ecc_delegate aligned
+  // Matrix inspection with supplied AGY models & fixture homeDir shows mandatory P4b compatible and general commands ecc_delegate aligned
   const compat = inspectPriorityCompatibility({
     repositoryRoot: REPO,
+    homeDir: home,
+    env,
     agyModels: ['gemini-4-hydrogen-high', 'gemini-4-hydrogen-xhigh'],
   });
   const byCmd = Object.fromEntries(compat.cases.map(c => [`${c.command}:${c.role}`, c]));

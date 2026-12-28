@@ -49,16 +49,15 @@ node "$AR" resolve --command code-review-quick --role code-reviewer \
 
 `<runtime>` is `opencode` for OpenCode and `antigravity-cli` for Antigravity CLI.
 
-- `mode: "native"` → continue with `## Step 1` (native `code-reviewer` subagent).
+- `mode: "native"` → continue with `## Step 1` only when `code-reviewer` is configured for `opencode` in `~/.config/ecc-opl/config.jsonc` (strict channel split: never call native `subagent("code-reviewer")` when the role is configured externally).
 - `mode: "external"` → the canonical configuration selects the external route. Continue with
-  `## Step 1b` and pass `--opt-in-external-mandatory` when preparing: the configured route is the
+  `## Step 1b` (bound P4b mandatory review) and pass `--opt-in-external-mandatory` when preparing: the configured route is the
   owner's standing opt-in, so the owner does not repeat a routing flag. The per-run binding-digest
   confirmation, the independence attestation and every existing authorization check remain
   mandatory. Route selection is not authorization.
-- `mode: "none"` → `none` means no external delegation, not a ban on reviewing: continue with
-  `## Step 1` (native `code-reviewer` subagent). The mandatory review still runs; it is not skipped.
-- `ok: false` → print `code: reason` and stop. Never silently dispatch native when the
-  configuration selects a route that is unavailable; the owner may explicitly choose native.
+- `mode: "none"` → `none` means no Herdr P4b delegation, not a ban on reviewing: continue with
+  `## Step 1` (use `ecc_delegate(role="code-reviewer")` when `config.jsonc` routes externally; use native `subagent("code-reviewer")` only when configured for `opencode`). The mandatory review still runs; it is not skipped.
+- `ok: false` → print `code: reason` and stop. For non-P4b quick advisory read-only review when `resolve` fails with `ROUTING_MODEL_CATALOGUE_MISSING`, route via `ecc_delegate(role="code-reviewer", ...)` if `config.jsonc` assigns `code-reviewer` to an external runtime — **never** fall back to native `subagent("code-reviewer")` without explicit owner authorization.
 
 ## Step 0b — Scope Negotiation
 
@@ -92,10 +91,13 @@ Determine the review scope before dispatching the review:
 > native `code-reviewer` here. `## Step 1b` replaces this step for that run. When Step 0a resolved
 > `mode: native` and the token is absent, this step is unchanged.
 
-Synthesize recent session context (files recently modified, features touched, bugs discussed) and dispatch `code-reviewer`:
+Synthesize recent session context (files recently modified, features touched, bugs discussed) and dispatch `code-reviewer` using the **configured channel** (`~/.config/ecc-opl/config.jsonc` / `AGENTS.md` Section 3):
+
+- **External runtime** (e.g. `antigravity-cli`, `codebuddy-cli`, `freepi-cli`): use `ecc_delegate(role="code-reviewer", task=..., context=...)` for quick read-only advisory review (never native `subagent("code-reviewer")`). For bound P4b mandatory review, `## Step 1b` applies verbatim (never downgrade mandatory P4b review to plain `ecc_delegate`).
+- **Native `opencode` runtime only**: dispatch `subagent(agent="code-reviewer", description="Code review: <scope>")`.
 
 ```
-subagent(agent="code-reviewer", description="Code review: <scope>")
+<dispatch-channel>(role/agent="code-reviewer", description="Code review: <scope>")
 "Review the code changes for quality, security, and maintainability.
 
 ## Review Scope

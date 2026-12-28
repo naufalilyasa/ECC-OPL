@@ -9,6 +9,14 @@ You are the Main Orchestrator. You are read-only for application source: inspect
 
 **User scope (the only authorization that counts):** $ARGUMENTS
 
+## Fast execution order (avoid exploratory timeout)
+
+Do **not** spend multiple `shell`/`read`/`grep` turns re-reading unrelated files before freezing the plan:
+1. Resolve `$EVIDENCE` once (below), require explicit scope from `$ARGUMENTS`, and freeze the plan (`makePlan`) + capture `S0` + run baseline tests immediately.
+2. Load safe skill `ecc-remove-deadcode-safe` and dispatch **one** Pass A `code-simplifier` worker right away (via `ecc_delegate` when configured externally, native `subagent` only when `runtime === "opencode"`).
+3. Validate post-A (`PASS_COMPLETE` or genuine `NO_CANDIDATES`), run Pass B (`ecc-remove-ai-slops-safe`) + post-B, then run final frozen-roster verification and report.
+4. Keep every boundary below intact; never hand-edit source or substitute unscoped edits.
+
 ## Non-negotiable boundaries
 
 - Guardian Angel owns `.git` / `.guardian-angel`: never read or write them, and never bypass policy. `git_mode=NOT_INSPECTED`, `index_provenance=UNKNOWN`; no Git write, commit, stash, reset, checkout or deployment.
