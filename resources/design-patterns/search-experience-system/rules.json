@@ -18,7 +18,7 @@
       "commandpalette",
       "commanddialog",
       "cmdk",
-      "globalSearch",
+      "globalsearch",
       "searchresults"
     ],
     "excludePatterns": [

@@ -154,8 +154,8 @@ function buildIntakeGuidance(opts = {}) {
   const lines = [
     header,
     'Rules: small/clear fixes & plain Qs stay direct; reuse approved briefs/plans/TDD; honor negations/HOLD; /security-audit manual-only.',
-    'Before first edit/audit, state `Rute: <route> karena ...` & call `ecc_workflow({command, reason})` (use for review/perf/e2e/refactor too: code-review-quick for diff audit read-only, performance-audit for latency/query bottlenecks, e2e for Playwright flows, refactor-clean for dead-code cleanup).',
-    'Delegate external roles via ecc_delegate (max 2 active); native subagent for tdd-guide/e2e-runner/doc-updater/code-simplifier/general. Selection is not completion.',
+    'Before first edit/audit, emit `Rute: <route> karena ...` & call `ecc_workflow({command, reason})` (use for review/perf/e2e/refactor/verify: code-review-quick for diff audit, performance-audit for latency, e2e for Playwright, refactor-clean for dead-code, verify before closure claims).',
+    'Delegate external roles via ecc_delegate (max 2); native subagent for tdd-guide/e2e-runner/doc-updater/code-simplifier/general. Selection != completion.',
     `Workflows (${loaded.catalog.workflows.length}, v${loaded.catalog.catalogVersion || '1'}):`,
   ];
   for (const wf of loaded.catalog.workflows) {

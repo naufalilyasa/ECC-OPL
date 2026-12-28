@@ -86,7 +86,7 @@ state machine.
 
 ### Strict Channel Split (OpenCode-main)
 - **Native OpenCode `subagent` tool** — use directly for write/exec roles: `tdd-guide`, `e2e-runner`, `doc-updater`, `code-simplifier`, `general`. Never route these 5 roles through `ecc_delegate`.
-- **`ecc_delegate` tool** — use ONLY for external read-only/advisory roles configured outside OpenCode (`explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `build-error-resolver`, `go-reviewer`, `go-build-resolver`, `docs-lookup`). Never claim a delegation succeeded if `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
+- **`ecc_delegate` tool** — use ONLY for external read-only/advisory roles configured outside OpenCode (`explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `docs-lookup`). Never claim a delegation succeeded if `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
 
 - **Non-prompt delegation (`ecc_delegate`) on OpenCode-main**: give the owner a plain-language workflow — do NOT wait for the owner to type `@role`. When delegating a bounded task to an ECC role, call `ecc_delegate` (`{ role, task, acceptance, context, sessionId? }`) and let the ECC resolver choose `runtime`, `model`, and `variant` from configuration (`~/.config/ecc-opl/config.jsonc` / `.ecc-opl/config.jsonc`). Never pass runtime/model/variant overrides, and never bypass external-runtime guards with native `subagent`/`task` calls.
 - **AGY-main dispatch**: use `agy-main-dispatch.js` for `opencode`, `codebuddy-cli`, and `freepi-cli` roles, and native subagents only when resolved runtime is `antigravity-cli`.

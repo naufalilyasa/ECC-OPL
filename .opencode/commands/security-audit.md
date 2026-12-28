@@ -54,7 +54,7 @@ You are the Lead Orchestrator handling the `/security-audit` command. Your missi
    - Synthesize findings into `<RUN_DIR>/architecture.md`.
    - Seed initial coverage units into `<RUN_DIR>/coverage-ledger.json`.
 3. **Validation**:
-   Run `node .opencode/scripts/security-audit/validate-coverage-ledger.cjs <RUN_DIR>/coverage-ledger.json`.
+   Run `node ${ECC_SECURITY_AUDIT_SCRIPTS:-$HOME/.config/opencode/scripts/security-audit}/validate-coverage-ledger.cjs <RUN_DIR>/coverage-ledger.json`.
 
 ### Phase 2: Coverage-Led Hunting Waves
 1. **Hunter Assignment**:
@@ -89,7 +89,7 @@ You are the Lead Orchestrator handling the `/security-audit` command. Your missi
      - If user declines: skip PoC execution and record candidate as `needs_validation` with blocker `lima_vm_stopped_by_user`.
    - **PoC Runner Execution**:
      ```bash
-     .opencode/scripts/security-audit/lima-sandbox-runner.sh \
+     ${ECC_SECURITY_AUDIT_SCRIPTS:-$HOME/.config/opencode/scripts/security-audit}/lima-sandbox-runner.sh \
        --run-dir "<RUN_DIR>" \
        --poc-id "<candidate-id>" \
        --script "<poc-script>" \
@@ -125,8 +125,8 @@ You are the Lead Orchestrator handling the `/security-audit` command. Your missi
 2. Write `<RUN_DIR>/findings.json`.
 3. Validate artifacts:
    ```bash
-   node .opencode/scripts/security-audit/validate-findings.cjs <RUN_DIR>/findings.json
-   node .opencode/scripts/security-audit/validate-coverage-ledger.cjs <RUN_DIR>/coverage-ledger.json
+   node ${ECC_SECURITY_AUDIT_SCRIPTS:-$HOME/.config/opencode/scripts/security-audit}/validate-findings.cjs <RUN_DIR>/findings.json
+   node ${ECC_SECURITY_AUDIT_SCRIPTS:-$HOME/.config/opencode/scripts/security-audit}/validate-coverage-ledger.cjs <RUN_DIR>/coverage-ledger.json
    ```
 
 ### Phase 5: Independent Record Verification
@@ -143,7 +143,7 @@ You are the Lead Orchestrator handling the `/security-audit` command. Your missi
    - Write `<RUN_DIR>/run-metadata.json` with at least: `repo_name`, `source_ref`, `run_status` (`complete` | `incomplete`), `generated_at`, and `incomplete_reason` when incomplete.
    - Validate it (not just assert it):
      ```bash
-     node .opencode/scripts/security-audit/validate-run-metadata.cjs <RUN_DIR>
+     node ${ECC_SECURITY_AUDIT_SCRIPTS:-$HOME/.config/opencode/scripts/security-audit}/validate-run-metadata.cjs <RUN_DIR>
      ```
    - `complete` requires all three Phase 6 reports to exist on disk; `incomplete` requires a stated reason.
 3. Present executive briefing and summary to the user in chat.

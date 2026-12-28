@@ -675,6 +675,11 @@ export function createRoutingHandlers(ctx, deps = {}) {
       return { output: bad, content: JSON.stringify(bad), title: "ecc_workflow:invalid" };
     }
 
+    if (sid) {
+      globalThis.__eccWorkflowLoadedSessions = globalThis.__eccWorkflowLoadedSessions || new Set();
+      globalThis.__eccWorkflowLoadedSessions.add(sid);
+    }
+
     if (command === "direct") {
       const out = {
         ok: true,
@@ -692,7 +697,7 @@ export function createRoutingHandlers(ctx, deps = {}) {
       resolve(projectRoot, ".opencode", "commands", `${command}.md`),
       resolve(PLUGIN_DIR, "..", "commands", `${command}.md`),
       resolve(REPO_SCRIPTS_ROOT, ".opencode", "commands", `${command}.md`),
-      join(resolveOpenCodeConfigDir(process.env), "commands", `${command}.md`),
+      join(resolveOpenCodeConfigDir(env), "commands", `${command}.md`),
     ];
     const cmdPath = firstExisting(candidates);
     if (!cmdPath) {
@@ -709,10 +714,6 @@ export function createRoutingHandlers(ctx, deps = {}) {
     }
 
     const content = readFileSync(cmdPath, "utf8");
-    if (sid) {
-      globalThis.__eccWorkflowLoadedSessions = globalThis.__eccWorkflowLoadedSessions || new Set();
-      globalThis.__eccWorkflowLoadedSessions.add(sid);
-    }
     const out = {
       ok: true,
       command,
@@ -749,7 +750,7 @@ export default {
           description:
             "Delegate a bounded, separable material task to an EXTERNAL ECC specialist role only " +
             "(explore, planner, plan-reviewer, code-reviewer, architect, security-reviewer, database-reviewer, " +
-            "build-error-resolver, go-reviewer, go-build-resolver). Do NOT use for native OpenCode roles " +
+            "docs-lookup). Do NOT use for native OpenCode roles " +
             "(tdd-guide, e2e-runner, doc-updater, code-simplifier, general) — invoke the native subagent tool directly for those. " +
             "Provide bounded task, acceptance criteria, and context; do not pass runtime/model/variant overrides, " +
             "never bypass external-runtime refusals with native subagent/task, and verify returned output against acceptance.",

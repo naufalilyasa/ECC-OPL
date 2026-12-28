@@ -14,11 +14,11 @@ Thin slash-command entrypoint for `skills/design-contract/SKILL.md` (reusing `sk
 3. Scaffold or update `DESIGN.md` using `skills/design-contract-system/templates/design-contract-v2.md`.
 4. Validate `DESIGN.md`:
    ```bash
-   node scripts/design-gate/cli.js validate-contract <project>/DESIGN.md
+   node "${ECC_OPENCODE_DIR:-$HOME/.config/opencode}/scripts/design-gate/cli.js" validate-contract <project>/DESIGN.md
    ```
 5. Present the SHA-256 digest and wait for explicit owner approval (`APPROVE DESIGN-CONTRACT <sha256>`), then run:
    ```bash
-   node scripts/design-gate/cli.js contract-freeze --project <project> --token "APPROVE DESIGN-CONTRACT <sha256>"
+   node "${ECC_OPENCODE_DIR:-$HOME/.config/opencode}/scripts/design-gate/cli.js" contract-freeze --project <project> --token "APPROVE DESIGN-CONTRACT <sha256>"
    ```
 
 ## Owner Gates

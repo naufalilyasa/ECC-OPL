@@ -205,7 +205,8 @@
           "pre",
           "kbd",
           "svg"
-        ]
+        ],
+        "dedupedBy": "number-formatting:number-formatting-01"
       },
       "severity": "warn",
       "message": "numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update",

@@ -66,8 +66,8 @@
         "katalogSource": "Facebook (61).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/dark-mode agrees near-black not pure black, elevation by lighter surfaces, desaturate accent, never pure white, opacity text tiers; IG/FB official posts not indexed. CONFLI",
         "targetChecker": "dom-color-contrast",
         "thresholds": {
-          "minElevationDeltaPct": 3,
-          "maxElevationDeltaPct": 5
+          "monotonicLift": true,
+          "minLuminanceDelta": -0.002
         },
         "decisionRef": "3A"
       },

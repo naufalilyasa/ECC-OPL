@@ -123,7 +123,7 @@
         "decisionRef": "6A"
       },
       "severity": "warn",
-      "message": "Toast sesudah drop dengan undo 5 detik.",
+      "message": "Toast sesudah drop dengan undo 5-8 detik.",
       "skillRef": "SKILL.md#rules"
     }
   ],

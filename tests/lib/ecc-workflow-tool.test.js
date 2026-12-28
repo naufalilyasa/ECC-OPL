@@ -40,10 +40,11 @@ test('ecc-mention-routing registers ecc_workflow alongside ecc_delegate and load
   const wf = registered.get('ecc_workflow');
 
   // 1. direct route
-  const directRes = await wf.execute({ command: 'direct', reason: 'single typo fix' }, { sessionID: 'root-sid' });
+  const directRes = await wf.execute({ command: 'direct', reason: 'single typo fix' }, { sessionID: 'direct-only-sid' });
   assert.equal(directRes.output.ok, true);
   assert.equal(directRes.output.command, 'direct');
   assert.equal(directRes.output.loadedFrom, null);
+  assert.ok(globalThis.__eccWorkflowLoadedSessions?.has('direct-only-sid'), 'direct route must mark session as loaded to suppress missing-state nag');
 
   // 2. loads ui-ux-gate command contract straight into tool_result
   const gateRes = await wf.execute({ command: 'ui-ux-gate', reason: 'verify rendered table page' }, { sessionID: 'root-sid' });

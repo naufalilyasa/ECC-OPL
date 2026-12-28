@@ -46,7 +46,7 @@ Everything else: use the four mechanical triggers below before acting. Reuse wha
   `tdd-guide`, `e2e-runner`, `doc-updater`, `code-simplifier`, `general`.
   Never route these 5 roles through `ecc_delegate`.
 - **`ecc_delegate` tool** — use ONLY for external read-only/advisory roles configured outside OpenCode:
-  `explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `build-error-resolver`, `go-reviewer`, `go-build-resolver`, `docs-lookup`.
+  `explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `docs-lookup`.
 - Never claim a delegation succeeded if `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
 
 ### Risk-based routing

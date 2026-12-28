@@ -131,7 +131,7 @@ by itself impose every stage below. Apply the stages the task or the governing w
 ### Executing Selected Workflows (`ecc_workflow`)
 - For material work matching `WF-01..WF-15` (`rules/workflow-routing-catalog.json`), call `ecc_workflow({ command, reason })` first to load the canonical command contract before editing files.
 - `security-audit` is **manual-only**: never auto-select it unless explicitly requested.
-- On OpenCode-main: use native `subagent` directly for write/exec roles (`tdd-guide`, `e2e-runner`, `doc-updater`, `code-simplifier`, `general`); use `ecc_delegate` ONLY for external read-only/advisory roles (`explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `build-error-resolver`, `go-reviewer`, `go-build-resolver`). Never claim completion when `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
+- On OpenCode-main: use native `subagent` directly for write/exec roles (`tdd-guide`, `e2e-runner`, `doc-updater`, `code-simplifier`, `general`); use `ecc_delegate` ONLY for external read-only/advisory roles configured in `config.jsonc` (`explore`, `planner`, `plan-reviewer`, `code-reviewer`, `architect`, `security-reviewer`, `database-reviewer`, `docs-lookup`). Never claim completion when `dispatched === false` or `taskStatus === "NATIVE_ROUTE_SELECTED"`.
 
 Record durable decisions in the existing mechanisms: UWW work items, PRDs, plans, ADRs,
 and `.ecc-opl/reports/`. Do not create a parallel per-request log.
