@@ -711,6 +711,22 @@ function normalizeCodeBuddyAdapterResult(runResult, { stateDir, role, repository
   };
 }
 
+function loadCodeBuddyAllowedMcpTools(homeDir) {
+  if (typeof homeDir !== 'string' || homeDir.trim() === '') return [];
+  const file = path.join(homeDir, '.codebuddy', '.mcp.json');
+  if (!fs.existsSync(file)) return [];
+  try {
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const servers = data && typeof data.mcpServers === 'object' && data.mcpServers ? Object.keys(data.mcpServers) : [];
+    const disabled = new Set(Array.isArray(data && data.disabledMcpServers) ? data.disabledMcpServers : []);
+    return servers
+      .filter(name => !disabled.has(name) && /^[A-Za-z0-9_-]+$/.test(name))
+      .map(name => `mcp__${name}`);
+  } catch {
+    return [];
+  }
+}
+
 function runCodeBuddyAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools }) {
   if (typeof resolution.model !== 'string' || resolution.model.trim() === '') {
     return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no CodeBuddy model configured.` };
@@ -729,6 +745,7 @@ function runCodeBuddyAdapter({ role, task, resolution, repository, session, stat
       };
     }
   }
+  const allowedMcpTools = loadCodeBuddyAllowedMcpTools(homeDir);
   const runResult = runCodeBuddy({
     prompt: task,
     model: resolution.model,
@@ -737,10 +754,10 @@ function runCodeBuddyAdapter({ role, task, resolution, repository, session, stat
     variant: resolution.variant ?? undefined,
     ...(typeof session === 'string' && session.trim() !== '' ? { resumeSessionId: session.trim() } : {}),
     permissionMode: 'plan',
-    tools: ['Read'],
+    tools: ['Read', 'Grep', 'Glob'],
+    ...(allowedMcpTools.length > 0 ? { allowedTools: allowedMcpTools } : {}),
     requiredTools,
     optionalTools,
-    maxTurns: 4,
     cwd: repository,
     timeoutMs: CODEBUDDY_TIMEOUT_MS,
     env,
@@ -770,6 +787,7 @@ async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, se
       };
     }
   }
+  const allowedMcpTools = loadCodeBuddyAllowedMcpTools(homeDir);
   const runResult = await runCodeBuddyAsync({
     prompt: task,
     model: resolution.model,
@@ -778,10 +796,10 @@ async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, se
     variant: resolution.variant ?? undefined,
     ...(typeof session === 'string' && session.trim() !== '' ? { resumeSessionId: session.trim() } : {}),
     permissionMode: 'plan',
-    tools: ['Read'],
+    tools: ['Read', 'Grep', 'Glob'],
+    ...(allowedMcpTools.length > 0 ? { allowedTools: allowedMcpTools } : {}),
     requiredTools,
     optionalTools,
-    maxTurns: 4,
     cwd: repository,
     timeoutMs: timeoutMs ?? CODEBUDDY_TIMEOUT_MS,
     killGraceMs: killGraceMs ?? DEFAULT_KILL_GRACE_MS,

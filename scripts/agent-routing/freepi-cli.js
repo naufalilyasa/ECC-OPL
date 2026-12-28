@@ -100,11 +100,39 @@ function ensureCredential(homeDir, ownerAgentDir) {
   return { ok: true, copied: true };
 }
 
+/** Copy the owner's existing freepi MCP config into a per-run or template HOME (0600). */
+function ensureMcpConfig(homeDir, ownerAgentDir) {
+  const source = path.join(ownerAgentDir, 'mcp.json');
+  if (!fs.existsSync(source)) return { ok: true, copied: false };
+  const target = path.join(homeDir, '.free-pi', 'agent', 'mcp.json');
+  fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
+  const srcBuf = fs.readFileSync(source);
+  const needsCopy = !fs.existsSync(target) || !fs.readFileSync(target).equals(srcBuf);
+  if (needsCopy) {
+    fs.writeFileSync(target, srcBuf, { mode: 0o600 });
+  }
+  fs.chmodSync(target, 0o600);
+  // Keep @agentmemory/mcp usable under redirected per-run HOME without copying the full ~/.agentmemory dir.
+  const ownerHome = path.dirname(path.dirname(ownerAgentDir));
+  const amSecretSrc = path.join(ownerHome, '.agentmemory', 'secret');
+  if (fs.existsSync(amSecretSrc)) {
+    const amSecretDst = path.join(homeDir, '.agentmemory', 'secret');
+    fs.mkdirSync(path.dirname(amSecretDst), { recursive: true, mode: 0o700 });
+    const secBuf = fs.readFileSync(amSecretSrc);
+    if (!fs.existsSync(amSecretDst) || !fs.readFileSync(amSecretDst).equals(secBuf)) {
+      fs.writeFileSync(amSecretDst, secBuf, { mode: 0o600 });
+    }
+    fs.chmodSync(amSecretDst, 0o600);
+  }
+  return { ok: true, copied: needsCopy };
+}
+
 function prepareHome({ homeDir, ownerAgentDir }) {
   const agentDir = path.join(homeDir, '.free-pi', 'agent');
   fs.mkdirSync(agentDir, { recursive: true, mode: 0o700 });
   const credential = ensureCredential(homeDir, ownerAgentDir);
   if (!credential.ok) return credential;
+  ensureMcpConfig(homeDir, ownerAgentDir);
   // Suppress first-run surfaces that would block an unattended pane.
   const seed = (name, value) => {
     const file = path.join(agentDir, name);
@@ -139,8 +167,13 @@ function copyTemplate({ root, homeDir, ownerAgentDir }) {
       }
     }
   }
+  ensureMcpConfig(template, ownerAgentDir);
   fs.mkdirSync(path.dirname(homeDir), { recursive: true, mode: 0o700 });
   fs.cpSync(template, homeDir, { recursive: true });
+  const copiedMcp = path.join(homeDir, '.free-pi', 'agent', 'mcp.json');
+  if (fs.existsSync(copiedMcp)) fs.chmodSync(copiedMcp, 0o600);
+  const copiedAmSecret = path.join(homeDir, '.agentmemory', 'secret');
+  if (fs.existsSync(copiedAmSecret)) fs.chmodSync(copiedAmSecret, 0o600);
   return { ok: true };
 }
 
@@ -727,6 +760,7 @@ module.exports = {
   DEFAULT_TIMEOUT_MS,
   READY_TIMEOUT_MS,
   stateRoot,
+  ensureMcpConfig,
   prepareHome,
   copyTemplate,
   loadModelAllowlist,

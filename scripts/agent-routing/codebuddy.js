@@ -78,6 +78,7 @@ function resolveCodeBuddyPlan(options = {}) {
     resumeSessionId,
     permissionMode = 'plan',
     tools = [],
+    allowedTools,
     maxTurns,
     cwd,
     timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -131,6 +132,17 @@ function resolveCodeBuddyPlan(options = {}) {
   }
   const normalizedTools = normalizeTools(tools);
   if (!normalizedTools.ok) return normalizedTools;
+  let normalizedAllowedTools = { ok: true, value: '' };
+  if (allowedTools !== undefined && allowedTools !== null) {
+    normalizedAllowedTools = normalizeTools(allowedTools);
+    if (!normalizedAllowedTools.ok) {
+      return failure('CODEBUDDY_ALLOWED_TOOLS_INVALID', normalizedAllowedTools.message);
+    }
+    const allowedList = normalizedAllowedTools.value === '' ? [] : normalizedAllowedTools.value.split(',');
+    if (allowedList.some(name => /^mcp__\*$/i.test(name))) {
+      return failure('CODEBUDDY_ALLOWED_TOOLS_INVALID', 'Bare mcp__* is not valid in --allowedTools (use explicit mcp__<server> names).');
+    }
+  }
   if (resumeSessionId !== undefined && resumeSessionId !== null) {
     if (typeof resumeSessionId !== 'string' || !SESSION_ID_RE.test(resumeSessionId)) {
       return failure('CODEBUDDY_RESUME_INVALID', 'resumeSessionId must be one exact session id; --continue and --resume-create-missing are not supported.', {
@@ -160,6 +172,7 @@ function resolveCodeBuddyPlan(options = {}) {
   if (resolvedEffort !== null) args.push('--effort', resolvedEffort);
   if (resumeSessionId !== undefined && resumeSessionId !== null) args.push('--resume', resumeSessionId);
   args.push('--permission-mode', permissionMode, '--tools', normalizedTools.value);
+  if (normalizedAllowedTools.value !== '') args.push('--allowedTools', normalizedAllowedTools.value);
   if (maxTurns !== undefined && maxTurns !== null) args.push('--max-turns', String(maxTurns));
 
   return {
@@ -177,6 +190,7 @@ function resolveCodeBuddyPlan(options = {}) {
       resumeSessionId: resumeSessionId === undefined ? null : resumeSessionId,
       permissionMode,
       tools: normalizedTools.value === '' ? [] : normalizedTools.value.split(','),
+      allowedTools: normalizedAllowedTools.value === '' ? [] : normalizedAllowedTools.value.split(','),
       maxTurns: maxTurns === undefined ? null : maxTurns,
     },
   };
