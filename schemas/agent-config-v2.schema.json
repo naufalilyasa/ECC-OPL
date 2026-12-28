@@ -30,22 +30,33 @@
   },
   "definitions": {
     "runtime": {
-      "description": "Owner runtime values per OWNER-D02: opencode, antigravity-cli, codebuddy-cli. 'current' is the existing v1 alias resolving internally to the active host runtime. Unknown values are rejected by schema. codebuddy-cli is a recognized owner runtime but execution is deferred to the CodeBuddy phase (preflight must refuse honestly until implemented).",
-      "enum": ["current", "opencode", "antigravity-cli", "codebuddy-cli", "freepi-cli"]
+      "description": "Pilihan runtime agent (OWNER-D02): opencode (native full write/edit/bash), antigravity-cli (AGY headless; variant WAJIB null), codebuddy-cli (headless; permissionMode & tools diatur di ~/.codebuddy/agents/<role>.md), freepi-cli (TUI interaktif; WAJIB HERDR_ENV=1). 'current' adalah alias v1 menuju host aktif.",
+      "enum": ["current", "opencode", "antigravity-cli", "codebuddy-cli", "freepi-cli"],
+      "examples": ["opencode", "antigravity-cli", "codebuddy-cli", "freepi-cli"]
     },
     "model": {
-      "description": "Runtime-specific model id (OWNER-D03) or null to inherit.",
+      "description": "ID model spesifik runtime (OWNER-D03) atau null untuk inherit default host.",
       "anyOf": [
         { "type": "string", "minLength": 1 },
         { "type": "null" }
+      ],
+      "examples": [
+        "gemini-helium-xhigh",
+        "gemini-4-hydrogen-xhigh",
+        "deepseek-v4.1-flash",
+        "9router/tokenharbor/deepseek-v4.1-flash-1214",
+        "9router/tokenharbor/deepseek-v4.1-flash:free",
+        "9router/sensenova-intl/sensenova-6.9-flash",
+        null
       ]
     },
     "variant": {
-      "description": "Runtime-capability variant (OWNER-D04) or null to inherit.",
+      "description": "Level reasoning/thinking per runtime (OWNER-D04) atau null. antigravity-cli: WAJIB null (tier ada di nama model). freepi-cli: off|minimal|low|medium|high. codebuddy-cli: minimal|low|medium|high|xhigh|max.",
       "anyOf": [
         { "type": "string", "minLength": 1 },
         { "type": "null" }
-      ]
+      ],
+      "examples": [null, "off", "minimal", "low", "medium", "high", "xhigh", "max"]
     },
     "role": {
       "description": "Canonical v2 role permits ONLY runtime, model, variant. No delegation, modelPolicy, fallback, reviewAuthority, capabilities, session policy, or other fields.",
@@ -56,17 +67,70 @@
         "runtime": { "$ref": "#/definitions/runtime" },
         "model": { "$ref": "#/definitions/model" },
         "variant": { "$ref": "#/definitions/variant" }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "runtime": { "const": "antigravity-cli" } },
+            "required": ["runtime"]
+          },
+          "then": {
+            "properties": {
+              "variant": {
+                "const": null,
+                "description": "antigravity-cli menyematkan tier reasoning di nama model (mis. gemini-helium-xhigh); variant WAJIB null."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "runtime": { "const": "freepi-cli" } },
+            "required": ["runtime"]
+          },
+          "then": {
+            "properties": {
+              "variant": {
+                "enum": [null, "off", "minimal", "low", "medium", "high"],
+                "description": "Variant valid untuk freepi-cli: off | minimal | low | medium | high (atau null)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "runtime": { "const": "codebuddy-cli" } },
+            "required": ["runtime"]
+          },
+          "then": {
+            "properties": {
+              "variant": {
+                "enum": [null, "minimal", "low", "medium", "high", "xhigh", "max"],
+                "description": "Variant (--effort) valid untuk codebuddy-cli: minimal | low | medium | high | xhigh | max (atau null)."
+              }
+            }
+          }
+        }
+      ],
+      "examples": [
+        { "runtime": "antigravity-cli", "model": "gemini-helium-xhigh", "variant": null },
+        { "runtime": "codebuddy-cli", "model": "deepseek-v4.1-flash", "variant": "max" },
+        { "runtime": "freepi-cli", "model": "deepseek-v4.1-flash", "variant": "high" },
+        { "runtime": "opencode", "model": "9router/tokenharbor/deepseek-v4.1-flash-1214", "variant": "max" }
+      ]
     },
     "fallbackTarget": {
-      "description": "Centralized same-provider OpenCode fallback target. Provider is not a field; it must resolve to the same provider as the actual primary model (semantic validation, not schema).",
+      "description": "Target fallback terpusat khusus OpenCode (WAJIB same-provider dengan key model primary; cross-provider dan cross-runtime ditolak).",
       "type": "object",
       "additionalProperties": false,
       "required": ["model"],
       "properties": {
         "model": { "type": "string", "minLength": 1 },
         "variant": { "$ref": "#/definitions/variant" }
-      }
+      },
+      "examples": [
+        { "model": "9router/tokenharbor/deepseek-v4.1-flash:free", "variant": "high" }
+      ]
     },
     "opencodeFallbackMap": {
       "description": "Keyed by the actual OpenCode-selected primary model. Main agent and native subagents use the same mapping. External runtimes never enter this map.",
