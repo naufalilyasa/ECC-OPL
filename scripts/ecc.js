@@ -31,21 +31,9 @@ const COMMANDS = {
     script: 'catalog.js',
     description: 'Discover install profiles and component IDs',
   },
-  consult: {
-    script: 'consult.js',
-    description: 'Recommend ECC components and profiles from a natural language query',
-  },
   profile: {
     script: 'profile.js',
     description: 'Inspect Lean/Full profiles, stage managed generations, and resolve task context',
-  },
-  ito: {
-    script: 'ito.js',
-    description: 'Invoke the separately installed canonical Itô compute CLI',
-  },
-  nasiko: {
-    script: 'nasiko.js',
-    description: 'Install or inspect the optional pinned Nasiko CLI lifecycle bridge',
   },
   memory: {
     script: 'memory.js',
