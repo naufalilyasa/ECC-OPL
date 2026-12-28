@@ -185,8 +185,8 @@
     {
       "id": "typography-system-07",
       "decision": "Katalog kurasi: tabular-figures",
-      "evaluation": "deterministic",
-      "check": "typo-numeric-tabular",
+      "evaluation": "judgment",
+      "check": null,
       "appliesTo": "tabular-figures",
       "params": {
         "originalKind": "deterministic",
@@ -210,7 +210,8 @@
       },
       "severity": "warn",
       "message": "numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update",
-      "skillRef": "SKILL.md#gabungan-kurasi-katalog"
+      "skillRef": "SKILL.md#gabungan-kurasi-katalog",
+      "reviewSurface": "canvas"
     },
     {
       "id": "line-length-readability-01",
@@ -336,7 +337,8 @@
           "kbd",
           "svg"
         ],
-        "mergedFrom": "type-scale-ratio"
+        "mergedFrom": "type-scale-ratio",
+        "supersededNote": "typography-system-01 (maxDistinctSizes: 8) is the canonical gate threshold for full system UIs; 5 applies to compact/landing surfaces."
       },
       "severity": "warn",
       "message": "pick one ratio and multiply: 16px body x1.25 = 20, 25, 31, 39; stop picking font sizes by eye",

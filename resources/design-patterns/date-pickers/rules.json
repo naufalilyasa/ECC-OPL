@@ -79,7 +79,7 @@
       "decision": "Katalog kurasi: date picker keyboard",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "date picker keyboard",
       "params": {
         "originalKind": "deterministic",

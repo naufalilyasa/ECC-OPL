@@ -101,7 +101,7 @@
       "decision": "Katalog kurasi: bad drop recovery",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "bad drop recovery",
       "params": {
         "originalKind": "deterministic",

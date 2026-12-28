@@ -84,7 +84,7 @@
       "decision": "Katalog kurasi: drag-overlay",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "drag-overlay",
       "params": {
         "originalKind": "deterministic",

@@ -117,7 +117,7 @@
       "decision": "Katalog kurasi: keyboard",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "keyboard",
       "params": {
         "originalKind": "deterministic",

@@ -32,7 +32,7 @@
       "decision": "Katalog kurasi: soft-focus-ring-no-jump",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "soft-focus-ring-no-jump",
       "params": {
         "originalKind": "deterministic",

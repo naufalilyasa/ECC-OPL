@@ -27,7 +27,7 @@
       "decision": "Katalog kurasi: rating hover",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "rating hover",
       "params": {
         "originalKind": "deterministic",

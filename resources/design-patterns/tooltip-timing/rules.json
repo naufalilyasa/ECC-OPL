@@ -28,7 +28,7 @@
       "decision": "Katalog kurasi: delay-in-delay-out",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "delay-in-delay-out",
       "params": {
         "originalKind": "deterministic",
@@ -160,7 +160,7 @@
       "decision": "Katalog kurasi: tooltip show timing",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "tooltip show timing",
       "params": {
         "originalKind": "deterministic",
@@ -228,7 +228,7 @@
       "decision": "Katalog kurasi: tooltip dismissal",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "tooltip dismissal",
       "params": {
         "originalKind": "deterministic",

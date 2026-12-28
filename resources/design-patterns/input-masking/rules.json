@@ -87,7 +87,7 @@
       "decision": "Katalog kurasi: validation timing",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "validation timing",
       "params": {
         "originalKind": "deterministic",
@@ -111,7 +111,7 @@
       "decision": "Katalog kurasi: paste",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "paste",
       "params": {
         "originalKind": "deterministic",

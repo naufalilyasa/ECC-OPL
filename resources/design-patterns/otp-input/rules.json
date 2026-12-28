@@ -32,7 +32,7 @@
       "decision": "Katalog kurasi: paste path",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "paste path",
       "params": {
         "originalKind": "deterministic",

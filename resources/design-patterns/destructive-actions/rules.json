@@ -139,7 +139,7 @@
       "decision": "Katalog kurasi: undo-beats-confirm",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "undo-beats-confirm",
       "params": {
         "originalKind": "deterministic",

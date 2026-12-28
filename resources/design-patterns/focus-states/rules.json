@@ -61,7 +61,7 @@
       "decision": "Katalog kurasi: focus-visible",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "focus-visible",
       "params": {
         "originalKind": "deterministic",
@@ -101,7 +101,7 @@
       "decision": "Katalog kurasi: trap",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "trap",
       "params": {
         "originalKind": "deterministic",

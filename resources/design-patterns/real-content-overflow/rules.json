@@ -77,8 +77,8 @@
     {
       "id": "real-content-overflow-03",
       "decision": "Katalog kurasi: tabular-nums",
-      "evaluation": "deterministic",
-      "check": "typo-numeric-tabular",
+      "evaluation": "judgment",
+      "check": null,
       "appliesTo": "tabular-nums",
       "params": {
         "originalKind": "deterministic",
@@ -102,7 +102,8 @@
       },
       "severity": "warn",
       "message": "live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches",
-      "skillRef": "SKILL.md#rules"
+      "skillRef": "SKILL.md#rules",
+      "reviewSurface": "canvas"
     },
     {
       "id": "real-content-overflow-04",

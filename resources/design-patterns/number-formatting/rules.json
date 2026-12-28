@@ -85,7 +85,7 @@
       "decision": "Katalog kurasi: abbreviate-big",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "abbreviate-big",
       "params": {
         "originalKind": "deterministic",

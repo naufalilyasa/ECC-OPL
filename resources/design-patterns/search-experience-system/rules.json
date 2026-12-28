@@ -51,7 +51,7 @@
       "decision": "Katalog kurasi: search empty/focus state",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "search empty/focus state",
       "params": {
         "originalKind": "deterministic",
@@ -98,7 +98,7 @@
       "decision": "Katalog kurasi: search keyboard interaction",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "search keyboard interaction",
       "params": {
         "originalKind": "deterministic",
@@ -211,7 +211,7 @@
       "decision": "Katalog kurasi: clear-then-close",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "clear-then-close",
       "params": {
         "originalKind": "deterministic",
@@ -272,7 +272,7 @@
       "decision": "Katalog kurasi: keyboard",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "keyboard",
       "params": {
         "originalKind": "deterministic",
@@ -333,7 +333,7 @@
       "decision": "Katalog kurasi: nesting",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "nesting",
       "params": {
         "originalKind": "deterministic",

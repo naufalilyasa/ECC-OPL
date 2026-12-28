@@ -32,7 +32,7 @@
       "decision": "Katalog kurasi: 4s-plus-1s-per-10-words",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "4s-plus-1s-per-10-words",
       "params": {
         "originalKind": "deterministic",
@@ -78,7 +78,7 @@
       "decision": "Katalog kurasi: max-3-stack",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "max-3-stack",
       "params": {
         "originalKind": "deterministic",
@@ -107,7 +107,7 @@
       "decision": "Katalog kurasi: undo-5-to-8s",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "undo-5-to-8s",
       "params": {
         "originalKind": "deterministic",
@@ -136,7 +136,7 @@
       "decision": "Katalog kurasi: blocking-errors-inline",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "blocking-errors-inline",
       "params": {
         "originalKind": "deterministic",
@@ -165,7 +165,7 @@
       "decision": "Katalog kurasi: role-status-dedupe",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "role-status-dedupe",
       "params": {
         "originalKind": "deterministic",
@@ -194,7 +194,7 @@
       "decision": "Katalog kurasi: pause-while-hidden",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "pause-while-hidden",
       "params": {
         "originalKind": "deterministic",
@@ -223,7 +223,7 @@
       "decision": "Katalog kurasi: toast container position",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "toast container position",
       "params": {
         "originalKind": "deterministic",
@@ -242,7 +242,8 @@
           ],
           "maxVisibleStack": 3,
           "pauseOnHoverAndHidden": true
-        }
+        },
+        "supersededNote": "toast-seven-rules-02 (mobile bottom center) is the canonical positioning rule overriding tn-01."
       },
       "severity": "warn",
       "message": "Toast desktop kanan bawah, mobile atas, tidak pernah di tengah.",
@@ -253,7 +254,7 @@
       "decision": "Katalog kurasi: toast auto-dismiss timing",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "toast auto-dismiss timing",
       "params": {
         "originalKind": "deterministic",
@@ -272,7 +273,8 @@
           ],
           "maxVisibleStack": 3,
           "pauseOnHoverAndHidden": true
-        }
+        },
+        "supersededNote": "toast-seven-rules-05 (blocking errors never use toast) is the canonical severity rule overriding tn-02."
       },
       "severity": "warn",
       "message": "Timing toast ikut severity: info 4 dtk, warning 7 dtk, error sampai diakui user.",
@@ -283,7 +285,7 @@
       "decision": "Katalog kurasi: toast stacking",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "toast stacking",
       "params": {
         "originalKind": "deterministic",
@@ -313,7 +315,7 @@
       "decision": "Katalog kurasi: toast dismissal",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "toast dismissal",
       "params": {
         "originalKind": "deterministic",
@@ -338,7 +340,7 @@
       "decision": "Katalog kurasi: toast type coding",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "toast type coding",
       "params": {
         "originalKind": "deterministic",
@@ -368,7 +370,7 @@
       "decision": "Katalog kurasi: notification surface choice",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "notification surface choice",
       "params": {
         "originalKind": "judgment",
@@ -398,7 +400,7 @@
       "decision": "Katalog kurasi: severity routing",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "severity routing",
       "params": {
         "originalKind": "judgment",
@@ -428,7 +430,7 @@
       "decision": "Katalog kurasi: notification lifecycle",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "notification lifecycle",
       "params": {
         "originalKind": "deterministic",
@@ -458,7 +460,7 @@
       "decision": "Katalog kurasi: stacking",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "stacking",
       "params": {
         "originalKind": "deterministic",
@@ -542,7 +544,7 @@
       "decision": "Katalog kurasi: dismissal-follows-stakes",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "dismissal-follows-stakes",
       "params": {
         "originalKind": "deterministic",

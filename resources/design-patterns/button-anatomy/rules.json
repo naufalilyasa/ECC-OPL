@@ -36,7 +36,7 @@
       "decision": "Katalog kurasi: parts-five-layers",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "parts-five-layers",
       "params": {
         "originalKind": "deterministic",
@@ -141,7 +141,7 @@
       "decision": "Katalog kurasi: focus-ring-visible",
       "evaluation": "judgment",
       "check": null,
-      "reviewSurface": "canvas",
+      "reviewSurface": "e2e-interaction",
       "appliesTo": "focus-ring-visible",
       "params": {
         "originalKind": "deterministic",
@@ -198,7 +198,7 @@
       "severity": "warn",
       "message": "disabled button drops out tab order; keyboard skips, screen reader silent, block unannounced",
       "skillRef": "SKILL.md#merged-pattern-disabled-buttons",
-      "reviewSurface": "canvas"
+      "reviewSurface": "e2e-interaction"
     },
     {
       "id": "disabled-buttons-02",
@@ -222,7 +222,8 @@
         "exemptSelectors": [
           "::placeholder"
         ],
-        "mergedFrom": "disabled-buttons"
+        "mergedFrom": "disabled-buttons",
+        "supersededNote": "WCAG exempts disabled buttons (contrast-ratio:contrast-ratio-08); 4.5:1 here is an extra readability preference when disabled state conveys critical info."
       },
       "severity": "warn",
       "message": "grey-on-grey disabled label fails contrast (~1.9:1 vs 4.5:1 required)",
