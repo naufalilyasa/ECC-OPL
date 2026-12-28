@@ -242,7 +242,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         },
         "mergedFrom": "toggle-anatomy"
@@ -261,12 +260,14 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "optimistic flip first, spinner in knob while pending, roll back with error feedback if server fails; user never waits for network",
+        "checkSpec": "Optimistic instant flip without spinner inside knob; opacity: 0.6 only if pending >300ms, rollback with error if rejected (Decision 9A).",
         "katalogSource": "Facebook (21).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/toggle-anatomy (all rules match, web adds shake on rollback); IG/FB posts of this version not indexed 2026-12-25; frame numbers rail 600px/knob 260px/pad 20px contradict stated rati",
-        "mergedFrom": "toggle-anatomy"
+        "mergedFrom": "toggle-anatomy",
+        "supersededNote": "Flip dulu, spinner di knob, rollback kalau server menolak.",
+        "decisionRef": "9A"
       },
       "severity": "warn",
-      "message": "Flip dulu, spinner di knob, rollback kalau server menolak.",
+      "message": "Toggles update immediately without embedded knob spinners; show subtle pending opacity 0.6 only if async >300ms (Decision 9A).",
       "skillRef": "SKILL.md#merged-pattern-toggle-anatomy"
     }
   ],

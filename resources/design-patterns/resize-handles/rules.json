@@ -68,14 +68,7 @@
         "originalSeverity": "warn",
         "checkSpec": "near edge snap fully closed (width 0), never leave a sliver (frame 44px sliver reads broken); commit open or shut",
         "katalogSource": "Facebook (54).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern NOT in designmotionhq.com/patterns index (76 patterns) at check; IG/FB official posts not indexed. Video is primary source. Frame examples: sidebar min 240 max 640, 44px sliver vs width 0 snap",
-        "targetChecker": "dom-spacing-targets-alignment",
-        "automationCategory": "A",
         "contractTokenRef": "$spacing",
-        "thresholds": {
-          "minMobileTargetPx": 44,
-          "idealMobileTargetPx": 48,
-          "minDesktopTargetPx": 32
-        },
         "exemptSelectors": [
           "p a",
           "li a",

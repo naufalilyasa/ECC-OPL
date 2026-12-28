@@ -41,10 +41,17 @@
         "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
         "thresholds": {
           "maxDistinctSizes": 8
-        }
+        },
+        "targetChecker": "dom-typography-metrics",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
-      "message": "five sizes max from one ratio, 1.25, never handpicked pixels — eleven sizes collapse to five",
+      "message": "Target five sizes max from one ratio (1.25); automated gate warns above <=8 distinct sizes.",
       "skillRef": "SKILL.md#gabungan-kurasi-katalog"
     },
     {
@@ -89,7 +96,7 @@
         ]
       },
       "severity": "warn",
-      "message": "two weights do all the work, 400 and 600: regular for reading, semibold for scanning — when everything is bold, nothing is",
+      "message": "Target two core weights (400 and 600); automated gate warns above <=4 distinct weights.",
       "skillRef": "SKILL.md#gabungan-kurasi-katalog"
     },
     {
@@ -102,10 +109,17 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "line height moves opposite to size: 1.1 on headings, 1.5 on body; the same value everywhere is the AI-made tell (frame size up, leading down)",
-        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe"
+        "katalogSource": "Facebook (71).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pattern not yet in designmotionhq.com/patterns index (76 patterns, checked 2026-12-25); IG/FB official posts not indexed — video is primary source. Frame: container 1400px, measure 66ch, characters pe",
+        "targetChecker": "dom-typography-metrics",
+        "exemptSelectors": [
+          "code",
+          "pre",
+          "kbd",
+          "svg"
+        ]
       },
       "severity": "warn",
-      "message": "line height moves opposite to size: 1.1 on headings, 1.5 on body; the same value everywhere is the AI-made tell (frame size up, leading down)",
+      "message": "Line height moves opposite to size: ~1.1 on headings, ~1.5 on body.",
       "skillRef": "SKILL.md#gabungan-kurasi-katalog"
     },
     {
@@ -165,7 +179,7 @@
         ]
       },
       "severity": "warn",
-      "message": "body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container",
+      "message": "Target 45-75 characters per line for body prose; automated gate warns above <=85ch.",
       "skillRef": "SKILL.md#gabungan-kurasi-katalog"
     },
     {
@@ -284,10 +298,6 @@
         "targetChecker": "dom-typography-metrics",
         "automationCategory": "A",
         "contractTokenRef": "$typography",
-        "thresholds": {
-          "minCh": 45,
-          "maxCh": 75
-        },
         "exemptSelectors": [
           "code",
           "pre",

@@ -16,8 +16,7 @@
       "checkoutpage"
     ],
     "excludePatterns": [
-      "*Icon",
-      "*Context"
+      "*"
     ],
     "notFor": "non-payment forms or general dashboards"
   },

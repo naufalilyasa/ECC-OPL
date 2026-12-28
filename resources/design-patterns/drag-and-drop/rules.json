@@ -106,7 +106,7 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "toast on drop with 5 second undo window",
+        "checkSpec": "toast on drop with 5-8s undo window",
         "katalogSource": "Facebook (22).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/drag-and-drop; IG/FB posts of this version not indexed 2026-12-25; conflict: video three signals cursor/lift/background-fade vs web scale/shadow/tilt; web adds dashed valid-slot out",
         "targetChecker": "e2e-toast-tooltip-timing",
         "automationCategory": "B",
@@ -119,7 +119,8 @@
           ],
           "maxVisibleStack": 3,
           "pauseOnHoverAndHidden": true
-        }
+        },
+        "decisionRef": "6A"
       },
       "severity": "warn",
       "message": "Toast sesudah drop dengan undo 5 detik.",

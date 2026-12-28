@@ -668,7 +668,8 @@
         "thresholds": {
           "minMobileTargetPx": 44,
           "idealMobileTargetPx": 48,
-          "minDesktopTargetPx": 32
+          "minDesktopTargetPx": 24,
+          "idealDesktopTargetPx": 32
         },
         "exemptSelectors": [
           "p a",

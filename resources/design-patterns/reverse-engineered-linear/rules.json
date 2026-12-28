@@ -34,17 +34,18 @@
         "automationCategory": "A",
         "contractTokenRef": "$typography",
         "thresholds": {
-          "headingAbovePx": 24,
-          "headingEm": -0.02,
-          "uppercaseBelowPx": 16,
-          "uppercaseEm": 0.05
+          "fontSizePx": 13,
+          "letterSpacingEm": -0.01,
+          "rowHeightPx": 32,
+          "optInOnly": true
         },
         "exemptSelectors": [
           "code",
           "pre",
           "kbd",
           "svg"
-        ]
+        ],
+        "decisionRef": "11A,13A"
       },
       "severity": "warn",
       "message": "13px text, 32px rows, letter-spacing pulled in 1% (-0.01em): twice the issues on one screen, no scroll (frame 14 rows same height vs 8) — density reads as competence",
@@ -63,24 +64,7 @@
         "checkSpec": "no shadows: box-shadow none, 1px border at 8% white; depth from three background values (frame canvas #0B0D10, list surface #13161B, hover surface #1A1E25), hover changes surface value not elevation — flat looks engineered, shadows look decorated",
         "katalogSource": "Facebook (67).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns/reverse-engineered-linear agrees all five decisions incl. 14 vs 8 issues, 80ms/under 150ms, 4px grid; IG/FB official posts not indexed. Frame surface values canvas #0B0D10 ",
         "targetChecker": "dom-geometry-radius-shadow-z",
-        "automationCategory": "A",
-        "contractTokenRef": "$rounded",
-        "thresholds": {
-          "defaultScalePx": [
-            4,
-            8,
-            12,
-            16,
-            24,
-            9999
-          ],
-          "concentricTolerancePx": 1,
-          "requireIsolationOnOverlay": true
-        },
-        "exemptSelectors": [
-          "[data-pill]",
-          ".rounded-full"
-        ]
+        "automationCategory": "A"
       },
       "severity": "warn",
       "message": "no shadows: box-shadow none, 1px border at 8% white; depth from three background values (frame canvas #0B0D10, list surface #13161B, hover surface #1A1E25), hover changes surface value not elevation — flat looks engineered, shadows look decorated",
@@ -119,7 +103,6 @@
         "automationCategory": "B",
         "thresholds": {
           "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
           "maxHoverCls": 0
         }
       },

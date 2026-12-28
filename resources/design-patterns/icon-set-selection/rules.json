@@ -214,8 +214,8 @@
     {
       "id": "optical-sizing-overshoot-03",
       "decision": "Katalog kurasi: icon-grid-square-circle",
-      "evaluation": "deterministic",
-      "check": "svg-icon-viewbox-present",
+      "evaluation": "judgment",
+      "check": null,
       "appliesTo": "icon-grid-square-circle",
       "params": {
         "originalKind": "deterministic",
@@ -226,7 +226,8 @@
       },
       "severity": "warn",
       "message": "icon grids do the same: in 24 pixels, a square fills 18 and a circle fills 20 (frame bad square 18 circle 18)",
-      "skillRef": "SKILL.md#merged-pattern-optical-sizing-overshoot"
+      "skillRef": "SKILL.md#merged-pattern-optical-sizing-overshoot",
+      "reviewSurface": "canvas"
     },
     {
       "id": "optical-sizing-overshoot-04",
@@ -281,6 +282,23 @@
       "severity": "warn",
       "message": "next to square app icons, round avatars need about 10% more size (frame icon 48 avatar 53)",
       "skillRef": "SKILL.md#merged-pattern-optical-sizing-overshoot"
+    },
+    {
+      "id": "icon-set-selection-07",
+      "decision": "Katalog kurasi: svg-icon-viewbox",
+      "evaluation": "deterministic",
+      "check": "svg-icon-viewbox-present",
+      "appliesTo": "svg-icons",
+      "params": {
+        "targetChecker": "static-svg-icon-assets",
+        "exemptSelectors": [
+          "[data-brand-logo]",
+          "[data-illustration]"
+        ]
+      },
+      "severity": "warn",
+      "message": "UI icon SVGs must define an explicit viewBox attribute so sizing scales cleanly across viewports.",
+      "skillRef": "SKILL.md#rules"
     }
   ],
   "scope": "global-foundation",

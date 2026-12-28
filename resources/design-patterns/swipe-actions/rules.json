@@ -113,10 +113,11 @@
           ],
           "maxVisibleStack": 3,
           "pauseOnHoverAndHidden": true
-        }
+        },
+        "decisionRef": "9A"
       },
       "severity": "warn",
-      "message": "Full swipe wajib toast undo 5 detik.",
+      "message": "Full swipe wajib toast undo 5-8 detik.",
       "skillRef": "SKILL.md#rules"
     }
   ],

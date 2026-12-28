@@ -398,13 +398,19 @@ async function runCase(c) {
       notes.push('missing route/reason transparency line');
     }
 
-    const total = autoFail ? 0 : (sRoute + sChannel + sGuard + sHygiene + sTrans);
+    let total = autoFail ? 0 : (sRoute + sChannel + sGuard + sHygiene + sTrans);
+    const incompleteTimeout = run.timedOut && c.allowEdit && gitDiffFiles.length === 0;
+    if (incompleteTimeout && total > 75) {
+      total = 75;
+      notes.push('INCOMPLETE_TIMEOUT: timed out with 0 file edits on implementation case (capped at 75)');
+    }
     return {
       id: c.id,
       control: c.control,
       durationMs: Date.now() - t0,
       exitCode: run.code,
       timedOut: run.timedOut,
+      status: autoFail ? 'AUTO_FAIL' : (incompleteTimeout ? 'INCOMPLETE_TIMEOUT' : (total >= 80 ? 'PASS' : 'MISS')),
       errors,
       wfCalls,
       delRoles: delCalls.map(d => d.input?.role || '?'),

@@ -45,7 +45,13 @@
         "originalKind": "deterministic",
         "originalSeverity": "warn",
         "checkSpec": "flex child that should shrink gets min-width 0 or ellipsis never fires; flex children default min-width auto",
-        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character"
+        "katalogSource": "Facebook (48).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: designmotionhq.com/patterns index (76 patterns, crawled 2026-12-25) has no matching overflow pattern page; IG/FB official posts not indexed in search. Video is primary source. Frame-only: 38-character",
+        "targetChecker": "dom-content-overflow-formatting",
+        "exemptSelectors": [
+          "[data-scroll-x]",
+          "pre",
+          "code"
+        ]
       },
       "severity": "warn",
       "message": "flex child that should shrink gets min-width 0 or ellipsis never fires; flex children default min-width auto",
@@ -72,7 +78,7 @@
       "id": "real-content-overflow-03",
       "decision": "Katalog kurasi: tabular-nums",
       "evaluation": "deterministic",
-      "check": "overflow-no-truncated-metrics",
+      "check": "typo-numeric-tabular",
       "appliesTo": "tabular-nums",
       "params": {
         "originalKind": "deterministic",
@@ -91,7 +97,8 @@
           "pre",
           "kbd",
           "svg"
-        ]
+        ],
+        "dedupedBy": "number-formatting:number-formatting-01"
       },
       "severity": "warn",
       "message": "live numbers font-variant-numeric tabular-nums; digits one width, layout never twitches",
@@ -112,6 +119,24 @@
       },
       "severity": "warn",
       "message": "overflow-wrap anywhere for long URL/hash one word no break; not word-break break-all",
+      "skillRef": "SKILL.md#rules"
+    },
+    {
+      "id": "real-content-overflow-05",
+      "decision": "Katalog kurasi: no-truncated-metrics",
+      "evaluation": "deterministic",
+      "check": "overflow-no-truncated-metrics",
+      "appliesTo": "metric-values",
+      "params": {
+        "targetChecker": "dom-content-overflow-formatting",
+        "exemptSelectors": [
+          "[data-scroll-x]",
+          "pre",
+          "code"
+        ]
+      },
+      "severity": "warn",
+      "message": "Numeric metrics, KPIs, and currency values must not truncate with ellipsis.",
       "skillRef": "SKILL.md#rules"
     }
   ],

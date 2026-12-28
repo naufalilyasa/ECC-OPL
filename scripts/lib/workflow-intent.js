@@ -153,8 +153,9 @@ function buildIntakeGuidance(opts = {}) {
 
   const lines = [
     header,
-    'Rules: keep small/clear fixes & plain questions direct; reuse valid approved plans/briefs/TDD state instead of rebuilding; honor explicit negations/HOLD/no-delegation constraints; /security-audit is manual/explicit only.',
-    'Material tasks: state 1 line (`Rute: <route> karena ...`) so owner can correct; delegate separable bounded work via ecc_delegate (`role`, `task`, `acceptance`, `context`; never native subagent/task for external roles; max 2 active subagents total); if keeping eligible work direct, state `Direct-work reason: ...`. Selection or tool call is not completion.',
+    'Rules: small/clear fixes & plain Qs stay direct; reuse approved briefs/plans/TDD; honor negations/HOLD; /security-audit manual-only.',
+    'Before first edit/audit, state `Rute: <route> karena ...` & call `ecc_workflow({command, reason})` (use for review/perf/e2e/refactor too: code-review-quick for diff audit read-only, performance-audit for latency/query bottlenecks, e2e for Playwright flows, refactor-clean for dead-code cleanup).',
+    'Delegate external roles via ecc_delegate (max 2 active); native subagent for tdd-guide/e2e-runner/doc-updater/code-simplifier/general. Selection is not completion.',
     `Workflows (${loaded.catalog.workflows.length}, v${loaded.catalog.catalogVersion || '1'}):`,
   ];
   for (const wf of loaded.catalog.workflows) {

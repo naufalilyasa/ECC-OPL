@@ -67,11 +67,12 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "radius grows with size: about 6 for a chip, 8 for a field, 16 for a card, 24 for a sheet",
-        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor"
+        "checkSpec": "radius grows with size: 4px for a chip (scale 4/8/12/16/24/9999), 8 for a field, 16 for a card, 24 for a sheet",
+        "katalogSource": "Facebook (132).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/border-radius sepakat inner=outer-padding, satu skala 4/8/12/16/24, radius ikut ukuran tooltip ~4 input ~8 card ~12 modal ~16 panel ~24, personality sharp corpor",
+        "decisionRef": "1A"
       },
       "severity": "warn",
-      "message": "radius grows with size: about 6 for a chip, 8 for a field, 16 for a card, 24 for a sheet",
+      "message": "radius grows with size: 4px for a chip (scale 4/8/12/16/24/9999), 8 for a field, 16 for a card, 24 for a sheet",
       "skillRef": "SKILL.md#rules"
     },
     {

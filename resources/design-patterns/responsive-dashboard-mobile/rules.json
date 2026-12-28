@@ -80,12 +80,10 @@
         "originalSeverity": "warn",
         "checkSpec": "input text under 16px makes iOS Safari zoom on tap; use 16px on phones with right keyboard per field (frame inputmode=numeric, autocomplete=cc-number, enterkeyhint=next)",
         "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
-        "targetChecker": "e2e-focus-hover-keyboard",
+        "targetChecker": "dom-typography-metrics",
         "automationCategory": "B",
         "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
+          "minMobileInputFontPx": 16
         }
       },
       "severity": "warn",
@@ -104,12 +102,10 @@
         "originalSeverity": "warn",
         "checkSpec": "thumbs miss 28px buttons: @media (pointer: coarse) min-height 44px; mouse (pointer: fine) keeps dense layout, rule only applies to touch",
         "katalogSource": "Facebook (89).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola responsive belum ada di indeks web designmotionhq.com/patterns (76 pattern crawled 2026-12-25), posting IG/FB resmi tidak terindeks; web resmi UX Engine v2.4 skill Responsive: tables/amounts/inpu",
-        "targetChecker": "e2e-focus-hover-keyboard",
+        "targetChecker": "dom-spacing-targets-alignment",
         "automationCategory": "B",
         "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
+          "minMobileTargetPx": 44
         }
       },
       "severity": "warn",

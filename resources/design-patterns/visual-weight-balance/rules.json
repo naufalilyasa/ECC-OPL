@@ -186,21 +186,7 @@
         "originalSeverity": "warn",
         "checkSpec": "one proportion system per project; golden spacing not mixed into a frozen 4px grid contract",
         "katalogSource": "Facebook (1).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG + designmotionhq.com/patterns/golden-ratio",
-        "targetChecker": "dom-spacing-targets-alignment",
-        "automationCategory": "A",
         "contractTokenRef": "$spacing",
-        "thresholds": {
-          "gridBasePx": 4,
-          "preferredScalePx": [
-            4,
-            8,
-            16,
-            24,
-            32,
-            48
-          ],
-          "edgeTolerancePx": 1
-        },
         "exemptSelectors": [
           "p a",
           "li a",

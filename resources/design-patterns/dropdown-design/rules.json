@@ -41,15 +41,17 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "trigger has a clear caret icon, a visible hover state, and a large click target (narration minimum 44px; frame/web after-state 48px — gate threshold pending owner curation)",
+        "checkSpec": "Clear clickable dropdown trigger with caret, hover state, and >=44px mobile (48px ideal) / >=24px desktop (32px ideal) hit target (Decision 7A).",
         "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150",
-        "targetChecker": "e2e-focus-hover-keyboard",
+        "targetChecker": "dom-spacing-targets-alignment",
         "automationCategory": "B",
         "thresholds": {
-          "requireFocusVisibleDelta": true,
-          "requireEscapeDismiss": true,
-          "maxHoverCls": 0
-        }
+          "minMobileTargetPx": 44,
+          "idealMobileTargetPx": 48,
+          "minDesktopTargetPx": 24,
+          "idealDesktopTargetPx": 32
+        },
+        "decisionRef": "7A"
       },
       "severity": "warn",
       "message": "Trigger dropdown harus jelas bisa diklik: caret terlihat, ada hover state, target klik besar (narasi min 44px, frame/web 48px).",
@@ -123,8 +125,15 @@
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "open animation targets around 150ms (50ms too fast, 500ms too slow per frame; narration says under 150ms, web says around/not slower than ~150ms)",
-        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150"
+        "checkSpec": "Dropdown open animation 120-180ms (default ~150ms); avoid sluggish 500ms or jarring 50ms transitions (Decision 7A).",
+        "katalogSource": "Facebook (6).mp4 designmotionhq, distilled 2026-12-25, cross-verified IG 2026-04-24 instagram.com/reel/DXd50_jNsAf + designmotionhq.com/patterns/dropdown-design; FB post of this version not indexed 2026-12-25; conflicts: 44px narration vs 48px frame/web, under-150ms vs around-150",
+        "decisionRef": "7A",
+        "thresholds": {
+          "openMs": [
+            120,
+            180
+          ]
+        }
       },
       "severity": "warn",
       "message": "Animasi buka dropdown sekitar 150ms; 50ms terlalu cepat, 500ms terasa lambat.",

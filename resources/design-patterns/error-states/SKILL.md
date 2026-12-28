@@ -42,9 +42,19 @@ distilled) — timing of when errors fire may differ.
 4. **Write copy for humans.** Replace "An error occurred" / raw codes
    with what broke and what happens next: "Lost connection,
    reconnecting in 5 seconds." Humans read humans, not machines.
-5. **Prevent with live validation.** Validate inline as the user
-   types, show progress (criteria checklist), disable submit until
-   valid, catch problems early — before submit, not after.
+5. **Prevent with live validation.** Use live criteria checklists for
+   complex rules (e.g. passwords) and inline validation on blur for
+   standard fields — never silently disable the submit CTA without a
+   visible explanation or click-to-focus on the first blocker (see
+   Owner Decision 2A below).
+
+## Owner Decisions (2026-12-26)
+
+- **Decision 2A (submit button & validation timing):** Live criteria
+  checklists are allowed for complex rules, standard fields validate
+  on blur/submit, and primary submit CTAs must NOT be silently disabled
+  without a visible explanation or click-to-focus onto the first
+  invalid field. Aligns with `err-05` in `rules.json` and `button-anatomy`.
 
 ## Trigger Scope & Boundaries
 

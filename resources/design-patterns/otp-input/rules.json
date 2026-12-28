@@ -42,9 +42,7 @@
         "targetChecker": "e2e-form-validation-submit",
         "automationCategory": "B",
         "thresholds": {
-          "validateOnBlurOrSubmitOnly": true,
-          "clearErrorOnInput": true,
-          "idempotentSubmitLock": true
+          "allowPaste": true
         }
       },
       "severity": "warn",

@@ -127,23 +127,7 @@
         "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
         "targetChecker": "dom-geometry-radius-shadow-z",
         "automationCategory": "A",
-        "contractTokenRef": "$rounded",
-        "thresholds": {
-          "defaultScalePx": [
-            4,
-            8,
-            12,
-            16,
-            24,
-            9999
-          ],
-          "concentricTolerancePx": 1,
-          "requireIsolationOnOverlay": true
-        },
-        "exemptSelectors": [
-          "[data-pill]",
-          ".rounded-full"
-        ]
+        "contractTokenRef": "$shadows"
       },
       "severity": "warn",
       "message": "stop using one shadow, stack two: tight contact 0 1px 2px, wide lift 0 8px 24px",
@@ -182,23 +166,7 @@
         "katalogSource": "Facebook (134).mp4 designmotionhq, distilled 2026-12-26. Cross-check 2026-12-26: web resmi designmotionhq.com/patterns/shadow-elevation: stack tiga shadow contact ~0 1px 3px + mid + wide soft, colored glow aksen, 3D lift perspective rotateX translateZ, elevation sinyal hierarki; ",
         "targetChecker": "dom-geometry-radius-shadow-z",
         "automationCategory": "A",
-        "contractTokenRef": "$rounded",
-        "thresholds": {
-          "defaultScalePx": [
-            4,
-            8,
-            12,
-            16,
-            24,
-            9999
-          ],
-          "concentricTolerancePx": 1,
-          "requireIsolationOnOverlay": true
-        },
-        "exemptSelectors": [
-          "[data-pill]",
-          ".rounded-full"
-        ]
+        "contractTokenRef": "$shadows"
       },
       "severity": "warn",
       "message": "light comes from above: positive Y offset, 0 X offset, on every shadow in the app (frame y:+10px), nothing lit by two suns",
@@ -301,24 +269,10 @@
         "katalogSource": "Facebook (5).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/z-index-mastery; IG/FB post of this version not indexed 2026-12-25; later IG 2026-12-23 adds dialog showModal escape",
         "targetChecker": "dom-geometry-radius-shadow-z",
         "automationCategory": "A",
-        "contractTokenRef": "$rounded",
+        "mergedFrom": "z-index-mastery",
         "thresholds": {
-          "defaultScalePx": [
-            4,
-            8,
-            12,
-            16,
-            24,
-            9999
-          ],
-          "concentricTolerancePx": 1,
           "requireIsolationOnOverlay": true
-        },
-        "exemptSelectors": [
-          "[data-pill]",
-          ".rounded-full"
-        ],
-        "mergedFrom": "z-index-mastery"
+        }
       },
       "severity": "warn",
       "message": "Komponen reusable pakai isolation: isolate agar layer internalnya tidak bocor.",
@@ -335,10 +289,14 @@
         "originalSeverity": "warn",
         "checkSpec": "stacking is inspected visually (Chrome DevTools Layers panel) before changing values; no trial-and-error escalation to 9000/9999",
         "katalogSource": "Facebook (5).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/z-index-mastery; IG/FB post of this version not indexed 2026-12-25; later IG 2026-12-23 adds dialog showModal escape",
-        "mergedFrom": "z-index-mastery"
+        "mergedFrom": "z-index-mastery",
+        "targetChecker": "static-css-and-tokens",
+        "thresholds": {
+          "maxZIndex": 8999
+        }
       },
       "severity": "warn",
-      "message": "Debug stacking secara visual (DevTools Layers), jangan menebak dengan angka 9999.",
+      "message": "Avoid arbitrary z-index values >= 9000; use semantic stacking tokens and debug visually via DevTools Layers.",
       "skillRef": "SKILL.md#merged-pattern-z-index-mastery"
     }
   ],

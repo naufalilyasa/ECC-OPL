@@ -157,7 +157,8 @@
         "checkSpec": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
         "mergedFrom": "text-input-anatomy",
         "katalogSource": "Facebook (8).mp4 designmotionhq, distilled 2026-12-25, cross-verified designmotionhq.com/patterns/form-field-states (all six states match); IG/FB posts of this version not indexed 2026-12-25 | Merge kurasi 2026-12-26: +6 rules dari text-input-anatomy (kanonis: form-field-states).",
-        "automationCategory": "A"
+        "automationCategory": "A",
+        "dedupedBy": "form-field-states:ffs-01"
       },
       "severity": "warn",
       "message": "keep the label outside the field; a placeholder disappears the moment you type, so it is not a label",
