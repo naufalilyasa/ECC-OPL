@@ -5,15 +5,15 @@ Canonical engineering rule surface for this repository. Only this file is loaded
 
 **Version:** 2.2.5
 
-This is a production-ready AI coding plugin providing 67 specialized agents, 400 skills (including 73 consolidated canonical UI/UX pattern skills), 7 legacy command shims, 15 `.opencode/commands/` workflows, and automated hook workflows.
+This is a production-ready AI coding plugin providing 26 specialized agents, 227 skills (154 in `skills/` + 73 consolidated canonical UI/UX pattern skills in `resources/design-patterns/`), 7 legacy command shims, 15 `.opencode/commands/` workflows, and automated hook workflows.
 
 ## Project structure
 
 Machine-parsed by `scripts/ci/catalog.js`; keep these three lines in this exact form.
 
 ```
-agents/          — 67 specialized subagents
-skills/          — 400 workflow skills and domain knowledge
+agents/          — 26 specialized subagents
+skills/          — 154 workflow skills and domain knowledge
 commands/        — 7 legacy slash command shims
 ```
 
