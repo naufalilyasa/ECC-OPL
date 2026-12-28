@@ -10,9 +10,11 @@
  */
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { loadAgentConfig, resolveAgentConfig } = require('./agent-config/resolver');
 const { resolveManagedDispatch } = require('../agent-routing/workflow-bridge');
+const { resolveCodeBuddyAgentProfile } = require('../agent-routing/delegate-role');
 
 const PRIORITY_CASES = Object.freeze([
   { command: 'plan', role: 'planner', capability: undefined, requiredCapability: 'write_plan_artifact', executionModel: 'universal_delegate_for_non_mandatory' },
@@ -35,13 +37,20 @@ function inspectCommandContract(docText) {
   };
 }
 
-function runtimeCapabilities(runtime, env = process.env) {
+function runtimeCapabilities(runtime, env = process.env, { role = null, homeDir = os.homedir() } = {}) {
   if (runtime === 'codebuddy-cli') {
+    const profile = resolveCodeBuddyAgentProfile(role, homeDir);
+    const writeCapable = profile.permissionMode !== 'plan' && profile.tools.some(t => t === 'Write' || t === 'Edit');
+    const execCapable = profile.permissionMode !== 'plan' && profile.tools.includes('Bash');
     return {
-      availableCapability: 'read_only_plan_proposal (--permission-mode plan --tools Read)',
-      writeCapable: false,
-      execCapable: false,
-      notes: 'Cannot edit files or execute browser/tests; returns read-only analysis/proposals.',
+      availableCapability: writeCapable || execCapable
+        ? `codebuddy_agent_frontmatter (--permission-mode ${profile.permissionMode} --tools ${profile.tools.join(',')})`
+        : 'read_only_plan_proposal (--permission-mode plan --tools Read,Grep,Glob)',
+      writeCapable,
+      execCapable,
+      notes: writeCapable || execCapable
+        ? `Derived from ${profile.source}; never emits -y/bypassPermissions.`
+        : 'Cannot edit files or execute browser/tests; returns read-only analysis/proposals.',
     };
   }
   if (runtime === 'freepi-cli') {
@@ -108,7 +117,7 @@ function inspectPriorityCompatibility({ repositoryRoot, homeDir, env = process.e
     });
 
     const configuredRuntime = resolvedConfig?.runtime || null;
-    const cap = runtimeCapabilities(configuredRuntime, env);
+    const cap = runtimeCapabilities(configuredRuntime, env, { role: spec.role, homeDir });
     const channel = spec.executionModel === 'mandatory_p4b_bridge'
       ? (bridge.ok && bridge.mode === 'external' ? 'mandatory_p4b_bridge' : (configuredRuntime === 'opencode' ? 'native' : 'bridge_blocked'))
       : (configuredRuntime === 'opencode' ? 'native_subagent' : 'ecc_delegate');
