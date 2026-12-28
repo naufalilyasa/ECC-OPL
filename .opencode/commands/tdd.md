@@ -43,6 +43,8 @@ refused, not silently adopted.
 
 ## Orchestration Workflow
 
+> **Delegation discipline (soft, non-blocking):** On non-trivial `/tdd` tasks, do **not** jump straight to editing/writing tests or production files yourself after loading this contract. Dispatch `tdd-guide` first (`ecc_delegate(role="tdd-guide", ...)` whenever `runtime !== "opencode"`, native `subagent` only when `runtime === "opencode"`).
+
 ### 0. Resolve managed routing (canonical configuration; availability before arming)
 
 Resolve the managed root, then the route for `tdd-guide`:
@@ -58,7 +60,7 @@ Check both `mode` and the resolved `runtime` for `tdd-guide`:
 - `mode: "native"` (or `mode: "none"` with `runtime === "opencode"`) → continue with the native dispatch in section 2.
 - `mode: "external"` OR `runtime !== "opencode"` (e.g., `freepi-cli`, `codebuddy-cli`, `antigravity-cli`) → delegate `tdd-guide` via Universal Delegation **`ecc_delegate`** (`{ role: "tdd-guide", task, acceptance, context, sessionId? }`) backed by `delegate-role.js`, never native `subagent()`. Fail-closed requirements remain mandatory:
   - `freepi-cli`: requires `HERDR_ENV=1` (`FREEPI_HERDR_REQUIRED` blocks outside Herdr; never fall back to native or direct); folder trust resources fail closed (`FREEPI_PROJECT_TRUST_REQUIRED`); thinking level (`variant`) stays preserved & verified on new and resumed runs (`FREEPI_VARIANT_UNVERIFIED` / `FREEPI_SESSION_MISMATCH` fail closed).
-  - Read-only external runtimes (`codebuddy-cli` `--tools Read`): return proposal/test-plan analysis only; Main enforces real RED -> GREEN -> REFACTOR runner gates via `workflow-gate` and `preflight-plan.js`.
+  - `codebuddy-cli`: derives `permissionMode` and built-in `tools` from `~/.codebuddy/agents/tdd-guide.md` (`acceptEdits` + `Write`/`Edit`/`Bash` when declared; read-only `plan` proposal only when absent or configured `plan`). Main still enforces real RED -> GREEN -> REFACTOR runner gates via `workflow-gate` and `preflight-plan.js`.
 - `ok: false` → print `code: reason` and stop; never silently dispatch native.
 
 ### 0.5 Arm the Workflow State (required)
