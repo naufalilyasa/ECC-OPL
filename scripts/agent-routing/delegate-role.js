@@ -17,7 +17,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const { loadAgentConfig, resolveAgentConfig, AgentConfigError } = require('../lib/agent-config/resolver');
-const { runCodeBuddy, runCodeBuddyAsync } = require('./codebuddy');
+const { runCodeBuddy, runCodeBuddyAsync, SAFE_PERMISSION_MODES } = require('./codebuddy');
 const { runFreePi, runFreePiAsync } = require('./freepi-cli');
 const { sameRepositoryWorktree } = require('./herdr');
 const { spawnProcessAsync, DEFAULT_KILL_GRACE_MS } = require('./async-process');
@@ -32,9 +32,74 @@ const {
 
 const ROLE_RE = /^[a-z][a-z0-9-]*$/;
 const OPENCODE_TIMEOUT_MS = 300_000;
-const CODEBUDDY_TIMEOUT_MS = 180_000;
+const CODEBUDDY_TIMEOUT_MS = 480_000;
 const AGY_TIMEOUT_MS = 180_000;
 const FREEPI_TIMEOUT_MS = 240_000;
+const CODEBUDDY_DEFAULT_READONLY_TOOLS = Object.freeze(['Read', 'Grep', 'Glob']);
+
+function resolveCodeBuddyTimeoutMs(env = process.env) {
+  const raw = env && typeof env.ECC_CODEBUDDY_TIMEOUT_MS === 'string' ? Number(env.ECC_CODEBUDDY_TIMEOUT_MS.trim()) : NaN;
+  if (Number.isInteger(raw) && raw >= 30_000 && raw <= 1_800_000) return raw;
+  return CODEBUDDY_TIMEOUT_MS;
+}
+
+/**
+ * Derive CodeBuddy permissionMode and built-in tools from the agent's own
+ * ~/.codebuddy/agents/<role>.md frontmatter so config stays flexible without
+ * ever emitting bypassPermissions / -y. Missing or invalid agent files fail
+ * closed to read-only plan mode.
+ */
+function resolveCodeBuddyAgentProfile(role, homeDir = os.homedir()) {
+  const fallback = { permissionMode: 'plan', tools: [...CODEBUDDY_DEFAULT_READONLY_TOOLS], source: 'default-readonly' };
+  if (typeof role !== 'string' || !ROLE_RE.test(role) || typeof homeDir !== 'string' || homeDir.trim() === '') {
+    return fallback;
+  }
+  const agentFile = path.join(homeDir, '.codebuddy', 'agents', `${role}.md`);
+  if (!fs.existsSync(agentFile)) return fallback;
+  let content;
+  try {
+    content = fs.readFileSync(agentFile, 'utf8');
+  } catch {
+    return fallback;
+  }
+  const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fmMatch) return fallback;
+  const fm = fmMatch[1];
+
+  // Parse tools: supports comma-separated ("tools: Read, Write") and YAML list items.
+  let tools = [];
+  const inlineTools = fm.match(/^tools:[ \t]*(\S.*)$/m);
+  if (inlineTools && inlineTools[1].trim() !== '' && inlineTools[1].trim() !== '|') {
+    const rawVal = inlineTools[1].trim();
+    if (rawVal.startsWith('[') && rawVal.endsWith(']')) {
+      tools = rawVal.slice(1, -1).split(',').map(s => s.trim().replace(/^['"]|['"]$/g, ''));
+    } else {
+      tools = rawVal.split(',').map(s => s.trim().replace(/^['"]|['"]$/g, ''));
+    }
+  } else if (/^tools:[ \t]*$/m.test(fm)) {
+    const after = fm.split(/^tools:[ \t]*$/m)[1] || '';
+    for (const line of after.split(/\r?\n/)) {
+      const item = line.match(/^[ \t]*-[ \t]+(.+)$/);
+      if (item) tools.push(item[1].trim().replace(/^['"]|['"]$/g, ''));
+      else if (line.trim() !== '') break;
+    }
+  }
+  tools = [...new Set(tools.filter(t => /^[A-Za-z][A-Za-z0-9_.:()-]*$/.test(t)))];
+  if (tools.length === 0) tools = [...CODEBUDDY_DEFAULT_READONLY_TOOLS];
+
+  // Parse permissionMode strictly against SAFE_PERMISSION_MODES (fail closed to 'plan' if unsafe/invalid).
+  const modeMatch = fm.match(/^permissionMode:\s*['"]?([A-Za-z]+)['"]?\s*$/m);
+  const hasMutatingTool = tools.some(t => t === 'Write' || t === 'Edit' || t === 'Bash');
+  let permissionMode;
+  if (modeMatch) {
+    const candidate = modeMatch[1].trim();
+    permissionMode = SAFE_PERMISSION_MODES.includes(candidate) ? candidate : 'plan';
+  } else {
+    permissionMode = hasMutatingTool ? 'acceptEdits' : 'plan';
+  }
+
+  return { permissionMode, tools, source: agentFile };
+}
 
 const VALID_TRIGGERS = Object.freeze([
   'autonomous',
@@ -83,18 +148,21 @@ function normalizeTrigger(trigger) {
   return VALID_TRIGGERS.includes(trigger) ? trigger : 'unknown';
 }
 
-function capabilitiesFor(runtime, role) {
+function capabilitiesFor(runtime, role, codebuddyProfile = null) {
   if (runtime === 'codebuddy-cli') {
+    const profile = codebuddyProfile || { permissionMode: 'plan', tools: CODEBUDDY_DEFAULT_READONLY_TOOLS };
+    const hasWrite = profile.permissionMode !== 'plan' && profile.tools.some(t => t === 'Write' || t === 'Edit');
+    const hasExec = profile.permissionMode !== 'plan' && profile.tools.includes('Bash');
     const limitations = [];
-    if (WRITE_OR_EXEC_ROLES.has(role)) {
+    if (WRITE_OR_EXEC_ROLES.has(role) && !hasWrite && !hasExec) {
       limitations.push('codebuddy_plan_read_only_proposal_only');
     }
     return {
       capabilities: {
         readAnalysis: true,
         proposalGeneration: true,
-        fileModification: false,
-        commandExecution: false,
+        fileModification: hasWrite,
+        commandExecution: hasExec,
         sessionContinuation: true,
         modelObservation: true,
         variantObservation: false,
@@ -727,7 +795,7 @@ function loadCodeBuddyAllowedMcpTools(homeDir) {
   }
 }
 
-function runCodeBuddyAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools }) {
+function runCodeBuddyAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools, codebuddyProfile }) {
   if (typeof resolution.model !== 'string' || resolution.model.trim() === '') {
     return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_MODEL_MISSING', taskStatus: 'FAILED', retryable: false, message: `Role "${role}" has no CodeBuddy model configured.` };
   }
@@ -745,7 +813,11 @@ function runCodeBuddyAdapter({ role, task, resolution, repository, session, stat
       };
     }
   }
+  const profile = codebuddyProfile || resolveCodeBuddyAgentProfile(role, homeDir);
   const allowedMcpTools = loadCodeBuddyAllowedMcpTools(homeDir);
+  const allowedTools = profile.permissionMode === 'plan'
+    ? allowedMcpTools
+    : [...new Set([...profile.tools, ...allowedMcpTools])];
   const runResult = runCodeBuddy({
     prompt: task,
     model: resolution.model,
@@ -753,20 +825,20 @@ function runCodeBuddyAdapter({ role, task, resolution, repository, session, stat
     agent: role,
     variant: resolution.variant ?? undefined,
     ...(typeof session === 'string' && session.trim() !== '' ? { resumeSessionId: session.trim() } : {}),
-    permissionMode: 'plan',
-    tools: ['Read', 'Grep', 'Glob'],
-    ...(allowedMcpTools.length > 0 ? { allowedTools: allowedMcpTools } : {}),
+    permissionMode: profile.permissionMode,
+    tools: profile.tools,
+    ...(allowedTools.length > 0 ? { allowedTools } : {}),
     requiredTools,
     optionalTools,
     cwd: repository,
-    timeoutMs: CODEBUDDY_TIMEOUT_MS,
+    timeoutMs: resolveCodeBuddyTimeoutMs(env),
     env,
     ...(typeof run === 'function' ? { run } : {}),
   });
   return normalizeCodeBuddyAdapterResult(runResult, { stateDir, role, repository });
 }
 
-async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools, signal, timeoutMs, killGraceMs, onSpawn }) {
+async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run, requiredTools, optionalTools, signal, timeoutMs, killGraceMs, onSpawn, codebuddyProfile }) {
   if (signal && signal.aborted) {
     return { ok: false, transportOk: false, dispatched: false, code: 'CODEBUDDY_CANCELLED', taskStatus: 'FAILED', unknownOutcome: false, cleanupConfirmed: true, retryable: false, message: 'CodeBuddy dispatch aborted before start.' };
   }
@@ -787,7 +859,11 @@ async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, se
       };
     }
   }
+  const profile = codebuddyProfile || resolveCodeBuddyAgentProfile(role, homeDir);
   const allowedMcpTools = loadCodeBuddyAllowedMcpTools(homeDir);
+  const allowedTools = profile.permissionMode === 'plan'
+    ? allowedMcpTools
+    : [...new Set([...profile.tools, ...allowedMcpTools])];
   const runResult = await runCodeBuddyAsync({
     prompt: task,
     model: resolution.model,
@@ -795,13 +871,13 @@ async function runCodeBuddyAdapterAsync({ role, task, resolution, repository, se
     agent: role,
     variant: resolution.variant ?? undefined,
     ...(typeof session === 'string' && session.trim() !== '' ? { resumeSessionId: session.trim() } : {}),
-    permissionMode: 'plan',
-    tools: ['Read', 'Grep', 'Glob'],
-    ...(allowedMcpTools.length > 0 ? { allowedTools: allowedMcpTools } : {}),
+    permissionMode: profile.permissionMode,
+    tools: profile.tools,
+    ...(allowedTools.length > 0 ? { allowedTools } : {}),
     requiredTools,
     optionalTools,
     cwd: repository,
-    timeoutMs: timeoutMs ?? CODEBUDDY_TIMEOUT_MS,
+    timeoutMs: timeoutMs ?? resolveCodeBuddyTimeoutMs(env),
     killGraceMs: killGraceMs ?? DEFAULT_KILL_GRACE_MS,
     signal,
     onSpawn,
@@ -1014,7 +1090,10 @@ function prepareDelegation(input = {}, deps = {}) {
     return { ok: false, earlyResult: emitFailure({ code: 'CONFIG_UNREADABLE', message: error?.message || String(error) }) };
   }
 
-  const { capabilities, limitations: roleLimitations } = capabilitiesFor(resolution.runtime, role);
+  const codebuddyProfile = resolution.runtime === 'codebuddy-cli'
+    ? resolveCodeBuddyAgentProfile(role, homeDir)
+    : null;
+  const { capabilities, limitations: roleLimitations } = capabilitiesFor(resolution.runtime, role, codebuddyProfile);
   const dedupeKey = input.idempotencyKey ? String(input.idempotencyKey) : null;
   if (dedupeKey && inFlightKeys.has(dedupeKey)) {
     return {
@@ -1051,6 +1130,7 @@ function prepareDelegation(input = {}, deps = {}) {
       resolution,
       capabilities,
       roleLimitations,
+      codebuddyProfile,
       dedupeKey,
       stateDir,
       composedTask,
@@ -1249,6 +1329,7 @@ function delegateRole(input = {}, deps = {}) {
             role: ctx.role, task: ctx.composedTask, resolution: ctx.resolution, repository: ctx.canonicalRepo,
             session: ctx.session, stateDir: ctx.stateDir, env: ctx.env, homeDir: ctx.homeDir,
             run: deps.codebuddyRun || deps.run, requiredTools: deps.requiredTools, optionalTools: deps.optionalTools,
+            codebuddyProfile: ctx.codebuddyProfile,
           });
         } else if (ctx.resolution.runtime === 'antigravity-cli') {
           out = runAgyHeadlessAdapter({
@@ -1395,6 +1476,7 @@ async function delegateRoleAsync(input = {}, deps = {}) {
             run: deps.codebuddyRun || deps.run,
             requiredTools: deps.requiredTools,
             optionalTools: deps.optionalTools,
+            codebuddyProfile: ctx.codebuddyProfile,
           });
         } else if (ctx.resolution.runtime === 'antigravity-cli') {
           out = await runAgyHeadlessAdapterAsync({ ...commonAsyncOpts, run: deps.agyRun || deps.run });
@@ -1451,5 +1533,7 @@ module.exports = {
   exportOpenCodeSession,
   parseOpenCodeStream,
   recordVerifiedSession,
+  resolveCodeBuddyAgentProfile,
+  resolveCodeBuddyTimeoutMs,
   verifyExternalSessionOwnership,
 };

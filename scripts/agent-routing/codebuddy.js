@@ -133,12 +133,13 @@ function resolveCodeBuddyPlan(options = {}) {
   const normalizedTools = normalizeTools(tools);
   if (!normalizedTools.ok) return normalizedTools;
   let normalizedAllowedTools = { ok: true, value: '' };
+  let allowedList = [];
   if (allowedTools !== undefined && allowedTools !== null) {
     normalizedAllowedTools = normalizeTools(allowedTools);
     if (!normalizedAllowedTools.ok) {
       return failure('CODEBUDDY_ALLOWED_TOOLS_INVALID', normalizedAllowedTools.message);
     }
-    const allowedList = normalizedAllowedTools.value === '' ? [] : normalizedAllowedTools.value.split(',');
+    allowedList = normalizedAllowedTools.value === '' ? [] : normalizedAllowedTools.value.split(',');
     if (allowedList.some(name => /^mcp__\*$/i.test(name))) {
       return failure('CODEBUDDY_ALLOWED_TOOLS_INVALID', 'Bare mcp__* is not valid in --allowedTools (use explicit mcp__<server> names).');
     }
@@ -172,8 +173,9 @@ function resolveCodeBuddyPlan(options = {}) {
   if (resolvedEffort !== null) args.push('--effort', resolvedEffort);
   if (resumeSessionId !== undefined && resumeSessionId !== null) args.push('--resume', resumeSessionId);
   args.push('--permission-mode', permissionMode, '--tools', normalizedTools.value);
-  if (normalizedAllowedTools.value !== '') args.push('--allowedTools', normalizedAllowedTools.value);
   if (maxTurns !== undefined && maxTurns !== null) args.push('--max-turns', String(maxTurns));
+  // Emit --allowedTools last as variadic space-separated arguments (required by CodeBuddy CLI 2.192+).
+  if (allowedList.length > 0) args.push('--allowedTools', ...allowedList);
 
   return {
     ok: true,
@@ -190,7 +192,7 @@ function resolveCodeBuddyPlan(options = {}) {
       resumeSessionId: resumeSessionId === undefined ? null : resumeSessionId,
       permissionMode,
       tools: normalizedTools.value === '' ? [] : normalizedTools.value.split(','),
-      allowedTools: normalizedAllowedTools.value === '' ? [] : normalizedAllowedTools.value.split(','),
+      allowedTools: allowedList,
       maxTurns: maxTurns === undefined ? null : maxTurns,
     },
   };
