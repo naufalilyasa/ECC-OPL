@@ -58,10 +58,7 @@ function resolveCapability(runtime, relPath, env = process.env, home = os.homedi
     const result = resolve(relPath, runtime, root, kind);
     if (result) return result;
   }
-  // Direct checkout fallback when invoked directly from repo root
-  const selfRoot = path.resolve(__dirname, '..');
-  const direct = containedCommandFile(selfRoot, relPath);
-  return direct || '';
+  return '';
 }
 
 if (require.main === module) {

@@ -28,8 +28,17 @@ const agyPaths = {
   'skills/humanizer-lint/scripts/analyze.mjs': 'skills/opl-humanizer-lint/scripts/analyze.mjs',
 };
 
+const eccCapPath = path.join(repo, 'scripts/ecc-cap.js');
+const expectedEccCap = (variable, capability) =>
+  `${variable}=$(node "\${ECC_CAP:-$HOME/.config/opencode/scripts/ecc-cap.js}" opencode ${capability})`;
+
 function discover({ code, variable }, cwd, env) {
-  const result = spawnSync('bash', ['-ec', `${code}\nprintf '%s' "$${variable}"`], { cwd, env, encoding: 'utf8', timeout: 5000 });
+  const result = spawnSync('bash', ['-ec', `${code}\nprintf '%s' "$${variable}"`], {
+    cwd,
+    env: { ...env, ECC_CAP: eccCapPath },
+    encoding: 'utf8',
+    timeout: 5000,
+  });
   assert.equal(result.status, 0, result.stderr || result.error?.message);
   return result.stdout;
 }
@@ -71,8 +80,17 @@ function probe(t, scenario) {
     for (const entry of entries) {
       const { variable, capability, code } = entry;
       const relative = selected === agy ? agyPaths[capability] || capability : capability;
-      assert.equal(code, buildCommandDiscovery(variable, capability, selected === agy ? 'antigravity-cli' : 'opencode'));
-      assert.equal(discover(entry, cwd, env), path.join(selected, relative), `${file}: ${variable}`);
+      const isEccCap = code.includes('ecc-cap.js');
+      if (isEccCap) {
+        assert.equal(code, expectedEccCap(variable, capability));
+        const runEntry = selected === agy
+          ? { ...entry, code: code.replace(' opencode ', ' antigravity-cli ') }
+          : entry;
+        assert.equal(discover(runEntry, cwd, env), path.join(selected, relative), `${file}: ${variable}`);
+      } else {
+        assert.equal(code, buildCommandDiscovery(variable, capability, selected === agy ? 'antigravity-cli' : 'opencode'));
+        assert.equal(discover(entry, cwd, env), path.join(selected, relative), `${file}: ${variable}`);
+      }
     }
     t.diagnostic(`${file}: ${entries.length} discovery call(s) -> ${path.basename(selected)}`);
   }
@@ -80,13 +98,28 @@ function probe(t, scenario) {
 
 test('F4 authoritative discovery blocks match their projections', () => {
   const readBlocks = file => blocks(read(file));
+  const normalizePair = entry => `${entry.variable}:${entry.capability}`;
   for (const name of ['plan', 'refactor-clean', 'typography', 'update-docs']) {
     const runtime = readBlocks(`.opencode/commands/${name}.md`);
-    for (const root of readBlocks(`commands/${name}.md`)) assert.ok(runtime.some(entry => entry.code === root.code), name);
+    for (const root of readBlocks(`commands/${name}.md`)) {
+      assert.ok(runtime.some(entry => normalizePair(entry) === normalizePair(root)), name);
+      assert.equal(root.code, buildCommandDiscovery(root.variable, root.capability, 'opencode'), name);
+    }
+    for (const entry of runtime) {
+      assert.equal(entry.code, expectedEccCap(entry.variable, entry.capability), name);
+    }
   }
-  assert.deepEqual(readBlocks('.opencode/commands/plan-prd.md'), readBlocks('commands/plan-prd.md'));
-  for (const file of ['commands/design-build.md', '.opencode/commands/design-build.md']) {
-    assert.deepEqual(readBlocks(file), readBlocks('skills/design-build/SKILL.md'));
+  const prdRuntime = readBlocks('.opencode/commands/plan-prd.md');
+  const prdRoot = readBlocks('commands/plan-prd.md');
+  assert.deepEqual(prdRuntime.map(normalizePair), prdRoot.map(normalizePair));
+  const skillBlocks = readBlocks('skills/design-build/SKILL.md');
+  assert.deepEqual(readBlocks('commands/design-build.md'), skillBlocks);
+  assert.deepEqual(
+    readBlocks('.opencode/commands/design-build.md').map(normalizePair),
+    skillBlocks.map(normalizePair)
+  );
+  for (const entry of readBlocks('.opencode/commands/design-build.md')) {
+    assert.equal(entry.code, expectedEccCap(entry.variable, entry.capability), 'design-build');
   }
 });
 

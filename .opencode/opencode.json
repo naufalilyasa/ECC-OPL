@@ -381,5 +381,11 @@
   },
   "permission": {
     "mcp_*": "ask"
+  },
+  "command": {
+    "performance-audit": {
+      "description": "Evidence-driven performance audit across source, endpoints, database, runtime, browser, and controlled load.",
+      "template": "{file:commands/performance-audit.md}\n\n$ARGUMENTS"
+    }
   }
 }

@@ -188,10 +188,10 @@ test('command declares the five modes', () => {
   }
 });
 
-// Scenario M: no repo-absolute paths, portable binding probe.
+// Scenario M: no repo-absolute paths, portable binding probe via scripts/ecc-cap.js.
 test('command carries the portable work-item probe instead of an absolute path', () => {
-  const { buildCommandDiscovery } = require('../../scripts/lib/resolve-ecc-root');
-  assert.ok(command.includes(buildCommandDiscovery('WI', 'scripts/lib/work-item/work-item.js')), 'canonical discovery missing');
+  const expected = 'WI=$(node "${ECC_CAP:-$HOME/.config/opencode/scripts/ecc-cap.js}" opencode scripts/lib/work-item/work-item.js)';
+  assert.ok(command.includes(expected), 'canonical ecc-cap discovery missing');
   assert.ok(!command.includes('/Users/'), 'absolute home path must not appear');
 });
 
@@ -203,7 +203,12 @@ function runBindingProbe(cwd, extraEnv) {
   const script = `${block[0]}echo "MODE=\${MODE} WI=[\${WI}] ITEM=[\${ITEM}]"\n`;
   return execFileSync('bash', ['-c', script], {
     cwd,
-    env: { PATH: process.env.PATH, HOME: path.join(cwd, 'home'), ...extraEnv },
+    env: {
+      PATH: process.env.PATH,
+      HOME: path.join(cwd, 'home'),
+      ECC_CAP: path.join(repoRoot, 'scripts', 'ecc-cap.js'),
+      ...extraEnv,
+    },
     encoding: 'utf8',
   });
 }
