@@ -43,7 +43,7 @@ refused, not silently adopted.
 
 ## Orchestration Workflow
 
-> **Delegation discipline (soft, non-blocking):** On non-trivial `/tdd` tasks, do **not** jump straight to editing/writing tests or production files yourself after loading this contract. Dispatch `tdd-guide` first (`ecc_delegate(role="tdd-guide", ...)` whenever `runtime !== "opencode"`, native `subagent` only when `runtime === "opencode"`).
+> **Delegation discipline (soft, non-blocking):** On non-trivial `/tdd` tasks, do **not** jump straight to editing/writing tests or production files yourself after loading this contract. Dispatch `tdd-guide` first (`ecc_delegate(role="tdd-guide", ...)` whenever `runtime !== "opencode"`, native `subagent` only when `runtime === "opencode"`). When `tdd-guide` resolves to a write/exec-capable external runtime (e.g. `codebuddy-cli` with `acceptEdits` + `Write`/`Edit`/`Bash`, or `freepi-cli` in Herdr), instruct `tdd-guide` to **write the failing tests and minimal implementation files directly** instead of returning a read-only diff proposal — reserve main-agent edits for read-only runtimes (`capabilities.fileModification === false`) or small post-result fixes.
 
 ### 0. Resolve managed routing (canonical configuration; availability before arming)
 

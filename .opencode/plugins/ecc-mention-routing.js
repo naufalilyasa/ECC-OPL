@@ -520,7 +520,9 @@ export function createRoutingHandlers(ctx, deps = {}) {
       return {
         output: cached,
         content: JSON.stringify(cached),
-        title: `ecc_delegate:${cached.role || "cached"}`,
+        title: cached.ok
+          ? `ecc_delegate:${cached.role || "cached"} [${cached.effectiveRuntime || "ok"}]`
+          : `ecc_delegate:${cached.role || "cached"} [${cached.taskStatus || "FAILED"}:${cached.code || "ERROR"}]`,
       };
     }
 
@@ -637,7 +639,9 @@ export function createRoutingHandlers(ctx, deps = {}) {
     return {
       output: outPayload,
       content: JSON.stringify(outPayload),
-      title: `ecc_delegate:${outPayload.role || "role"}`,
+      title: outPayload.ok
+        ? `ecc_delegate:${outPayload.role || "role"} [${outPayload.effectiveRuntime || "ok"}]`
+        : `ecc_delegate:${outPayload.role || "role"} [${outPayload.taskStatus}:${outPayload.code || "ERROR"}]`,
     };
   }
 

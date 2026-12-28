@@ -834,17 +834,77 @@ function countMatches(text: string, re: RegExp): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function parseCounts(text: string) {
+function parseJsonHarnessSummary(text: string): {
+  passed: number | null;
+  failed: number | null;
+  skipped: number | null;
+  total: number | null;
+  failedResult: boolean;
+  testIds: string[];
+} | null {
+  const candidates = text.match(/\{[^\n]*\}/g) ?? [];
+  for (let i = candidates.length - 1; i >= 0; i -= 1) {
+    let parsed: Record<string, unknown>;
+    try {
+      const raw = JSON.parse(candidates[i]!);
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+      parsed = raw as Record<string, unknown>;
+    } catch {
+      continue;
+    }
+    const hasCounts =
+      typeof parsed.tests === "number" ||
+      typeof parsed.passed === "number" ||
+      typeof parsed.failed === "number" ||
+      typeof parsed.total === "number";
+    const hasTool = typeof parsed.tool === "string" && parsed.tool.trim() !== "";
+    if (!hasCounts || (!hasTool && typeof parsed.result !== "string")) continue;
+    const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+    const passed = num(parsed.passed);
+    const failed = num(parsed.failed);
+    const skipped = num(parsed.skipped) ?? num(parsed.pending);
+    let total = num(parsed.tests) ?? num(parsed.total);
+    if (total === null) {
+      const sum = (passed ?? 0) + (failed ?? 0) + (skipped ?? 0);
+      total = sum > 0 ? sum : null;
+    }
+    const ids: string[] = [];
+    for (const key of ["test_ids", "testIds", "failed_tests", "failures"]) {
+      const list = parsed[key];
+      if (!Array.isArray(list)) continue;
+      for (const entry of list) {
+        const s = typeof entry === "string"
+          ? entry.trim()
+          : (entry && typeof entry === "object" && typeof (entry as Record<string, unknown>).test === "string"
+              ? String((entry as Record<string, unknown>).test).trim()
+              : "");
+        if (s && ids.length < 50) ids.push(s);
+      }
+    }
+    const failedResult = String(parsed.result ?? "").toLowerCase() === "failed" || (failed !== null && failed > 0);
+    return { passed, failed, skipped, total, failedResult, testIds: ids };
+  }
+  return null;
+}
+
+function parseCommandTestFiles(command: string): string[] {
+  const matches = String(command ?? "").match(/\b[\w./-]+(?:Test\.php|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|test_[\w]+\.py)\b/g) ?? [];
+  return [...new Set(matches)].slice(0, 20);
+}
+
+function parseCounts(text: string, jsonSummary: ReturnType<typeof parseJsonHarnessSummary> = null) {
   const passed =
+    jsonSummary?.passed ??
     countMatches(text, /(\d+)\s+passed/i) ??
     countMatches(text, /(\d+)\s+passing/i) ??
     countMatches(text, /(\d+)\s+pass\b/i);
   const failed =
+    jsonSummary?.failed ??
     countMatches(text, /(\d+)\s+failed/i) ??
     countMatches(text, /(\d+)\s+failing/i) ??
     countMatches(text, /(\d+)\s+fail\b/i);
-  const skipped = countMatches(text, /(\d+)\s+(skipped|pending)/i);
-  let total = countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
+  const skipped = jsonSummary?.skipped ?? countMatches(text, /(\d+)\s+(skipped|pending)/i);
+  let total = jsonSummary?.total ?? countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
   if (total === null) {
     const sum = (passed ?? 0) + (failed ?? 0) + (skipped ?? 0);
     total = sum > 0 ? sum : null;
@@ -852,9 +912,9 @@ function parseCounts(text: string) {
   return { passed, failed, skipped, total };
 }
 
-/** Test identifiers: `FAIL path::name`, `Tests\Feature\X > it does`, `✗ name`. */
-function parseTestIds(text: string): string[] {
-  const ids = new Set<string>();
+/** Test identifiers: `FAIL path::name`, `Tests\Feature\X > it does`, `✗ name`, or JSON harness summary. */
+function parseTestIds(text: string, jsonSummary: ReturnType<typeof parseJsonHarnessSummary> = null, command = ""): string[] {
+  const ids = new Set<string>(jsonSummary?.testIds ?? []);
   const patterns = [
     /(?:^|\n)\s*(?:FAIL|✗|✕|×)\s+([^\n]+)/g,
     // Bun/Jest style per-test markers: "(fail) name [0.03ms]" / "(pass) name"
@@ -869,6 +929,11 @@ function parseTestIds(text: string): string[] {
       if (id && ids.size < 50) ids.add(id);
     }
   }
+  if (ids.size === 0 && jsonSummary && ((jsonSummary.total ?? 0) > 0 || (jsonSummary.failed ?? 0) > 0)) {
+    for (const file of parseCommandTestFiles(command)) {
+      if (ids.size < 50) ids.add(file);
+    }
+  }
   return [...ids];
 }
 
@@ -878,8 +943,9 @@ export function classifyTestOutcome(args: {
   output: string;
 }): TestClassification {
   const text = String(args.output ?? "");
-  const counts = parseCounts(text);
-  const testIds = parseTestIds(text);
+  const jsonSummary = parseJsonHarnessSummary(text);
+  const counts = parseCounts(text, jsonSummary);
+  const testIds = parseTestIds(text, jsonSummary, args.command);
   const base = { testIds, counts };
 
   const code = args.exitCode;
@@ -921,12 +987,13 @@ export function classifyTestOutcome(args: {
   }
 
   // Non-zero: only a behavioural failure with evidence that a test actually ran counts as RED.
-  const behavioural = ASSERTION_SIGNAL.test(text);
+  const behavioural = ASSERTION_SIGNAL.test(text) || jsonSummary?.failedResult === true;
   const ranSomething = (counts.failed ?? 0) > 0 || (counts.total ?? 0) > 0 || testIds.length > 0
     || /failed asserting|assertionerror/i.test(text);
   if (behavioural && ranSomething) {
     const sigMatch = /(failed asserting[^\n]*|assertionerror[^\n]*|expected [^\n]*)/i.exec(text);
-    return { ...base, outcome: "RED_VALID", reason: "A test executed and failed on an assertion.", signature: sigMatch ? sigMatch[1]!.trim().slice(0, 300) : null };
+    const sig = sigMatch ? sigMatch[1]!.trim().slice(0, 300) : (jsonSummary ? `harness_json: tests=${counts.total ?? "?"} failed=${counts.failed ?? "?"}` : null);
+    return { ...base, outcome: "RED_VALID", reason: "A test executed and failed on an assertion.", signature: sig };
   }
   if (SKIP_SIGNAL.test(text) && !behavioural) {
     return { ...base, outcome: "TEST_INVALID", reason: "Failure came from a skipped/incomplete suite, not a behavioural assertion.", signature: null };
