@@ -70,7 +70,7 @@ function spawnProcessAsync(command, args = [], options = {}) {
   const {
     cwd = process.cwd(),
     env = process.env,
-    timeoutMs = 180_000,
+    timeoutMs = 0,
     maxBuffer = DEFAULT_MAX_BUFFER,
     signal = null,
     killGraceMs = DEFAULT_KILL_GRACE_MS,

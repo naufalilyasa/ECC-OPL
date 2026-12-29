@@ -157,8 +157,8 @@ function resolveCodeBuddyPlan(options = {}) {
   if (typeof cwd !== 'string' || cwd.trim() === '') {
     return failure('CODEBUDDY_CWD_INVALID', 'An explicit cwd is required.');
   }
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1) {
-    return failure('CODEBUDDY_TIMEOUT_INVALID', 'timeoutMs must be a positive integer.');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 0) {
+    return failure('CODEBUDDY_TIMEOUT_INVALID', 'timeoutMs must be 0 (no timeout) or a positive integer.');
   }
 
   const args = [
@@ -378,7 +378,7 @@ function defaultRun(command, args, options) {
     cwd: options.cwd,
     env: options.env,
     encoding: 'utf8',
-    timeout: options.timeoutMs,
+    ...(options.timeoutMs > 0 ? { timeout: options.timeoutMs } : {}),
     maxBuffer: DEFAULT_MAX_BUFFER,
     shell: false,
   });

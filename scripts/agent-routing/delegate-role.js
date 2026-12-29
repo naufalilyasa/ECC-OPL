@@ -31,16 +31,32 @@ const {
 } = require('./external-admission');
 
 const ROLE_RE = /^[a-z][a-z0-9-]*$/;
-const OPENCODE_TIMEOUT_MS = 300_000;
-const CODEBUDDY_TIMEOUT_MS = 480_000;
-const AGY_TIMEOUT_MS = 180_000;
-const FREEPI_TIMEOUT_MS = 240_000;
+const OPENCODE_TIMEOUT_MS = 0;
+const CODEBUDDY_TIMEOUT_MS = 0;
+const AGY_TIMEOUT_MS = 0;
+const FREEPI_TIMEOUT_MS = 0;
 const CODEBUDDY_DEFAULT_READONLY_TOOLS = Object.freeze(['Read', 'Grep', 'Glob']);
 
+function resolveOptionalTimeoutMs(envVar, fallback, env = process.env) {
+  const raw = env && typeof env[envVar] === 'string' ? Number(env[envVar].trim()) : NaN;
+  if (Number.isInteger(raw) && raw >= 0 && raw <= 3_600_000) return raw;
+  return fallback;
+}
+
 function resolveCodeBuddyTimeoutMs(env = process.env) {
-  const raw = env && typeof env.ECC_CODEBUDDY_TIMEOUT_MS === 'string' ? Number(env.ECC_CODEBUDDY_TIMEOUT_MS.trim()) : NaN;
-  if (Number.isInteger(raw) && raw >= 30_000 && raw <= 1_800_000) return raw;
-  return CODEBUDDY_TIMEOUT_MS;
+  return resolveOptionalTimeoutMs('ECC_CODEBUDDY_TIMEOUT_MS', CODEBUDDY_TIMEOUT_MS, env);
+}
+
+function resolveAgyTimeoutMs(env = process.env) {
+  return resolveOptionalTimeoutMs('ECC_AGY_TIMEOUT_MS', AGY_TIMEOUT_MS, env);
+}
+
+function resolveOpenCodeTimeoutMs(env = process.env) {
+  return resolveOptionalTimeoutMs('ECC_OPENCODE_TIMEOUT_MS', OPENCODE_TIMEOUT_MS, env);
+}
+
+function resolveFreePiTimeoutMs(env = process.env) {
+  return resolveOptionalTimeoutMs('ECC_FREEPI_TIMEOUT_MS', FREEPI_TIMEOUT_MS, env);
 }
 
 /**
@@ -512,11 +528,12 @@ function runOpenCodeAdapter({ role, task, resolution, repository, session, run, 
     if (!verified.ok) return { ...verified, transportOk: false, dispatched: false, taskStatus: 'FAILED', retryable: false };
   }
   const args = buildOpenCodeArgs({ role, model, session, task });
+  const syncTimeout = resolveOpenCodeTimeoutMs(process.env);
   const options = {
     cwd: repository,
     env: process.env,
     encoding: 'utf8',
-    timeout: OPENCODE_TIMEOUT_MS,
+    ...(syncTimeout > 0 ? { timeout: syncTimeout } : {}),
     maxBuffer: 64 * 1024 * 1024,
     shell: false,
   };
@@ -539,7 +556,7 @@ async function runOpenCodeAdapterAsync({ role, task, resolution, repository, ses
     if (!verified.ok) return { ...verified, transportOk: false, dispatched: false, taskStatus: 'FAILED', retryable: false };
   }
   const args = buildOpenCodeArgs({ role, model, session, task });
-  const effectiveTimeout = timeoutMs ?? OPENCODE_TIMEOUT_MS;
+  const effectiveTimeout = timeoutMs ?? resolveOpenCodeTimeoutMs(process.env);
   const proc = typeof run === 'function'
     ? await Promise.resolve(run(args, { cwd: repository, env: process.env, encoding: 'utf8', timeout: effectiveTimeout, maxBuffer: 64 * 1024 * 1024, shell: false, signal, onSpawn }))
     : await spawnProcessAsync(process.env.OPENCODE_BIN || 'opencode', args, {
@@ -705,13 +722,14 @@ function normalizeAgyProcResult(proc, { role, repository, session, stateDir }) {
 function runAgyHeadlessAdapter({ role, task, resolution, repository, session, stateDir, env = process.env, homeDir = os.homedir(), run }) {
   const prep = prepareAgyRequest({ role, task, resolution, repository, session, stateDir, env, homeDir, run });
   if (!prep.ok) return prep.errorResult;
+  const effectiveTimeout = resolveAgyTimeoutMs(env);
   const proc = typeof run === 'function'
-    ? run(prep.agy, prep.args, { cwd: repository, env, timeoutMs: AGY_TIMEOUT_MS })
+    ? run(prep.agy, prep.args, { cwd: repository, env, timeoutMs: effectiveTimeout })
     : spawnSync(prep.agy, prep.args, {
       cwd: repository,
       env,
       encoding: 'utf8',
-      timeout: AGY_TIMEOUT_MS,
+      ...(effectiveTimeout > 0 ? { timeout: effectiveTimeout } : {}),
       maxBuffer: 16 * 1024 * 1024,
       shell: false,
     });
@@ -724,7 +742,7 @@ async function runAgyHeadlessAdapterAsync({ role, task, resolution, repository, 
   }
   const prep = prepareAgyRequest({ role, task, resolution, repository, session, stateDir, env, homeDir, run });
   if (!prep.ok) return prep.errorResult;
-  const effectiveTimeout = timeoutMs ?? AGY_TIMEOUT_MS;
+  const effectiveTimeout = timeoutMs ?? resolveAgyTimeoutMs(env);
   const proc = typeof run === 'function'
     ? await Promise.resolve(run(prep.agy, prep.args, { cwd: repository, env, timeoutMs: effectiveTimeout, signal, onSpawn }))
     : await spawnProcessAsync(prep.agy, prep.args, {
@@ -933,7 +951,7 @@ function runFreePiAdapter({ role, task, resolution, repository, session, env = p
     variant: resolution.variant,
     cwd: repository,
     sessionId: typeof session === 'string' && session.trim() !== '' ? session.trim() : null,
-    timeoutMs: FREEPI_TIMEOUT_MS,
+    timeoutMs: resolveFreePiTimeoutMs(env),
     env,
     ...(binary ? { binary } : {}),
     ...(typeof herdrRun === 'function' ? { herdrRun } : {}),
@@ -955,7 +973,7 @@ async function runFreePiAdapterAsync({ role, task, resolution, repository, sessi
     variant: resolution.variant,
     cwd: repository,
     sessionId: typeof session === 'string' && session.trim() !== '' ? session.trim() : null,
-    timeoutMs: timeoutMs ?? FREEPI_TIMEOUT_MS,
+    timeoutMs: timeoutMs ?? resolveFreePiTimeoutMs(env),
     env,
     signal,
     ...(binary ? { binary } : {}),
@@ -1533,7 +1551,10 @@ module.exports = {
   exportOpenCodeSession,
   parseOpenCodeStream,
   recordVerifiedSession,
+  resolveAgyTimeoutMs,
   resolveCodeBuddyAgentProfile,
   resolveCodeBuddyTimeoutMs,
+  resolveFreePiTimeoutMs,
+  resolveOpenCodeTimeoutMs,
   verifyExternalSessionOwnership,
 };

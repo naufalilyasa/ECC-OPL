@@ -27,7 +27,7 @@ const { spawnProcessAsync, sleepAsync } = require('./async-process');
 
 const RUNTIME = 'freepi-cli';
 const FREEPI_VARIANTS = Object.freeze(['off', 'minimal', 'low', 'medium', 'high']);
-const DEFAULT_TIMEOUT_MS = 240_000;
+const DEFAULT_TIMEOUT_MS = 0;
 const READY_TIMEOUT_MS = 120_000;
 const POLL_MS = 1000;
 
@@ -402,7 +402,7 @@ function prepareFreePiRun(options = {}) {
   if (env.HERDR_ENV !== '1') {
     return { ok: false, result: failure('FREEPI_HERDR_REQUIRED', 'freepi-cli has no headless mode; the adapter needs a Herdr session (HERDR_ENV=1).') };
   }
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000) return { ok: false, result: failure('FREEPI_TIMEOUT_INVALID', 'timeoutMs must be a positive integer.') };
+  if (!Number.isInteger(timeoutMs) || (timeoutMs !== 0 && timeoutMs < 1000)) return { ok: false, result: failure('FREEPI_TIMEOUT_INVALID', 'timeoutMs must be 0 (no timeout) or an integer >= 1000.') };
 
   const root = stateRoot(env);
   const resumeEntry = sessionId === null ? null : lookupSession(root, sessionId);
@@ -597,7 +597,7 @@ function runFreePi(options = {}) {
     herdrRun(['pane', 'send-text', paneId, ctx.brief], { env: ctx.env, timeoutMs: 30_000 });
     herdrRun(['pane', 'send-keys', paneId, 'enter'], { env: ctx.env, timeoutMs: 30_000 });
 
-    const deadline = Date.now() + ctx.timeoutMs;
+    const deadline = ctx.timeoutMs > 0 ? Date.now() + ctx.timeoutMs : Infinity;
     while (Date.now() < deadline) {
       if (fs.existsSync(ctx.doneFile) && fs.existsSync(ctx.resultFile)) break;
       sleepSync(POLL_MS);
@@ -723,7 +723,7 @@ async function runFreePiAsync(options = {}) {
     await invokeHerdr(['pane', 'send-text', paneId, ctx.brief], { env: ctx.env, timeoutMs: 30_000 });
     await invokeHerdr(['pane', 'send-keys', paneId, 'enter'], { env: ctx.env, timeoutMs: 30_000 });
 
-    const deadline = Date.now() + ctx.timeoutMs;
+    const deadline = ctx.timeoutMs > 0 ? Date.now() + ctx.timeoutMs : Infinity;
     while (Date.now() < deadline) {
       if (fs.existsSync(ctx.doneFile) && fs.existsSync(ctx.resultFile)) break;
       if (signal && signal.aborted) {
