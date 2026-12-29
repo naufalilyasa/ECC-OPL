@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Typography Floor Gate — Edge-Pass Fixture</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 0 0 8px 0; }
+    p { font-size: 14px; max-width: 64ch; line-height: 1.5; }
+    .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; background: #E2E8F0; color: #334155; border-radius: 9999px; }
+    th { font-size: 12px; font-weight: 600; text-align: left; padding: 8px; color: #475569; }
+    td { font-size: 14px; padding: 8px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      font-size: 8px;
+    }
+    sub, sup { font-size: 9px; }
+    kbd { font-size: 10px; font-family: ui-monospace, monospace; padding: 2px 4px; background: #E2E8F0; }
+    svg text { font-size: 8px; }
+    .hidden-note { display: none; font-size: 9px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Edge-Case Allowances</h1>
+    <p>This body paragraph stays at 14px so it passes app-dashboard cleanly while testing editorial override at 16px.</p>
+    <span class="badge">Long status badge with more than twenty-five chars</span>
+    <span class="sr-only">Screen reader only hint at tiny font</span>
+    <span class="hidden-note">Hidden element should never trigger</span>
+    <p>Chemical formula H<sub>2</sub>O and footnote<sup>1</sup> with shortcut <kbd>Ctrl+K</kbd> stay exempt from floor check.</p>
+    <svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><text x="2" y="14">SVG 8px</text></svg>
+    <table>
+      <thead>
+        <tr><th>Invoice description header column label</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>INV-2026-0042</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

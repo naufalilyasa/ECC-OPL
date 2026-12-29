@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Typography Floor Gate — Fail Fixture</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 0 0 8px 0; }
+    .mini-label { font-size: 10px; color: #475569; }
+    .micro-note { font-size: 11px; color: #475569; }
+    p.cramped { font-size: 12px; max-width: 64ch; line-height: 1.5; }
+    [role="alert"] { font-size: 12px; padding: 12px; background: #FEE2E2; color: #991B1B; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Broken Mini Typography</h1>
+    <span class="mini-label">TINY 10PX</span>
+    <span class="micro-note">Micro 11px text</span>
+    <p class="cramped">This full description sentence was shrunk down to 12px instead of fixing the card layout grid.</p>
+    <div role="alert">Your session token will expire in five minutes; save your pending invoice draft immediately.</div>
+  </main>
+</body>
+</html>

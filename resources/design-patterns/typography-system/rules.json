@@ -365,29 +365,43 @@
     {
       "id": "type-scale-ratio-03",
       "decision": "Katalog kurasi: body-starts-16",
-      "evaluation": "judgment",
-      "check": null,
-      "reviewSurface": "canvas",
+      "evaluation": "deterministic",
+      "check": "typo-min-body-size",
       "appliesTo": "body-starts-16",
       "params": {
         "originalKind": "deterministic",
         "originalSeverity": "warn",
-        "checkSpec": "body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs",
+        "checkSpec": "body text starts at 14px on app-dashboard and 16px on landing-editorial (frame p{font-size:16px}); anything smaller is for short labels and badges, never for paragraphs/alerts/descriptions",
         "katalogSource": "Facebook (112).mp4 designmotionhq, distilled 2026-12-25. Cross-check 2026-12-25: pola type-scale ini belum ada di indeks web designmotionhq.com/patterns saat cek (web Visual Hierarchy berdekatan: primary ~2x body, weight 800/400/300), posting IG/FB resmi tidak terindeks. Frame: s",
         "targetChecker": "dom-typography-metrics",
         "automationCategory": "A",
         "contractTokenRef": "$typography",
+        "thresholds": {
+          "bodyMinPx": 14,
+          "editorialBodyMinPx": 16,
+          "minTextLength": 25
+        },
         "exemptSelectors": [
           "code",
           "pre",
           "kbd",
-          "svg"
+          "svg",
+          "sub",
+          "sup",
+          ".sr-only",
+          ".badge",
+          ".chip",
+          ".tag",
+          "[data-badge]",
+          "[data-chip]",
+          "[data-tag]",
+          "th"
         ],
         "mergedFrom": "type-scale-ratio"
       },
       "severity": "warn",
-      "message": "body text starts at 16px on the web (frame p{font-size:16px}); anything smaller is for labels and captions, never for paragraphs",
-      "skillRef": "SKILL.md#merged-pattern-type-scale-ratio"
+      "message": "Body, description, and alert prose (>=25 chars) must be >= 14px on app-dashboard (>= 16px on landing-editorial, or DESIGN.md bodyMinPx override); 12px is only for short labels/badges/meta.",
+      "skillRef": "SKILL.md#role-bound-font-floor-anti-font-mini"
     },
     {
       "id": "type-scale-ratio-04",
@@ -620,6 +634,32 @@
       "severity": "warn",
       "message": "keep one family with two weights (frame 400/700) and build hierarchy from size and weight: shop name 40/700, next repair 24/700, name 18/400, time 14/400; never three fonts on one screen",
       "skillRef": "SKILL.md#merged-pattern-font-from-product-world"
+    },
+    {
+      "id": "typography-system-08",
+      "decision": "Katalog kurasi: min-font-floor",
+      "evaluation": "deterministic",
+      "check": "typo-min-font-floor",
+      "appliesTo": "min-font-floor",
+      "params": {
+        "targetChecker": "dom-typography-metrics",
+        "automationCategory": "A",
+        "contractTokenRef": "$typography",
+        "thresholds": {
+          "minFontSizePx": 12
+        },
+        "exemptSelectors": [
+          "svg",
+          "sub",
+          "sup",
+          "kbd",
+          ".sr-only",
+          "[aria-hidden=\"true\"]"
+        ]
+      },
+      "severity": "warn",
+      "message": "Visible UI text must not render below 12px (or DESIGN.md minFontSizePx); fix overflow via layout/grid instead of shrinking fonts to 10-11px.",
+      "skillRef": "SKILL.md#role-bound-font-floor-anti-font-mini"
     }
   ],
   "scope": "global-foundation",

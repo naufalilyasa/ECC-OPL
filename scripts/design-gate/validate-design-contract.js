@@ -167,6 +167,14 @@ function extractDesignTokens(frontmatter) {
       if (px !== null) densityPx[name] = px;
     }
   }
+  const typo = frontmatter?.typography || {};
+  const surfaceProfile = typeof typo.surfaceProfile === 'string' ? typo.surfaceProfile : null;
+  const minFontSizePx = typeof typo.minFontSizePx === 'number' && Number.isFinite(typo.minFontSizePx)
+    ? typo.minFontSizePx
+    : null;
+  const bodyMinPx = typeof typo.bodyMinPx === 'number' && Number.isFinite(typo.bodyMinPx)
+    ? typo.bodyMinPx
+    : null;
   return {
     version: frontmatter?.version || null,
     contractId: frontmatter?.contractId || null,
@@ -174,8 +182,14 @@ function extractDesignTokens(frontmatter) {
     gridBasePx: frontmatter?.spacing?.gridBasePx ?? 4,
     densityRowHeightsPx: Object.values(densityPx),
     densityMapPx: densityPx,
-    tableCellMinPx: frontmatter?.typography?.tableCellMinPx ?? 13,
-    tabularNumbers: frontmatter?.typography?.tabularNumbers ?? true,
+    tableCellMinPx: typo.tableCellMinPx ?? 13,
+    tabularNumbers: typo.tabularNumbers ?? true,
+    surfaceProfile,
+    minFontSizePx,
+    bodyMinPx,
+    typographyRoles: typo.roles && typeof typo.roles === 'object' && !Array.isArray(typo.roles)
+      ? typo.roles
+      : null,
     rounded: frontmatter?.rounded || {},
     colors: frontmatter?.colors || {},
   };
@@ -267,6 +281,46 @@ function validateDesignContractContent(markdown, sourcePath = '<memory>') {
         }
         if (typeof entry.weight !== 'number' || entry.weight < 100 || entry.weight > 900) {
           errors.push({ code: 'INVALID_TYPE_WEIGHT', path: `typography.scale.${k}.weight`, message: `Invalid font weight "${entry.weight}" (expected 100..900)` });
+        }
+      }
+    }
+    if (data.typography.surfaceProfile !== undefined && !['app-dashboard', 'landing-editorial'].includes(data.typography.surfaceProfile)) {
+      errors.push({
+        code: 'INVALID_SURFACE_PROFILE',
+        path: 'typography.surfaceProfile',
+        message: `typography.surfaceProfile must be "app-dashboard" or "landing-editorial" (got "${data.typography.surfaceProfile}")`,
+      });
+    }
+    if (data.typography.minFontSizePx !== undefined && (!Number.isInteger(data.typography.minFontSizePx) || data.typography.minFontSizePx < 10)) {
+      errors.push({
+        code: 'INVALID_MIN_FONT_SIZE',
+        path: 'typography.minFontSizePx',
+        message: `typography.minFontSizePx must be an integer >= 10 (got ${JSON.stringify(data.typography.minFontSizePx)})`,
+      });
+    }
+    if (data.typography.bodyMinPx !== undefined && (!Number.isInteger(data.typography.bodyMinPx) || data.typography.bodyMinPx < 12)) {
+      errors.push({
+        code: 'INVALID_BODY_MIN_SIZE',
+        path: 'typography.bodyMinPx',
+        message: `typography.bodyMinPx must be an integer >= 12 (got ${JSON.stringify(data.typography.bodyMinPx)})`,
+      });
+    }
+    if (data.typography.roles !== undefined) {
+      if (!data.typography.roles || typeof data.typography.roles !== 'object' || Array.isArray(data.typography.roles)) {
+        errors.push({
+          code: 'INVALID_TYPOGRAPHY_ROLES',
+          path: 'typography.roles',
+          message: 'typography.roles must be an object mapping role names to non-empty token strings',
+        });
+      } else {
+        for (const [roleName, roleVal] of Object.entries(data.typography.roles)) {
+          if (typeof roleVal !== 'string' || !roleVal.trim()) {
+            errors.push({
+              code: 'INVALID_TYPOGRAPHY_ROLE_VALUE',
+              path: `typography.roles.${roleName}`,
+              message: `typography.roles.${roleName} must be a non-empty string`,
+            });
+          }
         }
       }
     }

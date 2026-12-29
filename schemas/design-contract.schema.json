@@ -81,7 +81,32 @@
           }
         },
         "tabularNumbers": { "type": "boolean" },
-        "tableCellMinPx": { "type": "number", "minimum": 10 }
+        "tableCellMinPx": { "type": "number", "minimum": 10 },
+        "surfaceProfile": {
+          "type": "string",
+          "enum": ["app-dashboard", "landing-editorial"]
+        },
+        "minFontSizePx": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "bodyMinPx": {
+          "type": "integer",
+          "minimum": 12
+        },
+        "roles": {
+          "type": "object",
+          "properties": {
+            "pageTitle": { "type": "string", "minLength": 1 },
+            "sectionHeading": { "type": "string", "minLength": 1 },
+            "kpiHero": { "type": "string", "minLength": 1 },
+            "statValue": { "type": "string", "minLength": 1 },
+            "body": { "type": "string", "minLength": 1 },
+            "tableCell": { "type": "string", "minLength": 1 },
+            "meta": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
       }
     },
     "rounded": {

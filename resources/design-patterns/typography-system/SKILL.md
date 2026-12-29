@@ -73,6 +73,14 @@ Notes / conflicts (owner curation decision): Cross-check 2026-12-25: pattern not
 6. **cap-the-measure.** body text stays between 45 and 75 characters per line (frame container 1400px, measure 66ch, 166 -> 66 chars); cap the measure, not the container.
 7. **tabular-figures.** numbers in tables, prices, and timers use tabular figures (font-variant-numeric: tabular-nums), otherwise the column wobbles on every update.
 
+## Role-Bound Font Floor (Anti-Font-Mini)
+
+- **Never shrink to `10–11px` or disguise prose as `caption`:** Do not drop visible UI text below `12px`, and do not style description sentences, alert banners, or subtitles as `caption`/`meta` to avoid wrapping or overflow. Fix overflow with layout, grid, or column structure — never by shrinking letters.
+- **Enforce floors by surface profile:**
+  - `app-dashboard`: `body` / alert / description / sidebar labels `>= 14px`, dense table cells `>= 13px`, short 1–2 word meta (badges, tags, table headers, timestamps) `>= 12px`.
+  - `landing-editorial`: `body` / prose `>= 16px`, hard visible floor `>= 12px`.
+- **Preserve brand fonts:** `/typography` keeps the project's existing brand font families unless the owner explicitly requests a replacement.
+
 ## Trigger Scope & Boundaries
 
 - **Scope:** `global-foundation`

@@ -54,10 +54,32 @@ function rgbToHex(rgb) {
 }
 
 async function extractPageAuditSnapshot(page, options = {}) {
-  const { sectionSelector = null } = options;
-  return page.evaluate((scopeSel) => {
+  const { sectionSelector = null, exemptSelectors = [] } = options;
+  const normalizedExempts = [...new Set(
+    (Array.isArray(exemptSelectors) ? exemptSelectors : [])
+      .filter(s => typeof s === 'string' && s.trim().length > 0)
+      .map(s => s.trim())
+  )];
+  return page.evaluate(({ scopeSel, extraExempts }) => {
     const rootEl = scopeSel ? document.querySelector(scopeSel) : document.body;
     if (!rootEl) return null;
+
+    function safeClosest(el, sel) {
+      try {
+        return Boolean(el.closest(sel));
+      } catch {
+        return false;
+      }
+    }
+
+    function matchedExemptList(el) {
+      if (!extraExempts.length) return [];
+      const out = [];
+      for (const sel of extraExempts) {
+        if (safeClosest(el, sel)) out.push(sel);
+      }
+      return out;
+    }
 
     function cssPath(el) {
       if (!el || el.nodeType !== 1) return 'unknown';
@@ -206,6 +228,71 @@ async function extractPageAuditSnapshot(page, options = {}) {
         clientWidth: m.clientWidth,
         isTruncated,
       });
+    }
+
+    // 1b. Typography floor & body-size samples (does not skip gradient backgrounds)
+    const SKIP_FLOOR_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'TITLE', 'META', 'LINK', 'HEAD']);
+    const BODY_PROSE_SELECTORS = 'p, [role="alert"], [data-description], [data-subtitle], .description, .subtitle, .alert';
+    const fontFloorSamples = [];
+    for (const el of rootEl.querySelectorAll('*')) {
+      if (fontFloorSamples.length >= 500) break;
+      if (SKIP_FLOOR_TAGS.has(el.tagName)) continue;
+      if (!isVisible(el)) continue;
+      if (el.closest('svg, sub, sup, kbd, .sr-only, [aria-hidden="true"]')) continue;
+      const directText = Array.from(el.childNodes)
+        .filter(n => n.nodeType === 3)
+        .map(n => n.textContent.trim())
+        .join(' ')
+        .trim();
+      if (!directText) continue;
+      const cs = getComputedStyle(el);
+      const fontSize = Number((parseFloat(cs.fontSize) || 0).toFixed(2));
+      if (fontSize <= 0) continue;
+      fontFloorSamples.push({
+        selector: cssPath(el),
+        tag: el.tagName.toLowerCase(),
+        text: directText.slice(0, 40),
+        fontSize,
+        matchedExempts: matchedExemptList(el),
+      });
+    }
+
+    const bodySizeSamples = [];
+    const seenBodyEls = new Set();
+    const recordBodyCandidate = (el, textSource) => {
+      if (bodySizeSamples.length >= 250 || seenBodyEls.has(el)) return;
+      if (!isVisible(el)) return;
+      if (el.closest('svg, sub, sup, kbd, .sr-only, [aria-hidden="true"], code, pre, th, .badge, .chip, .tag, [data-badge], [data-chip], [data-tag]')) return;
+      const text = textSource.trim();
+      if (text.length < 1) return;
+      const cs = getComputedStyle(el);
+      const fontSize = Number((parseFloat(cs.fontSize) || 0).toFixed(2));
+      if (fontSize <= 0) return;
+      seenBodyEls.add(el);
+      bodySizeSamples.push({
+        selector: cssPath(el),
+        tag: el.tagName.toLowerCase(),
+        text: text.slice(0, 50),
+        textLen: text.length,
+        fontSize,
+        matchedExempts: matchedExemptList(el),
+      });
+    };
+
+    for (const el of rootEl.querySelectorAll(BODY_PROSE_SELECTORS)) {
+      if (el.parentElement && el.parentElement.closest(BODY_PROSE_SELECTORS)) continue;
+      recordBodyCandidate(el, el.innerText || el.textContent || '');
+    }
+    for (const el of rootEl.querySelectorAll('div, span, li, dd, blockquote')) {
+      if (el.closest(BODY_PROSE_SELECTORS) || el.closest('h1, h2, h3, h4, h5, h6')) continue;
+      const directText = Array.from(el.childNodes)
+        .filter(n => n.nodeType === 3)
+        .map(n => n.textContent.trim())
+        .join(' ')
+        .trim();
+      if (directText.length >= 25) {
+        recordBodyCandidate(el, directText);
+      }
     }
 
     // 2. Dark elevated surfaces
@@ -485,6 +572,8 @@ async function extractPageAuditSnapshot(page, options = {}) {
       distinctSizes: [...distinctSizes].sort((a, b) => a - b),
       distinctWeights: [...distinctWeights].sort((a, b) => a - b),
       textSamples,
+      fontFloorSamples,
+      bodySizeSamples,
       metricNodes,
       elevatedSurfaces,
       interactiveTargets,
@@ -504,7 +593,7 @@ async function extractPageAuditSnapshot(page, options = {}) {
       svgIcons,
       docOverflow,
     };
-  }, sectionSelector);
+  }, { scopeSel: sectionSelector, extraExempts: normalizedExempts });
 }
 
 function resolveBgColor(chain, fallback = { r: 255, g: 255, b: 255, a: 1 }) {
@@ -617,6 +706,60 @@ const GENERIC_CHECK_REGISTRY = {
       };
     }
     return { status: 'PASS', checked: `${snap.distinctSizes.length} distinct font size(s)` };
+  },
+
+  'typo-min-font-floor'(snap, rule, designTokens) {
+    const samples = Array.isArray(snap?.fontFloorSamples) ? snap.fontFloorSamples : [];
+    const ruleExempts = new Set(Array.isArray(rule.params?.exemptSelectors) ? rule.params.exemptSelectors : []);
+    const activeSamples = samples.filter(s => !(Array.isArray(s.matchedExempts) && s.matchedExempts.some(sel => ruleExempts.has(sel))));
+    if (!snap || activeSamples.length === 0) {
+      return { status: 'SKIP', reason: 'No visible non-exempt text elements found' };
+    }
+    const minPx = designTokens?.minFontSizePx ?? rule.params?.thresholds?.minFontSizePx ?? 12;
+    const violations = [];
+    for (const s of activeSamples) {
+      if (s.fontSize < minPx - 0.05) {
+        violations.push({
+          element: `${s.selector} ("${s.text}")`,
+          actual: `font-size ${s.fontSize}px`,
+          expected: `>= ${minPx}px hard visible font floor (fix overflow via layout, not shrinking font)`,
+        });
+      }
+    }
+    return violations.length
+      ? { status: 'FAIL', violations: violations.slice(0, 10) }
+      : { status: 'PASS', checked: `${activeSamples.length} visible text element(s) >= ${minPx}px floor` };
+  },
+
+  'typo-min-body-size'(snap, rule, designTokens) {
+    const samples = Array.isArray(snap?.bodySizeSamples) ? snap.bodySizeSamples : [];
+    const minTextLength = rule.params?.thresholds?.minTextLength ?? 25;
+    const ruleExempts = new Set(Array.isArray(rule.params?.exemptSelectors) ? rule.params.exemptSelectors : []);
+    const activeSamples = samples.filter(s =>
+      s.textLen >= minTextLength &&
+      !(Array.isArray(s.matchedExempts) && s.matchedExempts.some(sel => ruleExempts.has(sel)))
+    );
+    if (!snap || activeSamples.length === 0) {
+      return { status: 'SKIP', reason: `No body/description/alert prose (>=${minTextLength} chars) found` };
+    }
+    const profile = designTokens?.surfaceProfile ?? rule.params?.thresholds?.surfaceProfile ?? 'app-dashboard';
+    const bodyMinPx = designTokens?.bodyMinPx
+      ?? (profile === 'landing-editorial'
+        ? (rule.params?.thresholds?.editorialBodyMinPx ?? 16)
+        : (rule.params?.thresholds?.bodyMinPx ?? 14));
+    const violations = [];
+    for (const s of activeSamples) {
+      if (s.fontSize < bodyMinPx - 0.05) {
+        violations.push({
+          element: `${s.selector} ("${s.text}")`,
+          actual: `font-size ${s.fontSize}px (${s.textLen} chars)`,
+          expected: `>= ${bodyMinPx}px body minimum for surfaceProfile "${profile}"`,
+        });
+      }
+    }
+    return violations.length
+      ? { status: 'FAIL', violations: violations.slice(0, 10) }
+      : { status: 'PASS', checked: `${activeSamples.length} body/alert/description element(s) >= ${bodyMinPx}px (${profile})` };
   },
 
   // --- 2. DOM COLOR & CONTRAST ---

@@ -70,8 +70,19 @@ typography:
   families:
     sans: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
     mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
+  surfaceProfile: "app-dashboard"
+  minFontSizePx: 12
+  bodyMinPx: 14
   tabularNumbers: true
   tableCellMinPx: 13
+  roles:
+    pageTitle: "$typography.scale.display"
+    sectionHeading: "$typography.scale.heading"
+    kpiHero: "$typography.scale.display"
+    statValue: "$typography.scale.heading"
+    body: "$typography.scale.body"
+    tableCell: "$typography.scale.tableCell"
+    meta: "$typography.scale.caption"
   scale:
     display:
       size: "28px"
@@ -201,6 +212,18 @@ pageContract:
 - Colors are selected by semantic role (`$colors.*`), never raw palette names.
 - Numbers in financial or operational tables use tabular figures (`font-variant-numeric: tabular-nums`).
 - Density presets (`compact: 40px`, `default: 48px`, `comfortable: 56px`) govern row rhythm without shrinking body font size.
+- Set `typography.surfaceProfile` to `"app-dashboard"` (`bodyMinPx: 14`) or `"landing-editorial"` (`bodyMinPx: 16`). Hard visible floor `minFontSizePx: 12` applies to both profiles.
+
+### Role-Bound Font Sizes
+| Role | Default (`app-dashboard`) | `landing-editorial` | Usage Guardrail |
+| --- | --- | --- | --- |
+| `pageTitle` | `28px` / `36px` / `600` | `32px–40px` / `1.15` / `600` | Single primary page heading (`h1`) |
+| `sectionHeading` | `20px` / `28px` / `600` | `24px–25px` / `1.2` / `600` | Card/section headings (`h2`/`h3`) |
+| `kpiHero` | `28px` / `36px` / `600` | `32px+` / `1.15` / `600` | Primary KPI figure with `tabular-nums` |
+| `statValue` | `20px` / `28px` / `600` | `20px–24px` / `1.2` / `600` | Secondary metric readout with `tabular-nums` |
+| `body` | `14px` / `20px` / `400` | `16px` / `24px` / `400` | Prose, descriptions, alerts, subtitles, sidebar labels (`>= 13–14px` dashboard, `>= 16px` editorial) |
+| `tableCell` | `13px–14px` / `20px` / `400` | `14px` / `20px` / `400` | Dense table cells (`>= tableCellMinPx`) |
+| `meta` | `12px` / `16px` / `500` | `12px` / `16px` / `500` | Short tags, badges, table headers, 1–2 word timestamps only — never sentences; `10–11px` is forbidden |
 
 ## States Matrix (10 Mandatory)
 All dynamic pages must implement the 10 system states declared in frontmatter `states.*`: `loading`, `empty`, `noSearchResult`, `error`, `offline`, `slowNetwork`, `permissionDenied`, `sessionExpired`, `formValidation`, and `success`.
@@ -213,4 +236,4 @@ Each section declares its component dependencies, active pattern skills (for exa
 
 ## Do's and Don'ts
 - **Do** reference semantic tokens (`$colors.surface`, `$spacing.density.default`) and keep row dividers hairline subtle.
-- **Don't** hardcode arbitrary hex colors, shrink text below `tableCellMinPx` to fake density, or bypass the 10 mandatory states.
+- **Don't** hardcode arbitrary hex colors, shrink text below `minFontSizePx` (`12px`) / `tableCellMinPx` (`13px`) or use `10–11px` to fake density, treat sentences/alerts as `caption`/`meta`, or bypass the 10 mandatory states.

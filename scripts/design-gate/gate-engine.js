@@ -243,8 +243,11 @@ async function evaluateGate(options) {
       });
     }
     if (needsPageSnap) {
+      const rulePool = typeof allDetRules !== 'undefined' ? allDetRules : detRules;
+      const exemptSelectors = rulePool.flatMap(r => Array.isArray(r.params?.exemptSelectors) ? r.params.exemptSelectors : []);
       pageSnapshot = await extractPageAuditSnapshot(page, {
         sectionSelector: mode === 'section' ? sectionSelector : null,
+        exemptSelectors,
       });
     }
     await context.close();
@@ -383,6 +386,9 @@ async function evaluateGate(options) {
     designTokensUsed: designTokens ? {
       densityRowHeightsPx: designTokens.densityRowHeightsPx,
       tableCellMinPx: designTokens.tableCellMinPx,
+      surfaceProfile: designTokens.surfaceProfile,
+      minFontSizePx: designTokens.minFontSizePx,
+      bodyMinPx: designTokens.bodyMinPx,
     } : null,
     tablesFound: tables.length,
     verdict,
@@ -635,6 +641,9 @@ function evaluateRulesetOnSnapshot(ruleset, ctx) {
     designTokensUsed: designTokens ? {
       densityRowHeightsPx: designTokens.densityRowHeightsPx,
       tableCellMinPx: designTokens.tableCellMinPx,
+      surfaceProfile: designTokens.surfaceProfile,
+      minFontSizePx: designTokens.minFontSizePx,
+      bodyMinPx: designTokens.bodyMinPx,
     } : null,
     tablesFound: tables.length,
     verdict,
@@ -719,8 +728,11 @@ async function evaluateGateMulti(options) {
       });
     }
     if (needsPageSnap) {
+      const rulePool = typeof allDetRules !== 'undefined' ? allDetRules : detRules;
+      const exemptSelectors = rulePool.flatMap(r => Array.isArray(r.params?.exemptSelectors) ? r.params.exemptSelectors : []);
       pageSnapshot = await extractPageAuditSnapshot(page, {
         sectionSelector: mode === 'section' ? sectionSelector : null,
+        exemptSelectors,
       });
     }
     await context.close();

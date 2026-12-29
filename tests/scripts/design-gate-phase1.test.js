@@ -152,3 +152,86 @@ test('gate-engine records finalUrl & redirected=true on HTTP 307 redirect, and c
   assert.equal(parsed.verdict, 'PASS_PARTIAL');
   assert.ok(parsed.coverage.deterministicExecuted >= 10, `Expected >=10 deterministic checks auto-executed via foundation+component, got ${parsed.coverage.deterministicExecuted}`);
 });
+
+test('Typography floor gate catches 10-11px & cramped prose (WARN), passes clean/edge fixtures (0 FP), honors DESIGN.md overrides, and preserves v2 backward compatibility', async (t) => {
+  const { validateDesignContract } = require('../../scripts/design-gate/validate-design-contract');
+  const templatePath = path.join(REPO_ROOT, 'skills/design-contract-system/templates/design-contract-v2.md');
+  const ledgerPath = path.join(REPO_ROOT, 'scripts/design-gate/examples/ledger-lite/DESIGN.md');
+  const templateVal = validateDesignContract(templatePath);
+  const ledgerVal = validateDesignContract(ledgerPath);
+  assert.equal(templateVal.valid, true, JSON.stringify(templateVal.errors));
+  assert.equal(templateVal.tokens.surfaceProfile, 'app-dashboard');
+  assert.equal(templateVal.tokens.minFontSizePx, 12);
+  assert.equal(templateVal.tokens.bodyMinPx, 14);
+  assert.equal(ledgerVal.valid, true, JSON.stringify(ledgerVal.errors));
+
+  const typoFixturesDir = path.join(REPO_ROOT, 'scripts/design-gate/examples/typo-floor-fixtures');
+  const typoRulesPath = path.join(REPO_ROOT, 'resources/design-patterns/typography-system/rules.json');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-typo-override-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+  const templateRaw = fs.readFileSync(templatePath, 'utf8');
+  const editorialContract = path.join(tmpDir, 'DESIGN-editorial.md');
+  fs.writeFileSync(
+    editorialContract,
+    templateRaw
+      .replace('surfaceProfile: "app-dashboard"', 'surfaceProfile: "landing-editorial"')
+      .replace('bodyMinPx: 14', 'bodyMinPx: 16'),
+    'utf8',
+  );
+  const dashboardContract = path.join(tmpDir, 'DESIGN-dashboard.md');
+  fs.writeFileSync(dashboardContract, templateRaw, 'utf8');
+
+  const browser = await launchBrowser();
+  try {
+    // 1. Clean pass fixture (14px dashboard)
+    const passRep = await evaluateGate({
+      target: path.join(typoFixturesDir, 'pass.html'),
+      rulesPath: typoRulesPath,
+      designContractPath: dashboardContract,
+      browser,
+      waitAfterLoadMs: 40,
+    });
+    assert.equal(passRep.counts.blockFailed, 0);
+    assert.equal(passRep.counts.warnFailed, 0, JSON.stringify(passRep.rules.filter(r => r.status === 'FAIL')));
+    assert.equal(passRep.rules.find(r => r.id === 'typography-system-08').status, 'PASS');
+    assert.equal(passRep.rules.find(r => r.id === 'type-scale-ratio-03').status, 'PASS');
+
+    // 2. Fail fixture catches both typo-min-font-floor and typo-min-body-size as WARN (never PASS)
+    const failRep = await evaluateGate({
+      target: path.join(typoFixturesDir, 'fail.html'),
+      rulesPath: typoRulesPath,
+      designContractPath: dashboardContract,
+      browser,
+      waitAfterLoadMs: 40,
+    });
+    assert.equal(failRep.verdict, 'WARN');
+    assert.equal(failRep.rules.find(r => r.id === 'typography-system-08').status, 'FAIL');
+    assert.equal(failRep.rules.find(r => r.id === 'type-scale-ratio-03').status, 'FAIL');
+
+    // 3. Edge-pass fixture with app-dashboard (14px) -> 0 FP (badge/th/sr-only/sub/sup/kbd/svg/hidden exempt)
+    const edgeDashRep = await evaluateGate({
+      target: path.join(typoFixturesDir, 'edge-pass.html'),
+      rulesPath: typoRulesPath,
+      designContractPath: dashboardContract,
+      browser,
+      waitAfterLoadMs: 40,
+    });
+    assert.equal(edgeDashRep.counts.blockFailed, 0);
+    assert.equal(edgeDashRep.counts.warnFailed, 0, JSON.stringify(edgeDashRep.rules.filter(r => r.status === 'FAIL')));
+
+    // 4. Same edge-pass fixture (14px paragraph) under landing-editorial (bodyMinPx: 16) -> WARN on typo-min-body-size only
+    const edgeEditorialRep = await evaluateGate({
+      target: path.join(typoFixturesDir, 'edge-pass.html'),
+      rulesPath: typoRulesPath,
+      designContractPath: editorialContract,
+      browser,
+      waitAfterLoadMs: 40,
+    });
+    assert.equal(edgeEditorialRep.verdict, 'WARN');
+    assert.equal(edgeEditorialRep.rules.find(r => r.id === 'typography-system-08').status, 'PASS');
+    assert.equal(edgeEditorialRep.rules.find(r => r.id === 'type-scale-ratio-03').status, 'FAIL');
+  } finally {
+    await browser.close();
+  }
+});
