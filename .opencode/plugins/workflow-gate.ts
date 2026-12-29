@@ -726,6 +726,7 @@ const TEST_PATH = new RegExp(
 const TEST_COMMAND = new RegExp(
   [
     "\\b(npm|pnpm|yarn|bun)\\s+(run\\s+)?tests?\\b",
+    "\\bnode\\s+(?:--[\\w-]+(?:=[^\\s]+)?\\s+)*--test\\b",
     "\\bvitest\\b", "\\bjest\\b", "\\bmocha\\b",
     "\\bpytest\\b", "\\bpython\\S*\\s+-m\\s+(unittest|pytest)\\b",
     "\\bgo\\s+test\\b", "\\bcargo\\s+test\\b", "\\brspec\\b",
@@ -741,7 +742,7 @@ const TEST_COMMAND = new RegExp(
 );
 
 // "0 failed" is a pass, so only a non-zero count counts as a failure.
-const FAILURE_SIGNAL = /(\bFAIL(ED|URE)?\b|\bfailing\b|\b[1-9]\d*\s+failed\b|✗|AssertionError)/;
+const FAILURE_SIGNAL = /(\bFAIL(ED|URE)?\b|\bfailing\b|\b[1-9]\d*\s+failed\b|✗|✖|AssertionError|\bERR_ASSERTION\b|\bnot ok\s+\d+)/;
 
 export function isTestPath(p: string): boolean {
   return TEST_PATH.test(p);
@@ -780,6 +781,7 @@ export function detectRunnerName(command: string): string {
     [/\bdotnet\s+test\b/i, "dotnet"],
     [/\bmvn\b[^|;&]*\btest\b/i, "mvn"],
     [/\bgradlew?\b[^|;&]*\btest\b/i, "gradle"],
+    [/\bnode\s+(?:--[\w-]+(?:=[^\s]+)?\s+)*--test\b/i, "node"],
     [/\b(bun|npm|pnpm|yarn)\s+(?:run\s+)?tests?\b/i, "$1"],
   ];
   for (const [re, label] of patterns) {
@@ -862,7 +864,7 @@ const NO_TEST_SIGNAL =
 const PARSE_SIGNAL = /parse error|syntax error|unexpected token|unexpected end of input/i;
 
 const ASSERTION_SIGNAL =
-  /(failed asserting|assertionerror|expect\(|expected .* (to|not to) |toBe|toEqual|✗|✕|\(\s*fail\s*\)|\bfailed\b)/i;
+  /(failed asserting|assertionerror|\bERR_ASSERTION\b|expect\(|expected .* (to|not to) |toBe|toEqual|✗|✖|✕|\(\s*fail\s*\)|\bnot ok\s+\d+|\bfailed\b)/i;
 
 const SKIP_SIGNAL = /\b(skipped|pending|todo|incomplete)\b/i;
 
@@ -970,22 +972,48 @@ function parsePhpUnitCounts(text: string): {
   return null;
 }
 
+function parseNodeTestCounts(text: string): {
+  passed: number | null;
+  failed: number | null;
+  skipped: number | null;
+  total: number | null;
+} | null {
+  const pick = (label: string): number | null => {
+    const m = new RegExp(`(?:^|\\n)\\s*[ℹ#]\\s+${label}\\s+(\\d+)\\b`, "i").exec(text);
+    if (!m) return null;
+    const n = Number.parseInt(m[1]!, 10);
+    return Number.isFinite(n) ? n : null;
+  };
+  const total = pick("tests");
+  const passed = pick("pass");
+  const failed = pick("fail");
+  if (total === null && passed === null && failed === null) return null;
+  const skippedRaw = pick("skipped");
+  const todoRaw = pick("todo");
+  const skipped = skippedRaw === null && todoRaw === null ? null : (skippedRaw ?? 0) + (todoRaw ?? 0);
+  const resolvedTotal = total ?? ((passed ?? 0) + (failed ?? 0) + (skipped ?? 0));
+  return { passed, failed, skipped, total: resolvedTotal };
+}
+
 function parseCounts(text: string, jsonSummary: ReturnType<typeof parseJsonHarnessSummary> = null) {
   const phpUnit = jsonSummary ? null : parsePhpUnitCounts(text);
+  const nodeTest = jsonSummary || phpUnit ? null : parseNodeTestCounts(text);
   const passed =
     jsonSummary?.passed ??
     phpUnit?.passed ??
+    nodeTest?.passed ??
     countMatches(text, /(\d+)\s+passed/i) ??
     countMatches(text, /(\d+)\s+passing/i) ??
     countMatches(text, /(\d+)\s+pass\b/i);
   const failed =
     jsonSummary?.failed ??
     phpUnit?.failed ??
+    nodeTest?.failed ??
     countMatches(text, /(\d+)\s+failed/i) ??
     countMatches(text, /(\d+)\s+failing/i) ??
     countMatches(text, /(\d+)\s+fail\b/i);
-  const skipped = jsonSummary?.skipped ?? phpUnit?.skipped ?? countMatches(text, /(\d+)\s+(skipped|pending)/i);
-  let total = jsonSummary?.total ?? phpUnit?.total ?? countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
+  const skipped = jsonSummary?.skipped ?? phpUnit?.skipped ?? nodeTest?.skipped ?? countMatches(text, /(\d+)\s+(skipped|pending)/i);
+  let total = jsonSummary?.total ?? phpUnit?.total ?? nodeTest?.total ?? countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
   if (total === null) {
     const sum = (passed ?? 0) + (failed ?? 0) + (skipped ?? 0);
     total = sum > 0 ? sum : null;
@@ -993,7 +1021,7 @@ function parseCounts(text: string, jsonSummary: ReturnType<typeof parseJsonHarne
   return { passed, failed, skipped, total };
 }
 
-/** Test identifiers: `FAIL path::name`, `1) Class::method`, `Tests\Feature\X > it does`, `✗ name`, `--testdox`, or JSON harness summary. */
+/** Test identifiers: `FAIL path::name`, `1) Class::method`, `Tests\Feature\X > it does`, `✗ name`, `--testdox`, `node --test` spec/TAP, or JSON harness summary. */
 function parseTestIds(text: string, jsonSummary: ReturnType<typeof parseJsonHarnessSummary> = null, command = ""): string[] {
   const ids = new Set<string>(jsonSummary?.testIds ?? []);
   const patterns = [
@@ -1009,6 +1037,11 @@ function parseTestIds(text: string, jsonSummary: ReturnType<typeof parseJsonHarn
   const runner = detectRunnerName(command);
   if (runner === "phpunit" || runner === "pest" || runner === "artisan" || /(?:^|\n)\s*Time:\s+\d+:\d+/i.test(text)) {
     patterns.push(/(?:^|\n)\s*[✔✓]\s+([^\n]+)/g);
+  }
+  // Node.js built-in test runner (`node --test`): spec lines with duration + TAP lines
+  if (runner === "node" || /(?:^|\n)\s*[ℹ#]\s+tests\s+\d+\b/i.test(text)) {
+    patterns.push(/(?:^|\n)\s*[✔✖]\s+(.+?)\s+\(\d+(?:\.\d+)?m?s\)\s*$/gm);
+    patterns.push(/(?:^|\n)\s*(?:not ok|ok)\s+\d+\s*-\s*([^\n]+?)(?:\s+#\s*(?:SKIP|TODO)\b.*)?$/gm);
   }
   for (const re of patterns) {
     let m: RegExpExecArray | null;

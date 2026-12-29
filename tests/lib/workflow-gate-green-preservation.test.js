@@ -179,3 +179,107 @@ test('PHPUnit dot-output UNVERIFIED note instructs --testdox without weakening S
   assert.deepEqual(result.green_evidence.counts, { passed: 1, failed: 0, skipped: 0, total: 1 });
   assert.match(result.note, /--testdox/i);
 });
+
+test('node --test spec and TAP outputs drive full RED_VALID -> GREEN transition without matching non-test node commands', async t => {
+  const { isTestCommand, detectRunnerName, classifyTestOutcome, WorkflowGatePlugin } = await import('../../.opencode/plugins/workflow-gate.ts');
+
+  assert.equal(isTestCommand('node --test tests/Frontend/skeleton.test.mjs'), true);
+  assert.equal(isTestCommand('cd /app && node --experimental-strip-types --test tests/a.test.ts'), true);
+  assert.equal(isTestCommand('node --test-name-pattern=foo --test tests/a.test.js'), true);
+  assert.equal(isTestCommand('node -e "console.log(1)"'), false);
+  assert.equal(isTestCommand('node scripts/server.js'), false);
+  assert.equal(detectRunnerName('cd /app && node --experimental-strip-types --test tests/a.test.ts'), 'node');
+
+  const tapRed = classifyTestOutcome({
+    command: 'node --test --test-reporter=tap tests/skeleton.test.mjs',
+    exitCode: 1,
+    output: [
+      'TAP version 13',
+      'not ok 1 - unsubscribes router.on listeners on unmount',
+      '# tests 1',
+      '# pass 0',
+      '# fail 1',
+      '# skipped 0',
+    ].join('\n'),
+  });
+  assert.equal(tapRed.outcome, 'RED_VALID');
+  assert.deepEqual(tapRed.counts, { passed: 0, failed: 1, skipped: 0, total: 1 });
+  assert.deepEqual(tapRed.testIds, ['unsubscribes router.on listeners on unmount']);
+
+  const tapGreen = classifyTestOutcome({
+    command: 'node --test --test-reporter=tap tests/skeleton.test.mjs',
+    exitCode: 0,
+    output: [
+      'TAP version 13',
+      'ok 1 - unsubscribes router.on listeners on unmount',
+      '# tests 1',
+      '# pass 1',
+      '# fail 0',
+      '# skipped 0',
+    ].join('\n'),
+  });
+  assert.equal(tapGreen.outcome, 'PASS');
+  assert.deepEqual(tapGreen.counts, { passed: 1, failed: 0, skipped: 0, total: 1 });
+  assert.deepEqual(tapGreen.testIds, ['unsubscribes router.on listeners on unmount']);
+
+  // End-to-end plugin hook: node --test spec reporter RED -> GREEN
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'node-test-gate-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, '.opencode/workflows');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'active.json');
+  fs.writeFileSync(file, JSON.stringify({
+    workflow: 'tdd',
+    phase: 'red',
+    current_task: 'task15-skeleton',
+    updatedAt: new Date().toISOString(),
+  }));
+
+  const plugin = await WorkflowGatePlugin({ worktree: root });
+  await plugin['tool.execute.after'](
+    { tool: 'shell', args: { command: 'cd /app && node --test tests/Frontend/skeleton.test.mjs' } },
+    {
+      output: [
+        '✖ unsubscribes router.on on unmount (1.42ms)',
+        'ℹ tests 1',
+        'ℹ suites 0',
+        'ℹ pass 0',
+        'ℹ fail 1',
+        'ℹ cancelled 0',
+        'ℹ skipped 0',
+        'ℹ todo 0',
+        '✖ failing tests:',
+        '  AssertionError [ERR_ASSERTION]: expected cleanup call',
+      ].join('\n'),
+      metadata: { exitCode: 1 },
+    },
+  );
+  const afterRed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(afterRed.red_evidence.runner, 'node');
+  assert.equal(afterRed.red_evidence.outcome, 'RED_VALID');
+  assert.deepEqual(afterRed.red_evidence.counts, { passed: 0, failed: 1, skipped: 0, total: 1 });
+  assert.deepEqual(afterRed.red_evidence.test_ids, ['unsubscribes router.on on unmount']);
+
+  await plugin['tool.execute.after'](
+    { tool: 'shell', args: { command: 'cd /app && node --test tests/Frontend/skeleton.test.mjs' } },
+    {
+      output: [
+        '✔ unsubscribes router.on on unmount (0.85ms)',
+        'ℹ tests 1',
+        'ℹ suites 0',
+        'ℹ pass 1',
+        'ℹ fail 0',
+        'ℹ cancelled 0',
+        'ℹ skipped 0',
+        'ℹ todo 0',
+      ].join('\n'),
+      metadata: { exitCode: 0 },
+    },
+  );
+  const afterGreen = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(afterGreen.phase, 'green');
+  assert.equal(afterGreen.green_evidence.runner, 'node');
+  assert.equal(afterGreen.green_evidence.outcome, 'PASS');
+  assert.deepEqual(afterGreen.green_evidence.counts, { passed: 1, failed: 0, skipped: 0, total: 1 });
+  assert.deepEqual(afterGreen.green_evidence.test_ids, ['unsubscribes router.on on unmount']);
+});
