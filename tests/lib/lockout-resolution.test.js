@@ -583,3 +583,41 @@ test('UD-LT-49..53, UD-LT-61..72: exact resume verification, logging privacy, un
   assert.match(routerDoc, /ecc_delegate/);
   assert.match(routerDoc, /Yes \(`opencode\.jsonc` plugin list\)/);
 });
+
+test('ecc-subagent-cap reports session.list error detail and stops on repeating cursor', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-cap-diag-'));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-cap-state-'));
+  t.after(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  });
+
+  const { handlers: errHandlers } = await loadCapPlugin(
+    {
+      location: { directory: root },
+      session: { list: async () => { throw new Error('SQLITE_BUSY: database is locked'); } },
+    },
+    { projectRoot: root, stateDir },
+  );
+  await assert.rejects(
+    () => errHandlers.onToolExecuteBefore({ tool: 'subagent', sessionID: 's-parent', input: { agent: 'general' } }),
+    /SQLITE_BUSY: database is locked/,
+  );
+
+  let calls = 0;
+  const { handlers: loopHandlers } = await loadCapPlugin(
+    {
+      location: { directory: root },
+      session: {
+        list: async () => {
+          calls += 1;
+          if (calls > 5) throw new Error('cursor loop not guarded');
+          return { data: [], cursor: 'same-cursor' };
+        },
+      },
+    },
+    { projectRoot: root, stateDir },
+  );
+  await loopHandlers.onToolExecuteBefore({ tool: 'subagent', sessionID: 's-parent-2', input: { agent: 'general' } });
+  assert.equal(calls, 2);
+});

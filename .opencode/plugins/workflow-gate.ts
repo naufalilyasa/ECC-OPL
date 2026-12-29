@@ -751,6 +751,45 @@ export function isTestCommand(command: string): boolean {
   return TEST_COMMAND.test(command);
 }
 
+/** Extract the test runner name, skipping leading `cd`, `export`, `set`, env vars, and `php -d ...`. */
+export function detectRunnerName(command: string): string {
+  const segments = String(command ?? "")
+    .split(/&&|\|\||;|\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const testSeg = segments.find((s) => TEST_COMMAND.test(s)) ?? segments[segments.length - 1] ?? "";
+  // Drop trailing pipe/redirection only for token inspection.
+  const head = testSeg.split("|")[0]?.trim() ?? testSeg;
+  const cleaned = head
+    .replace(/^(?:\s*[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)\s+)+/, "")
+    .trim();
+  const patterns: Array<[RegExp, string]> = [
+    [/\bphpunit\b/i, "phpunit"],
+    [/\bpest\b/i, "pest"],
+    [/\bartisan\s+test\b/i, "artisan"],
+    [/\bsail\b[^|;&]*\btest\b/i, "sail"],
+    [/\bcomposer\s+(?:run\s+)?test\b/i, "composer"],
+    [/\bvitest\b/i, "vitest"],
+    [/\bjest\b/i, "jest"],
+    [/\bmocha\b/i, "mocha"],
+    [/\bpytest\b/i, "pytest"],
+    [/\bpython\S*\s+-m\s+unittest\b/i, "unittest"],
+    [/\bgo\s+test\b/i, "go"],
+    [/\bcargo\s+test\b/i, "cargo"],
+    [/\brspec\b/i, "rspec"],
+    [/\bdotnet\s+test\b/i, "dotnet"],
+    [/\bmvn\b[^|;&]*\btest\b/i, "mvn"],
+    [/\bgradlew?\b[^|;&]*\btest\b/i, "gradle"],
+    [/\b(bun|npm|pnpm|yarn)\s+(?:run\s+)?tests?\b/i, "$1"],
+  ];
+  for (const [re, label] of patterns) {
+    const m = re.exec(cleaned);
+    if (m) return label === "$1" ? m[1]!.toLowerCase() : label;
+  }
+  const first = cleaned.split(/\s+/)[0] ?? "";
+  return first.replace(/^.*[\\/]/, "") || String(command ?? "").trim().split(/\s+/)[0] || "";
+}
+
 /** Target test ids, trimmed and de-duplicated; blank ids never count as identity. */
 export function targetIdSet(evidence?: TestEvidence): Set<string> {
   const ids = Array.isArray(evidence?.test_ids) ? evidence!.test_ids! : [];
@@ -892,19 +931,61 @@ function parseCommandTestFiles(command: string): string[] {
   return [...new Set(matches)].slice(0, 20);
 }
 
+function parsePhpUnitCounts(text: string): {
+  passed: number | null;
+  failed: number | null;
+  skipped: number | null;
+  total: number | null;
+} | null {
+  // Match PHPUnit standard summary: `OK (125 tests, 1772 assertions)`
+  const okMatch = /(?:^|\n)\s*OK\s*\((\d+)\s+tests?,\s*\d+\s+assertions?\)/i.exec(text);
+  if (okMatch) {
+    const n = Number.parseInt(okMatch[1]!, 10);
+    if (Number.isFinite(n)) {
+      return { passed: n, failed: 0, skipped: 0, total: n };
+    }
+  }
+  // Match PHPUnit summary line: `Tests: 10, Assertions: 25, Errors: 1, Failures: 2, Skipped: 1.`
+  const summaryMatch = /(?:^|\n)\s*Tests:\s*(\d+)\s*,\s*Assertions:\s*\d+([^\n]*)/i.exec(text);
+  if (summaryMatch) {
+    const total = Number.parseInt(summaryMatch[1]!, 10);
+    const tail = summaryMatch[2] ?? "";
+    const pick = (label: string): number => {
+      const m = new RegExp(`\\b${label}:\\s*(\\d+)`, "i").exec(tail);
+      return m ? Number.parseInt(m[1]!, 10) : 0;
+    };
+    const failures = pick("Failures");
+    const errors = pick("Errors");
+    const skipped = pick("Skipped") + pick("Incomplete");
+    const failed = failures + errors;
+    if (Number.isFinite(total)) {
+      return {
+        passed: Math.max(0, total - failed - skipped),
+        failed,
+        skipped,
+        total,
+      };
+    }
+  }
+  return null;
+}
+
 function parseCounts(text: string, jsonSummary: ReturnType<typeof parseJsonHarnessSummary> = null) {
+  const phpUnit = jsonSummary ? null : parsePhpUnitCounts(text);
   const passed =
     jsonSummary?.passed ??
+    phpUnit?.passed ??
     countMatches(text, /(\d+)\s+passed/i) ??
     countMatches(text, /(\d+)\s+passing/i) ??
     countMatches(text, /(\d+)\s+pass\b/i);
   const failed =
     jsonSummary?.failed ??
+    phpUnit?.failed ??
     countMatches(text, /(\d+)\s+failed/i) ??
     countMatches(text, /(\d+)\s+failing/i) ??
     countMatches(text, /(\d+)\s+fail\b/i);
-  const skipped = jsonSummary?.skipped ?? countMatches(text, /(\d+)\s+(skipped|pending)/i);
-  let total = jsonSummary?.total ?? countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
+  const skipped = jsonSummary?.skipped ?? phpUnit?.skipped ?? countMatches(text, /(\d+)\s+(skipped|pending)/i);
+  let total = jsonSummary?.total ?? phpUnit?.total ?? countMatches(text, /(\d+)\s+(?:tests?|total)\b/i);
   if (total === null) {
     const sum = (passed ?? 0) + (failed ?? 0) + (skipped ?? 0);
     total = sum > 0 ? sum : null;
@@ -912,16 +993,23 @@ function parseCounts(text: string, jsonSummary: ReturnType<typeof parseJsonHarne
   return { passed, failed, skipped, total };
 }
 
-/** Test identifiers: `FAIL path::name`, `Tests\Feature\X > it does`, `✗ name`, or JSON harness summary. */
+/** Test identifiers: `FAIL path::name`, `1) Class::method`, `Tests\Feature\X > it does`, `✗ name`, `--testdox`, or JSON harness summary. */
 function parseTestIds(text: string, jsonSummary: ReturnType<typeof parseJsonHarnessSummary> = null, command = ""): string[] {
   const ids = new Set<string>(jsonSummary?.testIds ?? []);
   const patterns = [
     /(?:^|\n)\s*(?:FAIL|✗|✕|×)\s+([^\n]+)/g,
+    // PHPUnit numbered failure header: `1) Tests\Feature\FooTest::test_bar`
+    /(?:^|\n)\s*\d+\)\s+([\w\\]+::\w+)/g,
     // Bun/Jest style per-test markers: "(fail) name [0.03ms]" / "(pass) name"
     /(?:^|\n)\s*\((?:fail|pass)\)\s+(.+?)(?:\s+\[\d+(?:\.\d+)?m?s\])?\s*$/gm,
     /(?:^|\n)\s*([\w.\\/-]+::[\w ]+)/g,
     /(?:^|\n)\s*([\w\\]+ > [^\n]+)/g,
   ];
+  // PHPUnit/Pest `--testdox` pass lines (scoped to PHP runners or testdox output to avoid false matches)
+  const runner = detectRunnerName(command);
+  if (runner === "phpunit" || runner === "pest" || runner === "artisan" || /(?:^|\n)\s*Time:\s+\d+:\d+/i.test(text)) {
+    patterns.push(/(?:^|\n)\s*[✔✓]\s+([^\n]+)/g);
+  }
   for (const re of patterns) {
     let m: RegExpExecArray | null;
     while ((m = re.exec(text)) !== null) {
@@ -1552,7 +1640,7 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
         task_id: taskId ?? undefined,
         outcome: classification.outcome,
         command,
-        runner: command.trim().split(/\s+/)[0] ?? command.trim(),
+        runner: detectRunnerName(command),
         cwd,
         exit_code: Number.isFinite(exitCode as number) ? (exitCode as number) : null,
         test_ids: classification.testIds,
@@ -1604,7 +1692,10 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
               last_test_run: evidence as unknown as Record<string, unknown>,
               note:
                 `GREEN unverified: the passing run did not execute the exact RED target test(s) ` +
-                `for this task (matching non-empty test ids required).`,
+                `for this task (matching non-empty test ids required).` +
+                (evidence.runner === "phpunit" && classification.testIds.length === 0
+                  ? ` PHPUnit default dot output omits test IDs; re-run with --testdox (or Pest) without hiding stdout via > file / | tail.`
+                  : ""),
             });
             log("green unverified: target tests not preserved");
           }
@@ -1678,7 +1769,11 @@ export const WorkflowGatePlugin: Plugin = async (ctx: any) => {
           ...state,
           green_evidence: { ...evidence, outcome: "UNVERIFIED" },
           last_test_run: evidence as unknown as Record<string, unknown>,
-          note: "GREEN unverified: no task-bound RED_VALID execution exists for the current task.",
+          note:
+            "GREEN unverified: no task-bound RED_VALID execution exists for the current task." +
+            (evidence.runner === "phpunit" && classification.testIds.length === 0
+              ? " PHPUnit default dot output omits test IDs; re-run with --testdox (or Pest) without hiding stdout via > file / | tail."
+              : ""),
         });
         log("green unverified: no matching RED execution");
         return;

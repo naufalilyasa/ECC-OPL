@@ -109,7 +109,12 @@ export function createSubagentCapHandlers(ctx, deps = {}) {
     const found = new Set();
     if (typeof ctx?.session?.list !== "function") return found;
     let cursor;
+    const seenCursors = new Set();
     do {
+      if (cursor) {
+        if (seenCursors.has(cursor)) break;
+        seenCursors.add(cursor);
+      }
       const listed = await ctx.session.list(cursor ? { cursor } : {});
       const rows = Array.isArray(listed) ? listed : listed?.data;
       if (Array.isArray(rows)) {
@@ -135,9 +140,21 @@ export function createSubagentCapHandlers(ctx, deps = {}) {
     let listedChildren;
     try {
       listedChildren = await liveChildren(sessionID);
-    } catch {
+    } catch (error) {
+      const detail = String(error?.message || error || "unknown error").slice(0, 200);
+      recordShadow(root, {
+        kind: "subagent-cap",
+        predicate: "inspect-children-error",
+        decision: "deny",
+        enforced: true,
+        would_deny: true,
+        limit: maxActive,
+        session_id: sessionID,
+        role,
+        error: detail,
+      });
       throw new Error(
-        `[ecc-subagent-cap] Refused ${tool} dispatch: could not inspect active child sessions cleanly.`,
+        `[ecc-subagent-cap] Refused ${tool} dispatch: could not inspect active child sessions cleanly (${detail}).`,
       );
     }
     const activeSet = new Set([...(children.get(sessionID) || new Set()), ...listedChildren]);

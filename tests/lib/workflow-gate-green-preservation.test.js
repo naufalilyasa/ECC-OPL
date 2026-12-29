@@ -96,3 +96,86 @@ test('GREEN with an unexecuted RED target is UNVERIFIED; the exact target set st
     assert.match(done(state), /verifiable RED target identity/, label);
   }
 });
+
+test('PHPUnit runner detection skips cd prefix and parses summary + failure/testdox IDs', async () => {
+  const { detectRunnerName, classifyTestOutcome } = await import('../../.opencode/plugins/workflow-gate.ts');
+  assert.equal(
+    detectRunnerName('cd /Users/dev/app && php -d memory_limit=512M vendor/bin/phpunit --filter test_foo 2>&1 | tail -20'),
+    'phpunit',
+  );
+  assert.equal(detectRunnerName('APP_ENV=testing ./vendor/bin/pest tests/Feature/AuthTest.php'), 'pest');
+  assert.equal(detectRunnerName('cd /tmp && php artisan test --filter=Login'), 'artisan');
+  assert.equal(detectRunnerName('cd /tmp && bun test sample.test.js'), 'bun');
+
+  const okDot = classifyTestOutcome({
+    command: 'cd /app && php -d memory_limit=512M vendor/bin/phpunit',
+    exitCode: 0,
+    output: 'Time: 00:30.693, Memory: 161.00 MB\n\nOK (2088 tests, 15900 assertions)\n',
+  });
+  assert.equal(okDot.outcome, 'PASS');
+  assert.deepEqual(okDot.counts, { passed: 2088, failed: 0, skipped: 0, total: 2088 });
+  assert.deepEqual(okDot.testIds, []);
+
+  const redPhpUnit = classifyTestOutcome({
+    command: 'cd /app && php -d memory_limit=512M vendor/bin/phpunit --filter test_invoice_scope',
+    exitCode: 1,
+    output: [
+      'PHPUnit 11.5.0',
+      'F',
+      '1) Tests\\Feature\\BranchManagerTest::test_invoice_scope',
+      'Failed asserting that 200 matches expected 404.',
+      '',
+      'FAILURES!',
+      'Tests: 1, Assertions: 1, Failures: 1.',
+    ].join('\n'),
+  });
+  assert.equal(redPhpUnit.outcome, 'RED_VALID');
+  assert.deepEqual(redPhpUnit.counts, { passed: 0, failed: 1, skipped: 0, total: 1 });
+  assert.ok(redPhpUnit.testIds.includes('Tests\\Feature\\BranchManagerTest::test_invoice_scope'));
+
+  const okTestdox = classifyTestOutcome({
+    command: 'cd /app && php -d memory_limit=512M vendor/bin/phpunit --testdox --filter test_invoice_scope',
+    exitCode: 0,
+    output: [
+      'Branch Manager (Tests\\Feature\\BranchManager)',
+      ' ✔ Invoice scope',
+      '',
+      'OK (1 test, 2 assertions)',
+    ].join('\n'),
+  });
+  assert.equal(okTestdox.outcome, 'PASS');
+  assert.deepEqual(okTestdox.counts, { passed: 1, failed: 0, skipped: 0, total: 1 });
+  assert.ok(okTestdox.testIds.includes('Invoice scope'));
+});
+
+test('PHPUnit dot-output UNVERIFIED note instructs --testdox without weakening SP-02', async t => {
+  const { WorkflowGatePlugin } = await import('../../.opencode/plugins/workflow-gate.ts');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'phpunit-unverified-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, '.opencode/workflows');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'active.json');
+  const plugin = await WorkflowGatePlugin({ worktree: root });
+  fs.writeFileSync(file, JSON.stringify({
+    workflow: 'tdd',
+    phase: 'red',
+    current_task: 'T-php',
+    updatedAt: new Date().toISOString(),
+    red_evidence: {
+      task_id: 'T-php',
+      outcome: 'RED_VALID',
+      test_ids: ['Tests\\Feature\\FooTest::test_bar'],
+      counts: { failed: 1, total: 1 },
+      at: new Date().toISOString(),
+    },
+  }));
+  await plugin['tool.execute.after'](
+    { tool: 'shell', args: { command: 'cd /app && php -d memory_limit=512M vendor/bin/phpunit --filter test_bar 2>&1 | tail -20' } },
+    { output: 'OK (1 test, 3 assertions)\n', metadata: { exitCode: 0 } },
+  );
+  const result = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(result.green_evidence.runner, 'phpunit');
+  assert.equal(result.green_evidence.outcome, 'UNVERIFIED');
+  assert.deepEqual(result.green_evidence.counts, { passed: 1, failed: 0, skipped: 0, total: 1 });
+  assert.match(result.note, /--testdox/i);
+});
