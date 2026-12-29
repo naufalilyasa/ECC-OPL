@@ -672,6 +672,21 @@
       "severity": "warn",
       "message": "add in oklch to your linear gradient: background: linear-gradient(in oklch, #2563EB, #FACC15); Chrome, Safari, and Firefox all support it",
       "skillRef": "SKILL.md#merged-pattern-gradient-oklch"
+    },
+    {
+      "id": "contrast-ratio-09",
+      "decision": "Katalog kurasi: token-no-hardcoded-hex",
+      "evaluation": "deterministic",
+      "check": "token-no-hardcoded-hex",
+      "appliesTo": "no-hardcoded-hex",
+      "params": {
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$colors"
+      },
+      "severity": "warn",
+      "message": "Avoid raw hex colors (bg-[#...], color: #...) in UI components; consume semantic --color-* tokens from the 1-file token CSS.",
+      "skillRef": "SKILL.md#merged-pattern-gray-scale-system"
     }
   ],
   "scope": "global-foundation",

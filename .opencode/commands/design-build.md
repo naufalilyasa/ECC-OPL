@@ -107,8 +107,7 @@ exists. Routing policy is in the skill; this shim only carries the invocations.
        → 7 Assemble → 8 Gate → 9 Harden
 ```
 
-Prerequisites precede Freeze, and Scaffold precedes the section loop. Both
-orderings are binding; the skill explains why.
+Prerequisites precede Freeze, and Scaffold precedes the section loop. Before building the first section, verify or create 1 canonical token CSS/Tailwind file (`tokens.css` / `:root` / `@theme`) mapped 1:1 from `DESIGN.md` v2 so sections consume tokens instead of hardcoded font sizes or raw hex. Both orderings are binding; the skill explains why.
 
 ## Adapters
 

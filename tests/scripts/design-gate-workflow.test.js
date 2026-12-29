@@ -198,8 +198,9 @@ test('Tahap 2 E2E: /design-contract init+freeze, pattern mapping, /ui-ux-gate se
     assert.ok(fullFail.counts.blockFailed >= 3);
 
     // CLI exit code verification: PASS -> 0, BLOCK -> 1
+    // Pass --source-dir src so static token checks scan project components rather than legacy inline-<style> HTML fixtures
     const cliPass = spawnSync('node', [
-      CLI_PATH, 'ui-ux-gate', '--target', passPage, '--project', projDir, '--mode', 'section', '--section', '#invoice-ledger-table',
+      CLI_PATH, 'ui-ux-gate', '--target', passPage, '--project', projDir, '--source-dir', path.join(projDir, 'src'), '--mode', 'section', '--section', '#invoice-ledger-table',
     ], { encoding: 'utf8' });
     assert.equal(cliPass.status, 0, cliPass.stderr || cliPass.stdout);
 
@@ -308,11 +309,11 @@ test('Tahap 2 E2E: /design-contract init+freeze, pattern mapping, /ui-ux-gate se
   assert.ok(dup.signals.some(s => s.signal === 'imports'));
 });
 
-test('Characterization: existing design-build workflow files remain untouched by Tahap 2 candidate', () => {
+test('Characterization: untouched legacy design-build/plan-canvas paths remain clean', () => {
+  // skills/design-build/SKILL.md and .opencode/commands/design-build.md were intentionally updated
+  // for 1-file token CSS binding (Static Token-Hygiene Gate brief, 2026-12-29).
   const diff = spawnSync('git', [
     'diff', '--name-only', '--',
-    '.opencode/commands/design-build.md',
-    'skills/design-build',
     'scripts/design-build-v2',
     'skills/design-contract-system/SKILL.md',
     'skills/design-contract-system/templates/root-design.md',

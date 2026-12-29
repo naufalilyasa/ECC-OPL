@@ -15,7 +15,7 @@ const { KNOWN_CHECKS, KNOWN_PHASE2_CHECKS } = require('../../scripts/design-gate
 
 test('Fase 2 generic checkers pass clean + edge fixtures with 0 FP and catch all 8 planted violations on fail fixture', async () => {
   assert.equal(KNOWN_PHASE2_CHECKS.size, 8);
-  assert.equal(KNOWN_CHECKS.size, 45);
+  assert.equal(KNOWN_CHECKS.size, 47);
 
   const phase2Skills = [
     'concentric-corners',

@@ -1,0 +1,17 @@
+:root {
+  --text-page-title: 28px;
+  --text-section-heading: 20px;
+  --text-kpi-hero: 28px;
+  --text-stat-value: 20px;
+  --text-body: 14px;
+  --text-table-cell: 14px;
+  --text-meta: 12px;
+  --color-canvas: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-text: #0F172A;
+}
+
+@theme {
+  --color-primary: #1D4ED8;
+  --font-size-body: 14px;
+}

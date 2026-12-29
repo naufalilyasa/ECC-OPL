@@ -17,6 +17,11 @@ const {
   KNOWN_PHASE2_CHECKS,
 } = require('./phase2-dom-checks');
 
+const {
+  STATIC_CHECK_REGISTRY,
+  KNOWN_STATIC_CHECKS,
+} = require('./static-token-checks');
+
 const GENERIC_CHECK_REGISTRY = {
   ...PHASE1_GENERIC_REGISTRY,
   ...PHASE2_CHECK_REGISTRY,
@@ -30,11 +35,13 @@ const KNOWN_GENERIC_CHECKS = new Set([
 const ALL_CHECK_REGISTRY = {
   ...TABLE_CHECK_REGISTRY,
   ...GENERIC_CHECK_REGISTRY,
+  ...STATIC_CHECK_REGISTRY,
 };
 
 const ALL_KNOWN_CHECKS = new Set([
   ...KNOWN_TABLE_CHECKS,
   ...KNOWN_GENERIC_CHECKS,
+  ...KNOWN_STATIC_CHECKS,
 ]);
 
 module.exports = {
@@ -44,6 +51,8 @@ module.exports = {
   KNOWN_GENERIC_CHECKS,
   PHASE2_CHECK_REGISTRY,
   KNOWN_PHASE2_CHECKS,
+  STATIC_CHECK_REGISTRY,
+  KNOWN_STATIC_CHECKS,
   ALL_CHECK_REGISTRY,
   KNOWN_CHECKS: ALL_KNOWN_CHECKS,
   extractTablesFromPage,

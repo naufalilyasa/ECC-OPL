@@ -1,0 +1,9 @@
+:root {
+  --text-body: 14px;
+  --color-primary: #2563EB;
+}
+
+@theme {
+  --font-size-meta: 12px;
+  --color-surface: #FFFFFF;
+}

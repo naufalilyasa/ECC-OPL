@@ -235,3 +235,84 @@ test('Typography floor gate catches 10-11px & cramped prose (WARN), passes clean
     await browser.close();
   }
 });
+
+test('Static token-hygiene checks enforce 1-file token discipline with 0 FP and SKIP cleanly without sourceDir', async () => {
+  const staticDir = path.join(REPO_ROOT, 'scripts/design-gate/examples/static-token-fixtures');
+  const typoRulesPath = path.join(REPO_ROOT, 'resources/design-patterns/typography-system/rules.json');
+  const colorRulesPath = path.join(REPO_ROOT, 'resources/design-patterns/contrast-ratio/rules.json');
+
+  // 1. SKIP cleanly when neither sourceDir nor designContractPath is supplied
+  const skipTypo = await evaluateGate({ target: PASS_HTML, rulesPath: typoRulesPath, waitAfterLoadMs: 40 });
+  const skipColor = await evaluateGate({ target: PASS_HTML, rulesPath: colorRulesPath, waitAfterLoadMs: 40 });
+  assert.equal(skipTypo.rules.find(r => r.id === 'typography-system-09').status, 'SKIP');
+  assert.equal(skipColor.rules.find(r => r.id === 'contrast-ratio-09').status, 'SKIP');
+
+  // 2. Pass fixture (tokens.css + var() / text-[length:var(...)]) -> 0 warnings
+  const passTypo = await evaluateGate({
+    target: PASS_HTML,
+    rulesPath: typoRulesPath,
+    sourceDir: path.join(staticDir, 'pass'),
+    waitAfterLoadMs: 40,
+  });
+  const passColor = await evaluateGate({
+    target: PASS_HTML,
+    rulesPath: colorRulesPath,
+    sourceDir: path.join(staticDir, 'pass'),
+    waitAfterLoadMs: 40,
+  });
+  assert.equal(passTypo.rules.find(r => r.id === 'typography-system-09').status, 'PASS');
+  assert.equal(passColor.rules.find(r => r.id === 'contrast-ratio-09').status, 'PASS');
+
+  // 3. Fail fixture catches text-[11px], text-[13px], fontSize: '12px', and bg-[#1a1625] with file:line
+  const failTypo = await evaluateGate({
+    target: PASS_HTML,
+    rulesPath: typoRulesPath,
+    sourceDir: path.join(staticDir, 'fail'),
+    waitAfterLoadMs: 40,
+  });
+  const failColor = await evaluateGate({
+    target: PASS_HTML,
+    rulesPath: colorRulesPath,
+    sourceDir: path.join(staticDir, 'fail'),
+    waitAfterLoadMs: 40,
+  });
+  assert.equal(failTypo.verdict, 'WARN');
+  assert.equal(failColor.verdict, 'WARN');
+  const fontRule = failTypo.rules.find(r => r.id === 'typography-system-09');
+  const hexRule = failColor.rules.find(r => r.id === 'contrast-ratio-09');
+  assert.equal(fontRule.status, 'FAIL');
+  assert.equal(hexRule.status, 'FAIL');
+  assert.ok(fontRule.findings.some(f => f.element === 'BrokenCard.tsx:3' && f.actual.includes('text-[11px]')));
+  assert.ok(fontRule.findings.some(f => f.element === 'BrokenCard.tsx:4' && f.actual.includes('text-[13px]')));
+  assert.ok(fontRule.findings.some(f => f.element === 'BrokenCard.tsx:5' && f.actual.includes("fontSize: '12px'")));
+  assert.ok(hexRule.findings.some(f => f.element === 'BrokenCard.tsx:3' && f.actual.includes('bg-[#1a1625]')));
+
+  // 4. Edge-pass fixture (:root/.dark/@theme in app.css, *.test.tsx, comments, inline <svg>, text-[var(...)]) -> 0 FP
+  const edgeTypo = await evaluateGate({
+    target: PASS_HTML,
+    rulesPath: typoRulesPath,
+    sourceDir: path.join(staticDir, 'edge-pass'),
+    waitAfterLoadMs: 40,
+  });
+  const edgeColor = await evaluateGate({
+    target: PASS_HTML,
+    rulesPath: colorRulesPath,
+    sourceDir: path.join(staticDir, 'edge-pass'),
+    waitAfterLoadMs: 40,
+  });
+  assert.equal(edgeTypo.rules.find(r => r.id === 'typography-system-09').status, 'PASS');
+  assert.equal(edgeColor.rules.find(r => r.id === 'contrast-ratio-09').status, 'PASS');
+
+  // 5. CLI --source-dir smoke (returns exit 3 on WARN)
+  const cliWarn = spawnSync('node', [
+    CLI_PATH, 'ui-ux-gate',
+    '--target', PASS_HTML,
+    '--rules', typoRulesPath,
+    '--source-dir', path.join(staticDir, 'fail'),
+    '--format', 'json',
+  ], { encoding: 'utf8' });
+  assert.equal(cliWarn.status, 3, cliWarn.stderr || cliWarn.stdout);
+  const parsed = JSON.parse(cliWarn.stdout);
+  assert.equal(parsed.verdict, 'WARN');
+  assert.equal(parsed.rules.find(r => r.id === 'typography-system-09').status, 'FAIL');
+});

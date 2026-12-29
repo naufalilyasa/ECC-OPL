@@ -8,6 +8,7 @@ const { validateRulesFile } = require('./validate-rules');
 const {
   TABLE_CHECK_REGISTRY,
   GENERIC_CHECK_REGISTRY,
+  STATIC_CHECK_REGISTRY,
   KNOWN_CHECKS,
   extractTablesFromPage,
   extractPageAuditSnapshot,
@@ -183,6 +184,7 @@ async function evaluateGate(options) {
     target,
     rulesPath,
     designContractPath = null,
+    sourceDir = null,
     mode = 'full',
     sectionSelector = null,
     sectionId = null,
@@ -211,48 +213,54 @@ async function evaluateGate(options) {
     designTokens = designValidation.tokens;
   }
 
-  const targetUrl = resolveTargetUrl(target);
-  const ownedBrowser = !externalBrowser;
-  const browser = externalBrowser || (await launchBrowser());
+  const effectiveSourceDir = sourceDir
+    ? path.resolve(sourceDir)
+    : (designContractPath ? path.dirname(path.resolve(designContractPath)) : null);
 
+  const targetUrl = resolveTargetUrl(target);
   const detRules = ruleset.rules.filter(r => r.evaluation === 'deterministic');
   const needsTables = detRules.some(r => Boolean(TABLE_CHECK_REGISTRY[r.check]));
   const needsPageSnap = detRules.some(r => Boolean(GENERIC_CHECK_REGISTRY[r.check]));
+  const needsBrowser = needsTables || needsPageSnap;
+  const ownedBrowser = needsBrowser && !externalBrowser;
+  const browser = needsBrowser ? (externalBrowser || (await launchBrowser())) : null;
 
   let tables = [];
   let pageSnapshot = null;
   let pageTitle = '';
   let finalUrl = targetUrl;
   const isFileUrl = /^file:\/\//i.test(targetUrl);
-  try {
-    const context = await browser.newContext({ viewport });
-    const page = await context.newPage();
-    if (isFileUrl) {
-      await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
-    } else {
-      await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+  if (needsBrowser && browser) {
+    try {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      if (isFileUrl) {
         await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
-      });
+      } else {
+        await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+          await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
+        });
+      }
+      if (waitAfterLoadMs > 0) await page.waitForTimeout(waitAfterLoadMs);
+      pageTitle = await page.title().catch(() => '');
+      finalUrl = page.url() || targetUrl;
+      if (needsTables) {
+        tables = await extractTablesFromPage(page, {
+          sectionSelector: mode === 'section' ? sectionSelector : null,
+        });
+      }
+      if (needsPageSnap) {
+        const rulePool = typeof allDetRules !== 'undefined' ? allDetRules : detRules;
+        const exemptSelectors = rulePool.flatMap(r => Array.isArray(r.params?.exemptSelectors) ? r.params.exemptSelectors : []);
+        pageSnapshot = await extractPageAuditSnapshot(page, {
+          sectionSelector: mode === 'section' ? sectionSelector : null,
+          exemptSelectors,
+        });
+      }
+      await context.close();
+    } finally {
+      if (ownedBrowser) await browser.close();
     }
-    if (waitAfterLoadMs > 0) await page.waitForTimeout(waitAfterLoadMs);
-    pageTitle = await page.title().catch(() => '');
-    finalUrl = page.url() || targetUrl;
-    if (needsTables) {
-      tables = await extractTablesFromPage(page, {
-        sectionSelector: mode === 'section' ? sectionSelector : null,
-      });
-    }
-    if (needsPageSnap) {
-      const rulePool = typeof allDetRules !== 'undefined' ? allDetRules : detRules;
-      const exemptSelectors = rulePool.flatMap(r => Array.isArray(r.params?.exemptSelectors) ? r.params.exemptSelectors : []);
-      pageSnapshot = await extractPageAuditSnapshot(page, {
-        sectionSelector: mode === 'section' ? sectionSelector : null,
-        exemptSelectors,
-      });
-    }
-    await context.close();
-  } finally {
-    if (ownedBrowser) await browser.close();
   }
 
   const ruleResults = [];
@@ -274,7 +282,8 @@ async function evaluateGate(options) {
 
     const tableCheckFn = TABLE_CHECK_REGISTRY[rule.check];
     const genericCheckFn = GENERIC_CHECK_REGISTRY[rule.check];
-    if (!tableCheckFn && !genericCheckFn) {
+    const staticCheckFn = STATIC_CHECK_REGISTRY[rule.check];
+    if (!tableCheckFn && !genericCheckFn && !staticCheckFn) {
       ruleResults.push({
         id: rule.id,
         decision: rule.decision,
@@ -284,6 +293,23 @@ async function evaluateGate(options) {
         message: `Unregistered check "${rule.check}"`,
         skillRef: rule.skillRef,
         findings: [],
+      });
+      continue;
+    }
+
+    if (staticCheckFn) {
+      const res = staticCheckFn(effectiveSourceDir, rule, designTokens);
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'deterministic',
+        check: rule.check,
+        severity: rule.severity,
+        status: res.status,
+        reason: res.status === 'SKIP' ? (res.reason || 'not applicable') : (res.status === 'PASS' ? (res.checked || 'ok') : null),
+        message: rule.message,
+        skillRef: rule.skillRef,
+        findings: res.status === 'FAIL' && Array.isArray(res.violations) ? res.violations : [],
       });
       continue;
     }
@@ -502,6 +528,7 @@ function evaluateRulesetOnSnapshot(ruleset, ctx) {
     pageTitle,
     designContractPath,
     designTokens,
+    sourceDir: effectiveSourceDir = null,
     mode,
     sectionSelector,
     sectionId,
@@ -529,7 +556,8 @@ function evaluateRulesetOnSnapshot(ruleset, ctx) {
 
     const tableCheckFn = TABLE_CHECK_REGISTRY[rule.check];
     const genericCheckFn = GENERIC_CHECK_REGISTRY[rule.check];
-    if (!tableCheckFn && !genericCheckFn) {
+    const staticCheckFn = STATIC_CHECK_REGISTRY[rule.check];
+    if (!tableCheckFn && !genericCheckFn && !staticCheckFn) {
       ruleResults.push({
         id: rule.id,
         decision: rule.decision,
@@ -539,6 +567,23 @@ function evaluateRulesetOnSnapshot(ruleset, ctx) {
         message: `Unregistered check "${rule.check}"`,
         skillRef: rule.skillRef,
         findings: [],
+      });
+      continue;
+    }
+
+    if (staticCheckFn) {
+      const res = staticCheckFn(effectiveSourceDir, rule, designTokens);
+      ruleResults.push({
+        id: rule.id,
+        decision: rule.decision,
+        evaluation: 'deterministic',
+        check: rule.check,
+        severity: rule.severity,
+        status: res.status,
+        reason: res.status === 'SKIP' ? (res.reason || 'not applicable') : (res.status === 'PASS' ? (res.checked || 'ok') : null),
+        message: rule.message,
+        skillRef: rule.skillRef,
+        findings: res.status === 'FAIL' && Array.isArray(res.violations) ? res.violations : [],
       });
       continue;
     }
@@ -666,6 +711,7 @@ async function evaluateGateMulti(options) {
     target,
     rulesPaths = [],
     designContractPath = null,
+    sourceDir = null,
     mode = 'full',
     sectionSelector = null,
     sectionId = null,
@@ -696,48 +742,55 @@ async function evaluateGateMulti(options) {
     designTokens = dv.tokens;
   }
 
+  const effectiveSourceDir = sourceDir
+    ? path.resolve(sourceDir)
+    : (designContractPath ? path.dirname(path.resolve(designContractPath)) : null);
+
   const allDetRules = validatedSets.flatMap(rs => rs.rules.filter(r => r.evaluation === 'deterministic'));
   const needsTables = allDetRules.some(r => Boolean(TABLE_CHECK_REGISTRY[r.check]));
   const needsPageSnap = allDetRules.some(r => Boolean(GENERIC_CHECK_REGISTRY[r.check]));
+  const needsBrowser = needsTables || needsPageSnap;
 
   const targetUrl = resolveTargetUrl(target);
-  const ownedBrowser = !externalBrowser;
-  const browser = externalBrowser || (await launchBrowser());
+  const ownedBrowser = needsBrowser && !externalBrowser;
+  const browser = needsBrowser ? (externalBrowser || (await launchBrowser())) : null;
 
   let tables = [];
   let pageSnapshot = null;
   let pageTitle = '';
   let finalUrl = targetUrl;
   const isFileUrl = /^file:\/\//i.test(targetUrl);
-  try {
-    const context = await browser.newContext({ viewport });
-    const page = await context.newPage();
-    if (isFileUrl) {
-      await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
-    } else {
-      await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+  if (needsBrowser && browser) {
+    try {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      if (isFileUrl) {
         await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
-      });
+      } else {
+        await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 15000 }).catch(async () => {
+          await page.goto(targetUrl, { waitUntil: 'load', timeout: 15000 });
+        });
+      }
+      if (waitAfterLoadMs > 0) await page.waitForTimeout(waitAfterLoadMs);
+      pageTitle = await page.title().catch(() => '');
+      finalUrl = page.url() || targetUrl;
+      if (needsTables) {
+        tables = await extractTablesFromPage(page, {
+          sectionSelector: mode === 'section' ? sectionSelector : null,
+        });
+      }
+      if (needsPageSnap) {
+        const rulePool = typeof allDetRules !== 'undefined' ? allDetRules : detRules;
+        const exemptSelectors = rulePool.flatMap(r => Array.isArray(r.params?.exemptSelectors) ? r.params.exemptSelectors : []);
+        pageSnapshot = await extractPageAuditSnapshot(page, {
+          sectionSelector: mode === 'section' ? sectionSelector : null,
+          exemptSelectors,
+        });
+      }
+      await context.close();
+    } finally {
+      if (ownedBrowser) await browser.close();
     }
-    if (waitAfterLoadMs > 0) await page.waitForTimeout(waitAfterLoadMs);
-    pageTitle = await page.title().catch(() => '');
-    finalUrl = page.url() || targetUrl;
-    if (needsTables) {
-      tables = await extractTablesFromPage(page, {
-        sectionSelector: mode === 'section' ? sectionSelector : null,
-      });
-    }
-    if (needsPageSnap) {
-      const rulePool = typeof allDetRules !== 'undefined' ? allDetRules : detRules;
-      const exemptSelectors = rulePool.flatMap(r => Array.isArray(r.params?.exemptSelectors) ? r.params.exemptSelectors : []);
-      pageSnapshot = await extractPageAuditSnapshot(page, {
-        sectionSelector: mode === 'section' ? sectionSelector : null,
-        exemptSelectors,
-      });
-    }
-    await context.close();
-  } finally {
-    if (ownedBrowser) await browser.close();
   }
 
   const reports = validatedSets.map(rs => evaluateRulesetOnSnapshot(rs, {
@@ -747,6 +800,7 @@ async function evaluateGateMulti(options) {
     pageTitle,
     designContractPath,
     designTokens,
+    sourceDir: effectiveSourceDir,
     mode,
     sectionSelector,
     sectionId,

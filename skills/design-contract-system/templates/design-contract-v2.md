@@ -225,6 +225,13 @@ pageContract:
 | `tableCell` | `13px–14px` / `20px` / `400` | `14px` / `20px` / `400` | Dense table cells (`>= tableCellMinPx`) |
 | `meta` | `12px` / `16px` / `500` | `12px` / `16px` / `500` | Short tags, badges, table headers, 1–2 word timestamps only — never sentences; `10–11px` is forbidden |
 
+### Canonical Token File Binding
+- Derive `DESIGN.md` into **1 canonical token file** per project (for example `tokens.css`, `design-tokens.css`, or a `:root` / `@theme` block inside `globals.css` / `app.css`).
+- Expose role-bound CSS custom properties mapped 1:1 from `DESIGN.md`:
+  - Typography roles: `--text-page-title`, `--text-section-heading`, `--text-kpi-hero`, `--text-stat-value`, `--text-body`, `--text-table-cell`, `--text-meta` (with matching `--leading-*` tokens).
+  - Color roles: `--color-*` semantic tokens for canvas, surface, border, text, primary, accent, and status tones.
+- UI components must consume those tokens via CSS variables or mapped utility classes — **never** write arbitrary font sizes (`text-[11px]`, `text-[14px]`, `fontSize: '12px'`) or raw hex colors (`bg-[#...]`, `color: #...`) directly in component files.
+
 ## States Matrix (10 Mandatory)
 All dynamic pages must implement the 10 system states declared in frontmatter `states.*`: `loading`, `empty`, `noSearchResult`, `error`, `offline`, `slowNetwork`, `permissionDenied`, `sessionExpired`, `formValidation`, and `success`.
 

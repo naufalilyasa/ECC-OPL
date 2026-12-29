@@ -1,0 +1,12 @@
+:root {
+  --text-body: 14px;
+  --color-bg: #F8FAFC;
+}
+
+.dark {
+  --color-bg: #0B1120;
+}
+
+@theme {
+  --color-accent: #0284C7;
+}

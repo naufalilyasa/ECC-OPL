@@ -437,6 +437,14 @@ Authority is bound to lifecycle phase, not to a single skill:
   authority. Where a downstream default differs, the APPROVED contract value
   wins (not the taste scale). The approved section canvas specifies composition
   and behaviour within that contract.
+- **Before the first section (1-file token binding):** verify or create **1
+  canonical token CSS/Tailwind file** (e.g. `tokens.css`, `design-tokens.css`,
+  or `:root` / `@theme` in `globals.css` / `app.css`) mapped 1:1 from `DESIGN.md`
+  v2 (`--text-page-title`, `--text-section-heading`, `--text-kpi-hero`,
+  `--text-stat-value`, `--text-body`, `--text-table-cell`, `--text-meta`, plus
+  matching `--leading-*` and `--color-*`). Every section must consume those
+  tokens rather than writing arbitrary `text-[11px]`/`text-[14px]` or raw hex
+  (`bg-[#...]`) directly in components.
 - **During Port:** downstream skills (`frontend-scaffold`, adapters) consume and
   map approved tokens; they never re-derive or substitute defaults. Typography
   is VERIFY only. If approved contract and canvas conflict, STOP and reconcile

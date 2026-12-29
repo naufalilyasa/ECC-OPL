@@ -660,6 +660,21 @@
       "severity": "warn",
       "message": "Visible UI text must not render below 12px (or DESIGN.md minFontSizePx); fix overflow via layout/grid instead of shrinking fonts to 10-11px.",
       "skillRef": "SKILL.md#role-bound-font-floor-anti-font-mini"
+    },
+    {
+      "id": "typography-system-09",
+      "decision": "Katalog kurasi: token-no-hardcoded-font-size",
+      "evaluation": "deterministic",
+      "check": "token-no-hardcoded-font-size",
+      "appliesTo": "no-hardcoded-font-size",
+      "params": {
+        "targetChecker": "static-css-and-tokens",
+        "automationCategory": "C",
+        "contractTokenRef": "$typography"
+      },
+      "severity": "warn",
+      "message": "Avoid hardcoded font sizes (text-[11px], font-size: 12px, fontSize: '12px') in UI components; consume canonical role tokens from the 1-file token CSS.",
+      "skillRef": "SKILL.md#role-bound-font-floor-anti-font-mini"
     }
   ],
   "scope": "global-foundation",
